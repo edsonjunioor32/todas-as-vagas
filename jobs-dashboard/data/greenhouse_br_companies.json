@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-28T14:31:59.176356+00:00",
+  "generated_at": "2026-11-28T18:31:21.010064+00:00",
   "candidate_count": 8331,
-  "company_count": 27,
+  "company_count": 41,
   "companies": [
     {
       "board": "abinbev",
@@ -120,6 +120,11 @@
       "brazil_jobs": 50
     },
     {
+      "board": "knowbe4",
+      "company": "KnowBe4",
+      "brazil_jobs": 10
+    },
+    {
       "board": "artefactlinkedin",
       "company": "LinkedIn Job Wrapping",
       "brazil_jobs": 29
@@ -130,9 +135,74 @@
       "brazil_jobs": 1
     },
     {
+      "board": "lumimeds",
+      "company": "Lumimeds",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "lynxtech",
+      "company": "Lynx",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "m0dbathenextthingltd",
+      "company": "M0",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "majorleaguebaseball",
+      "company": "Major League Baseball",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "mammothbrands",
+      "company": "Mammoth Brands",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "mercyforanimals",
+      "company": "Mercy For Animals",
+      "brazil_jobs": 1
+    },
+    {
       "board": "agency",
       "company": "Meridial",
       "brazil_jobs": 8
+    },
+    {
+      "board": "mongodb",
+      "company": "MongoDB",
+      "brazil_jobs": 5
+    },
+    {
+      "board": "monks",
+      "company": "Monks",
+      "brazil_jobs": 44
+    },
+    {
+      "board": "mrbeastyoutube",
+      "company": "MrBeast",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "mutato",
+      "company": "Mutato",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "napratica",
+      "company": "Na Prática",
+      "brazil_jobs": 4
+    },
+    {
+      "board": "netcracker",
+      "company": "Netcracker",
+      "brazil_jobs": 3
+    },
+    {
+      "board": "netskope",
+      "company": "Netskope",
+      "brazil_jobs": 1
     },
     {
       "board": "agencywithin",
