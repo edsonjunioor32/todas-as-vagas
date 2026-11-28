@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-27T23:31:42.551280+00:00",
+  "generated_at": "2026-11-28T14:31:59.176356+00:00",
   "candidate_count": 8331,
-  "company_count": 49,
+  "company_count": 27,
   "companies": [
     {
       "board": "abinbev",
@@ -32,7 +32,7 @@
     {
       "board": "agibank",
       "company": "Agibank",
-      "brazil_jobs": 106
+      "brazil_jobs": 107
     },
     {
       "board": "agilize",
@@ -118,116 +118,6 @@
       "board": "bees",
       "company": "BEES",
       "brazil_jobs": 50
-    },
-    {
-      "board": "doordashinternational",
-      "company": "DoorDash Brazil",
-      "brazil_jobs": 19
-    },
-    {
-      "board": "dunnhumby",
-      "company": "dunnhumby",
-      "brazil_jobs": 3
-    },
-    {
-      "board": "ebanx",
-      "company": "EBANX",
-      "brazil_jobs": 22
-    },
-    {
-      "board": "ebury",
-      "company": "Ebury",
-      "brazil_jobs": 8
-    },
-    {
-      "board": "elastic",
-      "company": "Elastic",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "encora10",
-      "company": "Encora",
-      "brazil_jobs": 20
-    },
-    {
-      "board": "enforce",
-      "company": "Enforce",
-      "brazil_jobs": 11
-    },
-    {
-      "board": "enova",
-      "company": "Enova International",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "ensono",
-      "company": "Ensono",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "epicgames",
-      "company": "Epic Games",
-      "brazil_jobs": 9
-    },
-    {
-      "board": "externaljobboards",
-      "company": "Exadel",
-      "brazil_jobs": 10
-    },
-    {
-      "board": "exadelinc",
-      "company": "Exadel Inc (Website)",
-      "brazil_jobs": 16
-    },
-    {
-      "board": "factored",
-      "company": "Factored",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "fanaticscollectibles",
-      "company": "Fanatics Collectibles",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "feedzai",
-      "company": "Feedzai",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "feverup",
-      "company": "FeverUp",
-      "brazil_jobs": 23
-    },
-    {
-      "board": "figma",
-      "company": "Figma",
-      "brazil_jobs": 5
-    },
-    {
-      "board": "figureai",
-      "company": "Figure",
-      "brazil_jobs": 8
-    },
-    {
-      "board": "flamingo",
-      "company": "Flamingo",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "flexport",
-      "company": "Flexport",
-      "brazil_jobs": 3
-    },
-    {
-      "board": "flipp",
-      "company": "Flipp",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "gacampus",
-      "company": "General Atlantic - Campus",
-      "brazil_jobs": 2
     },
     {
       "board": "artefactlinkedin",
