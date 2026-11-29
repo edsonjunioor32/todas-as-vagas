@@ -202,9 +202,15 @@
       "type": "morning_desperta",
       "jobs_count": 12,
       "timestamp": "2026-11-28T08:03:07.591691-03:00"
+    },
+    {
+      "date": "2026-11-29",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-11-29T08:14:05.935754-03:00"
     }
   ],
-  "last_morning_posted_date": "2026-11-28",
+  "last_morning_posted_date": "2026-11-29",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -621,7 +627,19 @@
     "https://bynv.gupy.io/job/eyjqb2jjzci6mti5ntq1ntgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://ecossis.inhire.app/vagas/ed26a723-b864-429a-bd66-903d08e4342f/coordenacao-de-marketing",
     "https://vagasconfidencial-01.gupy.io/job/eyjqb2jjzci6mti5ntc1njusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://aramis.gupy.io/job/eyjqb2jjzci6mti5ntcwmdysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://aramis.gupy.io/job/eyjqb2jjzci6mti5ntcwmdysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://semparar.gupy.io/job/eyjqb2jjzci6mti5ntg2ntusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://skillconsultoria.gupy.io/job/eyjqb2jjzci6mti5ntg2ndesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-assistente-administrativo-beach-park-oceani-resort-em-ceara__12261426.aspx",
+    "https://www.infojobs.com.br/vaga-de-analista-financeiro-em-sao-paulo__12261388.aspx",
+    "https://bionexo.inhire.app/vagas/d55922bd-da60-4b19-be92-5e0f17748fcf/tecnico-de-suporte",
+    "https://bootcampstefanini.gupy.io/job/eyjqb2jjzci6mti5ntyymjksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vagas.solides.com.br/vaga/959694/assistente-de-relacionamento-al",
+    "https://www.infojobs.com.br/vaga-de-atendimento-ao-cliente-em-sao-paulo__12261455.aspx",
+    "https://jobs.quickin.io/npwdigital/jobs/6a95d8f01f004600120e79d4",
+    "https://jobs.quickin.io/soulemure/jobs/6932def623544a001499e912",
+    "https://aluguefoco.gupy.io/job/eyjqb2jjzci6mti5ntyxmzksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/recrutify/jobs/6b0b4ca927edc400131c4fdf"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1026,6 +1044,18 @@
     "nv:nv  analista de marketing  soc",
     "ecossis soluções ambienta:coordenação de marketing",
     "empresa confidencial:gerente de compras",
-    "aramis:analista de compras"
+    "aramis:analista de compras",
+    "sem parar corpay:vendedora interno  prudenshopp",
+    "skill consultoria empresa:executivo de vendas closer  hi",
+    "beach park oceani resort:assistente administrativo  bea",
+    "ville du vin alphaville:analista financeiro",
+    "bionexo:técnico de suporte",
+    "bootcamp  stefanini:tecnico suporte i",
+    "odontogroup  sistema de s:assistente de relacionamento  ",
+    "empresa confidencial:atendimento ao cliente",
+    "npw digital:motion designer",
+    "lêmure consultoria:banco de talentos  marketing",
+    "foco aluguel de carros:coordenadora de compras pl",
+    "recrutify:assistente de compras  júnior"
   ]
 }
