@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T14:31:52.861580+00:00",
+  "generated_at": "2026-11-29T16:32:05.857320+00:00",
   "candidate_count": 8331,
-  "company_count": 55,
+  "company_count": 46,
   "companies": [
     {
       "board": "abinbev",
@@ -120,141 +120,6 @@
       "brazil_jobs": 50
     },
     {
-      "board": "dunnhumby",
-      "company": "dunnhumby",
-      "brazil_jobs": 3
-    },
-    {
-      "board": "ebanx",
-      "company": "EBANX",
-      "brazil_jobs": 22
-    },
-    {
-      "board": "ebury",
-      "company": "Ebury",
-      "brazil_jobs": 8
-    },
-    {
-      "board": "elastic",
-      "company": "Elastic",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "encora10",
-      "company": "Encora",
-      "brazil_jobs": 20
-    },
-    {
-      "board": "enforce",
-      "company": "Enforce",
-      "brazil_jobs": 11
-    },
-    {
-      "board": "enova",
-      "company": "Enova International",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "ensono",
-      "company": "Ensono",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "epicgames",
-      "company": "Epic Games",
-      "brazil_jobs": 9
-    },
-    {
-      "board": "externaljobboards",
-      "company": "Exadel",
-      "brazil_jobs": 10
-    },
-    {
-      "board": "exadelinc",
-      "company": "Exadel Inc (Website)",
-      "brazil_jobs": 16
-    },
-    {
-      "board": "factored",
-      "company": "Factored",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "fanaticscollectibles",
-      "company": "Fanatics Collectibles",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "feedzai",
-      "company": "Feedzai",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "feverup",
-      "company": "FeverUp",
-      "brazil_jobs": 23
-    },
-    {
-      "board": "figma",
-      "company": "Figma",
-      "brazil_jobs": 5
-    },
-    {
-      "board": "figureai",
-      "company": "Figure",
-      "brazil_jobs": 8
-    },
-    {
-      "board": "flamingo",
-      "company": "Flamingo",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "flexport",
-      "company": "Flexport",
-      "brazil_jobs": 3
-    },
-    {
-      "board": "flipp",
-      "company": "Flipp",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "globalizationpartners",
-      "company": "G-P",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "gacampus",
-      "company": "General Atlantic - Campus",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "gitlab",
-      "company": "GitLab",
-      "brazil_jobs": 6
-    },
-    {
-      "board": "gleanwork",
-      "company": "Glean",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "globalaccelerator",
-      "company": "Global Accelerator",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "globalenergyallianceforpeopleandplanetgeappllc",
-      "company": "Global Energy Alliance for People and Planet (Global Energy Alliance) LLC",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "globalli",
-      "company": "Globalli",
-      "brazil_jobs": 4
-    },
-    {
       "board": "artefactlinkedin",
       "company": "LinkedIn Job Wrapping",
       "brazil_jobs": 29
@@ -270,9 +135,99 @@
       "brazil_jobs": 8
     },
     {
-      "board": "gympass",
-      "company": "Wellhub",
-      "brazil_jobs": 43
+      "board": "tripactions",
+      "company": "Navan",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "try-picnic",
+      "company": "Picnic Delivery",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "telnyx54",
+      "company": "Telnyx",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "thanx",
+      "company": "Thanx",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "thrivedigital",
+      "company": "Thrive Digital",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "thunes",
+      "company": "Thunes",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "toradex",
+      "company": "Toradex",
+      "brazil_jobs": 6
+    },
+    {
+      "board": "trinks",
+      "company": "Trinks",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "turing",
+      "company": "Turing",
+      "brazil_jobs": 3
+    },
+    {
+      "board": "tweag",
+      "company": "Tweag by Modus Create",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "twilio",
+      "company": "Twilio",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "usergems",
+      "company": "UserGems",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "valtech",
+      "company": "Valtech",
+      "brazil_jobs": 4
+    },
+    {
+      "board": "vectranetworks",
+      "company": "Vectra",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "verkada",
+      "company": "Verkada",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "verve",
+      "company": "Verve",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "vitta",
+      "company": "Vitta",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "vmlenterprisesolutions",
+      "company": "VML/WPP Enterprise Solutions",
+      "brazil_jobs": 23
+    },
+    {
+      "board": "vtex",
+      "company": "VTEX",
+      "brazil_jobs": 15
     },
     {
       "board": "agencywithin",
