@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T16:32:05.857320+00:00",
+  "generated_at": "2026-11-29T18:32:06.532541+00:00",
   "candidate_count": 8331,
-  "company_count": 46,
+  "company_count": 51,
   "companies": [
     {
       "board": "abinbev",
@@ -120,6 +120,81 @@
       "brazil_jobs": 50
     },
     {
+      "board": "chainguard",
+      "company": "Chainguard",
+      "brazil_jobs": 4
+    },
+    {
+      "board": "clara",
+      "company": "Clara",
+      "brazil_jobs": 69
+    },
+    {
+      "board": "clinchoice",
+      "company": "ClinChoice",
+      "brazil_jobs": 4
+    },
+    {
+      "board": "css",
+      "company": "CloudKitchens",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "coinbase",
+      "company": "Coinbase",
+      "brazil_jobs": 3
+    },
+    {
+      "board": "counterpart",
+      "company": "Counterpart",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "coursera",
+      "company": "Coursera",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "databricks",
+      "company": "Databricks",
+      "brazil_jobs": 7
+    },
+    {
+      "board": "datacamp",
+      "company": "DataCamp",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "datadog",
+      "company": "Datadog",
+      "brazil_jobs": 11
+    },
+    {
+      "board": "doordashinternational",
+      "company": "DoorDash Brazil",
+      "brazil_jobs": 19
+    },
+    {
+      "board": "dunnhumby",
+      "company": "dunnhumby",
+      "brazil_jobs": 3
+    },
+    {
+      "board": "ebanx",
+      "company": "EBANX",
+      "brazil_jobs": 22
+    },
+    {
+      "board": "ebury",
+      "company": "Ebury",
+      "brazil_jobs": 8
+    },
+    {
+      "board": "elastic",
+      "company": "Elastic",
+      "brazil_jobs": 2
+    },
+    {
       "board": "artefactlinkedin",
       "company": "LinkedIn Job Wrapping",
       "brazil_jobs": 29
@@ -135,13 +210,18 @@
       "brazil_jobs": 8
     },
     {
-      "board": "tripactions",
-      "company": "Navan",
-      "brazil_jobs": 2
+      "board": "syndigo",
+      "company": "Syndigo",
+      "brazil_jobs": 3
     },
     {
-      "board": "try-picnic",
-      "company": "Picnic Delivery",
+      "board": "taboola",
+      "company": "Taboola",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "takealotcom",
+      "company": "takealot.com",
       "brazil_jobs": 1
     },
     {
@@ -153,6 +233,11 @@
       "board": "thanx",
       "company": "Thanx",
       "brazil_jobs": 2
+    },
+    {
+      "board": "cloudbedsthirdpartyboard",
+      "company": "Third-Party Job Posts",
+      "brazil_jobs": 1
     },
     {
       "board": "thrivedigital",
@@ -168,66 +253,6 @@
       "board": "toradex",
       "company": "Toradex",
       "brazil_jobs": 6
-    },
-    {
-      "board": "trinks",
-      "company": "Trinks",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "turing",
-      "company": "Turing",
-      "brazil_jobs": 3
-    },
-    {
-      "board": "tweag",
-      "company": "Tweag by Modus Create",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "twilio",
-      "company": "Twilio",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "usergems",
-      "company": "UserGems",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "valtech",
-      "company": "Valtech",
-      "brazil_jobs": 4
-    },
-    {
-      "board": "vectranetworks",
-      "company": "Vectra",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "verkada",
-      "company": "Verkada",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "verve",
-      "company": "Verve",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "vitta",
-      "company": "Vitta",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "vmlenterprisesolutions",
-      "company": "VML/WPP Enterprise Solutions",
-      "brazil_jobs": 23
-    },
-    {
-      "board": "vtex",
-      "company": "VTEX",
-      "brazil_jobs": 15
     },
     {
       "board": "agencywithin",
