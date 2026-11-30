@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T14:31:44.010583+00:00",
+  "generated_at": "2026-11-30T18:32:37.477241+00:00",
   "candidate_count": 8331,
-  "company_count": 50,
+  "company_count": 48,
   "companies": [
     {
       "board": "abinbev",
@@ -22,7 +22,7 @@
     {
       "board": "adyen",
       "company": "Adyen",
-      "brazil_jobs": 11
+      "brazil_jobs": 10
     },
     {
       "board": "aestudio",
@@ -32,7 +32,7 @@
     {
       "board": "agibank",
       "company": "Agibank",
-      "brazil_jobs": 105
+      "brazil_jobs": 108
     },
     {
       "board": "agilize",
@@ -55,11 +55,6 @@
       "brazil_jobs": 1
     },
     {
-      "board": "alvys",
-      "company": "Alvys",
-      "brazil_jobs": 2
-    },
-    {
       "board": "amyrisinc",
       "company": "Amyris, Inc.",
       "brazil_jobs": 3
@@ -77,7 +72,7 @@
     {
       "board": "arctouch",
       "company": "ArcTouch",
-      "brazil_jobs": 2
+      "brazil_jobs": 1
     },
     {
       "board": "arenaim",
@@ -120,119 +115,89 @@
       "brazil_jobs": 49
     },
     {
-      "board": "externaljobboards",
-      "company": "Exadel",
+      "board": "blip-global",
+      "company": "Blip Global",
+      "brazil_jobs": 12
+    },
+    {
+      "board": "boldmetrics",
+      "company": "Bold Metrics",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "braze",
+      "company": "Braze",
+      "brazil_jobs": 15
+    },
+    {
+      "board": "brex",
+      "company": "Brex",
+      "brazil_jobs": 14
+    },
+    {
+      "board": "broadsign",
+      "company": "Broadsign Careers",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "bryantparkconsulting",
+      "company": "Bryant Park Consulting",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "bursonglobalcareers",
+      "company": "Burson",
+      "brazil_jobs": 7
+    },
+    {
+      "board": "impinjexternal",
+      "company": "Impinj",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "inflect",
+      "company": "Inflect",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "infuse",
+      "company": "INFUSE",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "inter",
+      "company": "Inter Carreiras",
+      "brazil_jobs": 87
+    },
+    {
+      "board": "interbrand",
+      "company": "Interbrand",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "interviewengineering",
+      "company": "Interview Engineering",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "invgate",
+      "company": "InvGate",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "jusbrasil",
+      "company": "Jusbrasil",
+      "brazil_jobs": 7
+    },
+    {
+      "board": "knowbe4",
+      "company": "KnowBe4",
       "brazil_jobs": 10
-    },
-    {
-      "board": "exadelinc",
-      "company": "Exadel Inc (Website)",
-      "brazil_jobs": 16
-    },
-    {
-      "board": "factored",
-      "company": "Factored",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "fanaticscollectibles",
-      "company": "Fanatics Collectibles",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "feedzai",
-      "company": "Feedzai",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "feverup",
-      "company": "FeverUp",
-      "brazil_jobs": 23
-    },
-    {
-      "board": "figma",
-      "company": "Figma",
-      "brazil_jobs": 5
-    },
-    {
-      "board": "figureai",
-      "company": "Figure",
-      "brazil_jobs": 8
-    },
-    {
-      "board": "flamingo",
-      "company": "Flamingo",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "flexport",
-      "company": "Flexport",
-      "brazil_jobs": 3
-    },
-    {
-      "board": "flipp",
-      "company": "Flipp",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "globalizationpartners",
-      "company": "G-P",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "gacampus",
-      "company": "General Atlantic - Campus",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "gitlab",
-      "company": "GitLab",
-      "brazil_jobs": 6
-    },
-    {
-      "board": "gleanwork",
-      "company": "Glean",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "globalaccelerator",
-      "company": "Global Accelerator",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "globalenergyallianceforpeopleandplanetgeappllc",
-      "company": "Global Energy Alliance for People and Planet (Global Energy Alliance) LLC",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "globalli",
-      "company": "Globalli",
-      "brazil_jobs": 4
-    },
-    {
-      "board": "harnessinc",
-      "company": "Harness",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "harrys",
-      "company": "Harry's",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "hiper",
-      "company": "Hiper",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "hotmartcareersbr",
-      "company": "Hotmart",
-      "brazil_jobs": 16
     },
     {
       "board": "artefactlinkedin",
       "company": "LinkedIn Job Wrapping",
-      "brazil_jobs": 29
+      "brazil_jobs": 24
     },
     {
       "board": "103644278",
@@ -240,14 +205,39 @@
       "brazil_jobs": 1
     },
     {
+      "board": "lumimeds",
+      "company": "Lumimeds",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "lynxtech",
+      "company": "Lynx",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "m0dbathenextthingltd",
+      "company": "M0",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "majorleaguebaseball",
+      "company": "Major League Baseball",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "mammothbrands",
+      "company": "Mammoth Brands",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "mercyforanimals",
+      "company": "Mercy For Animals",
+      "brazil_jobs": 1
+    },
+    {
       "board": "agency",
       "company": "Meridial",
       "brazil_jobs": 8
-    },
-    {
-      "board": "gympass",
-      "company": "Wellhub",
-      "brazil_jobs": 43
     },
     {
       "board": "agencywithin",
