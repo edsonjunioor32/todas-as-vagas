@@ -1,5 +1,5 @@
 {
-  "last_daily_posted_date": "2026-11-27",
+  "last_daily_posted_date": "2026-11-30",
   "last_weekly_posted_date": "2026-11-27",
   "history": [
     {
@@ -214,6 +214,13 @@
       "type": "morning_desperta",
       "jobs_count": 12,
       "timestamp": "2026-11-30T08:15:39.431730-03:00"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-11-30T20:07:18.558093-03:00",
+      "urn": "urn:li:share:7533305687133683712"
     }
   ],
   "last_morning_posted_date": "2026-11-30",
@@ -657,7 +664,19 @@
     "https://vagas.solides.com.br/vaga/959719/analista-de-marketing",
     "https://www.infojobs.com.br/vaga-de-coordenador-marketing-vendas-em-mato-grosso-do-sul__12261757.aspx",
     "https://aramis.gupy.io/job/eyjqb2jjzci6mti5ntg4otqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://vagas.solides.com.br/vaga/959720/encarregado-de-operacoes-logisticas-sao-jose-dos-pinhais-pr"
+    "https://vagas.solides.com.br/vaga/959720/encarregado-de-operacoes-logisticas-sao-jose-dos-pinhais-pr",
+    "https://carreiras-semantix.inhire.app/vagas/407b4a88-0dcc-4049-9325-142308ec00c9/analista-servico-ao-cliente-i",
+    "https://vemserunifique.gupy.io/job/eyjqb2jjzci6mti5mtu2ndcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://starian.gupy.io/job/eyjqb2jjzci6mti3mjkwmjasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://frete.inhire.app/vagas/bb74cad6-02ee-456a-84b0-d37fce7686ab/software-engineer-ii-mobile",
+    "https://jobs.quickin.io/cadmus/jobs/6b0dbd6227e3320013bc5966",
+    "https://certta.inhire.app/vagas/67dab5c6-d32d-4bdf-aed9-641664e53eaf/analista-de-documentoscopia",
+    "https://jobs.quickin.io/addvisor/jobs/6b0db99527e3320013b8b34c",
+    "https://jobs.quickin.io/npwdigital/jobs/6b0db9289721c80013771f34",
+    "https://lyncas.inhire.app/vagas/ea07e80b-8ca7-432e-8f8f-4cca34a1cf36/desenvolvedor-java-senior",
+    "https://cxpbrasil.gupy.io/job/eyjqb2jjzci6mti5ntgwotasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://albierieassociados.gupy.io/job/eyjqb2jjzci6mti5njawmzksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jointecnologia.gupy.io/job/eyjqb2jjzci6mti5njeymjcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1086,6 +1105,18 @@
     "fgta producao audiovisual:analista de marketing",
     "rhf talentos campo grande:coordenador de marketing e ven",
     "aramis:operador de logistica i",
-    "bebidas nova geracao ltda:encarregado de operações logis"
+    "bebidas nova geracao ltda:encarregado de operações logis",
+    "semantix:analista serviço ao cliente i",
+    "unifique telecomunicações:analista de sistemas",
+    "starian:pessoa analista comercial pl  ",
+    "fretecom:software engineer ii mobile",
+    "cadmus:product owner po sênior",
+    "caf:analista de documentoscopia",
+    "addvisor:desenvolvedor backend sr",
+    "npw digital:analista financeiro jrpl",
+    "lyncas:desenvolvedor java sênior",
+    "cxp brasil:analista de suporte técnico  s",
+    "albieri e associados:analista fiscal pl",
+    "join  creative tech:arquiteto de sistemas sênior"
   ]
 }
