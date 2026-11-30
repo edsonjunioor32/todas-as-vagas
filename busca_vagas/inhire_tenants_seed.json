@@ -340,6 +340,10 @@
     "tenantName": "Big Data"
   },
   {
+    "slug": "bilboque",
+    "tenantName": "bilboque"
+  },
+  {
     "slug": "bionexo",
     "tenantName": "Bionexo"
   },
@@ -1000,6 +1004,10 @@
     "tenantName": "govoll"
   },
   {
+    "slug": "gpcorpbr",
+    "tenantName": "gpcorpbr"
+  },
+  {
     "slug": "greenn",
     "tenantName": "greenn"
   },
@@ -1196,6 +1204,10 @@
     "tenantName": "Imaflora"
   },
   {
+    "slug": "imile",
+    "tenantName": "imile"
+  },
+  {
     "slug": "impulsogov",
     "tenantName": "ImpulsoGov"
   },
@@ -1226,6 +1238,10 @@
   {
     "slug": "instacarro",
     "tenantName": "InstaCarro"
+  },
+  {
+    "slug": "institutoapontar",
+    "tenantName": "institutoapontar"
   },
   {
     "slug": "inteli",
@@ -1390,6 +1406,10 @@
   {
     "slug": "lightfarmstudios",
     "tenantName": "Lightfarm"
+  },
+  {
+    "slug": "lighthouseit",
+    "tenantName": "lighthouseit"
   },
   {
     "slug": "limaconsulting",
@@ -1956,6 +1976,10 @@
     "tenantName": "Sancor Seguros"
   },
   {
+    "slug": "santodigital",
+    "tenantName": "santodigital"
+  },
+  {
     "slug": "schulze",
     "tenantName": "Schulze"
   },
@@ -2430,6 +2454,10 @@
   {
     "slug": "yolo",
     "tenantName": "Yolo Recruit"
+  },
+  {
+    "slug": "yooper",
+    "tenantName": "yooper"
   },
   {
     "slug": "zallpy",
