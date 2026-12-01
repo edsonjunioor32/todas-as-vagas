@@ -760,6 +760,14 @@
     "tenantName": "EloGroup"
   },
   {
+    "slug": "embed",
+    "tenantName": "embed"
+  },
+  {
+    "slug": "embed-dev",
+    "tenantName": "embed-dev"
+  },
+  {
     "slug": "emergeventures",
     "tenantName": "Emerge Ventures"
   },
