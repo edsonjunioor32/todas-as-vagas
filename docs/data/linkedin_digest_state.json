@@ -221,9 +221,15 @@
       "jobs_count": 12,
       "timestamp": "2026-11-30T20:07:18.558093-03:00",
       "urn": "urn:li:share:7533305687133683712"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-01T08:04:33.653601-03:00"
     }
   ],
-  "last_morning_posted_date": "2026-11-30",
+  "last_morning_posted_date": "2026-12-01",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -676,7 +682,19 @@
     "https://lyncas.inhire.app/vagas/ea07e80b-8ca7-432e-8f8f-4cca34a1cf36/desenvolvedor-java-senior",
     "https://cxpbrasil.gupy.io/job/eyjqb2jjzci6mti5ntgwotasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://albierieassociados.gupy.io/job/eyjqb2jjzci6mti5njawmzksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://jointecnologia.gupy.io/job/eyjqb2jjzci6mti5njeymjcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://jointecnologia.gupy.io/job/eyjqb2jjzci6mti5njeymjcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://passaporte-franquias-cvc.gupy.io/job/eyjqb2jjzci6mti5njqzmzysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://aegea.gupy.io/job/eyjqb2jjzci6mti5njqzndysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://restaurantemc.gupy.io/job/eyjqb2jjzci6mti5njq2njgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://hesselbach-company.gupy.io/job/eyjqb2jjzci6mti5ntg0otesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://lighthouseit.inhire.app/vagas/522361a1-336c-4ef7-bfee-469528ed3e96/desenvolvedor-cobol-mainframe-sr",
+    "https://ecossis.inhire.app/vagas/db15238b-ac3e-47da-ba50-273c0918ce56/suporte-de-ti-estagio",
+    "https://qeevo.inhire.app/vagas/455e738e-2c75-4f41-9b55-225085ffdc9a/data-analytics-junior",
+    "https://alpercarreiras.gupy.io/job/eyjqb2jjzci6mti3njkzmzgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://mikromarket.gupy.io/job/eyjqb2jjzci6mti5njq2mzqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://rposolutions.inhire.app/vagas/eaf2bbee-6a2e-4920-9791-7fcdaad54563/social-media-pleno",
+    "https://azzasfashion.gupy.io/job/eyjqb2jjzci6mti5mzczmzqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://oficarreiras.gupy.io/job/eyjqb2jjzci6mti5njm4mdcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1117,6 +1135,18 @@
     "lyncas:desenvolvedor java sênior",
     "cxp brasil:analista de suporte técnico  s",
     "albieri e associados:analista fiscal pl",
-    "join  creative tech:arquiteto de sistemas sênior"
+    "join  creative tech:arquiteto de sistemas sênior",
+    "cvc viagens:franquia  agente de viagem cvc",
+    "aegea saneamento:agente comercial ii  fiscaliza",
+    "mcdonalds restaurante  ar:assistente administrativoa  pi",
+    "hb  hesselbach company:analista de recursos humanos p",
+    "lighthouse:desenvolvedor cobol mainframe ",
+    "ecossis soluções ambienta:suporte de ti estágio",
+    "qeevo:data analytics  junior",
+    "alper carreiras:assistente relacionamento iii ",
+    "mikro market mini mercado:designer sênior",
+    "rpo solutions:social media pleno",
+    "azzas 2154 fashion  lifes:azzas fl  estagio em planejame",
+    "ofi:analista suporte  compras ti j"
   ]
 }
