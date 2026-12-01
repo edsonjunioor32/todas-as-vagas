@@ -1,5 +1,5 @@
 {
-  "last_daily_posted_date": "2026-11-30",
+  "last_daily_posted_date": "2026-12-01",
   "last_weekly_posted_date": "2026-11-27",
   "history": [
     {
@@ -227,6 +227,13 @@
       "type": "morning_desperta",
       "jobs_count": 12,
       "timestamp": "2026-12-01T08:04:33.653601-03:00"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-01T20:10:08.519676-03:00",
+      "urn": "urn:li:share:7533668788370706434"
     }
   ],
   "last_morning_posted_date": "2026-12-01",
@@ -694,7 +701,19 @@
     "https://mikromarket.gupy.io/job/eyjqb2jjzci6mti5njq2mzqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://rposolutions.inhire.app/vagas/eaf2bbee-6a2e-4920-9791-7fcdaad54563/social-media-pleno",
     "https://azzasfashion.gupy.io/job/eyjqb2jjzci6mti5mzczmzqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://oficarreiras.gupy.io/job/eyjqb2jjzci6mti5njm4mdcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://oficarreiras.gupy.io/job/eyjqb2jjzci6mti5njm4mdcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://zallpy.inhire.app/vagas/9c3aa061-5c46-4de1-8efc-e001980ae64c/pessoa-engenheira-de-dados-pl",
+    "https://dataside.inhire.app/vagas/23310a08-f6aa-4a51-9110-5cf0d82a7247/product-analytics-pleno-remoto-banco-de-talentos",
+    "https://www.geekhunter.com/pt/confidential/jobs/desenvolvedor-de-integracoes-whatsapp-1",
+    "https://mjv.inhire.app/vagas/d91f2f0f-b83a-4079-b9db-4d9b5fb91585/pessoa-tester-qa",
+    "https://makasi.inhire.app/vagas/b205a8d7-5e1b-4212-92fe-1dd1a512330e/analista-de-orcamento-e-planejamento",
+    "https://effecti.gupy.io/job/eyjqb2jjzci6mti5mdizmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://saqueepague.gupy.io/job/eyjqb2jjzci6mti5ndk5odesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://cxpbrasil.gupy.io/job/eyjqb2jjzci6mti5njqxntesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/addvisor/jobs/6b0f00b3ad96c50013a4c90b",
+    "https://jobs.quickin.io/imaginebeyond/jobs/6b0efe875d6d780013e5d915",
+    "https://leega.gupy.io/job/eyjqb2jjzci6mti5njq3ntesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://v4company.inhire.app/vagas/6c9e1d58-ad14-4940-b76c-b26e113b204d/analista-de-performance-e-growth-v4-wendling-e-co"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1147,6 +1166,18 @@
     "mikro market mini mercado:designer sênior",
     "rpo solutions:social media pleno",
     "azzas 2154 fashion  lifes:azzas fl  estagio em planejame",
-    "ofi:analista suporte  compras ti j"
+    "ofi:analista suporte  compras ti j",
+    "zallpy digital:pessoa engenheira de dados pl",
+    "dataside:product analytics pleno",
+    "empresa confidencial:desenvolvedor de integrações w",
+    "mjv innovation:pessoa tester  qa",
+    "makasí:analista de orçamento e planej",
+    "effecti:pessoa analista de sucesso em ",
+    "saque e pague:analista de operações i suport",
+    "cxp brasil:analista de finops sr",
+    "addvisor:engenheiroa de dados sênior",
+    "beyond:desenvolvedor a net sênior",
+    "leega consultoria:product owner de dados pleno",
+    "v4 company:analista de performance  growt"
   ]
 }
