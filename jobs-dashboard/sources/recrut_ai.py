@@ -49,8 +49,6 @@ TENANTS = (
      "urls": ("https://novomateus.jobs.recrut.ai/",)},
     {"source": "insi", "company": "Insi",
      "urls": ("https://insi.jobs.recrut.ai/vagas",)},
-    {"source": "datum", "company": "Datum",
-     "urls": ("https://datum.jobs.recrut.ai/",)},
 )
 
 
@@ -289,10 +287,6 @@ def fetch_novomateus():
 
 def fetch_insi():
     return _fetch_tenant(TENANTS[13])
-
-
-def fetch_datum():
-    return _fetch_tenant(TENANTS[14])
 
 
 TARGETS = tuple(
