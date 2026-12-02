@@ -32,6 +32,7 @@ class RecrutAiSourceTests(unittest.TestCase):
                 "tirol",
                 "novomateus",
                 "insi",
+                "datum",
             },
         )
         savegnago = next(
@@ -46,6 +47,14 @@ class RecrutAiSourceTests(unittest.TestCase):
         self.assertEqual(insi["company"], "Insi")
         self.assertEqual(insi["urls"], ("https://insi.jobs.recrut.ai/vagas",))
         self.assertIn("insi", ACTIVE_PUBLIC_FEED_SOURCES)
+
+    def test_datum_uses_its_public_recrut_ai_board(self):
+        datum = next(
+            config for config in recrut_ai.TENANTS if config["source"] == "datum"
+        )
+        self.assertEqual(datum["company"], "Datum")
+        self.assertEqual(datum["urls"], ("https://datum.jobs.recrut.ai/",))
+        self.assertIn("datum", ACTIVE_PUBLIC_FEED_SOURCES)
 
     def test_recrut_urls_canonicalize_and_ignore_invalid(self):
         self.assertEqual(
