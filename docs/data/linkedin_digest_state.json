@@ -1,5 +1,5 @@
 {
-  "last_daily_posted_date": "2026-12-01",
+  "last_daily_posted_date": "2026-12-02",
   "last_weekly_posted_date": "2026-11-27",
   "history": [
     {
@@ -240,6 +240,13 @@
       "type": "morning_desperta",
       "jobs_count": 12,
       "timestamp": "2026-12-02T08:05:46.684341-03:00"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-02T20:05:04.417517-03:00",
+      "urn": "urn:li:share:7534029900870242304"
     }
   ],
   "last_morning_posted_date": "2026-12-02",
@@ -731,7 +738,19 @@
     "https://cogny.gupy.io/job/eyjqb2jjzci6mti5nza1nzasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://allohafibra.gupy.io/job/eyjqb2jjzci6mti5ndc3mdmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://jobs.quickin.io/rhgrandestalentos/jobs/6b0f87c4dff1d500132e45a0",
-    "https://azzasfashion.gupy.io/job/eyjqb2jjzci6mti5nde1otcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://azzasfashion.gupy.io/job/eyjqb2jjzci6mti5nde1otcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://certta.inhire.app/vagas/e8b52304-8510-401e-b36c-3428876a17c1/analista-de-backoffice-validacao-documental-vaga-100-remota",
+    "https://centralailos.gupy.io/job/eyjqb2jjzci6mti5mjg5mjasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/sinqia/jobs/6b105b90efe3360013881b48",
+    "https://nstech.inhire.app/vagas/66ca5b31-0206-4410-a7d0-dce375c7196c/desenvolvedor-a-fullstack-sr-react-c-remoto",
+    "https://brivia.inhire.app/vagas/843ecd72-6c8d-47da-abb2-fe1e7b1fa756/desenvolvedor-a-full-stack-angular-java-senior-100-remoto",
+    "https://it4us-trial.inhire.app/vagas/fe8393ed-0372-4093-96e1-e41f18cb6557/estagio-em-seguranca-da-informacao-grc",
+    "https://zallpy.inhire.app/vagas/24696ba9-049a-4c19-8fe5-997fa198a5e0/pessoa-arquiteta-de-software-java-sr",
+    "https://projectivaholding.inhire.app/vagas/56a6630c-92c8-47e3-aa53-1c65eeb3e672/analista-de-backoffice-prevencao-a-fraude",
+    "https://lwsa.inhire.app/vagas/6fe8ad8f-fecc-45ca-8b22-b8884d0c9e0c/lwsa-lider-tecnico-de-seguranca-da-informacao-application-security-remoto",
+    "https://ctctech.inhire.app/vagas/601addae-f979-4da0-b3c0-af31c28c8e93/analista-de-sistemas-java-jr",
+    "https://jobs.quickin.io/connectforpeople/jobs/6b104cea2a5f090013ce7187",
+    "https://caju.gupy.io/job/eyjqb2jjzci6mti5nzm4mzksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1208,6 +1227,18 @@
     "ecossistema cogny:coordenadora de marketing  agr",
     "giga:especialista de proposta de va",
     "rh grandes talentos:analista de planejamento de ob",
-    "azzas 2154 fashion  lifes:off premium  analista de plane"
+    "azzas 2154 fashion  lifes:off premium  analista de plane",
+    "caf:analista de backoffice  valida",
+    "central ailos:analista de segurança da infor",
+    "evertec brasil:especialistabsa  oracle cloud ",
+    "nstech:desenvolvedora fullstack sr  r",
+    "brivia:desenvolvedora full stack angu",
+    "it4us cyber security:estágio em segurança da inform",
+    "zallpy digital:pessoa arquiteta de software j",
+    "projectiva holding:analista de backoffice  preven",
+    "lwsa:lwsa  líder técnico de seguran",
+    "ctc:analista de sistemas java  jr",
+    "connect for people:sdr  closer",
+    "caju:pessoa desenvolvedora backend "
   ]
 }
