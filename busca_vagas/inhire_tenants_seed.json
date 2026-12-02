@@ -1048,6 +1048,10 @@
     "tenantName": "grupodaycoval"
   },
   {
+    "slug": "grupodreamers",
+    "tenantName": "grupodreamers"
+  },
+  {
     "slug": "grupoeximio",
     "tenantName": "Grupo Eximio"
   },
