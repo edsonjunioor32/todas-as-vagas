@@ -234,9 +234,15 @@
       "jobs_count": 12,
       "timestamp": "2026-12-01T20:10:08.519676-03:00",
       "urn": "urn:li:share:7533668788370706434"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-02T08:05:46.684341-03:00"
     }
   ],
-  "last_morning_posted_date": "2026-12-01",
+  "last_morning_posted_date": "2026-12-02",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -713,7 +719,19 @@
     "https://jobs.quickin.io/addvisor/jobs/6b0f00b3ad96c50013a4c90b",
     "https://jobs.quickin.io/imaginebeyond/jobs/6b0efe875d6d780013e5d915",
     "https://leega.gupy.io/job/eyjqb2jjzci6mti5njq3ntesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://v4company.inhire.app/vagas/6c9e1d58-ad14-4940-b76c-b26e113b204d/analista-de-performance-e-growth-v4-wendling-e-co"
+    "https://v4company.inhire.app/vagas/6c9e1d58-ad14-4940-b76c-b26e113b204d/analista-de-performance-e-growth-v4-wendling-e-co",
+    "https://restaurantemc.gupy.io/job/eyjqb2jjzci6mti5nzexnjqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-consultor-vendas-concessionarias-vw-em-bahia__12230947.aspx",
+    "https://hiltonbrasil.inhire.app/vagas/3f8b5912-10a0-46c7-870b-d1a3c91e1daa/estagiario-a-de-recursos-humanos",
+    "https://vagasisasaude.gupy.io/job/eyjqb2jjzci6mti5njkzmjysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vagasstefanini.gupy.io/job/eyjqb2jjzci6mti5nza4mzmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://somosed.inhire.app/vagas/e0f6c427-0654-4ae4-8bc6-e3410019fcfd/desenvolvedor-a-full-stack-pleno-net-e-angular",
+    "https://rhvet.gupy.io/job/eyjqb2jjzci6mti5nzexodgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://bionexo.inhire.app/vagas/3140619b-e9a2-496b-949f-c5fc7f191fa6/customer-success-senior",
+    "https://cogny.gupy.io/job/eyjqb2jjzci6mti5nza1nzasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://allohafibra.gupy.io/job/eyjqb2jjzci6mti5ndc3mdmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/rhgrandestalentos/jobs/6b0f87c4dff1d500132e45a0",
+    "https://azzasfashion.gupy.io/job/eyjqb2jjzci6mti5nde1otcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1178,6 +1196,18 @@
     "addvisor:engenheiroa de dados sênior",
     "beyond:desenvolvedor a net sênior",
     "leega consultoria:product owner de dados pleno",
-    "v4 company:analista de performance  growt"
+    "v4 company:analista de performance  growt",
+    "mcdonalds restaurante  ar:atendente de restaurante  seto",
+    "solverh consultoria:consultor de vendas  concessio",
+    "hilton brasil:estagiárioa de recursos humano",
+    "isa saúde:assistente administrativo cent",
+    "administrador de redes:analista suporte bilingue pl f",
+    "ed:desenvolvedora full stack plen",
+    "rhvet:central de relacionamento com ",
+    "bionexo:customer success sénior",
+    "ecossistema cogny:coordenadora de marketing  agr",
+    "giga:especialista de proposta de va",
+    "rh grandes talentos:analista de planejamento de ob",
+    "azzas 2154 fashion  lifes:off premium  analista de plane"
   ]
 }
