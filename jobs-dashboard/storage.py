@@ -181,6 +181,7 @@ ACTIVE_PUBLIC_FEED_SOURCES = {
     "tirol",
     "novomateus",
     "insi",
+    "datum",
     "tagguirh",
     "tagna",
     "talentworksrh",
