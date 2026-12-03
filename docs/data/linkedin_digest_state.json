@@ -1,5 +1,5 @@
 {
-  "last_daily_posted_date": "2026-12-02",
+  "last_daily_posted_date": "2026-12-03",
   "last_weekly_posted_date": "2026-11-27",
   "history": [
     {
@@ -253,6 +253,13 @@
       "type": "morning_desperta",
       "jobs_count": 12,
       "timestamp": "2026-12-03T08:07:25.356051-03:00"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-03T18:28:34.822204-03:00",
+      "urn": "urn:li:share:7534368004948824065"
     }
   ],
   "last_morning_posted_date": "2026-12-03",
@@ -768,7 +775,19 @@
     "https://pillar.gupy.io/job/eyjqb2jjzci6mti5nzuyotqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://pucpr.gupy.io/job/eyjqb2jjzci6mti5njkzodasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://grupolimppano.gupy.io/job/eyjqb2jjzci6mti5nzu0odysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://sousaandrade.gupy.io/job/eyjqb2jjzci6mtizmzcwnjysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://sousaandrade.gupy.io/job/eyjqb2jjzci6mtizmzcwnjysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/sinqia/jobs/6b11b7422a5f090013700134",
+    "https://mazzatech.inhire.app/vagas/94de1c55-de90-4095-9b4e-45795d613d37/3778-especialista-em-cyber-security",
+    "https://www.geekhunter.com/pt/nava-technology-for-business-1/jobs/arquiteto-a--de-solucoes-tecnico-senior--1",
+    "https://zig.inhire.app/vagas/394751c1-7e09-4ecf-a961-6e7a9592e33d/desenvolvedor-fullstack-especialista",
+    "https://compass.gupy.io/job/eyjqb2jjzci6mti5odiymzcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://iconit.inhire.app/vagas/92384c6a-008c-467d-8b85-253b4b147d11/qa-sap-pleno-senior-remoto",
+    "https://gogroup.inhire.app/vagas/ee15f954-958e-4eb0-8cb7-de7f1d94b05a/pessoa-desenvolvedora-pleno-backend-typescript-node-js-e-ruby-on-rails-ia-aplicada",
+    "https://sejaglobalweb.gupy.io/job/eyjqb2jjzci6mti4mjuyndisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://zallpy.inhire.app/vagas/a41f8316-5113-445c-9d6e-8044c58f9f9b/pessoa-engenheira-de-dados-databricks-senior",
+    "https://globalhitss.gupy.io/job/eyjqb2jjzci6mti3otm5njksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://certsys.gupy.io/job/eyjqb2jjzci6mti5nzayndqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://tfcarreira.gupy.io/job/eyjqb2jjzci6mti5ode3ndusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1269,6 +1288,18 @@
     "trabalhe em um de nossos :designer sênior  criação e 3d",
     "grupo marista:analista de marketing jr",
     "limppano:ajudante de logistica guarulho",
-    "sousa andrade:analista de planejamento e con"
+    "sousa andrade:analista de planejamento e con",
+    "evertec brasil:desenvolvedor java backend sen",
+    "mazzatech:especialista em cyber security",
+    "nava technology for busin:arquitetoa de soluções técnico",
+    "zig:desenvolvedor fullstack especi",
+    "compass uol:arquiteto de soluções salesfor",
+    "icon solutions do brasil:qa sap plenosênior",
+    "gogroup:pessoa desenvolvedora pleno  b",
+    "globalweb:analista desenvolvedor java pl",
+    "zallpy digital:pessoa engenheira de dados dat",
+    "hitss brasil:cientista de dados",
+    "certsys:desenvolvedor de sistemas orac",
+    "a seleção já está rolando:arquiteto de software sênior  "
   ]
 }
