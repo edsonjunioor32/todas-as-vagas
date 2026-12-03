@@ -247,9 +247,15 @@
       "jobs_count": 12,
       "timestamp": "2026-12-02T20:05:04.417517-03:00",
       "urn": "urn:li:share:7534029900870242304"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-03T08:07:25.356051-03:00"
     }
   ],
-  "last_morning_posted_date": "2026-12-02",
+  "last_morning_posted_date": "2026-12-03",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -750,7 +756,19 @@
     "https://lwsa.inhire.app/vagas/6fe8ad8f-fecc-45ca-8b22-b8884d0c9e0c/lwsa-lider-tecnico-de-seguranca-da-informacao-application-security-remoto",
     "https://ctctech.inhire.app/vagas/601addae-f979-4da0-b3c0-af31c28c8e93/analista-de-sistemas-java-jr",
     "https://jobs.quickin.io/connectforpeople/jobs/6b104cea2a5f090013ce7187",
-    "https://caju.gupy.io/job/eyjqb2jjzci6mti5nzm4mzksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://caju.gupy.io/job/eyjqb2jjzci6mti5nzm4mzksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://mercantil.gupy.io/job/eyjqb2jjzci6mti5nzu1njqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://construmarket.gupy.io/job/eyjqb2jjzci6mti5nza3ntmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/peoplecapitalhumano/jobs/6b106903f1c8d30013e3f237",
+    "https://unimedcnu.gupy.io/job/eyjqb2jjzci6mti5nzu0mtksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://infotecbrasil.inhire.app/vagas/efa1d760-8db5-463d-93f1-e35d552fe6e0/banco-de-talentos-tecnico-de-suporte-especializado-inspecao-ex-home-office",
+    "https://www.geekhunter.com/pt/zanthus-comercio-e-servicos-ltda/jobs/analista-de-qa-pleno-4",
+    "https://jobs.quickin.io/cdludi/jobs/6b106a0c2a5f090013e8ae70",
+    "https://rededor.gupy.io/job/eyjqb2jjzci6mti5nzuymtgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://pillar.gupy.io/job/eyjqb2jjzci6mti5nzuyotqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://pucpr.gupy.io/job/eyjqb2jjzci6mti5njkzodasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://grupolimppano.gupy.io/job/eyjqb2jjzci6mti5nzu0odysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://sousaandrade.gupy.io/job/eyjqb2jjzci6mtizmzcwnjysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1239,6 +1257,18 @@
     "lwsa:lwsa  líder técnico de seguran",
     "ctc:analista de sistemas java  jr",
     "connect for people:sdr  closer",
-    "caju:pessoa desenvolvedora backend "
+    "caju:pessoa desenvolvedora backend ",
+    "faça parte do time mercan:agente comercial e suporteescr",
+    "construmarket:estagiárioa de marketing e ven",
+    "people capital humano:analista de rh",
+    "unimed cnu:assistente administrativo  bra",
+    "infotec brasil:banco de talentos  técnico de ",
+    "zanthus comercio e servic:analista de qa pleno",
+    "fundação cdl uberlândia:estágio ensino médio  atendime",
+    "rede dor:assistente relacionamento médi",
+    "trabalhe em um de nossos :designer sênior  criação e 3d",
+    "grupo marista:analista de marketing jr",
+    "limppano:ajudante de logistica guarulho",
+    "sousa andrade:analista de planejamento e con"
   ]
 }
