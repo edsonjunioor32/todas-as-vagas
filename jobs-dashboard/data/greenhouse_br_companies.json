@@ -1,18 +1,13 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-04T14:31:25.852117+00:00",
+  "generated_at": "2026-12-04T18:31:26.207004+00:00",
   "candidate_count": 8331,
-  "company_count": 48,
+  "company_count": 47,
   "companies": [
     {
       "board": "abinbev",
       "company": "AB InBev  | Growth Group",
       "brazil_jobs": 33
-    },
-    {
-      "board": "abnormalsecurity",
-      "company": "Abnormal",
-      "brazil_jobs": 1
     },
     {
       "board": "addepar1",
@@ -37,7 +32,7 @@
     {
       "board": "agibank",
       "company": "Agibank",
-      "brazil_jobs": 110
+      "brazil_jobs": 108
     },
     {
       "board": "agilize",
@@ -47,7 +42,7 @@
     {
       "board": "airbnb",
       "company": "Airbnb",
-      "brazil_jobs": 9
+      "brazil_jobs": 8
     },
     {
       "board": "akidolabs",
@@ -207,7 +202,7 @@
     {
       "board": "jusbrasil",
       "company": "Jusbrasil",
-      "brazil_jobs": 5
+      "brazil_jobs": 6
     },
     {
       "board": "knowbe4",
@@ -217,7 +212,7 @@
     {
       "board": "artefactlinkedin",
       "company": "LinkedIn Job Wrapping",
-      "brazil_jobs": 24
+      "brazil_jobs": 25
     },
     {
       "board": "103644278",
@@ -242,7 +237,7 @@
     {
       "board": "ilia",
       "company": "ília",
-      "brazil_jobs": 8
+      "brazil_jobs": 7
     }
   ]
 }
