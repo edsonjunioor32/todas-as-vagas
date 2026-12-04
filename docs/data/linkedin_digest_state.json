@@ -1,5 +1,5 @@
 {
-  "last_daily_posted_date": "2026-12-03",
+  "last_daily_posted_date": "2026-12-04",
   "last_weekly_posted_date": "2026-11-27",
   "history": [
     {
@@ -266,6 +266,13 @@
       "type": "morning_desperta",
       "jobs_count": 12,
       "timestamp": "2026-12-04T08:14:37.034458-03:00"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-04T20:11:36.794625-03:00",
+      "urn": "urn:li:share:7534756322270130176"
     }
   ],
   "last_morning_posted_date": "2026-12-04",
@@ -805,7 +812,19 @@
     "https://nstech.inhire.app/vagas/cc9b531c-82ce-4cb7-89d8-92d00a0adb0f/analista-de-marketing-pleno",
     "https://superfrete.inhire.app/vagas/21d2630b-b9ff-4eac-86bb-e9c7d0d858e2/designer-de-branding-senior",
     "https://magazineluiza.inhire.app/vagas/d7ab4046-1361-4bed-ba9d-63b7233d3ebb/analista-de-supply-chain-junior",
-    "https://deloitte.inhire.app/vagas/97321d53-1b3f-459e-9fd0-2a413819bff0/analista-de-compras-junior-sao-paulo"
+    "https://deloitte.inhire.app/vagas/97321d53-1b3f-459e-9fd0-2a413819bff0/analista-de-compras-junior-sao-paulo",
+    "https://carreiras-semantix.inhire.app/vagas/10ecf381-6e83-4586-8310-ad8bc6865ef1/cientista-de-dados-pleno",
+    "https://softplan.gupy.io/job/eyjqb2jjzci6mti5nzqwnjgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://kryptus.gupy.io/job/eyjqb2jjzci6mti5ota1mjusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vericode.inhire.app/vagas/853a06e5-569b-49bd-8e1b-f658e35df164/desevolvedor-a-full-stack-senior",
+    "https://queropassagem.inhire.app/vagas/6afa4fba-82c1-49ca-9ff7-01f21b0a5f3d/desenvolvedor-full-stack-mobile-pleno-ionic-e-laravel",
+    "https://looqbox.gupy.io/job/eyjqb2jjzci6mti5otazmzysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://programmers.inhire.app/vagas/ad3729f1-272f-42d6-8c02-5a8c0b897b71/cientista-de-dados-senior-com-ingles-home-office-brasil",
+    "https://zallpy.inhire.app/vagas/3c1cbb0c-90e7-4446-9471-266165688d7b/analista-de-dados-pl",
+    "https://lighthouseit.inhire.app/vagas/c2f91c9d-7bef-4576-b993-de0fd357a068/analista-de-banco-de-dados-sr",
+    "https://jobs.quickin.io/beltis/jobs/6b1300f9c583de0013255dee",
+    "https://zappts.inhire.app/vagas/e11cac88-4fb4-4780-8bd6-d6501434b784/lead-data-engineer",
+    "https://globalsystem.inhire.app/vagas/2c3635c4-141c-49e2-80ac-339fc6774e6e/desenvolvedor-fullstack-pleno"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1330,6 +1349,18 @@
     "nstech:analista de marketing pleno",
     "superfrete:designer de branding sênior",
     "magazine luiza:analista de supply chain júnio",
-    "deloitte:analista de compras júnior  sã"
+    "deloitte:analista de compras júnior  sã",
+    "semantix:cientista de dados pleno",
+    "softplan:pessoa analista de serviços de",
+    "kryptus:analista de segurança ii  gest",
+    "vericode:desevolvedora full stack sênio",
+    "quero passagem:desenvolvedor full stack mobil",
+    "looqbox:software engineer devops  infr",
+    "programmers  ai data  sof:cientista de dados sênior com ",
+    "zallpy digital:analista de dados pl",
+    "lighthouse:analista de banco de dados sr",
+    "beltis tecnologia:analista de testes sênior",
+    "zappts:lead data engineer",
+    "global system:desenvolvedor fullstack  pleno"
   ]
 }
