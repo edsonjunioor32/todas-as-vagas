@@ -260,9 +260,15 @@
       "jobs_count": 12,
       "timestamp": "2026-12-03T18:28:34.822204-03:00",
       "urn": "urn:li:share:7534368004948824065"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-04T08:14:37.034458-03:00"
     }
   ],
-  "last_morning_posted_date": "2026-12-03",
+  "last_morning_posted_date": "2026-12-04",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -787,7 +793,19 @@
     "https://zallpy.inhire.app/vagas/a41f8316-5113-445c-9d6e-8044c58f9f9b/pessoa-engenheira-de-dados-databricks-senior",
     "https://globalhitss.gupy.io/job/eyjqb2jjzci6mti3otm5njksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://certsys.gupy.io/job/eyjqb2jjzci6mti5nzayndqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://tfcarreira.gupy.io/job/eyjqb2jjzci6mti5ode3ndusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://tfcarreira.gupy.io/job/eyjqb2jjzci6mti5ode3ndusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://riachuelo.inhire.app/vagas/9b941c8e-a7f3-45bf-b232-ce07034afd9f/analista-de-planejamento-comercial-pleno",
+    "https://luzagroup.gupy.io/job/eyjqb2jjzci6mti5oduwntmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://restaurantemc.gupy.io/job/eyjqb2jjzci6mti5oduymtasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/workrequest/jobs/6b12051f2a5f09001395d191",
+    "https://goflow.inhire.app/vagas/7e355029-6e90-408a-a6d3-b11b46c4352f/arquiteto-a-de-software-php",
+    "https://interop.inhire.app/vagas/0df3d0dd-11e0-4a1d-b3c4-0f73daee5f15/analista-de-suporte-junior-presencial-caieiras-sp",
+    "https://i4pro.inhire.app/vagas/b16ec9c5-2737-4405-a9d0-55955099e53e/analista-de-relacionamento-junior",
+    "https://viseu.inhire.app/vagas/a561218b-93b9-45df-8707-b4adbda22324/advogado-pleno-regulatorio-ouvidoria-a56121",
+    "https://nstech.inhire.app/vagas/cc9b531c-82ce-4cb7-89d8-92d00a0adb0f/analista-de-marketing-pleno",
+    "https://superfrete.inhire.app/vagas/21d2630b-b9ff-4eac-86bb-e9c7d0d858e2/designer-de-branding-senior",
+    "https://magazineluiza.inhire.app/vagas/d7ab4046-1361-4bed-ba9d-63b7233d3ebb/analista-de-supply-chain-junior",
+    "https://deloitte.inhire.app/vagas/97321d53-1b3f-459e-9fd0-2a413819bff0/analista-de-compras-junior-sao-paulo"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1300,6 +1318,18 @@
     "zallpy digital:pessoa engenheira de dados dat",
     "hitss brasil:cientista de dados",
     "certsys:desenvolvedor de sistemas orac",
-    "a seleção já está rolando:arquiteto de software sênior  "
+    "a seleção já está rolando:arquiteto de software sênior  ",
+    "riachuelo:analista de planejamento comer",
+    "luza group brasil ltda:vendedora de loja  belo horizo",
+    "mcdonalds restaurante  ar:assistente administrativoa  ce",
+    "agencia work request:analista contabilidade  sorris",
+    "goflow consultoria:arquitetoa de software php",
+    "interop:analista de suporte junior pre",
+    "i4pro:analista de relacionamento jún",
+    "viseu secondment:advogado pleno  regulatório ou",
+    "nstech:analista de marketing pleno",
+    "superfrete:designer de branding sênior",
+    "magazine luiza:analista de supply chain júnio",
+    "deloitte:analista de compras júnior  sã"
   ]
 }
