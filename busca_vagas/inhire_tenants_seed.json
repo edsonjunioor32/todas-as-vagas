@@ -776,6 +776,10 @@
     "tenantName": "Enjoei"
   },
   {
+    "slug": "entrustit-trial",
+    "tenantName": "entrustit-trial"
+  },
+  {
     "slug": "envolti",
     "tenantName": "envolti"
   },
@@ -1996,6 +2000,10 @@
     "tenantName": "santodigital"
   },
   {
+    "slug": "santosbrasil",
+    "tenantName": "santosbrasil"
+  },
+  {
     "slug": "schulze",
     "tenantName": "Schulze"
   },
@@ -2362,6 +2370,10 @@
   {
     "slug": "vintglobal",
     "tenantName": "vintglobal"
+  },
+  {
+    "slug": "virtugnl",
+    "tenantName": "virtugnl"
   },
   {
     "slug": "viseu",
