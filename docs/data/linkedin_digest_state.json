@@ -273,9 +273,15 @@
       "jobs_count": 12,
       "timestamp": "2026-12-04T20:11:36.794625-03:00",
       "urn": "urn:li:share:7534756322270130176"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-05T08:02:56.219950-03:00"
     }
   ],
-  "last_morning_posted_date": "2026-12-04",
+  "last_morning_posted_date": "2026-12-05",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -824,7 +830,19 @@
     "https://lighthouseit.inhire.app/vagas/c2f91c9d-7bef-4576-b993-de0fd357a068/analista-de-banco-de-dados-sr",
     "https://jobs.quickin.io/beltis/jobs/6b1300f9c583de0013255dee",
     "https://zappts.inhire.app/vagas/e11cac88-4fb4-4780-8bd6-d6501434b784/lead-data-engineer",
-    "https://globalsystem.inhire.app/vagas/2c3635c4-141c-49e2-80ac-339fc6774e6e/desenvolvedor-fullstack-pleno"
+    "https://globalsystem.inhire.app/vagas/2c3635c4-141c-49e2-80ac-339fc6774e6e/desenvolvedor-fullstack-pleno",
+    "https://vortx.inhire.app/vagas/5ce182e5-5e0b-487c-ba69-bff70ad738eb/analista-de-inteligencia-comercial-e-de-mercado-senior",
+    "https://turbo.inhire.app/vagas/fff96ab3-3823-47a3-8991-165d9cabcff1/analista-comercial-closer",
+    "https://mondelez.gupy.io/job/eyjqb2jjzci6mti5otiwntmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://westwing.inhire.app/vagas/c5859601-9a88-4b3c-b044-dc3b47d5343b/assistente-de-departamento-pessoal-jundiai-sao-paulo",
+    "https://nstech.inhire.app/vagas/14716472-f015-4531-a417-d64e22f538aa/analista-de-suporte-e-implantacao-junior-chapeco-sc",
+    "https://viveo.gupy.io/job/eyjqb2jjzci6mti5ote2ntqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://v360.inhire.app/vagas/f83aae51-b17a-4786-a4db-19dcc68c01c3/consultoria-customer-success",
+    "https://csu.inhire.app/vagas/db52d517-de25-4b7d-af00-5623f084d752/jovem-aprendiz-csu-recife",
+    "https://auvotecnologia.inhire.app/vagas/f75205df-91ba-4a25-921d-bac8f21a594c/analista-de-marketing-eventos-e-midias-sociais",
+    "https://kpmg.inhire.app/vagas/e608ff86-a6f6-4a4d-b9ef-a5a2c71245a0/coordenador-a-de-marketing-redes-sociais-b2b",
+    "https://gomesdematos.gupy.io/job/eyjqb2jjzci6mti5ote2mzusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://icommgroup.gupy.io/job/eyjqb2jjzci6mti5ote4ndysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1361,6 +1379,18 @@
     "lighthouse:analista de banco de dados sr",
     "beltis tecnologia:analista de testes sênior",
     "zappts:lead data engineer",
-    "global system:desenvolvedor fullstack  pleno"
+    "global system:desenvolvedor fullstack  pleno",
+    "vórtx:analista de inteligência comer",
+    "turbo:analista comercial closer",
+    "mondelez brasil:assistente administrativo sr c",
+    "westwing brasil:assistente de departamento pes",
+    "nstech:analista de suporte e implanta",
+    "viveo:mafra  suporte comercial  jabo",
+    "v360:consultoria  customer success",
+    "csu:jovem aprendiz  csu recife",
+    "auvo tecnologia:analista de marketing  eventos",
+    "kpmg:coordenadora de marketing  red",
+    "gomes de matos consultori:coordenador de compras",
+    "icomm group:analista de planejamento comer"
   ]
 }
