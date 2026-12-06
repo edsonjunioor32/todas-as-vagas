@@ -279,9 +279,15 @@
       "type": "morning_desperta",
       "jobs_count": 12,
       "timestamp": "2026-12-05T08:02:56.219950-03:00"
+    },
+    {
+      "date": "2026-12-06",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-06T08:07:04.226351-03:00"
     }
   ],
-  "last_morning_posted_date": "2026-12-05",
+  "last_morning_posted_date": "2026-12-06",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -842,7 +848,19 @@
     "https://auvotecnologia.inhire.app/vagas/f75205df-91ba-4a25-921d-bac8f21a594c/analista-de-marketing-eventos-e-midias-sociais",
     "https://kpmg.inhire.app/vagas/e608ff86-a6f6-4a4d-b9ef-a5a2c71245a0/coordenador-a-de-marketing-redes-sociais-b2b",
     "https://gomesdematos.gupy.io/job/eyjqb2jjzci6mti5ote2mzusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://icommgroup.gupy.io/job/eyjqb2jjzci6mti5ote4ndysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://icommgroup.gupy.io/job/eyjqb2jjzci6mti5ote4ndysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-executivoa-comercial-em-sao-paulo__12283383.aspx",
+    "https://www.infojobs.com.br/vaga-de-vendedor-externo-em-amazonas__12283390.aspx",
+    "https://hapvidandi.gupy.io/job/eyjqb2jjzci6mti5oti5mzgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://skillcerto.gupy.io/job/eyjqb2jjzci6mti5oteymjysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://materdei.gupy.io/job/eyjqb2jjzci6mti5oti4njmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://nstech.inhire.app/vagas/787fe0f5-1105-487e-b740-34f86c7742c6/head-de-engenharia-de-software-remoto",
+    "https://atento.gupy.io/job/eyjqb2jjzci6mti5ote5njasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://neogridcarreiras.gupy.io/job/eyjqb2jjzci6mti5ote3ndksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://grupocometa.gupy.io/job/eyjqb2jjzci6mti5ote4mzcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://hyperapharma.gupy.io/job/eyjqb2jjzci6mti2nzqwndesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://grupopgprime.gupy.io/job/eyjqb2jjzci6mti5oti2nzusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://betunel.gupy.io/job/eyjqb2jjzci6mti5ote4mtusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1391,6 +1409,18 @@
     "auvo tecnologia:analista de marketing  eventos",
     "kpmg:coordenadora de marketing  red",
     "gomes de matos consultori:coordenador de compras",
-    "icomm group:analista de planejamento comer"
+    "icomm group:analista de planejamento comer",
+    "66772629 bernardo jose mi:executivoa comercial",
+    "empresa confidencial:vendedor externo",
+    "hapvida notredame intermé:assistente administrativo",
+    "skillcerto:analista fiscal  vitóriaes",
+    "hospital mater dei sa:enfermeiroa supervisor  terapi",
+    "nstech:head de engenharia de software",
+    "atento brasil:especialista relacionamento cl",
+    "neogrid carreiras:especialista de customer succe",
+    "grupo cometa:estagiário de marketing",
+    "hypera pharma:analista trade marketing sênio",
+    "grupo pg prime:analista de compras  natalrn",
+    "betuneloficial:estágio em planejamento e perf"
   ]
 }
