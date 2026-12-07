@@ -285,9 +285,15 @@
       "type": "morning_desperta",
       "jobs_count": 12,
       "timestamp": "2026-12-06T08:07:04.226351-03:00"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-07T08:07:25.851655-03:00"
     }
   ],
-  "last_morning_posted_date": "2026-12-06",
+  "last_morning_posted_date": "2026-12-07",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -860,7 +866,19 @@
     "https://grupocometa.gupy.io/job/eyjqb2jjzci6mti5ote4mzcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://hyperapharma.gupy.io/job/eyjqb2jjzci6mti2nzqwndesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://grupopgprime.gupy.io/job/eyjqb2jjzci6mti5oti2nzusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://betunel.gupy.io/job/eyjqb2jjzci6mti5ote4mtusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://betunel.gupy.io/job/eyjqb2jjzci6mti5ote4mtusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://fortbras.gupy.io/job/eyjqb2jjzci6mti5nzi4mjusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vagas.solides.com.br/vaga/963213/banco-de-talentos-consultor-de-vendas-shopping-da-bahia",
+    "https://vagas.solides.com.br/vaga/963215/assistente-administrativo-de-leilao-disponibilidade-total-para-viagens",
+    "https://www.infojobs.com.br/vaga-de-analista-financeiro-pleno-em-parana__12283531.aspx",
+    "https://jobs.quickin.io/anerd/jobs/6a79cd04a6b5f300130fca3c",
+    "https://jobs.quickin.io/cadmus/jobs/6a91ac8f8e167c00136aa4cb",
+    "https://unicred.gupy.io/job/eyjqb2jjzci6mti5ota5otqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-vendedor-vendedora-otica-vendas-oculos-sol,-em-minas-gerais__12283027.aspx",
+    "https://vagas.solides.com.br/vaga/963201/gerente-de-marketing-performance-comunicacao-mercado-imobiliario",
+    "https://www.infojobs.com.br/vaga-de-social-media-alphaville-em-sao-paulo__12283498.aspx",
+    "https://vemseralvorada.gupy.io/job/eyjqb2jjzci6mti5otm0mjysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://equatorialenergia.gupy.io/job/eyjqb2jjzci6mti5nzg5mjisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1421,6 +1439,18 @@
     "grupo cometa:estagiário de marketing",
     "hypera pharma:analista trade marketing sênio",
     "grupo pg prime:analista de compras  natalrn",
-    "betuneloficial:estágio em planejamento e perf"
+    "betuneloficial:estágio em planejamento e perf",
+    "fortbras:vendedora internoa  soma  sera",
+    "facell comercio de celula:banco de talentos  consultor d",
+    "programa leilões:assistente administrativo de l",
+    "raldi gestao em recursos :analista financeiro pleno",
+    "associated nerd global:desenvolvedora full stack plen",
+    "cadmus:full stack sênior  cloud aws",
+    "unicred  núcleo geração:gerente de relacionamento pess",
+    "ótica chilli beans:vendedor  vendedora de ótica  ",
+    "empresa confidencial:gerente de marketing performan",
+    "alvia  gestão de pessoas :social media  alphaville",
+    "alvorada produtos agropec:gerente de supply chain  campo",
+    "grupo equatorial:engenheiroa de estudos e plane"
   ]
 }
