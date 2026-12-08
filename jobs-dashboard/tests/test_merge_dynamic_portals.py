@@ -327,6 +327,31 @@ class PartialCatalogTests(unittest.TestCase):
         self.assertEqual(len(collected), 1)
         self.assertEqual(collected[0]["published_date"], "")
 
+    def test_maybe_vacuum_reclaims_freelist_pages_when_threshold_exceeded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "jobs.db"
+            conn = storage.connect(str(db_path))
+            rows = [
+                {
+                    **sample("experian", f"job-{idx}", published="2026-09-25"),
+                    "description": ("x" * 4000) + str(idx),
+                }
+                for idx in range(200)
+            ]
+            storage.upsert(conn, rows, today="2026-09-29")
+            conn.execute("DELETE FROM jobs WHERE job_uid NOT LIKE '%job-0'")
+            conn.commit()
+            freelist_before = conn.execute("PRAGMA freelist_count").fetchone()[0]
+            self.assertGreater(freelist_before, 0)
+
+            result = storage.maybe_vacuum(conn, min_freelist_ratio=0.15)
+            self.assertTrue(result["vacuumed"])
+            self.assertEqual(conn.execute("PRAGMA freelist_count").fetchone()[0], 0)
+
+            second = storage.maybe_vacuum(conn, min_freelist_ratio=0.15)
+            self.assertFalse(second["vacuumed"])
+            conn.close()
+
 
 if __name__ == "__main__":
     unittest.main()

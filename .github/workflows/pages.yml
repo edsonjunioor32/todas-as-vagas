@@ -462,6 +462,15 @@ jobs:
           PREFLIGHT_MIN_ALLOWED_RATIO: "0.5"
         run: python jobs-dashboard/preflight_catalog.py --mode after-collection --snapshot docs/data/vagas.json --previous-snapshot .previous-vagas.json
 
+      - name: Confirmar que o código da coleta ainda é o commit disparador
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          # Commits automáticos de dados (LinkedIn, digests, índices) e de
+          # documentação não invalidam a coleta; mudança de código ainda recusa.
+          python jobs-dashboard/publication_guard.py --base "$GITHUB_SHA" --head origin/main
+
       - name: Publicar banco histórico no ramo dedicado
         shell: bash
         run: |
@@ -482,20 +491,9 @@ jobs:
           if git -C "$data_worktree" diff --cached --quiet; then
             echo "Ramo history-data já está atualizado."
           else
-            git -C "$data_worktree" config user.name "github-actions[bot]"
-            git -C "$data_worktree" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git -C "$data_worktree" commit -m "Atualiza histórico do pipeline"
-            git -C "$data_worktree" push origin HEAD:history-data
+            # Commit órfão único: o ramo guarda só o banco histórico atual, sem acumular gerações anteriores.
+            bash tools/publish_orphan_commit.sh "$data_worktree" history-data "Atualiza histórico do pipeline"
           fi
-
-      - name: Confirmar que o código da coleta ainda é o commit disparador
-        shell: bash
-        run: |
-          set -euo pipefail
-          git fetch --depth=1 --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          # Commits automáticos de dados (LinkedIn, digests, índices) e de
-          # documentação não invalidam a coleta; mudança de código ainda recusa.
-          python jobs-dashboard/publication_guard.py --base "$GITHUB_SHA" --head origin/main
 
       - name: Publicar snapshots no ramo dedicado
         shell: bash
@@ -523,10 +521,8 @@ jobs:
           if git -C "$data_worktree" diff --cached --quiet; then
             echo "Ramo public-data já está atualizado."
           else
-            git -C "$data_worktree" config user.name "github-actions[bot]"
-            git -C "$data_worktree" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git -C "$data_worktree" commit -m "Atualiza snapshots públicos"
-            git -C "$data_worktree" push origin HEAD:public-data
+            # Commit órfão único: o ramo guarda só a fotografia atual, sem histórico.
+            bash tools/publish_orphan_commit.sh "$data_worktree" public-data "Atualiza snapshots públicos"
           fi
 
       - name: Confirmar publicação dos snapshots no ramo público

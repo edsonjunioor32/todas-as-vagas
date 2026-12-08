@@ -905,6 +905,28 @@ def prune(conn, keep_days=120, today=None, max_age_months=2,
     return cursor.rowcount
 
 
+def maybe_vacuum(conn, min_freelist_ratio=0.15):
+    """Run SQLite VACUUM only when reclaimed freelist pages meet the threshold."""
+    page_count = int(conn.execute("PRAGMA page_count").fetchone()[0] or 0)
+    freelist_pages = int(conn.execute("PRAGMA freelist_count").fetchone()[0] or 0)
+    ratio = (freelist_pages / page_count) if page_count > 0 else 0.0
+    if page_count <= 0 or ratio < float(min_freelist_ratio):
+        return {
+            "vacuumed": False,
+            "page_count": page_count,
+            "freelist_pages": freelist_pages,
+            "freelist_ratio": ratio,
+        }
+    conn.commit()
+    conn.execute("VACUUM")
+    return {
+        "vacuumed": True,
+        "page_count": page_count,
+        "freelist_pages": freelist_pages,
+        "freelist_ratio": ratio,
+    }
+
+
 def _canonicalize_snapshot_rows(rows):
     """Collapse the legacy ``Nerdin`` source spelling into its canonical key."""
     result = []
