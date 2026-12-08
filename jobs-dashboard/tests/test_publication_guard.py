@@ -139,6 +139,24 @@ class PagesWorkflowTests(unittest.TestCase):
             2,
         )
 
+    def test_pages_protects_fit_on_linkedin_only_and_does_not_publish_glassdoor_cache(self):
+        interface_job = PAGES.split("publicar-interface:", 1)[1].split("atualizar:", 1)[0]
+        self.assertIn("git archive origin/public-data data/vagas.json data/fit.json | tar -x -C docs", interface_job)
+        self.assertNotIn("git archive origin/public-data data | tar -x -C docs", interface_job)
+
+        collect_step = PAGES.split("- name: Coletar, normalizar e consolidar todos os portais", 1)[1].split(
+            "- name: Salvar checkpoints da coleta", 1
+        )[0]
+        self.assertIn("cp .previous-fit.json docs/data/fit.json", collect_step)
+        self.assertIn("python jobs-dashboard/pipeline.py --sources linkedin --max-age-months 2", collect_step)
+        self.assertNotIn("pipeline_fit.py --sources linkedin", collect_step)
+
+        fit_step = PAGES.split("- name: Validar índice de aderência", 1)[1].split(
+            "- name: Preservar último índice de aderência válido", 1
+        )[0]
+        self.assertIn('FIT_MIN_ENTRIES: "1"', fit_step)
+        self.assertIn('PREVIOUS_FIT_PATH: ".previous-fit.json"', fit_step)
+
 
 if __name__ == "__main__":
     unittest.main()

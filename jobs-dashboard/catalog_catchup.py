@@ -59,10 +59,22 @@ def _run_activity_time(run: dict) -> datetime | None:
     return _timestamp(run.get("run_started_at")) or _run_time(run)
 
 
+def _is_linkedin_refresh_run(run: dict) -> bool:
+    if str(run.get("action") or "").strip().casefold() == "linkedin_refresh":
+        return True
+    for field in ("display_title", "name"):
+        title = str(run.get(field) or "").strip().casefold()
+        if title == "publicação após coleta do linkedin":
+            return True
+    return False
+
+
 def is_collection_run(run: dict) -> bool:
     event = str(run.get("event") or "")
-    if event in {"schedule", "workflow_dispatch", "repository_dispatch"}:
+    if event in {"schedule", "workflow_dispatch"}:
         return True
+    if event == "repository_dispatch":
+        return not _is_linkedin_refresh_run(run)
     if event == "push":
         message = str((run.get("head_commit") or {}).get("message") or "")
         return any(marker in message for marker in ("[refresh-fit]", "[catalog-refresh:run]"))

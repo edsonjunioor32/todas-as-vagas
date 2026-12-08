@@ -46,7 +46,7 @@ jobs:
     timeout-minutes: 45
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
 
     steps:
       - name: Baixar o repositório
@@ -92,7 +92,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags origin public-data
+          git fetch --depth=1 --no-tags origin +refs/heads/public-data:refs/remotes/origin/public-data
           mkdir -p docs/data jobs-dashboard/data
           git archive origin/public-data data/vagas.json data/fit.json | tar -x -C docs
           if git cat-file -e origin/public-data:data/glassdoor_cache.json 2>/dev/null; then
@@ -167,6 +167,23 @@ jobs:
             git -C "$data_worktree" push origin HEAD:public-data
           fi
 
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Preparar dependências do analisador
+        run: npm install --no-audit --no-fund --package-lock=false
+
+      - name: Preparar analisador para o site
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run prepare:fit
+          test -s docs/vendor/pdf.mjs
+          test -s docs/vendor/pdf.worker.mjs
+          test -s docs/vendor/mammoth.browser.min.js
+
       - name: Preparar Pages
         uses: actions/configure-pages@v5
 
@@ -176,8 +193,43 @@ jobs:
           name: github-pages-glassdoor-${{ github.run_id }}-${{ github.run_attempt }}
           path: docs
 
+      - name: Aguardar o artefato do Pages na API
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-glassdoor-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -uo pipefail
+          for attempt in $(seq 1 12); do
+            count="$(curl -fsS \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$ARTIFACT_NAME" \
+              | python -c 'import json, sys; print(json.load(sys.stdin).get("total_count", 0))' 2>/dev/null || echo 0)"
+            if [ "${count:-0}" -ge 1 ]; then
+              echo "Artefato $ARTIFACT_NAME disponível na tentativa $attempt."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::warning::O artefato $ARTIFACT_NAME ainda não aparece na API; o deploy tentará assim mesmo."
+
       - name: Publicar
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-glassdoor-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Aguardar antes de repetir a publicação
+        if: steps.deployment.outcome == 'failure'
+        run: |
+          echo "::warning::A primeira tentativa de publicar no Pages falhou; repetindo em 30 segundos."
+          sleep 30
+
+      - name: Repetir publicação no Pages
+        id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-glassdoor-${{ github.run_id }}-${{ github.run_attempt }}

@@ -130,6 +130,26 @@ def quarantine_invalid_entries(payload):
     return updated, rejected
 
 
+def _fallback_fit_count(fallback_path: Path) -> int:
+    if not fallback_path.is_file() or fallback_path.stat().st_size == 0:
+        return 0
+    try:
+        data = json.loads(fallback_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return 0
+    if not isinstance(data, dict):
+        return 0
+    jobs = data.get("jobs")
+    try:
+        return int(
+            data.get("count")
+            if data.get("count") is not None
+            else (len(jobs) if isinstance(jobs, dict) else 0)
+        )
+    except (TypeError, ValueError):
+        return 0
+
+
 def export_fit_index(jobs):
     try:
         count, _ = fit_requirements.export_fit_index(jobs, FIT_JSON)
@@ -154,6 +174,12 @@ def export_fit_index(jobs):
             size_mb = len(text.encode("utf-8")) / 1_048_576
             FIT_JSON.write_text(text, encoding="utf-8")
         count = payload["count"]
+        if count == 0:
+            fallback_env = os.environ.get("FIT_FALLBACK_PATH", "").strip()
+            if fallback_env and _fallback_fit_count(Path(fallback_env).expanduser()) > 0:
+                raise RuntimeError(
+                    "extração produziu índice de aderência vazio com fallback válido disponível"
+                )
         print(f"  índice de aderência: {count} vagas · {size_mb:.2f} MB · {FIT_JSON.relative_to(ROOT)}")
     except Exception as error:
         fallback = Path(os.environ.get("FIT_FALLBACK_PATH", "")).expanduser()

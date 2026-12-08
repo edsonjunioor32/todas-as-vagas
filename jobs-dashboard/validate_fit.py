@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Valida o índice público de aderência sem permitir vazamento de descrição ou PII."""
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -139,6 +140,30 @@ def main():
         error = validate_entry(url, entry, len(terms))
         if error:
             fail(error)
+    min_entries = max(0, int(os.environ.get("FIT_MIN_ENTRIES", "0") or 0))
+    if len(jobs) < min_entries:
+        fail(f"índice de aderência abaixo do mínimo esperado: {len(jobs)} < {min_entries}")
+    previous_path_env = os.environ.get("PREVIOUS_FIT_PATH", "").strip()
+    if previous_path_env:
+        previous_path = Path(previous_path_env).expanduser()
+        if previous_path.is_file() and previous_path.stat().st_size > 0:
+            try:
+                previous_data = json.loads(previous_path.read_text(encoding="utf-8"))
+                previous_jobs = previous_data.get("jobs")
+                previous_count = int(
+                    previous_data.get("count")
+                    if previous_data.get("count") is not None
+                    else (len(previous_jobs) if isinstance(previous_jobs, dict) else 0)
+                )
+            except (OSError, ValueError, TypeError, json.JSONDecodeError) as error:
+                fail(f"PREVIOUS_FIT_PATH inválido ({previous_path}): {error}")
+            min_guarded = max(1, int(os.environ.get("FIT_MIN_GUARDED_ENTRIES", "1000") or 1000))
+            min_ratio = float(os.environ.get("FIT_MIN_ALLOWED_RATIO", "0.5") or 0.5)
+            if previous_count >= min_guarded and len(jobs) < previous_count * min_ratio:
+                fail(
+                    f"queda brusca no índice de aderência: {len(jobs)} vagas "
+                    f"vs {previous_count} anterior (mínimo {min_ratio:.0%})"
+                )
     print(f"OK: índice de aderência com {len(jobs)} vagas, {len(terms)} termos, sem descrições/PII")
 
 

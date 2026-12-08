@@ -540,6 +540,35 @@ class ScheduleTests(unittest.TestCase):
             finally:
                 first.release()
 
+    def test_vps_scheduler_ignores_linkedin_refresh_dispatch_for_catalog_slots(self):
+        for run in (
+            {"event": "repository_dispatch", "action": "linkedin_refresh"},
+            {"event": "repository_dispatch", "display_title": "Publicação após coleta do LinkedIn"},
+            {"event": "repository_dispatch", "name": "Publicação após coleta do LinkedIn"},
+        ):
+            with self.subTest(run=run):
+                self.assertFalse(is_collection_run(run, workflow="catalog"))
+
+        self.assertTrue(
+            is_collection_run(
+                {"event": "push", "head_commit": {"message": "fix: recupera [catalog-refresh:run]"}},
+                workflow="catalog",
+            )
+        )
+
+        now = datetime(2026, 9, 24, 23, 35, tzinfo=timezone.utc)
+        runs = [{
+            "id": 911,
+            "event": "repository_dispatch",
+            "display_title": "Publicação após coleta do LinkedIn",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-09-24T23:04:00Z",
+        }]
+        result = decide(now, runs, {}, workflow="catalog")
+        self.assertEqual(result["action"], "dispatch")
+        self.assertEqual(result["reason"], "slot_missing")
+
 
 if __name__ == "__main__":
     unittest.main()
