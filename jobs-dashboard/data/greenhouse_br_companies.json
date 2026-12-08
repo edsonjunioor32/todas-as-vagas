@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T18:32:11.983434+00:00",
+  "generated_at": "2026-12-08T14:32:02.308644+00:00",
   "candidate_count": 8331,
-  "company_count": 36,
+  "company_count": 27,
   "companies": [
     {
       "board": "abinbev",
@@ -32,7 +32,7 @@
     {
       "board": "agibank",
       "company": "Agibank",
-      "brazil_jobs": 103
+      "brazil_jobs": 101
     },
     {
       "board": "agilize",
@@ -77,7 +77,7 @@
     {
       "board": "arcoeducacao",
       "company": "Arco Educação",
-      "brazil_jobs": 17
+      "brazil_jobs": 20
     },
     {
       "board": "arctouch",
@@ -112,7 +112,7 @@
     {
       "board": "bancopan",
       "company": "Banco PAN",
-      "brazil_jobs": 8
+      "brazil_jobs": 7
     },
     {
       "board": "bees",
@@ -133,51 +133,6 @@
       "board": "agency",
       "company": "Meridial",
       "brazil_jobs": 8
-    },
-    {
-      "board": "realtimeboardglobal",
-      "company": "Miro",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "relex",
-      "company": "RELEX Solutions",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "ripple",
-      "company": "Ripple",
-      "brazil_jobs": 5
-    },
-    {
-      "board": "riskified",
-      "company": "Riskified",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "roblox",
-      "company": "Roblox",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "rocketlawyer",
-      "company": "Rocket Lawyer",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "rtbhouse",
-      "company": "RTB House",
-      "brazil_jobs": 4
-    },
-    {
-      "board": "schonfeld",
-      "company": "Schonfeld",
-      "brazil_jobs": 4
-    },
-    {
-      "board": "sertradingsa",
-      "company": "Sertrading",
-      "brazil_jobs": 4
     },
     {
       "board": "agencywithin",

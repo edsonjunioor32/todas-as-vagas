@@ -372,6 +372,10 @@
     "tenantName": "Brasil Paralelo"
   },
   {
+    "slug": "brasoftware",
+    "tenantName": "brasoftware"
+  },
+  {
     "slug": "breezyseguros",
     "tenantName": "Breezy Seguros"
   },
@@ -1064,6 +1068,10 @@
     "tenantName": "Grupo Eximio"
   },
   {
+    "slug": "grupofn",
+    "tenantName": "grupofn"
+  },
+  {
     "slug": "grupofoodnation",
     "tenantName": "Grupo Food Nation"
   },
@@ -1098,6 +1106,10 @@
   {
     "slug": "grupolos",
     "tenantName": "Grupo LOS"
+  },
+  {
+    "slug": "grupomedcof",
+    "tenantName": "grupomedcof"
   },
   {
     "slug": "grupomedeiros",
@@ -1630,6 +1642,10 @@
   {
     "slug": "mutant",
     "tenantName": "Mutant"
+  },
+  {
+    "slug": "nava",
+    "tenantName": "nava"
   },
   {
     "slug": "neogrid",
