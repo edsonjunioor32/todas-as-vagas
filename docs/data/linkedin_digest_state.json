@@ -298,9 +298,15 @@
       "jobs_count": 12,
       "timestamp": "2026-12-07T20:04:19.199486-03:00",
       "urn": "urn:li:share:7535841650015776768"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-08T08:12:45.010692-03:00"
     }
   ],
-  "last_morning_posted_date": "2026-12-07",
+  "last_morning_posted_date": "2026-12-08",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -897,7 +903,19 @@
     "https://it4us-trial.inhire.app/vagas/20a86bb1-5177-415b-bbf1-50deaa393e95/analista-blue-team-sab-a-dom",
     "https://lyncas.inhire.app/vagas/2c0b298e-5265-42d7-8484-f21cfc457285/analista-desenvolvedor-a-advpl-senior",
     "https://comercialeurofarma.gupy.io/job/eyjqb2jjzci6mti5oty4njcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://carreiras-semantix.inhire.app/vagas/8838f239-75de-428d-a484-5e77c62edf7d/analista-sap-mm-pleno"
+    "https://carreiras-semantix.inhire.app/vagas/8838f239-75de-428d-a484-5e77c62edf7d/analista-sap-mm-pleno",
+    "https://carreirasdecathlon.gupy.io/job/eyjqb2jjzci6mti5otcxnzesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/rhshopping/jobs/6b17439d1e0acd0013e45ba1",
+    "https://unidas.gupy.io/job/eyjqb2jjzci6mti5otk4ntisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://poliedroeducacao.inhire.app/vagas/f635dc42-8439-49f6-8d90-16643bddf288/especialista-de-recursos-humanos-business-partner",
+    "https://vagasbrasiltecpar.gupy.io/job/eyjqb2jjzci6mtmwmda1nzmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://escalada.gupy.io/job/eyjqb2jjzci6mtmwmda1otusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://terra.gupy.io/job/eyjqb2jjzci6mti5njg3njqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://tarken.inhire.app/vagas/3460bc88-135e-4ff3-a52d-c4fe0eafa472/customer-success-onbording",
+    "https://mottu.inhire.app/vagas/af3dddc6-fcca-469f-8da5-621ddcce3025/head-de-growth",
+    "https://vemprotime.gupy.io/job/eyjqb2jjzci6mti5otk4mzysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/beyondhr/jobs/6b1726ca1e0acd0013dab398",
+    "https://afya.gupy.io/job/eyjqb2jjzci6mti4mdywmdusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1482,6 +1500,18 @@
     "it4us cyber security:analista blue team sáb a dom",
     "lyncas:analista desenvolvedora advpl ",
     "força de vendas eurofarma:auxiliar escritório  exclusiva",
-    "semantix:analista sap mm pleno"
+    "semantix:analista sap mm pleno",
+    "carreiras decathlon:vendedora de loja  maringá",
+    "rh shopping:vendedora de calçados  atendim",
+    "unidas:assistente administrativo l ma",
+    "poliedro educação:especialista de recursos human",
+    "evo:assistente de ativação e supor",
+    "escalada:atento escalada  especialista ",
+    "terra:analista pleno de crm e operaç",
+    "tarken:customer success onbording",
+    "mottu:head de growth",
+    "tim brasil:trade marketing mobile b2c  di",
+    "beyond hr:supervisor de compras e engenh",
+    "afya:analista de compras pleno temp"
   ]
 }
