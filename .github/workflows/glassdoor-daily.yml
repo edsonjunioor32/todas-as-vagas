@@ -50,7 +50,7 @@ jobs:
 
     steps:
       - name: Baixar o repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # O histórico completo contém snapshots antigos e não é necessário
           # para atualizar o cache; os dados anteriores vêm de public-data.
@@ -58,7 +58,7 @@ jobs:
           fetch-depth: 1
 
       - name: Preparar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -77,6 +77,10 @@ jobs:
           docker build --tag "$image" "$workdir/source"
           docker run --detach --rm \
             --name todas-vagas-glassdoor-ratings \
+            --cap-drop=ALL \
+            --security-opt=no-new-privileges \
+            --memory=1g \
+            --cpus=1 \
             --publish 127.0.0.1:18081:8000 \
             "$image" >/dev/null
           for attempt in $(seq 1 30); do
@@ -115,14 +119,18 @@ jobs:
           BROWSERLESS_GLASSDOOR_ENABLED: ${{ vars.BROWSERLESS_GLASSDOOR_ENABLED || 'false' }}
           BROWSERLESS_ENDPOINT: ${{ vars.BROWSERLESS_ENDPOINT || 'http://127.0.0.1:3000/chromium/content' }}
           BROWSERLESS_TOKEN: ${{ secrets.BROWSERLESS_TOKEN }}
+          INPUT_FORCE_REFRESH: ${{ inputs.force_refresh }}
+          INPUT_CATALOG_BATCH_SIZE: ${{ inputs.catalog_batch_size || '100' }}
+          INPUT_CATALOG_OFFSET: ${{ inputs.catalog_offset || '0' }}
+          INPUT_CATALOG_BROWSERLESS_MAX_CALLS: ${{ inputs.catalog_browserless_max_calls || '0' }}
         run: |
           extra_args=()
-          if [[ "${{ inputs.force_refresh }}" == "true" ]]; then
+          if [[ "${INPUT_FORCE_REFRESH:-}" == "true" ]]; then
             extra_args+=(--force)
           fi
-          catalog_batch_size="${{ inputs.catalog_batch_size || '100' }}"
-          catalog_offset="${{ inputs.catalog_offset || '0' }}"
-          catalog_browserless_max_calls="${{ inputs.catalog_browserless_max_calls || '0' }}"
+          catalog_batch_size="${INPUT_CATALOG_BATCH_SIZE:-100}"
+          catalog_offset="${INPUT_CATALOG_OFFSET:-0}"
+          catalog_browserless_max_calls="${INPUT_CATALOG_BROWSERLESS_MAX_CALLS:-0}"
           if [[ "$catalog_browserless_max_calls" != "0" && -z "${BROWSERLESS_TOKEN:-}" ]]; then
             echo "catalog_browserless_max_calls requer BROWSERLESS_TOKEN; mantendo fallback desativado."
             catalog_browserless_max_calls="0"
@@ -166,12 +174,12 @@ jobs:
           fi
 
       - name: Preparar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
       - name: Preparar dependências do analisador
-        run: npm install --no-audit --no-fund --package-lock=false
+        run: npm ci --no-audit --no-fund
 
       - name: Preparar analisador para o site
         shell: bash
@@ -183,10 +191,10 @@ jobs:
           test -s docs/vendor/mammoth.browser.min.js
 
       - name: Preparar Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Preparar arquivos do site
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           name: github-pages-glassdoor-${{ github.run_id }}-${{ github.run_attempt }}
           path: docs
@@ -215,7 +223,7 @@ jobs:
       - name: Publicar
         id: deployment
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: github-pages-glassdoor-${{ github.run_id }}-${{ github.run_attempt }}
 
@@ -228,7 +236,7 @@ jobs:
       - name: Repetir publicação no Pages
         id: deployment-retry
         if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: github-pages-glassdoor-${{ github.run_id }}-${{ github.run_attempt }}
 

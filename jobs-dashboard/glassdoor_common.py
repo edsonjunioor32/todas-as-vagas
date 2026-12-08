@@ -93,8 +93,9 @@ def _safe_error(error: object) -> str:
     """Return a short diagnostic without leaking tokens or request URLs."""
     message = re.sub(r"\s+", " ", str(error or "")).strip()
     message = re.sub(r"https?://\S+", "[url-redacted]", message, flags=re.IGNORECASE)
+    message = re.sub(r"(?i)\bBearer\s+\S+", "Bearer [redacted]", message)
     message = re.sub(
-        r"(?i)(token|api[_-]?key|authorization)=\S+",
+        r"(?i)(token|api[_-]?key|authorization)\s*[:=]\s*\S+",
         r"\1=[redacted]",
         message,
     )

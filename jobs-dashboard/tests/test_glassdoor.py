@@ -1111,7 +1111,7 @@ class GlassdoorTests(unittest.TestCase):
 
     def test_daily_workflow_prepares_fit_vendor_assets_and_retries_pages_deploy(self):
         workflow = (ROOT / ".github/workflows/glassdoor-daily.yml").read_text(encoding="utf-8")
-        self.assertIn("actions/setup-node@v4", workflow)
+        self.assertIn("actions/setup-node@", workflow)
         self.assertIn("npm run prepare:fit", workflow)
         self.assertIn("docs/vendor/pdf.mjs", workflow)
         self.assertIn("docs/vendor/pdf.worker.mjs", workflow)
