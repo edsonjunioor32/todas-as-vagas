@@ -1,5 +1,5 @@
 {
-  "last_daily_posted_date": "2026-12-07",
+  "last_daily_posted_date": "2026-12-08",
   "last_weekly_posted_date": "2026-11-27",
   "history": [
     {
@@ -304,6 +304,13 @@
       "type": "morning_desperta",
       "jobs_count": 12,
       "timestamp": "2026-12-08T08:12:45.010692-03:00"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-08T19:19:46.204909-03:00",
+      "urn": "urn:li:share:7536192827324583936"
     }
   ],
   "last_morning_posted_date": "2026-12-08",
@@ -915,7 +922,19 @@
     "https://mottu.inhire.app/vagas/af3dddc6-fcca-469f-8da5-621ddcce3025/head-de-growth",
     "https://vemprotime.gupy.io/job/eyjqb2jjzci6mti5otk4mzysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://jobs.quickin.io/beyondhr/jobs/6b1726ca1e0acd0013dab398",
-    "https://afya.gupy.io/job/eyjqb2jjzci6mti4mdywmdusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://afya.gupy.io/job/eyjqb2jjzci6mti4mdywmdusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://facapartegrendene.gupy.io/job/eyjqb2jjzci6mti5njc2njmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://softdesign.gupy.io/job/eyjqb2jjzci6mtmwmdu2mtisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://iconit.inhire.app/vagas/20018798-97ef-4e1b-abbb-84bec44ebfd6/desenvolvedor-fullstack-react-web-e-mobile-senior-remoto",
+    "https://vagasstefanini.gupy.io/job/eyjqb2jjzci6mti5otk2ndqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://cora.inhire.app/vagas/d7d00e48-39fd-49ae-9921-ea31e494bd9c/pessoa-desenvolvedora-backend-pleno",
+    "https://montreal.gupy.io/job/eyjqb2jjzci6mtmwmdu1njasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://cadastra.gupy.io/job/eyjqb2jjzci6mtmwmduzotksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://qualitydigital.gupy.io/job/eyjqb2jjzci6mti5odywmzgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.geekhunter.com/pt/confidential/jobs/desenvolvedor-full-stack-senior--java-react--1",
+    "https://compass.gupy.io/job/eyjqb2jjzci6mti5odk2nzmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/sinqia/jobs/6b1836645007f60012194e6c",
+    "https://jobs.quickin.io/evtit/jobs/6b182c72bec13d001336e147"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1512,6 +1531,18 @@
     "mottu:head de growth",
     "tim brasil:trade marketing mobile b2c  di",
     "beyond hr:supervisor de compras e engenh",
-    "afya:analista de compras pleno temp"
+    "afya:analista de compras pleno temp",
+    "grendene:consultora de negócios  franqu",
+    "softdesign:fulstack developer asp clássic",
+    "icon solutions do brasil:desenvolvedor fullstack react ",
+    "administrador de redes:analista bi pl",
+    "cora:pessoa desenvolvedora backend ",
+    "montreal  tecnologia e in:arquiteto de soluções  absorvi",
+    "cadastra:analista de martech sênior",
+    "quality digital:analista de projetos de ti pl",
+    "empresa confidencial:desenvolvedor fullstack sênior",
+    "compass uol:analista de dados pleno",
+    "evertec brasil:qa sênior",
+    "evt:product owner sênior 71433"
   ]
 }
