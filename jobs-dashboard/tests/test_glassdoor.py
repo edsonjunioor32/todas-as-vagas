@@ -1109,6 +1109,21 @@ class GlassdoorTests(unittest.TestCase):
         self.assertIn("glassdoor-scraper.git", workflow)
         self.assertNotIn("JOBS_SOURCE_WORKERS", workflow)
 
+    def test_daily_workflow_prepares_fit_vendor_assets_and_retries_pages_deploy(self):
+        workflow = (ROOT / ".github/workflows/glassdoor-daily.yml").read_text(encoding="utf-8")
+        self.assertIn("actions/setup-node@v4", workflow)
+        self.assertIn("npm run prepare:fit", workflow)
+        self.assertIn("docs/vendor/pdf.mjs", workflow)
+        self.assertIn("docs/vendor/pdf.worker.mjs", workflow)
+        self.assertIn("docs/vendor/mammoth.browser.min.js", workflow)
+        self.assertIn("--depth=1", workflow)
+        self.assertIn("- name: Aguardar o artefato do Pages na API", workflow)
+        self.assertIn("id: deployment-retry", workflow)
+        self.assertIn(
+            "url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}",
+            workflow,
+        )
+
     def test_frontend_does_not_turn_missing_metrics_into_zero(self):
         app = (ROOT / "docs/app.js").read_text(encoding="utf-8")
         self.assertIn("function optionalGlassdoorNumber(value)", app)

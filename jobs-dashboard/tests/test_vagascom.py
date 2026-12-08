@@ -135,6 +135,7 @@ class VagasComTests(unittest.TestCase):
     def test_fetch_fails_closed_when_a_listed_page_is_empty(self):
         with (
             patch.object(vagascom, "PAGE_SIZE", 1),
+            patch.object(vagascom, "_collection_window", return_value=(date(2026, 9, 29), "2026-07-29")),
             patch.object(vagascom, "get_text", side_effect=[PAGE_ONE, "<ul></ul>", "<ul></ul>"]),
             self.assertRaisesRegex(RuntimeError, "incompleta"),
         ):

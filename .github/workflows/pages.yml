@@ -73,7 +73,7 @@ jobs:
           fi
           git fetch --depth=1 --no-tags origin +refs/heads/public-data:refs/remotes/origin/public-data
           mkdir -p docs/data
-          git archive origin/public-data data | tar -x -C docs
+          git archive origin/public-data data/vagas.json data/fit.json | tar -x -C docs
           test -s docs/data/vagas.json
           test -s docs/data/fit.json
 
@@ -409,7 +409,9 @@ jobs:
           if [ "$LINKEDIN_ONLY" = "true" ]; then
             echo "CATALOG_COLLECTION_SCOPE=partial:linkedin" >> "$GITHUB_ENV"
             echo "Modo LinkedIn-only: consolidando o snapshot já coletado; os demais portais não serão consultados."
-            python jobs-dashboard/pipeline_fit.py --sources linkedin --max-age-months 2
+            mkdir -p docs/data
+            cp .previous-fit.json docs/data/fit.json
+            python jobs-dashboard/pipeline.py --sources linkedin --max-age-months 2
           else
             echo "CATALOG_COLLECTION_SCOPE=full" >> "$GITHUB_ENV"
             python jobs-dashboard/pipeline_fit.py --max-age-months 2
@@ -437,6 +439,11 @@ jobs:
       - name: Validar índice de aderência
         id: fit-validation
         continue-on-error: true
+        env:
+          FIT_MIN_ENTRIES: "1"
+          PREVIOUS_FIT_PATH: ".previous-fit.json"
+          FIT_MIN_GUARDED_ENTRIES: "1000"
+          FIT_MIN_ALLOWED_RATIO: "0.5"
         run: python jobs-dashboard/validate_fit.py
 
       - name: Preservar último índice de aderência válido
@@ -454,6 +461,15 @@ jobs:
           PREFLIGHT_MAX_AGE_MONTHS: "2"
           PREFLIGHT_MIN_ALLOWED_RATIO: "0.5"
         run: python jobs-dashboard/preflight_catalog.py --mode after-collection --snapshot docs/data/vagas.json --previous-snapshot .previous-vagas.json
+
+      - name: Confirmar que o código da coleta ainda é o commit disparador
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          # Commits automáticos de dados (LinkedIn, digests, índices) e de
+          # documentação não invalidam a coleta; mudança de código ainda recusa.
+          python jobs-dashboard/publication_guard.py --base "$GITHUB_SHA" --head origin/main
 
       - name: Publicar banco histórico no ramo dedicado
         shell: bash
@@ -475,20 +491,9 @@ jobs:
           if git -C "$data_worktree" diff --cached --quiet; then
             echo "Ramo history-data já está atualizado."
           else
-            git -C "$data_worktree" config user.name "github-actions[bot]"
-            git -C "$data_worktree" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git -C "$data_worktree" commit -m "Atualiza histórico do pipeline"
-            git -C "$data_worktree" push origin HEAD:history-data
+            # Commit órfão único: o ramo guarda só o banco histórico atual, sem acumular gerações anteriores.
+            bash tools/publish_orphan_commit.sh "$data_worktree" history-data "Atualiza histórico do pipeline"
           fi
-
-      - name: Confirmar que o código da coleta ainda é o commit disparador
-        shell: bash
-        run: |
-          set -euo pipefail
-          git fetch --depth=1 --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          # Commits automáticos de dados (LinkedIn, digests, índices) e de
-          # documentação não invalidam a coleta; mudança de código ainda recusa.
-          python jobs-dashboard/publication_guard.py --base "$GITHUB_SHA" --head origin/main
 
       - name: Publicar snapshots no ramo dedicado
         shell: bash
@@ -516,10 +521,8 @@ jobs:
           if git -C "$data_worktree" diff --cached --quiet; then
             echo "Ramo public-data já está atualizado."
           else
-            git -C "$data_worktree" config user.name "github-actions[bot]"
-            git -C "$data_worktree" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git -C "$data_worktree" commit -m "Atualiza snapshots públicos"
-            git -C "$data_worktree" push origin HEAD:public-data
+            # Commit órfão único: o ramo guarda só a fotografia atual, sem histórico.
+            bash tools/publish_orphan_commit.sh "$data_worktree" public-data "Atualiza snapshots públicos"
           fi
 
       - name: Confirmar publicação dos snapshots no ramo público

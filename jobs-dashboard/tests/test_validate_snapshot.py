@@ -297,6 +297,23 @@ class PreservedSnapshotTests(unittest.TestCase):
 
         self.assertIn("OK: 2 vagas", stdout.getvalue())
 
+    def test_rejects_forbidden_private_column_inside_jobs(self):
+        snapshot = snapshot_with_preserved_jobs(count=1)
+        snapshot["jobs"]["description"] = ["texto privado"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "vagas.json"
+            path.write_text(json.dumps(snapshot), encoding="utf-8")
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with patch.object(validate_snapshot, "SNAPSHOT", path), patch.dict(
+                os.environ,
+                {"MIN_PUBLIC_JOBS": "1", "PREVIOUS_SNAPSHOT_PATH": ""},
+                clear=False,
+            ), contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                with self.assertRaises(SystemExit):
+                    validate_snapshot.main()
+
+        self.assertIn("campos privados", stderr.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

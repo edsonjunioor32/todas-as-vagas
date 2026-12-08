@@ -235,6 +235,99 @@ class FitRequirementsTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "proporção"):
             pf.quarantine_invalid_entries(payload)
 
+    def test_validate_fit_enforces_min_entries_when_configured(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "fit.json"
+            target.write_text(
+                json.dumps({"schema_version": 1, "count": 0, "terms": [], "jobs": {}}),
+                encoding="utf-8",
+            )
+            with patch.object(vf, "FIT", target), patch.object(
+                vf, "TAXONOMY", ROOT / "docs" / "data" / "fit-taxonomy.json"
+            ), patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("FIT_MIN_ENTRIES", None)
+                os.environ.pop("PREVIOUS_FIT_PATH", None)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    vf.main()
+
+            err = io.StringIO()
+            with patch.object(vf, "FIT", target), patch.object(
+                vf, "TAXONOMY", ROOT / "docs" / "data" / "fit-taxonomy.json"
+            ), patch.dict(os.environ, {"FIT_MIN_ENTRIES": "1"}, clear=False), \
+                contextlib.redirect_stderr(err):
+                with self.assertRaises(SystemExit) as raised:
+                    vf.main()
+            self.assertEqual(raised.exception.code, 1)
+            self.assertIn("mínimo", err.getvalue())
+
+    def test_validate_fit_rejects_sharp_drop_against_previous_fit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            previous = root / "previous-fit.json"
+            current = root / "fit.json"
+            previous.write_text(
+                json.dumps({"schema_version": 1, "count": 2000, "terms": ["Python"], "jobs": {}}),
+                encoding="utf-8",
+            )
+            small_jobs = {
+                f"https://example.com/job/{idx}": {"m": [0], "p": [], "c": [], "x": [], "q": 90}
+                for idx in range(500)
+            }
+            current.write_text(
+                json.dumps({"schema_version": 1, "count": 500, "terms": ["Python"], "jobs": small_jobs}),
+                encoding="utf-8",
+            )
+            env = {
+                "FIT_MIN_ENTRIES": "1",
+                "PREVIOUS_FIT_PATH": str(previous),
+                "FIT_MIN_GUARDED_ENTRIES": "1000",
+                "FIT_MIN_ALLOWED_RATIO": "0.5",
+            }
+            err = io.StringIO()
+            with patch.object(vf, "FIT", current), patch.object(
+                vf, "TAXONOMY", ROOT / "docs" / "data" / "fit-taxonomy.json"
+            ), patch.dict(os.environ, env, clear=False), contextlib.redirect_stderr(err):
+                with self.assertRaises(SystemExit) as raised:
+                    vf.main()
+            self.assertEqual(raised.exception.code, 1)
+            self.assertIn("queda brusca", err.getvalue())
+
+            healthy_jobs = {
+                f"https://example.com/job/{idx}": {"m": [0], "p": [], "c": [], "x": [], "q": 90}
+                for idx in range(1200)
+            }
+            current.write_text(
+                json.dumps({"schema_version": 1, "count": 1200, "terms": ["Python"], "jobs": healthy_jobs}),
+                encoding="utf-8",
+            )
+            with patch.object(vf, "FIT", current), patch.object(
+                vf, "TAXONOMY", ROOT / "docs" / "data" / "fit-taxonomy.json"
+            ), patch.dict(os.environ, env, clear=False), contextlib.redirect_stdout(io.StringIO()):
+                vf.main()
+
+    def test_pipeline_export_preserves_non_empty_fallback_when_extraction_is_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "docs" / "data" / "fit.json"
+            fallback = root / "previous-fit.json"
+            previous = {
+                "schema_version": 1,
+                "count": 1,
+                "terms": ["Python"],
+                "jobs": {
+                    "https://example.com/job/1": {
+                        "m": [0], "p": [], "c": [], "x": [], "q": 95,
+                    }
+                },
+            }
+            fallback.write_text(json.dumps(previous), encoding="utf-8")
+            with patch.object(pf, "ROOT", root), patch.object(pf, "FIT_JSON", target), patch.dict(
+                os.environ, {"FIT_FALLBACK_PATH": str(fallback)}, clear=False
+            ), contextlib.redirect_stdout(io.StringIO()):
+                pf.export_fit_index([{"url": "https://www.linkedin.com/jobs/view/1", "title": "Dev"}])
+
+            self.assertEqual(json.loads(target.read_text(encoding="utf-8")), previous)
+
 
 if __name__ == "__main__":
     unittest.main()

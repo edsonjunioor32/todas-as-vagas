@@ -139,6 +139,156 @@ class PagesWorkflowTests(unittest.TestCase):
             2,
         )
 
+    def test_pages_protects_fit_on_linkedin_only_and_does_not_publish_glassdoor_cache(self):
+        interface_job = PAGES.split("publicar-interface:", 1)[1].split("atualizar:", 1)[0]
+        self.assertIn("git archive origin/public-data data/vagas.json data/fit.json | tar -x -C docs", interface_job)
+        self.assertNotIn("git archive origin/public-data data | tar -x -C docs", interface_job)
+
+        collect_step = PAGES.split("- name: Coletar, normalizar e consolidar todos os portais", 1)[1].split(
+            "- name: Salvar checkpoints da coleta", 1
+        )[0]
+        self.assertIn("cp .previous-fit.json docs/data/fit.json", collect_step)
+        self.assertIn("python jobs-dashboard/pipeline.py --sources linkedin --max-age-months 2", collect_step)
+        self.assertNotIn("pipeline_fit.py --sources linkedin", collect_step)
+
+        fit_step = PAGES.split("- name: Validar índice de aderência", 1)[1].split(
+            "- name: Preservar último índice de aderência válido", 1
+        )[0]
+        self.assertIn('FIT_MIN_ENTRIES: "1"', fit_step)
+        self.assertIn('PREVIOUS_FIT_PATH: ".previous-fit.json"', fit_step)
+
+    def test_guard_runs_before_history_data_publication(self):
+        guard_pos = PAGES.index("- name: Confirmar que o código da coleta ainda é o commit disparador")
+        history_pos = PAGES.index("- name: Publicar banco histórico no ramo dedicado")
+        self.assertLess(guard_pos, history_pos)
+
+    def test_data_branches_use_orphan_commits_and_shallow_fetches(self):
+        self.assertIn(
+            'bash tools/publish_orphan_commit.sh "$data_worktree" history-data',
+            PAGES,
+        )
+        self.assertIn(
+            'bash tools/publish_orphan_commit.sh "$data_worktree" public-data',
+            PAGES,
+        )
+
+        glassdoor = (ROOT / ".github" / "workflows" / "glassdoor-daily.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            'bash tools/publish_orphan_commit.sh "$data_worktree" public-data',
+            glassdoor,
+        )
+
+        merge_wf = (ROOT / ".github" / "workflows" / "merge-dynamic-portals.yml").read_text(encoding="utf-8")
+        self.assertIn("fetch-depth: 1", merge_wf)
+        self.assertNotIn("fetch-depth: 0", merge_wf)
+        self.assertNotIn("git fetch --no-tags origin history-data", merge_wf)
+        self.assertNotIn("git fetch --no-tags origin public-data", merge_wf)
+        self.assertNotIn("git archive origin/public-data data | tar -x -C docs", merge_wf)
+        self.assertIn(
+            'bash tools/publish_orphan_commit.sh "$data_worktree" history-data',
+            merge_wf,
+        )
+        self.assertIn(
+            'bash tools/publish_orphan_commit.sh "$data_worktree" public-data',
+            merge_wf,
+        )
+
+        for wf_name in ("fit-ci.yml", "ux-preview.yml"):
+            text = (ROOT / ".github" / "workflows" / wf_name).read_text(encoding="utf-8")
+            with self.subTest(workflow=wf_name):
+                self.assertIn("--depth=1", text)
+                self.assertIn("git archive origin/public-data data/vagas.json data/fit.json | tar -x -C docs", text)
+
+
+class OrphanPublishScriptTests(unittest.TestCase):
+    """Garante que tools/publish_orphan_commit.sh mantém 1 commit órfão e valida lease."""
+
+    def _run_git(self, cwd, *args):
+        return subprocess.run(
+            ["git", *args],
+            cwd=cwd,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    def test_orphan_publish_keeps_single_commit_and_rejects_stale_lease(self):
+        script = ROOT / "tools" / "publish_orphan_commit.sh"
+        self.assertTrue(script.is_file(), "tools/publish_orphan_commit.sh ausente")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            remote = base / "remote.git"
+            work = base / "work"
+            self._run_git(base, "init", "--bare", "-q", str(remote))
+            self._run_git(base, "clone", "-q", str(remote), str(work))
+            self._run_git(work, "config", "commit.gpgsign", "false")
+            self._run_git(work, "config", "core.hooksPath", os.devnull)
+
+            data_file = work / "data" / "vagas.json"
+            data_file.parent.mkdir(parents=True, exist_ok=True)
+            for idx in range(1, 4):
+                self._run_git(
+                    work,
+                    "fetch",
+                    "--depth=1",
+                    "--no-tags",
+                    "origin",
+                    "+refs/heads/public-data:refs/remotes/origin/public-data",
+                ) if idx > 1 else None
+                data_file.write_text(f'{{"version": {idx}}}\n', encoding="utf-8")
+                self._run_git(work, "add", "data/vagas.json")
+                result = subprocess.run(
+                    ["bash", str(script), str(work), "public-data", f"Snapshot {idx}"],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+            count = int(self._run_git(remote, "rev-list", "--count", "refs/heads/public-data"))
+            self.assertEqual(count, 1)
+            latest = self._run_git(remote, "show", "refs/heads/public-data:data/vagas.json")
+            self.assertEqual(latest, '{"version": 3}')
+
+            # Um segundo escritor publica no remoto sem que `work` faça fetch:
+            # a lease de `work` fica desatualizada e deve rejeitar a sobrescrita.
+            work2 = base / "work2"
+            self._run_git(base, "clone", "-q", str(remote), str(work2))
+            self._run_git(work2, "config", "commit.gpgsign", "false")
+            self._run_git(work2, "config", "core.hooksPath", os.devnull)
+            self._run_git(
+                work2,
+                "fetch",
+                "--depth=1",
+                "--no-tags",
+                "origin",
+                "+refs/heads/public-data:refs/remotes/origin/public-data",
+            )
+            data_file2 = work2 / "data" / "vagas.json"
+            data_file2.parent.mkdir(parents=True, exist_ok=True)
+            data_file2.write_text('{"version": 4}\n', encoding="utf-8")
+            self._run_git(work2, "add", "data/vagas.json")
+            concurrent = subprocess.run(
+                ["bash", str(script), str(work2), "public-data", "Concurrent write"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(concurrent.returncode, 0, concurrent.stderr)
+
+            data_file.write_text('{"version": 99}\n', encoding="utf-8")
+            self._run_git(work, "add", "data/vagas.json")
+            stale = subprocess.run(
+                ["bash", str(script), str(work), "public-data", "Stale write"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(stale.returncode, 0)
+            after = self._run_git(remote, "show", "refs/heads/public-data:data/vagas.json")
+            self.assertEqual(after, '{"version": 4}')
+
 
 if __name__ == "__main__":
     unittest.main()

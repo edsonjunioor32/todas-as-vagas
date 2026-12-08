@@ -65,6 +65,30 @@ class DigestTriggerFanOutTests(unittest.TestCase):
             with self.subTest(workflow=name):
                 self.assertIn('"Atualizar vagas multiportal e publicar GitHub Pages"', triggers)
                 self.assertNotIn("recuperar agenda perdida", triggers)
+                self.assertIn("group: linkedin-digest-state", text)
+
+
+class WeeklyDigestWindowTests(unittest.TestCase):
+    def _run_weekly(self, now_cls, **kwargs):
+        import publish_linkedin_weekly as weekly
+
+        with patch.object(weekly, "datetime", now_cls), \
+             patch.object(weekly, "is_already_posted_this_week", return_value=False), \
+             patch.object(weekly.urllib.request, "urlopen", side_effect=_NetworkCalled):
+            return weekly.publish_weekly(dry_run=True, **kwargs)
+
+    def test_friday_evening_reaches_catalog(self):
+        # 04/12/2026 é sexta-feira às 19h16 BRT.
+        with self.assertRaises(_NetworkCalled):
+            self._run_weekly(_fixed_now(2026, 12, 4, 19, 16))
+
+    def test_saturday_morning_fallback_reaches_catalog(self):
+        # 05/12/2026 é sábado às 01h00 BRT (cron atrasado de sexta à noite).
+        with self.assertRaises(_NetworkCalled):
+            self._run_weekly(_fixed_now(2026, 12, 5, 1, 0))
+
+    def test_saturday_afternoon_exits_without_network(self):
+        self.assertEqual(self._run_weekly(_fixed_now(2026, 12, 5, 13, 0)), 0)
 
 
 if __name__ == "__main__":

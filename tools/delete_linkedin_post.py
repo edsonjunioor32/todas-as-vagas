@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import os
 import sys
+import urllib.error
 
-from linkedin_api import delete_post
+from linkedin_api import LinkedInAPIError, delete_post
 
 
 def main() -> int:
@@ -32,7 +33,7 @@ def main() -> int:
         else:
             print(f"Não foi possível confirmar a exclusão do post {post_urn}.", file=sys.stderr)
             return 1
-    except Exception as exc:
+    except (LinkedInAPIError, urllib.error.URLError, TimeoutError, OSError) as exc:
         print(f"Erro ao excluir post: {exc}", file=sys.stderr)
         return 1
 

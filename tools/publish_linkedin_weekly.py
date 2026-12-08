@@ -18,6 +18,7 @@ import linkedin_api
 from collections.abc import Mapping
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
 BRASILIA = ZoneInfo("America/Sao_Paulo")
@@ -101,7 +102,7 @@ def load_state() -> dict:
     if STATE_PATH.exists():
         try:
             return json.loads(STATE_PATH.read_text(encoding="utf-8"))
-        except Exception as e:
+        except (OSError, json.JSONDecodeError, ValueError) as e:
             print(f"Aviso ao ler {STATE_PATH}: {e}")
     return {
         "last_daily_posted_date": None,
@@ -144,8 +145,8 @@ def record_posted_jobs(state: dict, vacancies: list[dict]) -> None:
     posted_sigs = state.setdefault("posted_job_signatures", [])
 
     for v in vacancies:
-        norm_url = normalize_job_url(v.get("url", ""))
-        sig = make_job_signature(v.get("company", ""), v.get("cleaned_title") or v.get("title", ""))
+        norm_url = normalize_job_url(v.get("url") or "")
+        sig = make_job_signature(v.get("company") or "", v.get("cleaned_title") or v.get("title") or "")
         if norm_url and norm_url not in posted_urls:
             posted_urls.append(norm_url)
         if sig and sig not in posted_sigs:
@@ -163,15 +164,21 @@ def is_already_posted_this_week(today: date) -> bool:
         return False
     try:
         last_dt = date.fromisoformat(last)
-        # Mesma semana (ISO calendar)
-        return last_dt.isocalendar() == today.isocalendar()
-    except Exception:
+        # Mesma semana ISO (ano, semana), independente do dia da semana
+        return last_dt.isocalendar()[:2] == today.isocalendar()[:2]
+    except (TypeError, ValueError):
         return last == today.isoformat()
 
 
-def mark_posted_this_week(today: date, jobs_count: int, post_urn: str | None = None) -> None:
+def mark_posted_this_week(
+    today: date,
+    jobs_count_or_vacancies: int | list[dict],
+    post_urn: str | None = None,
+) -> None:
     state = load_state()
     state["last_weekly_posted_date"] = today.isoformat()
+    vacancies = jobs_count_or_vacancies if isinstance(jobs_count_or_vacancies, list) else None
+    jobs_count = len(vacancies) if vacancies is not None else int(jobs_count_or_vacancies)
     history = state.setdefault("history", [])
     entry: dict[str, Any] = {
         "date": today.isoformat(),
@@ -183,6 +190,8 @@ def mark_posted_this_week(today: date, jobs_count: int, post_urn: str | None = N
         entry["urn"] = post_urn
     history.append(entry)
     state["history"] = history[-60:]
+    if vacancies:
+        record_posted_jobs(state, vacancies)
     save_state(state)
 
 
@@ -205,6 +214,9 @@ def decode_snapshot(snapshot: dict) -> list[dict]:
         raise RuntimeError("O snapshot público não contém a lista compacta de vagas esperada.")
     titles = columns.get("title") or []
     urls = columns.get("url") or []
+    cities = columns.get("city") or []
+    pubs = columns.get("pub") or []
+    seens = columns.get("seen") or []
 
     index_fields = {
         "source": ("src", "source"),
@@ -223,9 +235,9 @@ def decode_snapshot(snapshot: dict) -> list[dict]:
         row = {
             "title": title.strip(),
             "url": url.strip(),
-            "city": columns.get("city", [""])[index] if index < len(columns.get("city", [])) else "",
-            "published_date": columns.get("pub", [""])[index] if index < len(columns.get("pub", [])) else "",
-            "seen_date": columns.get("seen", [""])[index] if index < len(columns.get("seen", [])) else "",
+            "city": cities[index] if index < len(cities) else "",
+            "published_date": pubs[index] if index < len(pubs) else "",
+            "seen_date": seens[index] if index < len(seens) else "",
         }
         for field, (short_col, dict_key) in index_fields.items():
             indexes = columns.get(short_col) or []
@@ -271,17 +283,37 @@ def clean_company_name(company: str) -> str:
     return company or "Empresa Confidencial"
 
 
-def select_weekly_vacancies(snapshot: dict, target_count: int = 12, days_window: int = 7) -> list[dict]:
+def select_weekly_vacancies(
+    snapshot: dict,
+    target_count: int = 12,
+    days_window: int = 7,
+    today: date | None = None,
+) -> list[dict]:
     all_jobs = decode_snapshot(snapshot)
+    reference_day = today or datetime.now(BRASILIA).date()
+    cutoff = reference_day - timedelta(days=days_window) if days_window and days_window > 0 else None
+
+    state = load_state()
+    posted_urls = get_posted_urls(state)
+    posted_sigs = get_posted_signatures(state)
 
     scored_candidates = []
     seen_companies = set()
     seen_title_prefixes = set()
 
     for job in all_jobs:
-        job_url = job.get("url", "").strip()
+        job_url = (job.get("url") or "").strip()
         if not any(domain in job_url for domain in VALID_BRAZIL_DOMAINS):
             continue
+
+        norm_url = normalize_job_url(job_url)
+        if norm_url in posted_urls:
+            continue
+
+        if cutoff is not None:
+            job_day = _parse_date(job.get("published_date")) or _parse_date(job.get("seen_date"))
+            if job_day is not None and job_day < cutoff:
+                continue
 
         city = (job.get("city") or "").lower()
         company = (job.get("company") or "").strip()
@@ -295,6 +327,13 @@ def select_weekly_vacancies(snapshot: dict, target_count: int = 12, days_window:
 
         # Excluir cargos de entrada ou operacionais para manter calibre executivo/liderança
         if any(ex in t_lower for ex in EXCLUDE_NON_EXECUTIVE):
+            continue
+
+        cleaned_title = clean_job_title(raw_title)
+        if (
+            make_job_signature(company, raw_title) in posted_sigs
+            or make_job_signature(company, cleaned_title) in posted_sigs
+        ):
             continue
 
         # Apenas Remotas ou Híbridas
@@ -324,7 +363,6 @@ def select_weekly_vacancies(snapshot: dict, target_count: int = 12, days_window:
         elif is_hybrid:
             score += 2
 
-        cleaned_title = clean_job_title(raw_title)
         job["cleaned_title"] = cleaned_title
         job["score"] = score
         job["is_remote"] = is_remote
@@ -335,7 +373,7 @@ def select_weekly_vacancies(snapshot: dict, target_count: int = 12, days_window:
 
     final_candidates = []
     for job in scored_candidates:
-        company_clean = job.get("company", "").strip().lower()
+        company_clean = (job.get("company") or "").strip().lower()
         t_prefix = job["cleaned_title"].lower()[:25]
 
         if company_clean in seen_companies or t_prefix in seen_title_prefixes:
@@ -366,13 +404,14 @@ def compose_weekly_digest(vacancies: list[dict], today: date | None = None) -> s
     )
 
     # Monta os blocos ajustando dinamicamente a quantidade de vagas para nunca estourar o limite de 3000 caracteres
+    blocks: list[str] = []
     current_vacancies = list(vacancies)
     while current_vacancies:
         blocks = []
         for idx, job in enumerate(current_vacancies, 1):
-            title = job.get("cleaned_title") or job.get("title", "").strip()
-            company = clean_company_name(job.get("company", ""))
-            url = job.get("url", "").strip()
+            title = job.get("cleaned_title") or (job.get("title") or "").strip()
+            company = clean_company_name(job.get("company") or "")
+            url = (job.get("url") or "").strip()
             model_tag = "100% Remoto" if job.get("is_remote", True) else "Híbrido"
             block = f"{idx}. 🔹 {title}\n🏢 {company} · {model_tag}\n🔗 {url}"
             blocks.append(block)
@@ -391,9 +430,14 @@ def publish_weekly(dry_run: bool = False, force: bool = False, webhook_url: str 
     today = now_brt.date()
 
     if not force:
-        # Trava de segurança de horário: só publica às sextas-feiras (weekday == 4) a partir das 19h15 BRT
-        if now_brt.weekday() != 4 or now_brt.hour < 19 or (now_brt.hour == 19 and now_brt.minute < 15):
-            print(f"Aviso: Horário atual ({now_brt:%A %H:%M} BRT) está fora da janela semanal permitida (Sexta-feira a partir das 19h15 BRT).")
+        # Janela semanal: sexta-feira a partir das 19h15 BRT ou fallback sábado < 12h00 BRT
+        # (absorve atrasos de fila do cron do GitHub Actions sem perder a edição semanal).
+        in_friday_window = now_brt.weekday() == 4 and (
+            now_brt.hour > 19 or (now_brt.hour == 19 and now_brt.minute >= 15)
+        )
+        in_saturday_fallback = now_brt.weekday() == 5 and now_brt.hour < 12
+        if not (in_friday_window or in_saturday_fallback):
+            print(f"Aviso: Horário atual ({now_brt:%A %H:%M} BRT) está fora da janela semanal permitida (Sexta >= 19h15 BRT ou fallback sábado < 12h00 BRT).")
             print("Encerrando execução de forma segura.")
             return 0
 
@@ -414,6 +458,10 @@ def publish_weekly(dry_run: bool = False, force: bool = False, webhook_url: str 
 
     vacancies = select_weekly_vacancies(snapshot, target_count=12, days_window=7)
     print(f"Vagas executivas/liderança selecionadas: {len(vacancies)}")
+
+    if not vacancies:
+        print("Aviso: Nenhuma vaga qualificada encontrada para o digest semanal; encerrando sem publicar.")
+        return 0
 
     if len(vacancies) < 5:
         print("Aviso: Menos de 5 vagas qualificadas encontradas para o digest semanal.")
@@ -455,9 +503,9 @@ def publish_weekly(dry_run: bool = False, force: bool = False, webhook_url: str 
                 media_title="Melhores Vagas da Semana - Todas as Vagas"
             )
             print(f"Publicação semanal realizada com SUCESSO nativo no LinkedIn! Post URN: {post_urn}")
-            mark_posted_this_week(today, len(vacancies), post_urn=post_urn)
+            mark_posted_this_week(today, vacancies, post_urn=post_urn)
             return 0
-        except Exception as exc:
+        except (linkedin_api.LinkedInAPIError, urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             print(f"Aviso: Erro na publicação nativa do LinkedIn ({exc}).", file=sys.stderr)
             if not webhook_url:
                 print("Nenhum webhook Make.com configurado para fallback.", file=sys.stderr)
@@ -474,10 +522,10 @@ def publish_weekly(dry_run: bool = False, force: bool = False, webhook_url: str 
             with urllib.request.urlopen(webhook_req, timeout=25) as resp:
                 print(f"Resposta do Webhook: HTTP {resp.status} - {resp.read().decode('utf-8')}")
                 print("Publicação semanal executiva agendada/disparada com sucesso no LinkedIn!")
-                mark_posted_this_week(today, len(vacancies))
+                mark_posted_this_week(today, vacancies)
                 return 0
-        except Exception as exc:
-            print(f"Erro ao disparar webhook: {exc}", file=sys.stderr)
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            print(f"Erro ao disparar webhook: {type(exc).__name__}", file=sys.stderr)
             return 1
 
     print("Erro: Nenhum método de envio (API nativa ou webhook) foi bem-sucedido.", file=sys.stderr)

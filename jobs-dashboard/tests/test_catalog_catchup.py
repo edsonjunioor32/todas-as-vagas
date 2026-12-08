@@ -206,6 +206,29 @@ class CatalogCatchupTests(unittest.TestCase):
         }])
         self.assertIn(url, body)
 
+    def test_linkedin_refresh_dispatch_does_not_count_as_full_catalog_run(self):
+        for run in (
+            {"event": "repository_dispatch", "action": "linkedin_refresh"},
+            {"event": "repository_dispatch", "display_title": "Publicação após coleta do LinkedIn"},
+            {"event": "repository_dispatch", "name": "Publicação após coleta do LinkedIn"},
+        ):
+            with self.subTest(run=run):
+                self.assertFalse(catalog_catchup.is_collection_run(run))
+
+    def test_successful_linkedin_refresh_does_not_suppress_missing_slot_dispatch(self):
+        now = datetime(2026, 9, 24, 11, 45, tzinfo=timezone.utc)
+        runs = [{
+            "id": 910,
+            "event": "repository_dispatch",
+            "display_title": "Publicação após coleta do LinkedIn",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-09-24T11:02:00Z",
+            "run_started_at": "2026-09-24T11:02:10Z",
+        }]
+        result = catalog_catchup.decide(now, runs)
+        self.assertEqual(result["action"], "dispatch")
+        self.assertEqual(result["reason"], "slot_missing")
 
 
 if __name__ == "__main__":

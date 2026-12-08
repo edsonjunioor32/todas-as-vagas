@@ -889,6 +889,13 @@ def main(before_persist=None):
         max_age_days=max_age_days,
         selected_sources=selected_sources if is_partial else None,
     )
+    vacuum_result = storage.maybe_vacuum(conn)
+    if vacuum_result["vacuumed"]:
+        print(
+            f"  compactação SQLite (VACUUM): {vacuum_result['freelist_pages']}/"
+            f"{vacuum_result['page_count']} páginas livres "
+            f"({vacuum_result['freelist_ratio']:.1%})"
+        )
     after = conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
     snapshot_failed_sources = sorted(set(preserved_sources) | set(failed))
     count, size_mb = storage.export_snapshot(

@@ -273,6 +273,85 @@ class PartialCatalogTests(unittest.TestCase):
             )
             conn.close()
 
+    def test_partial_merge_preserves_previous_day_gupy_rows(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            db_path = root / "jobs.db"
+            json_path = root / "vagas.json"
+            fit_path = root / "fit.json"
+            conn = storage.connect(str(db_path))
+            gupy_row = sample("gupy", "g1", published="2026-09-25")
+            gupy_row.update({
+                "source_status": "public_search",
+                "source_type": "vacancy_type_effective",
+                "source_publication_type": "candidate_mcp",
+            })
+            storage.upsert(
+                conn,
+                [gupy_row, sample("experian", "stale", published="2026-09-25")],
+                today="2026-09-29",
+            )
+            conn.close()
+            json_path.write_text(json.dumps({
+                "count": 2,
+                "failed_sources": [],
+                "collected_source_counts": {"gupy": 1, "experian": 1},
+            }), encoding="utf-8")
+
+            with patch.object(merge.storage, "local_today", return_value=date(2026, 9, 30)):
+                merge.merge_catalog(
+                    [sample("experian", "fresh", published="2026-09-30")],
+                    {"experian": 1},
+                    db_path=db_path,
+                    json_path=json_path,
+                    fit_path=fit_path,
+                )
+
+            payload = json.loads(json_path.read_text(encoding="utf-8"))
+        self.assertEqual(payload["source_counts"].get("gupy"), 1)
+        self.assertEqual(payload["source_counts"].get("experian"), 1)
+
+    def test_collect_rows_sanitizes_future_publication_dates(self):
+        future_row = sample("experian", "future-1", published="2026-10-05")
+        with patch.object(
+            merge, "TARGETS", (("experian", lambda: []),)
+        ), patch.object(merge, "TARGET_NAMES", {"experian"}), patch.object(
+            merge, "OPTIONAL_EMPTY_SOURCES", set()
+        ), patch.object(
+            merge.storage, "local_today", return_value=date(2026, 9, 30)
+        ), patch.object(
+            pipeline, "collect", return_value=([future_row], [], [])
+        ):
+            collected, _counts, _failed = merge.collect_rows()
+
+        self.assertEqual(len(collected), 1)
+        self.assertEqual(collected[0]["published_date"], "")
+
+    def test_maybe_vacuum_reclaims_freelist_pages_when_threshold_exceeded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "jobs.db"
+            conn = storage.connect(str(db_path))
+            rows = [
+                {
+                    **sample("experian", f"job-{idx}", published="2026-09-25"),
+                    "description": ("x" * 4000) + str(idx),
+                }
+                for idx in range(200)
+            ]
+            storage.upsert(conn, rows, today="2026-09-29")
+            conn.execute("DELETE FROM jobs WHERE job_uid NOT LIKE '%job-0'")
+            conn.commit()
+            freelist_before = conn.execute("PRAGMA freelist_count").fetchone()[0]
+            self.assertGreater(freelist_before, 0)
+
+            result = storage.maybe_vacuum(conn, min_freelist_ratio=0.15)
+            self.assertTrue(result["vacuumed"])
+            self.assertEqual(conn.execute("PRAGMA freelist_count").fetchone()[0], 0)
+
+            second = storage.maybe_vacuum(conn, min_freelist_ratio=0.15)
+            self.assertFalse(second["vacuumed"])
+            conn.close()
+
 
 if __name__ == "__main__":
     unittest.main()

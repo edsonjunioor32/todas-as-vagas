@@ -99,7 +99,7 @@ def _rendered_links():
             rows = []
             while time.monotonic() < deadline:
                 rows = driver.execute_script(
-                    """
+                    r"""
                     const result = [];
                     const seen = new Set();
                     for (const anchor of document.querySelectorAll('a[href]')) {
@@ -157,7 +157,7 @@ def _rendered_links():
             while time.monotonic() < deadline:
                 time.sleep(0.25)
                 current = driver.execute_script(
-                    """
+                    r"""
                     return Array.from(document.querySelectorAll('a[href]'))
                       .filter(a => /\/recargapay\/j\/[A-Z0-9]+(?:[\/?#]|$)/i.test(a.href))
                       .map(a => a.href);
