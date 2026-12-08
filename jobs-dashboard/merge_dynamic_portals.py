@@ -100,6 +100,7 @@ def collect_rows():
     rows = pipeline.normalize_market(rows)
     rows = pipeline.dedupe_native(rows)
     today = storage.local_today().isoformat()
+    pipeline.sanitize_future_publication_dates(rows, today=today)
     max_age_days = storage.publication_max_age_days(today)
     cutoff = storage.publication_cutoff(
         today=today, max_age_months=2, max_age_days=max_age_days
@@ -133,6 +134,24 @@ def _source_uids(rows, source):
         for row in rows
         if row.get("source") == source
     ]
+
+
+def _atomic_copy_replace(source_path: Path, target_path: Path) -> None:
+    """Replace target_path via a temporary file in target_path.parent (avoids EXDEV)."""
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, staged_name = tempfile.mkstemp(
+        prefix=f".{target_path.name}.",
+        suffix=".tmp",
+        dir=str(target_path.parent),
+    )
+    os.close(fd)
+    staged = Path(staged_name)
+    try:
+        shutil.copy2(source_path, staged)
+        os.replace(staged, target_path)
+    except Exception:  # noqa: BLE001 - limpa arquivo temporário antes de propagar erro
+        staged.unlink(missing_ok=True)
+        raise
 
 
 def merge_fit_index(rows, existing_path=FIT_PATH, output_path=None):
@@ -267,6 +286,7 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
                 source_counts=dict(sorted(previous_collected.items())),
                 failed_sources=failed_after,
                 glassdoor_cache=pipeline.load_glassdoor_cache(),
+                selected_sources=touched_sources,
             )
         finally:
             conn.close()
@@ -284,9 +304,9 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
                 "failed_sources": failed_after,
             }
 
-        os.replace(temp_db, db_path)
-        os.replace(temp_json, json_path)
-        os.replace(temp_fit, fit_path)
+        _atomic_copy_replace(temp_db, db_path)
+        _atomic_copy_replace(temp_json, json_path)
+        _atomic_copy_replace(temp_fit, fit_path)
         print(f"  snapshot parcial publicado: {public_count} vagas · {size_mb:.2f} MB")
         print(f"  removidas apenas dos portais do lote: {removed}")
         print(f"  fontes preservadas por falha: {failed_after}")

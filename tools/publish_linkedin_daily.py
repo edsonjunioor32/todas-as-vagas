@@ -35,7 +35,7 @@ def load_state() -> dict:
     if STATE_PATH.exists():
         try:
             return json.loads(STATE_PATH.read_text(encoding="utf-8"))
-        except Exception as e:
+        except (OSError, json.JSONDecodeError, ValueError) as e:
             print(f"Aviso ao ler {STATE_PATH}: {e}")
     return {"last_daily_posted_date": None, "last_weekly_posted_date": None, "history": []}
 
@@ -81,7 +81,7 @@ def select_daily_vacancies(snapshot: dict, target_count: int = 12) -> list[dict]
     seen_title_prefixes = set()
 
     for job in all_jobs:
-        job_url = job.get("url", "").strip()
+        job_url = (job.get("url") or "").strip()
         if not any(domain in job_url for domain in utils.VALID_BRAZIL_DOMAINS):
             continue
 
@@ -151,13 +151,14 @@ def compose_daily_digest(vacancies: list[dict], today: date | None = None) -> st
         "#TodasAsVagas #MelhoresVagasDoDia #VagasRemotas #TrabalhoRemoto #HomeOffice #Emprego #Carreira #VagasTech"
     )
 
+    blocks: list[str] = []
     current_vacancies = list(vacancies)
     while current_vacancies:
         blocks = []
         for idx, job in enumerate(current_vacancies, 1):
-            title = job.get("cleaned_title") or job.get("title", "").strip()
-            company = utils.clean_company_name(job.get("company", ""))
-            url = job.get("url", "").strip()
+            title = job.get("cleaned_title") or (job.get("title") or "").strip()
+            company = utils.clean_company_name(job.get("company") or "")
+            url = (job.get("url") or "").strip()
             block = f"{idx}. 🔹 {title}\n🏢 {company} · 100% Remoto\n🔗 {url}"
             blocks.append(block)
 
@@ -197,15 +198,6 @@ def publish_daily(dry_run: bool = False, force: bool = False, webhook_url: str |
     if not linkedin_token and webhook_url is None and not dry_run:
         return utils.report_missing_webhook()
 
-    # Se solicitado, exclui post anterior no LinkedIn antes de publicar o novo
-    if delete_urn and linkedin_token and not dry_run:
-        print(f"Excluindo post anterior no LinkedIn: {delete_urn}...")
-        try:
-            if linkedin_api.delete_post(delete_urn, linkedin_token):
-                print(f"Post anterior {delete_urn} excluído com sucesso do LinkedIn!")
-        except Exception as exc:
-            print(f"Aviso: Não foi possível excluir post anterior {delete_urn}: {exc}", file=sys.stderr)
-
     print(f"Buscando catálogo de vagas de {DEFAULT_SNAPSHOT_URL}...")
     req = urllib.request.Request(DEFAULT_SNAPSHOT_URL, headers={"User-Agent": "TodasAsVagasBot/1.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
@@ -213,6 +205,10 @@ def publish_daily(dry_run: bool = False, force: bool = False, webhook_url: str |
 
     vacancies = select_daily_vacancies(snapshot, target_count=12)
     print(f"Vagas diárias selecionadas: {len(vacancies)}")
+
+    if not vacancies:
+        print("Aviso: Nenhuma vaga qualificada encontrada para o digest diário; encerrando sem publicar.")
+        return 0
 
     if len(vacancies) < 5:
         print("Aviso: Menos de 5 vagas qualificadas encontradas para o digest diário.")
@@ -241,6 +237,15 @@ def publish_daily(dry_run: bool = False, force: bool = False, webhook_url: str |
         print(f"\nCard anexado: {DEFAULT_CARD_URL}")
         return 0
 
+    # Exclui post anterior somente depois de confirmar catálogo e texto válidos.
+    if delete_urn and linkedin_token:
+        print(f"Excluindo post anterior no LinkedIn: {delete_urn}...")
+        try:
+            if linkedin_api.delete_post(delete_urn, linkedin_token):
+                print(f"Post anterior {delete_urn} excluído com sucesso do LinkedIn!")
+        except (linkedin_api.LinkedInAPIError, urllib.error.URLError, TimeoutError, OSError) as exc:
+            print(f"Aviso: Não foi possível excluir post anterior {delete_urn}: {exc}", file=sys.stderr)
+
     # 1. Tentativa nativa direta via LinkedIn Community Management API
     if linkedin_token:
         print("LINKEDIN_ACCESS_TOKEN detectado. Publicando diretamente via LinkedIn Community Management API...")
@@ -255,7 +260,7 @@ def publish_daily(dry_run: bool = False, force: bool = False, webhook_url: str |
             print(f"Publicação diária realizada com SUCESSO nativo no LinkedIn! Post URN: {post_urn}")
             mark_posted_today(today, vacancies, post_urn=post_urn)
             return 0
-        except Exception as exc:
+        except (linkedin_api.LinkedInAPIError, urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             print(f"Aviso: Erro na publicação nativa do LinkedIn ({exc}).", file=sys.stderr)
             if not webhook_url:
                 print("Nenhum webhook Make.com configurado para fallback.", file=sys.stderr)
@@ -274,8 +279,8 @@ def publish_daily(dry_run: bool = False, force: bool = False, webhook_url: str |
                 print("Publicação diária agendada/disparada com sucesso no LinkedIn!")
                 mark_posted_today(today, vacancies)
                 return 0
-        except Exception as exc:
-            print(f"Erro ao disparar webhook: {exc}", file=sys.stderr)
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            print(f"Erro ao disparar webhook: {type(exc).__name__}", file=sys.stderr)
             return 1
 
     print("Erro: Nenhum método de envio (API nativa ou webhook) foi bem-sucedido.", file=sys.stderr)

@@ -205,7 +205,8 @@ def publish_to_linkedin(
     commentary: str,
     image_path_or_url: str | None,
     token: str,
-    org_urn: str = DEFAULT_ORG_URN
+    org_urn: str = DEFAULT_ORG_URN,
+    media_title: str = "Todas as Vagas",
 ) -> str:
     """
     Coordena a publicação completa (upload de imagem opcional + postagem de feed).
@@ -217,6 +218,12 @@ def publish_to_linkedin(
         print(f"Imagem enviada com sucesso! URN: {image_urn}")
 
     print("Publicando post no feed oficial da página...")
-    post_urn = create_post(commentary=commentary, image_urn=image_urn, token=token, org_urn=org_urn)
+    post_urn = create_post(
+        commentary=commentary,
+        image_urn=image_urn,
+        token=token,
+        org_urn=org_urn,
+        media_title=media_title,
+    )
     print(f"Post publicado com sucesso! URN: {post_urn}")
     return post_urn

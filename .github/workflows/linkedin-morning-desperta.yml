@@ -35,7 +35,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: linkedin-morning-desperta
+  group: linkedin-digest-state
   cancel-in-progress: false
 
 jobs:
@@ -60,15 +60,17 @@ jobs:
           PYTHONPATH: tools
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
           MAKE_LINKEDIN_WEBHOOK_URL: ${{ secrets.MAKE_LINKEDIN_WEBHOOK_URL }}
+          INPUT_FORCE: ${{ inputs.force }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          FLAGS=""
-          if [ "${{ inputs.force }}" = "true" ]; then
-            FLAGS="$FLAGS --force"
+          FLAGS=()
+          if [ "${INPUT_FORCE:-}" = "true" ]; then
+            FLAGS+=(--force)
           fi
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
-            FLAGS="$FLAGS --dry-run"
+          if [ "${INPUT_DRY_RUN:-}" = "true" ]; then
+            FLAGS+=(--dry-run)
           fi
-          python tools/publish_linkedin_morning.py $FLAGS
+          python tools/publish_linkedin_morning.py "${FLAGS[@]}"
 
       - name: Persistir estado do Desperta Vagas no repositório
         if: inputs.dry_run != true
@@ -78,5 +80,22 @@ jobs:
           git add docs/data/linkedin_digest_state.json || true
           if ! git diff --staged --quiet; then
             git commit -m "chore(linkedin): atualizar estado de postagem matinal [skip ci]"
-            git push origin main
+            pushed=0
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then
+                pushed=1
+                break
+              fi
+              echo "::warning::Conflito ao enviar estado do digest matinal (tentativa ${attempt}/3); ressincronizando com origin/main."
+              git fetch --depth=1 origin main
+              if ! git rebase --onto origin/main HEAD~1; then
+                git rebase --abort || true
+                exit 1
+              fi
+              sleep $((attempt * 2))
+            done
+            if [ "$pushed" -ne 1 ]; then
+              echo "::error::Não foi possível enviar o estado do digest matinal após 3 tentativas."
+              exit 1
+            fi
           fi

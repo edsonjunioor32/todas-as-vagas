@@ -16,6 +16,7 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
 BRASILIA = ZoneInfo("America/Sao_Paulo")
@@ -69,7 +70,7 @@ def load_state() -> dict:
     if STATE_PATH.exists():
         try:
             return json.loads(STATE_PATH.read_text(encoding="utf-8"))
-        except Exception as e:
+        except (OSError, json.JSONDecodeError, ValueError) as e:
             print(f"Aviso ao ler {STATE_PATH}: {e}")
     return {"last_daily_posted_date": None, "last_weekly_posted_date": None, "last_morning_posted_date": None, "history": []}
 
@@ -137,7 +138,7 @@ def select_morning_vacancies(snapshot: dict, target_count: int = 12) -> list[dic
             if cat_added >= max_for_cat or len(candidates) >= target_count:
                 break
 
-            job_url = job.get("url", "").strip()
+            job_url = (job.get("url") or "").strip()
             if not any(domain in job_url for domain in utils.VALID_BRAZIL_DOMAINS):
                 continue
 
@@ -201,14 +202,15 @@ def compose_morning_digest(vacancies: list[dict], today: date | None = None) -> 
         "#DespertaVagas #TodasAsVagas #VagasDeEmprego #Emprego #Carreira #VagasAbertas #Trabalho #Oportunidades"
     )
 
+    blocks: list[str] = []
     current_vacancies = list(vacancies)
     while current_vacancies:
         blocks = []
         for idx, job in enumerate(current_vacancies, 1):
-            title = job.get("cleaned_title") or job.get("title", "").strip()
-            company = utils.clean_company_name(job.get("company", ""))
+            title = job.get("cleaned_title") or (job.get("title") or "").strip()
+            company = utils.clean_company_name(job.get("company") or "")
             loc = job.get("location_formatted") or "Brasil"
-            url = job.get("url", "").strip()
+            url = (job.get("url") or "").strip()
             block = f"{idx}. 🔹 {title}\n🏢 {company} · {loc}\n🔗 {url}"
             blocks.append(block)
 
@@ -248,6 +250,10 @@ def publish_morning(dry_run: bool = False, force: bool = False, webhook_url: str
 
     vacancies = select_morning_vacancies(snapshot, target_count=12)
     print(f"Vagas matinais selecionadas: {len(vacancies)}")
+
+    if not vacancies:
+        print("Aviso: Nenhuma vaga qualificada encontrada para o Desperta Vagas; encerrando sem publicar.")
+        return 0
 
     if len(vacancies) < 5:
         print("Aviso: Menos de 5 vagas qualificadas encontradas para a edição matinal.")
@@ -291,7 +297,7 @@ def publish_morning(dry_run: bool = False, force: bool = False, webhook_url: str
             print(f"Publicação do Desperta Vagas realizada com SUCESSO nativo no LinkedIn! Post URN: {post_urn}")
             mark_posted_this_morning(today, vacancies, post_urn=post_urn)
             return 0
-        except Exception as exc:
+        except (linkedin_api.LinkedInAPIError, urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             print(f"Aviso: Erro na publicação nativa do LinkedIn ({exc}).", file=sys.stderr)
             if not webhook_url:
                 print("Nenhum webhook Make.com configurado para fallback.", file=sys.stderr)
@@ -310,8 +316,8 @@ def publish_morning(dry_run: bool = False, force: bool = False, webhook_url: str
                 print("Publicação do Desperta Vagas enviada com sucesso ao LinkedIn!")
                 mark_posted_this_morning(today, vacancies)
                 return 0
-        except Exception as exc:
-            print(f"Erro ao disparar webhook: {exc}", file=sys.stderr)
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            print(f"Erro ao disparar webhook: {type(exc).__name__}", file=sys.stderr)
             return 1
 
     print("Erro: Nenhum método de envio (API nativa ou webhook) foi bem-sucedido.", file=sys.stderr)

@@ -114,7 +114,7 @@ class PublishDailyIntegrationTests(unittest.TestCase):
         ]
         with patch.dict(os.environ, {"LINKEDIN_ACCESS_TOKEN": "valid_token"}), \
              patch("linkedin_api.delete_post", return_value=True) as mock_delete, \
-             patch("linkedin_api.publish_to_linkedin", return_value="urn:li:share:new_post"), \
+             patch("linkedin_api.publish_to_linkedin", autospec=True, return_value="urn:li:share:new_post"), \
              patch("publish_linkedin_daily.select_daily_vacancies", return_value=fake_jobs), \
              patch("urllib.request.urlopen") as mock_url:
 
@@ -129,6 +129,134 @@ class PublishDailyIntegrationTests(unittest.TestCase):
                 )
                 self.assertEqual(code, 0)
                 mock_delete.assert_called_once_with("urn:li:share:7528575670092800001", "valid_token")
+
+    def test_publish_to_linkedin_forwards_media_title(self):
+        with patch("linkedin_api.upload_image", return_value="urn:li:image:123") as mock_upload, \
+             patch("linkedin_api.create_post", return_value="urn:li:share:456") as mock_create:
+            urn = linkedin_api.publish_to_linkedin(
+                commentary="Texto",
+                image_path_or_url="card.jpg",
+                token="tok",
+                media_title="Desperta Vagas - Todas as Vagas",
+            )
+        self.assertEqual(urn, "urn:li:share:456")
+        mock_upload.assert_called_once_with("card.jpg", "tok", linkedin_api.DEFAULT_ORG_URN)
+        mock_create.assert_called_once_with(
+            commentary="Texto",
+            image_urn="urn:li:image:123",
+            token="tok",
+            org_urn=linkedin_api.DEFAULT_ORG_URN,
+            media_title="Desperta Vagas - Todas as Vagas",
+        )
+
+    def test_morning_and_weekly_native_publish_match_real_signature(self):
+        import publish_linkedin_morning as plm
+        import publish_linkedin_weekly as plw
+
+        fake_jobs = [
+            {
+                "title": f"Gerente Engenharia {i}",
+                "company": f"Corp {i}",
+                "url": f"https://gupy.io/{i}",
+                "cleaned_title": f"Gerente Engenharia {i}",
+                "location_formatted": "100% Remoto",
+                "is_remote": True,
+            }
+            for i in range(6)
+        ]
+
+        with patch.dict(os.environ, {"LINKEDIN_ACCESS_TOKEN": "valid_token"}, clear=False), \
+             patch("linkedin_api.publish_to_linkedin", autospec=True, return_value="urn:li:share:morning") as mock_pub, \
+             patch.object(plm, "select_morning_vacancies", return_value=fake_jobs), \
+             patch.object(plm, "mark_posted_this_morning") as mock_mark, \
+             patch("urllib.request.urlopen") as mock_url:
+            os.environ.pop("MAKE_LINKEDIN_WEBHOOK_URL", None)
+            mock_url.return_value.__enter__.return_value.read.return_value = b"{}"
+            self.assertEqual(plm.publish_morning(force=True), 0)
+            mock_pub.assert_called_once()
+            mock_mark.assert_called_once()
+
+        with patch.dict(os.environ, {"LINKEDIN_ACCESS_TOKEN": "valid_token"}, clear=False), \
+             patch("linkedin_api.publish_to_linkedin", autospec=True, return_value="urn:li:share:weekly") as mock_pub, \
+             patch.object(plw, "select_weekly_vacancies", return_value=fake_jobs), \
+             patch.object(plw, "mark_posted_this_week") as mock_mark, \
+             patch("urllib.request.urlopen") as mock_url:
+            os.environ.pop("MAKE_LINKEDIN_WEBHOOK_URL", None)
+            mock_url.return_value.__enter__.return_value.read.return_value = b"{}"
+            self.assertEqual(plw.publish_weekly(force=True), 0)
+            mock_pub.assert_called_once()
+            mock_mark.assert_called_once()
+
+    def test_compose_digests_handle_empty_vacancies_without_unbound_error(self):
+        import publish_linkedin_morning as plm
+        import publish_linkedin_weekly as plw
+        from datetime import date
+
+        today = date(2026, 12, 8)
+        self.assertIsInstance(pld.compose_daily_digest([], today), str)
+        self.assertIsInstance(plm.compose_morning_digest([], today), str)
+        self.assertIsInstance(plw.compose_weekly_digest([], today), str)
+
+    def test_weekly_idempotency_matches_same_iso_week_across_different_days(self):
+        import publish_linkedin_weekly as plw
+        from datetime import date
+
+        with patch.object(plw, "load_state", return_value={"last_weekly_posted_date": "2026-12-04"}):
+            # 2026-12-04 (sexta) e 2026-12-05 (sábado) pertencem à mesma semana ISO (2026, W49).
+            self.assertTrue(plw.is_already_posted_this_week(date(2026, 12, 5)))
+            # 2026-12-11 (sexta seguinte) é W50.
+            self.assertFalse(plw.is_already_posted_this_week(date(2026, 12, 11)))
+
+    def test_weekly_select_enforces_days_window_and_deduplicates_posted_jobs(self):
+        import publish_linkedin_weekly as plw
+        from datetime import date
+
+        snapshot = {
+            "dict": {
+                "source": ["gupy"],
+                "company": ["Empresa A", "Empresa B", "Empresa C"],
+                "area": ["Tech"],
+                "seniority": ["Senior"],
+                "work_model": ["remote"],
+                "market": ["BR"],
+                "country": ["BR"],
+            },
+            "jobs": {
+                "title": ["Head de Engenharia", "Diretor de Produto", "Gerente de Dados"],
+                "url": [
+                    "https://a.gupy.io/jobs/1",
+                    "https://b.gupy.io/jobs/2",
+                    "https://c.gupy.io/jobs/3",
+                ],
+                "city": ["Remoto", "Remoto", "Remoto"],
+                "pub": ["2026-12-03", "2026-11-01", "2026-12-04"],
+                "seen": ["2026-12-04", "2026-11-02", "2026-12-04"],
+                "src": [0, 0, 0],
+                "cmp": [0, 1, 2],
+                "area": [0, 0, 0],
+                "sen": [0, 0, 0],
+                "wm": [0, 0, 0],
+                "mk": [0, 0, 0],
+                "co": [0, 0, 0],
+            },
+        }
+        state = {
+            "posted_job_urls": ["https://a.gupy.io/jobs/1"],
+            "posted_job_signatures": [],
+        }
+        with patch.object(plw, "load_state", return_value=state):
+            selected = plw.select_weekly_vacancies(
+                snapshot, target_count=12, days_window=7, today=date(2026, 12, 4)
+            )
+        self.assertEqual([item["url"] for item in selected], ["https://c.gupy.io/jobs/3"])
+
+    def test_daily_does_not_delete_urn_if_snapshot_fetch_fails(self):
+        with patch.dict(os.environ, {"LINKEDIN_ACCESS_TOKEN": "valid_token"}), \
+             patch("linkedin_api.delete_post", return_value=True) as mock_delete, \
+             patch("urllib.request.urlopen", side_effect=urllib.error.URLError("offline")):
+            with self.assertRaises(urllib.error.URLError):
+                pld.publish_daily(force=True, delete_urn="urn:li:share:old")
+        mock_delete.assert_not_called()
 
 
 if __name__ == "__main__":

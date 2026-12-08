@@ -186,6 +186,8 @@ def main():
         fail("a raiz contém campos privados ou descrições")
 
     columns = data.get("jobs") or {}
+    if FORBIDDEN_KEYS & set(columns):
+        fail("as colunas de jobs contêm campos privados ou descrições")
     missing = REQUIRED_COLUMNS - set(columns)
     if missing:
         fail(f"colunas ausentes: {', '.join(sorted(missing))}")
