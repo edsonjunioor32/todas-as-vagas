@@ -1,5 +1,5 @@
 {
-  "last_daily_posted_date": "2026-12-08",
+  "last_daily_posted_date": "2026-12-09",
   "last_weekly_posted_date": "2026-11-27",
   "history": [
     {
@@ -318,6 +318,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-09T08:03:08.681773-03:00",
       "urn": "urn:li:share:7536384936660893696"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-09T20:03:31.714183-03:00",
+      "urn": "urn:li:share:7536566227276804097"
     }
   ],
   "last_morning_posted_date": "2026-12-09",
@@ -953,7 +960,19 @@
     "https://www.infojobs.com.br/vaga-de-supervisor-trade-marketing-guarulhos-zona-leste-em-sao-paulo__12291945.aspx",
     "https://turbo.inhire.app/vagas/21c22036-8a80-4066-bf9a-c07a8516d35e/head-de-marketing",
     "https://www.infojobs.com.br/vaga-de-auxiliar-compras-auxiliar-na-area-compras-cadastra-em-sao-paulo__12291973.aspx",
-    "https://wyntech.gupy.io/job/eyjqb2jjzci6mti5odm0odesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://wyntech.gupy.io/job/eyjqb2jjzci6mti5odm0odesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://stefanini.gupy.io/job/eyjqb2jjzci6mtmwmta2ndcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://lighthouseit.inhire.app/vagas/6a58eabd-4af7-48e0-ad5a-246339c660cb/desenvolvedor-a-full-stack-senior-c",
+    "https://www.geekhunter.com/pt/tecmaster-informatica-ltda/jobs/engenheiro-de-banco-de-dados-senior-1",
+    "https://goflow.inhire.app/vagas/60658be8-7a4b-4026-b432-77b282bc58d4/analista-de-sistema-pleno",
+    "https://www.geekhunter.com/pt/3m-1/jobs/global-data-analyst---ecommerce-technology---solutions-1",
+    "https://deal.inhire.app/vagas/9ebe201d-dd7c-4983-b665-da7838b48504/arquiteto-de-apis-devops-apigee-hybrid-senior",
+    "https://algar.gupy.io/job/eyjqb2jjzci6mtmwmtezmzmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://spread.gupy.io/job/eyjqb2jjzci6mtmwmdk2otksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://venturus.inhire.app/vagas/2fe73fc0-1713-4fff-ae6b-d4c92fc85fe2/1336-pessoa-desenvolvedora-android-sr-meios-de-pagamento-remoto",
+    "https://zallpy.inhire.app/vagas/5b806c58-e39d-4ada-ac82-74fa3c06f98e/pessoa-desenvolvedora-topaz-sr",
+    "https://grupoboticario.gupy.io/job/eyjqb2jjzci6mti5nja2mjksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://frameworkdigital.inhire.app/vagas/d64ba633-be58-4d33-ae2c-91db39201b3d/desenvolvedor-a-fullstack-node-js-react-js-senior"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1574,6 +1593,18 @@
     "spar brasil servicos ltda:supervisor trade marketing  gu",
     "turbo:head de marketing",
     "dia a dia distribuidora d:auxiliar de compras  auxiliar ",
-    "wyntech:apoio de logistica  técnico de"
+    "wyntech:apoio de logistica  técnico de",
+    "stefanini group:desenvolvedor full stack sr 1",
+    "lighthouse:desenvolvedora full stack sêni",
+    "tecmaster informatica ltd:engenheiro de banco de dados s",
+    "goflow consultoria:analista de sistema  pleno",
+    "3m:analista de dados global  tecn",
+    "deal group:arquiteto de apis  devops  api",
+    "vem ser gentealgar:analista de infraestrutura de ",
+    "spread tecnologia:desenvolvedor react native sr",
+    "venturus:1336 pessoa desenvolvedora and",
+    "zallpy digital:pessoa desenvolvedora topaz sr",
+    "grupo boticário:pessoa desenvolvedora backend ",
+    "framework:desenvolvedora fullstack nodej"
   ]
 }
