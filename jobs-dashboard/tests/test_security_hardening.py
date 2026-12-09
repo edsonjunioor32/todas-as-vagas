@@ -184,8 +184,22 @@ class PIIDefenseTests(unittest.TestCase):
         email_entry = {**clean_entry, "e": "Recrutamento rh@empresa.com.br"}
         self.assertIsNotNone(validate_fit.validate_entry("https://example.com/job/1", email_entry, 1))
 
-        phone_entry = {**clean_entry, "t": "Vaga contato (11) 99876-5432"}
-        self.assertIsNotNone(validate_fit.validate_entry("https://example.com/job/1", phone_entry, 1))
+        for bad_title in (
+            "Vaga contato (11) 99876-5432",
+            "Suporte +55 11 98765-4321",
+            "Analista tel 11 99876-5432",
+        ):
+            phone_entry = {**clean_entry, "t": bad_title}
+            self.assertIsNotNone(validate_fit.validate_entry("https://example.com/job/1", phone_entry, 1))
+
+        for ok_title in (
+            "Operador(a) de E-commerce CEP 12941-650(589499)",
+            "579.7635092 - PESSOA ANALISTA DE QUALIDADE",
+            "Técnico em Manutenção - RP024282026",
+            "Atendente - Dom Pedro I, 1711 - 589219",
+        ):
+            code_entry = {**clean_entry, "t": ok_title}
+            self.assertIsNone(validate_fit.validate_entry("https://example.com/job/1", code_entry, 1))
 
     def test_detail_cache_recursively_strips_private_keys_and_pii(self):
         raw = {
