@@ -231,6 +231,8 @@
     totalSources: document.querySelector('#totalSources'),
     updatedLabel: document.querySelector('#updatedLabel'),
     sourceWarning: document.querySelector('#sourceWarning'),
+    sourceWarningSummary: document.querySelector('#sourceWarningSummary'),
+    sourceWarningDetails: document.querySelector('#sourceWarningDetails'),
     themeToggle: document.querySelector('#themeToggle'),
     themeIcon: document.querySelector('#themeIcon'),
     themeLabel: document.querySelector('#themeLabel'),
@@ -1611,10 +1613,22 @@
       : 'Data da última atualização não informada';
     const warningSources = sourceWarningSources(data);
     if (warningSources.length) {
+      const count = warningSources.length;
+      const summaryText = count === 1
+        ? '1 portal não respondeu nesta atualização'
+        : `${count} portais não responderam nesta atualização`;
+      const detailText = `Alguns portais não responderam nesta atualização: ${warningSources.map(sourceLabel).join(', ')}. Resultados vistos recentemente podem ser preservados por até ${data.fresh_days || 3} dias.`;
       elements.sourceWarning.hidden = false;
-      elements.sourceWarning.textContent = `Alguns portais não responderam nesta atualização: ${warningSources.map(sourceLabel).join(', ')}. Resultados vistos recentemente podem ser preservados por até ${data.fresh_days || 3} dias.`;
+      elements.sourceWarning.open = false;
+      if (elements.sourceWarningSummary && elements.sourceWarningDetails) {
+        elements.sourceWarningSummary.textContent = summaryText;
+        elements.sourceWarningDetails.textContent = detailText;
+      } else {
+        elements.sourceWarning.textContent = detailText;
+      }
     } else {
       elements.sourceWarning.hidden = true;
+      elements.sourceWarning.open = false;
     }
   }
 
