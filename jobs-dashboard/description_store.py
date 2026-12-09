@@ -18,15 +18,51 @@ SCHEMA_VERSION = 2
 PARSER_VERSION = "description-crawler-v4"
 TERMINAL_FAILURE_STATUSES = frozenset({"gone", "removed", "not_found"})
 
+# An empty result produced by an older parser must be reconsidered immediately
+# after a parser/API upgrade. Rows in robots_denied or stale follow their
+# scheduled backoff (next_attempt_at) instead of either being stuck for 30 days
+# or bypassing backoff when an older description exists.
+DUE_WHERE_CLAUSE = """
+(
+    (
+        description = ''
+        AND parser_version <> ''
+        AND parser_version <> ?
+    )
+    OR (
+        description = ''
+        AND (next_attempt_at = '' OR next_attempt_at <= ?)
+    )
+    OR (
+        status IN ('robots_denied', 'stale')
+        AND (next_attempt_at = '' OR next_attempt_at <= ?)
+    )
+    OR (
+        description <> ''
+        AND status NOT IN ('gone', 'removed', 'not_found', 'robots_denied', 'stale')
+        AND checked_at <> ''
+        AND checked_at <= ?
+    )
+)
+"""
+
+
+def _due_parameters(now: str, refresh_cutoff: str) -> list[object]:
+    return [PARSER_VERSION, now, now, refresh_cutoff]
+
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
-def _after(seconds: int) -> str:
+def utc_offset(seconds: int) -> str:
     return (
-        datetime.now(timezone.utc) + timedelta(seconds=max(0, int(seconds)))
+        datetime.now(timezone.utc) + timedelta(seconds=int(seconds))
     ).replace(microsecond=0).isoformat()
+
+
+def _after(seconds: int) -> str:
+    return utc_offset(max(0, int(seconds)))
 
 
 def _description_hash(value: str) -> str:
@@ -42,65 +78,85 @@ def connect(path: str | Path) -> sqlite3.Connection:
     connection.execute("PRAGMA busy_timeout = 30000")
     connection.execute("PRAGMA journal_mode = WAL")
     connection.execute("PRAGMA synchronous = NORMAL")
-    connection.executescript(
-        """
-        CREATE TABLE IF NOT EXISTS job_descriptions (
-            job_uid TEXT PRIMARY KEY,
-            source TEXT NOT NULL,
-            native_id TEXT NOT NULL DEFAULT '',
-            title TEXT NOT NULL DEFAULT '',
-            company TEXT NOT NULL DEFAULT '',
-            url TEXT NOT NULL,
-            description TEXT NOT NULL DEFAULT '',
-            description_sha256 TEXT NOT NULL DEFAULT '',
-            content_kind TEXT NOT NULL DEFAULT '',
-            status TEXT NOT NULL DEFAULT 'pending',
-            http_status INTEGER,
-            error TEXT NOT NULL DEFAULT '',
-            attempts INTEGER NOT NULL DEFAULT 0,
-            first_seen_at TEXT NOT NULL,
-            last_seen_at TEXT NOT NULL,
-            checked_at TEXT NOT NULL DEFAULT '',
-            fetched_at TEXT NOT NULL DEFAULT '',
-            next_attempt_at TEXT NOT NULL DEFAULT '',
-            parser_version TEXT NOT NULL DEFAULT ''
-        );
-
-        CREATE INDEX IF NOT EXISTS idx_job_descriptions_pending
-            ON job_descriptions(status, next_attempt_at, last_seen_at);
-
-        CREATE INDEX IF NOT EXISTS idx_job_descriptions_source
-            ON job_descriptions(source, status);
-
-        CREATE INDEX IF NOT EXISTS idx_job_descriptions_hash
-            ON job_descriptions(description_sha256);
-
-        CREATE TABLE IF NOT EXISTS crawler_state (
-            key TEXT PRIMARY KEY,
-            value TEXT NOT NULL
-        );
-        """
+    current_version = int(connection.execute("PRAGMA user_version").fetchone()[0])
+    schema_ready = (
+        current_version >= SCHEMA_VERSION
+        and int(
+            connection.execute(
+                """
+                SELECT COUNT(1)
+                FROM sqlite_master
+                WHERE (type = 'table' AND name IN ('job_descriptions', 'crawler_state'))
+                   OR (type = 'index' AND name = 'idx_job_descriptions_seen_pending')
+                """
+            ).fetchone()[0]
+        )
+        == 3
     )
-    # FTS5 is part of the standard Python SQLite build on the VPS. Keep a
-    # graceful fallback so collection still works if a minimal build omits it.
-    try:
-        connection.execute(
+    if not schema_ready:
+        connection.executescript(
             """
-            CREATE VIRTUAL TABLE IF NOT EXISTS job_descriptions_fts
-            USING fts5(
-                job_uid UNINDEXED,
-                source,
-                title,
-                company,
-                description,
-                url UNINDEXED
-            )
+            CREATE TABLE IF NOT EXISTS job_descriptions (
+                job_uid TEXT PRIMARY KEY,
+                source TEXT NOT NULL,
+                native_id TEXT NOT NULL DEFAULT '',
+                title TEXT NOT NULL DEFAULT '',
+                company TEXT NOT NULL DEFAULT '',
+                url TEXT NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                description_sha256 TEXT NOT NULL DEFAULT '',
+                content_kind TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'pending',
+                http_status INTEGER,
+                error TEXT NOT NULL DEFAULT '',
+                attempts INTEGER NOT NULL DEFAULT 0,
+                first_seen_at TEXT NOT NULL,
+                last_seen_at TEXT NOT NULL,
+                checked_at TEXT NOT NULL DEFAULT '',
+                fetched_at TEXT NOT NULL DEFAULT '',
+                next_attempt_at TEXT NOT NULL DEFAULT '',
+                parser_version TEXT NOT NULL DEFAULT ''
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_job_descriptions_pending
+                ON job_descriptions(status, next_attempt_at, last_seen_at);
+
+            CREATE INDEX IF NOT EXISTS idx_job_descriptions_seen_pending
+                ON job_descriptions(last_seen_at, status, next_attempt_at);
+
+            CREATE INDEX IF NOT EXISTS idx_job_descriptions_source
+                ON job_descriptions(source, status);
+
+            CREATE INDEX IF NOT EXISTS idx_job_descriptions_hash
+                ON job_descriptions(description_sha256);
+
+            CREATE TABLE IF NOT EXISTS crawler_state (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
             """
         )
-    except sqlite3.OperationalError:
-        pass
-    connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-    connection.commit()
+        # FTS5 is part of the standard Python SQLite build on the VPS. Keep a
+        # graceful fallback so collection still works if a minimal build omits it.
+        try:
+            connection.execute(
+                """
+                CREATE VIRTUAL TABLE IF NOT EXISTS job_descriptions_fts
+                USING fts5(
+                    job_uid UNINDEXED,
+                    source,
+                    title,
+                    company,
+                    description,
+                    url UNINDEXED
+                )
+                """
+            )
+        except sqlite3.OperationalError:
+            pass
+        if current_version != SCHEMA_VERSION:
+            connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        connection.commit()
     return connection
 
 
@@ -297,33 +353,8 @@ def pending_jobs(
     if force:
         due_clause = "1 = 1"
     else:
-        due_clause = """
-            (
-                (
-                    description = ''
-                    AND parser_version <> ?
-                )
-                OR (
-                    description = ''
-                    AND (next_attempt_at = '' OR next_attempt_at <= ?)
-                )
-                OR (
-                    status = 'robots_denied'
-                    AND (next_attempt_at = '' OR next_attempt_at <= ?)
-                )
-                OR (
-                    description <> ''
-                    AND status NOT IN ('gone', 'removed', 'not_found')
-                    AND checked_at <> ''
-                    AND checked_at <= ?
-                )
-            )
-        """
-        # An empty result produced by an older parser must be reconsidered
-        # immediately after a parser/API upgrade. Otherwise the normal
-        # backoff can postpone the new strategy for up to seven days, even
-        # when the new adapter can already recover the description.
-        parameters.extend([PARSER_VERSION, now, now, refresh_cutoff])
+        due_clause = DUE_WHERE_CLAUSE
+        parameters.extend(_due_parameters(now, refresh_cutoff))
     return connection.execute(
         f"""
         SELECT job_uid, source, native_id, title, company, url, description,
@@ -333,7 +364,7 @@ def pending_jobs(
           AND {due_clause}
         ORDER BY CASE WHEN description = '' AND source = 'inhire' THEN 0 ELSE 1 END,
                  CASE WHEN description = '' THEN 0 ELSE 1 END,
-                 source, job_uid
+                 attempts ASC, next_attempt_at ASC, source, job_uid
         """,
         parameters,
     ).fetchall()
@@ -500,7 +531,7 @@ def stats(
         - timedelta(days=max(0, refresh_after_days))
     ).replace(microsecond=0).isoformat()
     manifest_filter = ""
-    backlog_parameters: list[object] = [now, now, refresh_cutoff]
+    backlog_parameters: list[object] = _due_parameters(now, refresh_cutoff)
     if seen_at:
         manifest_filter = " AND last_seen_at = ?"
         backlog_parameters.append(seen_at)
@@ -508,14 +539,7 @@ def stats(
         f"""
         SELECT status, COUNT(*) AS amount
         FROM job_descriptions
-        WHERE (
-            (description = '' AND (next_attempt_at = '' OR next_attempt_at <= ?))
-            OR (status = 'robots_denied' AND
-                (next_attempt_at = '' OR next_attempt_at <= ?))
-            OR (description <> ''
-                AND status NOT IN ('gone', 'removed', 'not_found')
-                AND checked_at <> '' AND checked_at <= ?)
-        ) {manifest_filter}
+        WHERE {DUE_WHERE_CLAUSE} {manifest_filter}
         GROUP BY status
         ORDER BY status
         """,

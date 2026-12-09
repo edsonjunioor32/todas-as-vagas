@@ -7,6 +7,7 @@ that a page is semantically complete merely because a request succeeded.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping
@@ -29,6 +30,7 @@ _BLOCKED_STATUSES = frozenset(
     {
         "robots_denied",
         "robots_unavailable",
+        "blocked_url",
         "network_error",
         "response_too_large",
         "parse_error",
@@ -39,13 +41,13 @@ _BLOCKED_STATUSES = frozenset(
 
 _SECTION_PATTERNS = (
     re.compile(
-        r"\b(responsabilidades?|atividades?|atribuicoes?|"
+        r"\b(responsabilidades?|atividades?|atribuic(?:ao|oes)|"
         r"o que voce fara|what you will do)\b",
         re.IGNORECASE,
     ),
     re.compile(
-        r"\b(requisitos?|qualificacoes?|competencias?|"
-        r"skills?|requirements?|experiencia)\b",
+        r"\b(requisitos?|qualificac(?:ao|oes)|competencias?|"
+        r"skills?|requirements?|experiencias?)\b",
         re.IGNORECASE,
     ),
     re.compile(
@@ -82,6 +84,11 @@ def _clean_description(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
+def _fold_accents(value: str) -> str:
+    normalized = unicodedata.normalize("NFKD", value)
+    return "".join(ch for ch in normalized if not unicodedata.combining(ch))
+
+
 def _parse_timestamp(value: Any) -> datetime | None:
     text = str(value or "").strip()
     if not text:
@@ -96,7 +103,8 @@ def _parse_timestamp(value: Any) -> datetime | None:
 
 
 def _section_count(description: str) -> int:
-    return sum(1 for pattern in _SECTION_PATTERNS if pattern.search(description))
+    folded = _fold_accents(description)
+    return sum(1 for pattern in _SECTION_PATTERNS if pattern.search(folded))
 
 
 def _is_blocked(status: str) -> bool:

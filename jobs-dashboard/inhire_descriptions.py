@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import html
+import http.client
 import json
 import re
 import urllib.error
@@ -143,6 +144,7 @@ def fetch_description(
     timeout: float,
     user_agent: str,
     min_chars: int = 120,
+    tenant_cache: dict[str, str] | None = None,
 ) -> InhireDescriptionResult:
     """Fetch one description without authentication or browser automation."""
 
@@ -150,27 +152,31 @@ def fetch_description(
     if reference is None:
         return InhireDescriptionResult(status="unsupported", error="URL não é um anúncio InHire")
 
-    encoded_subdomain = urllib.parse.quote(reference.subdomain, safe="")
-    try:
-        config, _ = _request_json(
-            f"/tenants/public/config/resolve/{encoded_subdomain}",
-            timeout=timeout,
-            user_agent=user_agent,
-        )
-        tenant = config.get("tenant") if isinstance(config.get("tenant"), dict) else {}
-        subdomain = config.get("subdomain") if isinstance(config.get("subdomain"), dict) else {}
-        tenant_id = str(subdomain.get("tenantId") or tenant.get("id") or "").strip()
-        if not tenant_id:
-            return _error_result(
-                ValueError("tenant público não foi resolvido"),
-                status="error",
+    tenant_id = tenant_cache.get(reference.subdomain, "") if tenant_cache is not None else ""
+    if not tenant_id:
+        encoded_subdomain = urllib.parse.quote(reference.subdomain, safe="")
+        try:
+            config, _ = _request_json(
+                f"/tenants/public/config/resolve/{encoded_subdomain}",
+                timeout=timeout,
+                user_agent=user_agent,
             )
-    except urllib.error.HTTPError as error:
-        if error.code in {404, 410}:
-            return _error_result(error, status="gone", http_status=error.code)
-        return _error_result(error, status=f"http_{error.code}", http_status=error.code)
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
-        return _error_result(error, status="network_error")
+            tenant = config.get("tenant") if isinstance(config.get("tenant"), dict) else {}
+            subdomain = config.get("subdomain") if isinstance(config.get("subdomain"), dict) else {}
+            tenant_id = str(subdomain.get("tenantId") or tenant.get("id") or "").strip()
+            if not tenant_id:
+                return _error_result(
+                    ValueError("tenant público não foi resolvido"),
+                    status="error",
+                )
+            if tenant_cache is not None:
+                tenant_cache[reference.subdomain] = tenant_id
+        except urllib.error.HTTPError as error:
+            if error.code in {404, 410}:
+                return _error_result(error, status="gone", http_status=error.code)
+            return _error_result(error, status=f"http_{error.code}", http_status=error.code)
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError) as error:
+            return _error_result(error, status="network_error")
 
     try:
         payload, http_status = _request_json(
@@ -183,7 +189,7 @@ def fetch_description(
         if error.code in {404, 410}:
             return _error_result(error, status="gone", http_status=error.code)
         return _error_result(error, status=f"http_{error.code}", http_status=error.code)
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError) as error:
         return _error_result(error, status="network_error")
 
     candidates = [value for value in _description_values(payload) if len(value) >= max(1, int(min_chars))]

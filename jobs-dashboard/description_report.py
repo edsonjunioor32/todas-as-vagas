@@ -44,21 +44,22 @@ def build_report(
 ) -> dict[str, Any]:
     """Build a report using SELECTs only; the caller owns the connection."""
 
+    limit = max(0, min(int(sample_limit), 50))
     where = " WHERE last_seen_at = ?" if seen_at else ""
+    order_by = " ORDER BY source, job_uid" if limit > 0 else ""
     parameters: tuple[Any, ...] = (seen_at,) if seen_at else ()
-    rows = connection.execute(
+    cursor = connection.execute(
         f"""
         SELECT job_uid, source, native_id, title, company, url, description,
                content_kind, status, http_status, error, checked_at,
                attempts, next_attempt_at, fetched_at
         FROM job_descriptions
         {where}
-        ORDER BY source, job_uid
+        {order_by}
         """,
         parameters,
-    ).fetchall()
+    )
 
-    limit = max(0, min(int(sample_limit), 50))
     generated_at = now or datetime.now(timezone.utc)
     if generated_at.tzinfo is None:
         generated_at = generated_at.replace(tzinfo=timezone.utc)
@@ -69,22 +70,28 @@ def build_report(
     content_kinds = Counter()
     sources: dict[str, dict[str, Any]] = {}
     samples: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    total = 0
     bytes_total = 0
     character_total = 0
     with_description = 0
 
-    for row in rows:
+    for row in cursor:
+        total += 1
         assessment = assess_row(
             row,
             now=generated_at,
             stale_after_days=refresh_after_days,
         )
         quality[assessment.level] += 1
-        statuses[str(row["status"])] += 1
-        content_kinds[str(row["content_kind"])] += 1
+        row_status = str(row["status"])
+        row_kind = str(row["content_kind"])
+        statuses[row_status] += 1
+        content_kinds[row_kind] += 1
         description = str(row["description"] or "")
-        bytes_total += len(description.encode("utf-8"))
-        character_total += len(description)
+        row_bytes = len(description.encode("utf-8"))
+        row_chars = len(description)
+        bytes_total += row_bytes
+        character_total += row_chars
         if description:
             with_description += 1
 
@@ -103,13 +110,13 @@ def build_report(
         )
         source_report["total"] += 1
         source_report["with_description"] += bool(description)
-        source_report["description_bytes"] += len(description.encode("utf-8"))
-        source_report["description_chars"] += len(description)
+        source_report["description_bytes"] += row_bytes
+        source_report["description_chars"] += row_chars
         source_report["quality"][assessment.level] += 1
-        source_report["statuses"][str(row["status"])] += 1
-        source_report["content_kinds"][str(row["content_kind"])] += 1
+        source_report["statuses"][row_status] += 1
+        source_report["content_kinds"][row_kind] += 1
 
-        if len(samples[assessment.level]) < limit:
+        if limit and len(samples[assessment.level]) < limit:
             samples[assessment.level].append(_sample(row, assessment))
 
     normalized_sources = {}
@@ -128,7 +135,7 @@ def build_report(
         "generated_at": generated_at.isoformat(),
         "seen_at": seen_at,
         "refresh_after_days": int(refresh_after_days),
-        "total": len(rows),
+        "total": total,
         "with_description": with_description,
         "description_bytes": bytes_total,
         "description_chars": character_total,
@@ -196,7 +203,8 @@ def render_markdown(report: dict[str, Any]) -> str:
 
 def _read_only_connection(path: str | Path) -> sqlite3.Connection:
     target = Path(path).expanduser().resolve()
-    connection = sqlite3.connect(f"{target.as_uri()}?mode=ro", uri=True)
+    connection = sqlite3.connect(f"{target.as_uri()}?mode=ro", uri=True, timeout=30)
+    connection.execute("PRAGMA busy_timeout = 30000")
     connection.execute("PRAGMA query_only = ON")
     connection.row_factory = sqlite3.Row
     return connection

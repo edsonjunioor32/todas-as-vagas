@@ -98,13 +98,11 @@ def load_index(connection, sources: set[str]) -> dict[str, dict]:
     ).fetchall()
     for row in rows:
         record = dict(row)
+        source = row["source"]
         index.setdefault(f"uid:{row['job_uid']}", record)
         normalized = normalize_url(row["url"])
         if normalized:
-            index.setdefault(f"url:{normalized}", record)
-        path = url_path(row["url"])
-        if path:
-            index.setdefault(f"path:{row['source']}:{path}", record)
+            index.setdefault(f"url:{source}:{normalized}", record)
     return index
 
 
@@ -117,11 +115,13 @@ def match(index: dict[str, dict], item: dict) -> dict | None:
         keys.append(f"uid:{source}:{native_id}")
     if url:
         keys.append(f"uid:{source}:{url}")
-        keys.append(f"url:{normalize_url(url)}")
-        keys.append(f"path:{source}:{url_path(url)}")
-    for native in (native_id,):
-        if native.startswith("http"):
-            keys.append(f"url:{normalize_url(native)}")
+        normalized_url = normalize_url(url)
+        if normalized_url:
+            keys.append(f"url:{source}:{normalized_url}")
+    if native_id.startswith("http"):
+        normalized_native = normalize_url(native_id)
+        if normalized_native:
+            keys.append(f"url:{source}:{normalized_native}")
     for key in keys:
         found = index.get(key)
         if found and found["source"] == source:
@@ -130,9 +130,9 @@ def match(index: dict[str, dict], item: dict) -> dict | None:
 
 
 def should_replace(record: dict, description: str) -> bool:
-    if record["status"] != "fetched":
-        return True
     size = int(record["size"] or 0)
+    if size == 0:
+        return True
     return size < SHORT_DESCRIPTION_CHARS and len(description) > size
 
 
@@ -170,10 +170,14 @@ def apply_cache(connection, index, *, refresh_after_days: int, dry_run: bool) ->
         connection.executemany("DELETE FROM collector_description_cache WHERE rowid = ?", done)
         pruned = connection.execute(
             "DELETE FROM collector_description_cache WHERE seen_at < ?",
-            (description_store._after(-CACHE_TTL_DAYS * 86400),),
+            (description_store.utc_offset(-CACHE_TTL_DAYS * 86400),),
         ).rowcount
         connection.commit()
-    return {"cache_applied": applied, "cache_pruned": pruned, "cache_waiting": len(pending) - len(done)}
+    return {
+        "cache_applied": applied,
+        "cache_pruned": pruned,
+        "cache_waiting": max(0, len(pending) - len(done) - pruned),
+    }
 
 
 def ingest(connection, registry, *, min_chars: int, refresh_after_days: int, dry_run: bool):
