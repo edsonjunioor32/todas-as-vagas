@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-09T18:33:36.957321+00:00",
+  "generated_at": "2026-12-09T23:32:58.687450+00:00",
   "candidate_count": 8331,
-  "company_count": 80,
+  "company_count": 68,
   "companies": [
     {
       "board": "abinbev",
@@ -77,7 +77,7 @@
     {
       "board": "arcoeducacao",
       "company": "Arco Educação",
-      "brazil_jobs": 21
+      "brazil_jobs": 22
     },
     {
       "board": "arctouch",
@@ -92,12 +92,17 @@
     {
       "board": "assessoriadeinvestimentosxp",
       "company": "Assessoria de Investimentos - XP Inc.",
-      "brazil_jobs": 20
+      "brazil_jobs": 22
     },
     {
       "board": "awin",
       "company": "Awin",
       "brazil_jobs": 2
+    },
+    {
+      "board": "axicom",
+      "company": "Axicom",
+      "brazil_jobs": 1
     },
     {
       "board": "axon",
@@ -162,7 +167,7 @@
     {
       "board": "c6bank",
       "company": "C6 Bank",
-      "brazil_jobs": 172
+      "brazil_jobs": 171
     },
     {
       "board": "candidaturasdirecionadasxpinc",
@@ -172,7 +177,7 @@
     {
       "board": "capco",
       "company": "Capco",
-      "brazil_jobs": 151
+      "brazil_jobs": 152
     },
     {
       "board": "caronsale",
@@ -187,12 +192,7 @@
     {
       "board": "caylent",
       "company": "Caylent",
-      "brazil_jobs": 9
-    },
-    {
-      "board": "immersive",
-      "company": "CGS Immersive",
-      "brazil_jobs": 1
+      "brazil_jobs": 8
     },
     {
       "board": "chainguard",
@@ -200,89 +200,29 @@
       "brazil_jobs": 4
     },
     {
-      "board": "sourcingcour",
-      "company": "Coursera Sourcing",
+      "board": "charterup",
+      "company": "CharterUP",
       "brazil_jobs": 1
     },
     {
-      "board": "harrys",
-      "company": "Harry's",
-      "brazil_jobs": 1
+      "board": "clara",
+      "company": "Clara",
+      "brazil_jobs": 65
     },
     {
-      "board": "hotmartcareersbr",
-      "company": "Hotmart",
-      "brazil_jobs": 14
-    },
-    {
-      "board": "housebuyersofamerica",
-      "company": "House Buyers of America",
+      "board": "clinchoice",
+      "company": "ClinChoice",
       "brazil_jobs": 4
     },
     {
-      "board": "housecall",
-      "company": "Housecall Pro",
-      "brazil_jobs": 6
-    },
-    {
-      "board": "humanrightswatch",
-      "company": "Human Rights Watch",
+      "board": "coinbase",
+      "company": "Coinbase",
       "brazil_jobs": 2
     },
     {
-      "board": "impinjexternal",
-      "company": "Impinj",
+      "board": "constructortech",
+      "company": "Constructor TECH",
       "brazil_jobs": 1
-    },
-    {
-      "board": "inflect",
-      "company": "Inflect",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "infuse",
-      "company": "INFUSE",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "inter",
-      "company": "Inter Carreiras",
-      "brazil_jobs": 81
-    },
-    {
-      "board": "interbrand",
-      "company": "Interbrand",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "ibuglobal",
-      "company": "International Business University (Outside Canada)",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "intersystems",
-      "company": "InterSystems",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "interviewengineering",
-      "company": "Interview Engineering",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "invgate",
-      "company": "InvGate",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "jusbrasil",
-      "company": "Jusbrasil",
-      "brazil_jobs": 6
-    },
-    {
-      "board": "knowbe4",
-      "company": "KnowBe4",
-      "brazil_jobs": 11
     },
     {
       "board": "artefactlinkedin",
@@ -295,114 +235,114 @@
       "brazil_jobs": 1
     },
     {
+      "board": "mercyforanimals",
+      "company": "Mercy For Animals",
+      "brazil_jobs": 1
+    },
+    {
       "board": "agency",
       "company": "Meridial",
       "brazil_jobs": 8
     },
     {
-      "board": "schonfeld",
-      "company": "Schonfeld",
+      "board": "miqdigital",
+      "company": "MiQ Digital",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "mongodb",
+      "company": "MongoDB",
       "brazil_jobs": 4
     },
     {
-      "board": "sertradingsa",
-      "company": "Sertrading",
+      "board": "monks",
+      "company": "Monks",
+      "brazil_jobs": 46
+    },
+    {
+      "board": "mrbeastyoutube",
+      "company": "MrBeast",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "mutato",
+      "company": "Mutato",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "napratica",
+      "company": "Na Prática",
+      "brazil_jobs": 4
+    },
+    {
+      "board": "netcracker",
+      "company": "Netcracker",
+      "brazil_jobs": 4
+    },
+    {
+      "board": "netskope",
+      "company": "Netskope",
+      "brazil_jobs": 5
+    },
+    {
+      "board": "ohalogenetics",
+      "company": "Ohalo",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "okx",
+      "company": "OKX",
       "brazil_jobs": 6
     },
     {
-      "board": "sezzle",
-      "company": "Sezzle",
-      "brazil_jobs": 21
-    },
-    {
-      "board": "shifttechnology",
-      "company": "Shift Technology",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "smartlyio",
-      "company": "Smartly",
+      "board": "oliverbrazil",
+      "company": "OLIVER - Brasil",
       "brazil_jobs": 2
     },
     {
-      "board": "sohohouseco",
-      "company": "Soho House & Co.",
-      "brazil_jobs": 11
-    },
-    {
-      "board": "sonymusicentertainment",
-      "company": "Sony Music Global Job Board",
+      "board": "oneacrefund",
+      "company": "One Acre Fund",
       "brazil_jobs": 1
     },
     {
-      "board": "spacexglobal",
-      "company": "SpaceX_Global",
-      "brazil_jobs": 10
-    },
-    {
-      "board": "starburst",
-      "company": "Starburst",
+      "board": "openfx",
+      "company": "OpenFX",
       "brazil_jobs": 1
     },
     {
-      "board": "sterlingtonpllc",
-      "company": "Sterlington, PLLC",
-      "brazil_jobs": 4
-    },
-    {
-      "board": "stonepatrocina",
-      "company": "Stone - Indeed",
-      "brazil_jobs": 97
-    },
-    {
-      "board": "stripe",
-      "company": "Stripe",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "sumup",
-      "company": "SumUp",
-      "brazil_jobs": 35
-    },
-    {
-      "board": "syndigo",
-      "company": "Syndigo",
-      "brazil_jobs": 3
-    },
-    {
-      "board": "taboola",
-      "company": "Taboola",
+      "board": "opswat",
+      "company": "OPSWAT",
       "brazil_jobs": 1
     },
     {
-      "board": "takealotcom",
-      "company": "takealot.com",
+      "board": "orcasecurity",
+      "company": "Orca Security",
       "brazil_jobs": 1
     },
     {
-      "board": "telnyx54",
-      "company": "Telnyx",
+      "board": "orderly",
+      "company": "Orderly",
       "brazil_jobs": 1
     },
     {
-      "board": "thanx",
-      "company": "Thanx",
-      "brazil_jobs": 2
+      "board": "otter",
+      "company": "Otter",
+      "brazil_jobs": 1
     },
     {
-      "board": "theorchard",
-      "company": "The Orchard",
+      "board": "ouihelp",
+      "company": "Ouihelp",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "cloudbedsthirdpartyboard",
+      "company": "Third-Party Job Posts",
       "brazil_jobs": 1
     },
     {
       "board": "agencywithin",
       "company": "WITHIN",
       "brazil_jobs": 1
-    },
-    {
-      "board": "ilia",
-      "company": "ília",
-      "brazil_jobs": 6
     }
   ]
 }
