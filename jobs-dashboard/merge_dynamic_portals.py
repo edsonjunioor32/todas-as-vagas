@@ -26,6 +26,7 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 import classify  # noqa: E402
 import fit_requirements  # noqa: E402
 import pipeline  # noqa: E402
+import snapshot_contract  # noqa: E402
 import storage  # noqa: E402
 from sources import (  # noqa: E402
     bradesco,
@@ -71,21 +72,21 @@ TARGET_NAMES = {name for name, _ in TARGETS}
 OPTIONAL_EMPTY_SOURCES = {"fiotec", "saleco"}
 
 # A partial run must never replace a complete public catalog with only its batch.
-MIN_GUARDED_SNAPSHOT_COUNT = 10000
-MIN_ALLOWED_SNAPSHOT_RATIO = 0.5
+MIN_GUARDED_SNAPSHOT_COUNT = snapshot_contract.MIN_GUARDED_SNAPSHOT_COUNT
+MIN_ALLOWED_SNAPSHOT_RATIO = snapshot_contract.MIN_ALLOWED_SNAPSHOT_RATIO
 
 
 def ensure_snapshot_not_shrunk(previous_count, new_count):
     """Reject catastrophic partial-publication regressions before replacement."""
-    try:
-        previous = int(previous_count or 0)
-        current = int(new_count or 0)
-    except (TypeError, ValueError):
-        return
-    if previous >= MIN_GUARDED_SNAPSHOT_COUNT and current < previous * MIN_ALLOWED_SNAPSHOT_RATIO:
+    if snapshot_contract.is_unsafe_snapshot_drop(
+        previous_count,
+        new_count,
+        min_guarded=MIN_GUARDED_SNAPSHOT_COUNT,
+        min_ratio=MIN_ALLOWED_SNAPSHOT_RATIO,
+    ):
         raise RuntimeError(
             "redução insegura do snapshot parcial: "
-            f"{previous} para {current} vagas; publicação abortada"
+            f"{int(previous_count or 0)} para {int(new_count or 0)} vagas; publicação abortada"
         )
 
 
@@ -256,6 +257,7 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
     failed_after = sorted((previous_failed - healthy_sources) | failed_this_run)
     previous_collected = dict(current.get("collected_source_counts") or {})
     previous_collected.update(collected_counts)
+    merge_today = storage.local_today().isoformat()
 
     with tempfile.TemporaryDirectory(prefix="partial-vagas-") as temporary:
         temp_dir = Path(temporary)
@@ -264,7 +266,7 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
         temp_fit = temp_dir / "fit.json"
         shutil.copy2(db_path, temp_db)
         conn = storage.connect(str(temp_db))
-        storage.upsert(conn, rows)
+        storage.upsert(conn, rows, today=merge_today)
         storage.update_source_health(
             conn,
             attempted_sources=touched_sources,
@@ -280,9 +282,10 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
             public_count, size_mb = storage.export_snapshot(
                 conn,
                 str(temp_json),
-                fresh_days=3,
-                max_age_months=2,
-                max_age_days=storage.publication_max_age_days(),
+                fresh_days=snapshot_contract.DEFAULT_FRESH_DAYS,
+                today=merge_today,
+                max_age_months=snapshot_contract.DEFAULT_MAX_AGE_MONTHS,
+                max_age_days=storage.publication_max_age_days(merge_today),
                 source_counts=dict(sorted(previous_collected.items())),
                 failed_sources=failed_after,
                 glassdoor_cache=pipeline.load_glassdoor_cache(),

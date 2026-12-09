@@ -8,21 +8,16 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import glassdoor
+import snapshot_contract
 import storage
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT = ROOT / "docs" / "data" / "vagas.json"
-REQUIRED_COLUMNS = {
-    "title", "src", "cmp", "area", "sen", "wm", "mk", "co", "city",
-    "pub", "seen", "exp", "url", "np", "sk", "smin", "smax", "cur",
-    "pcd", "blind", "ct", "status", "type", "publication_type",
-}
-GLASSDOOR_COLUMNS = {"gdr", "gdc", "gdu", "gdt"}
-GLASSDOOR_FALLBACK_COLUMNS = {"gfr", "gfu", "gft"}
-FORBIDDEN_KEYS = {"description", "descricao", "requirements", "requisitos", "email", "phone"}
-GUPY_TALENT_POOL_RE = re.compile(
-    r"\b(?:banco\s+(?:de\s+)?talentos?|talent\s+pool)\b", re.I
-)
+REQUIRED_COLUMNS = set(snapshot_contract.REQUIRED_COLUMNS)
+GLASSDOOR_COLUMNS = set(snapshot_contract.GLASSDOOR_COLUMNS)
+GLASSDOOR_FALLBACK_COLUMNS = set(snapshot_contract.GLASSDOOR_FALLBACK_COLUMNS)
+FORBIDDEN_KEYS = set(snapshot_contract.FORBIDDEN_KEYS)
+GUPY_TALENT_POOL_RE = snapshot_contract.GUPY_TALENT_POOL_RE
 
 
 def fail(message):
@@ -30,18 +25,8 @@ def fail(message):
     raise SystemExit(1)
 
 
-def env_int(name, default):
-    try:
-        return int(os.environ.get(name, str(default)))
-    except (TypeError, ValueError):
-        return default
-
-
-def env_float(name, default):
-    try:
-        return float(os.environ.get(name, str(default)))
-    except (TypeError, ValueError):
-        return default
+env_int = snapshot_contract.env_int
+env_float = snapshot_contract.env_float
 
 
 def _source_counts(snapshot):
@@ -57,19 +42,7 @@ def _source_counts(snapshot):
     return counts
 
 
-def _parse_timestamp(value):
-    text = str(value or "").strip()
-    if not text:
-        return None
-    if text.endswith("Z"):
-        text = f"{text[:-1]}+00:00"
-    try:
-        parsed = datetime.fromisoformat(text)
-    except ValueError:
-        return None
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+_parse_timestamp = snapshot_contract.parse_iso_utc
 
 
 def validate_source_continuity(current, previous, failed_sources):
@@ -134,13 +107,12 @@ def main():
         try:
             previous = json.loads(previous_file.read_text(encoding="utf-8"))
             previous_count = int(previous.get("count") or 0)
-            ratio = float(os.environ.get("MIN_ALLOWED_PUBLIC_RATIO") or "0.5")
-            guarded_minimum = int(os.environ.get("MIN_GUARDED_PUBLIC_JOBS") or "10000")
+            ratio = float(os.environ.get("MIN_ALLOWED_PUBLIC_RATIO") or str(snapshot_contract.MIN_ALLOWED_SNAPSHOT_RATIO))
+            guarded_minimum = int(os.environ.get("MIN_GUARDED_PUBLIC_JOBS") or str(snapshot_contract.MIN_GUARDED_SNAPSHOT_COUNT))
         except (OSError, ValueError, TypeError, json.JSONDecodeError) as error:
             fail(f"fotografia anterior inválida: {error}")
-        if (
-            previous_count >= guarded_minimum
-            and count < previous_count * ratio
+        if snapshot_contract.is_unsafe_snapshot_drop(
+            previous_count, count, min_guarded=guarded_minimum, min_ratio=ratio
         ):
             fail(
                 "redução insegura do snapshot geral: "
@@ -182,19 +154,11 @@ def main():
                 file=sys.stderr,
             )
 
-    if FORBIDDEN_KEYS & set(data):
-        fail("a raiz contém campos privados ou descrições")
+    structure_error = snapshot_contract.validate_snapshot_structure(data, count)
+    if structure_error:
+        fail(structure_error)
 
     columns = data.get("jobs") or {}
-    if FORBIDDEN_KEYS & set(columns):
-        fail("as colunas de jobs contêm campos privados ou descrições")
-    missing = REQUIRED_COLUMNS - set(columns)
-    if missing:
-        fail(f"colunas ausentes: {', '.join(sorted(missing))}")
-    for name in REQUIRED_COLUMNS:
-        if len(columns[name]) != count:
-            fail(f"coluna {name} tem {len(columns[name])} itens; esperado: {count}")
-
     glassdoor_columns = GLASSDOOR_COLUMNS & set(columns)
     if glassdoor_columns and glassdoor_columns != GLASSDOOR_COLUMNS:
         fail(
@@ -248,9 +212,6 @@ def main():
                     fail(f"data de fallback Glassdoor inválida na linha {index}: {value!r}")
 
     dictionaries = data.get("dict") or {}
-    for name in ("source", "company", "area", "seniority", "work_model", "market", "country", "currency"):
-        if name not in dictionaries:
-            fail(f"dicionário ausente: {name}")
     urls = [str(url or "").strip() for url in columns["url"]]
     duplicate_count = len(urls) - len(set(urls))
     duplicate_ratio = duplicate_count / count if count else 0.0
@@ -265,7 +226,7 @@ def main():
             file=sys.stderr,
         )
 
-    generated_date = str(data.get("generated_date") or date.today().isoformat())
+    generated_date = str(data.get("generated_date") or storage.local_today().isoformat())
     for index, url in enumerate(columns["url"]):
         if not str(url).startswith("https://"):
             fail(f"URL inválida na linha {index}: {url}")
@@ -276,7 +237,6 @@ def main():
                 f"{published} > {generated_date}"
             )
     max_age_months = int(data.get("max_age_months") or 0)
-    generated_date = data.get("generated_date") or date.today().isoformat()
     expected_cutoff = storage.publication_cutoff(
         generated_date, max_age_months
     )
@@ -298,22 +258,14 @@ def main():
         if source_names[columns["src"][index]] != "gupy":
             continue
         published = str(columns["pub"][index] or "")[:10]
-        title = str(columns["title"][index] or "")
-        status = str(columns["status"][index] or "").strip().casefold()
-        job_type = str(columns["type"][index] or "").strip().casefold()
-        publication_type = str(
-            columns["publication_type"][index] or ""
-        ).strip().casefold()
         expires = str(columns["exp"][index] or "")[:10]
-        public_evidence = (
-            (status == "published" and publication_type == "external")
-            or (status == "public_search" and publication_type == "candidate_mcp")
-        )
         if (
-            not public_evidence
-            or not job_type
-            or job_type == "vacancy_type_talent_pool"
-            or GUPY_TALENT_POOL_RE.search(title)
+            not snapshot_contract.is_gupy_public_evidence(
+                columns["status"][index],
+                columns["publication_type"][index],
+                columns["type"][index],
+                columns["title"][index],
+            )
             or not published
             or published < gupy_cutoff
             or (expires and expires < generated_date)
