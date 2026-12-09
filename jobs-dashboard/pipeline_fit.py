@@ -23,12 +23,75 @@ def _public_metadata(job):
     }
 
 
-def _attach_public_metadata(jobs):
-    payload = json.loads(FIT_JSON.read_text(encoding="utf-8"))
+def _carry_forward_cached_entries(payload, jobs):
+    """Preserve valid prior fit entries for active jobs whose descriptions were omitted (cache/checkpoint)."""
+    fallback_env = os.environ.get("FIT_FALLBACK_PATH", "").strip()
+    if not fallback_env or not jobs:
+        return 0
+    fallback_path = Path(fallback_env).expanduser()
+    if not fallback_path.is_file() or fallback_path.stat().st_size == 0:
+        return 0
+    try:
+        previous = json.loads(fallback_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return 0
+    prev_terms = previous.get("terms")
+    prev_jobs = previous.get("jobs")
+    if not isinstance(prev_terms, list) or not isinstance(prev_jobs, dict) or not prev_jobs:
+        return 0
+
+    current_entries = payload.setdefault("jobs", {})
+    current_terms = payload.setdefault("terms", [])
+    term_index = {
+        fit_requirements.normalize(term): idx
+        for idx, term in enumerate(current_terms)
+    }
+
+    def remap_term(prev_idx):
+        if not isinstance(prev_idx, int) or isinstance(prev_idx, bool) or not 0 <= prev_idx < len(prev_terms):
+            return None
+        label = prev_terms[prev_idx]
+        key = fit_requirements.normalize(label)
+        if not key:
+            return None
+        if key not in term_index:
+            term_index[key] = len(current_terms)
+            current_terms.append(label)
+        return term_index[key]
+
+    carried = 0
+    for job in jobs:
+        url = str(job.get("url") or "").strip().replace("http://", "https://", 1)
+        if not url or url in current_entries:
+            continue
+        prev_entry = prev_jobs.get(url)
+        if not isinstance(prev_entry, dict):
+            continue
+        if validate_entry(url, prev_entry, len(prev_terms)) is not None:
+            continue
+        rebuilt = {"q": prev_entry.get("q", 0)}
+        for key in ("m", "p", "c", "x"):
+            indices = []
+            for idx in prev_entry.get(key) or []:
+                mapped = remap_term(idx)
+                if mapped is not None and mapped not in indices:
+                    indices.append(mapped)
+            rebuilt[key] = indices
+        if not any(rebuilt[k] for k in ("m", "p", "c", "x")):
+            continue
+        current_entries[url] = rebuilt
+        carried += 1
+
+    if carried:
+        payload["count"] = len(current_entries)
+    return carried
+
+
+def _attach_public_metadata_in_memory(payload, jobs):
     entries = payload.get("jobs") or {}
     for job in jobs:
         url = str(job.get("url") or "").strip().replace("http://", "https://", 1)
-        if url in entries:
+        if url in entries and isinstance(entries[url], dict):
             entries[url].update(_public_metadata(job))
     max_raw_mb = fit_requirements.DEFAULT_MAX_RAW_MB
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
@@ -53,8 +116,14 @@ def _attach_public_metadata(jobs):
             f"fit index sem metadados excedeu limite de segurança: {size_mb:.1f} MB "
             f"(máximo {max_raw_mb:.1f} MB)"
         )
-    FIT_JSON.write_text(text, encoding="utf-8")
-    return size_mb
+    return text, size_mb
+
+
+def _write_fit_atomic(text):
+    FIT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    temp = FIT_JSON.with_suffix(FIT_JSON.suffix + ".tmp")
+    temp.write_text(text, encoding="utf-8")
+    os.replace(temp, FIT_JSON)
 
 
 def _quarantine_limits():
@@ -152,27 +221,21 @@ def _fallback_fit_count(fallback_path: Path) -> int:
 
 def export_fit_index(jobs):
     try:
-        count, _ = fit_requirements.export_fit_index(jobs, FIT_JSON)
+        fit_requirements.export_fit_index(jobs, FIT_JSON)
         payload = json.loads(FIT_JSON.read_text(encoding="utf-8"))
+        carried = _carry_forward_cached_entries(payload, jobs)
         payload, pii_quarantine = quarantine_pii_terms(payload)
         if any(pii_quarantine.values()):
-            FIT_JSON.write_text(
-                json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
-                encoding="utf-8",
-            )
-            count = payload["count"]
             print(
                 "  fit quarantine: itens com aparência de PII removidos "
                 f"(termos={pii_quarantine['terms']}, referências={pii_quarantine['references']}, "
                 f"vagas do índice={pii_quarantine['entries']}); valores omitidos"
             )
-        size_mb = _attach_public_metadata(jobs)
-        payload = json.loads(FIT_JSON.read_text(encoding="utf-8"))
+        text, size_mb = _attach_public_metadata_in_memory(payload, jobs)
         payload, rejected = quarantine_invalid_entries(payload)
         if rejected:
             text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
             size_mb = len(text.encode("utf-8")) / 1_048_576
-            FIT_JSON.write_text(text, encoding="utf-8")
         count = payload["count"]
         if count == 0:
             fallback_env = os.environ.get("FIT_FALLBACK_PATH", "").strip()
@@ -180,7 +243,9 @@ def export_fit_index(jobs):
                 raise RuntimeError(
                     "extração produziu índice de aderência vazio com fallback válido disponível"
                 )
-        print(f"  índice de aderência: {count} vagas · {size_mb:.2f} MB · {FIT_JSON.relative_to(ROOT)}")
+        _write_fit_atomic(text)
+        suffix = f" ({carried} preservadas do cache)" if carried else ""
+        print(f"  índice de aderência: {count} vagas{suffix} · {size_mb:.2f} MB · {FIT_JSON.relative_to(ROOT)}")
     except Exception as error:
         fallback = Path(os.environ.get("FIT_FALLBACK_PATH", "")).expanduser()
         if not fallback.is_file() or fallback.stat().st_size == 0:
@@ -204,4 +269,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

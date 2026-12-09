@@ -328,6 +328,79 @@ class FitRequirementsTests(unittest.TestCase):
 
             self.assertEqual(json.loads(target.read_text(encoding="utf-8")), previous)
 
+    def test_word_boundaries_and_sem_alias_prevent_portuguese_false_positives(self):
+        job = {
+            "description": (
+                "Sobre a empresa: buscamos pessoas com excelente comunicação e atuação sem fronteiras.\n"
+                "Requisitos e qualificações:\n"
+                "- Experiência sólida com Python e SQL Server\n"
+                "- Conhecimento em Kubernetes e Microsoft Azure\n"
+                "Diferenciais:\n"
+                "- Conhecimento em Terraform\n"
+            ),
+            "skills": [],
+        }
+        result = fr.extract_requirements(job, self.taxonomy)
+        all_terms = result["mandatory"] + result["preferred"] + result["context"]
+        self.assertNotIn("Excel", all_terms)
+        self.assertNotIn("SEM / mídia paga", all_terms)
+        self.assertIn("Kubernetes", result["mandatory"])
+        self.assertIn("Microsoft Azure", result["mandatory"])
+        self.assertIn("Terraform", result["preferred"])
+
+    def test_pipeline_export_carries_forward_active_jobs_without_description(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "docs" / "data" / "fit.json"
+            fallback = root / "previous-fit.json"
+            previous = {
+                "schema_version": 1,
+                "count": 2,
+                "terms": ["Python", "Docker"],
+                "jobs": {
+                    "https://example.com/job/cached": {
+                        "m": [0], "p": [1], "c": [], "x": [], "q": 95,
+                    },
+                    "https://example.com/job/removed": {
+                        "m": [0], "p": [], "c": [], "x": [], "q": 95,
+                    },
+                },
+            }
+            fallback.write_text(json.dumps(previous), encoding="utf-8")
+            jobs = [
+                {
+                    "url": "https://example.com/job/cached",
+                    "title": "Dev Python",
+                    "company": "Acme",
+                    "city": "São Paulo",
+                    "work_model": "remote",
+                    "published_date": "2026-12-08",
+                    "description": "",
+                },
+                {
+                    "url": "https://example.com/job/fresh",
+                    "title": "Engenheiro SRE",
+                    "company": "Beta",
+                    "city": "Remoto",
+                    "work_model": "remote",
+                    "published_date": "2026-12-08",
+                    "description": (
+                        "Requisitos: experiência sólida com Linux, Kubernetes, Docker e Terraform "
+                        "para sustentação de aplicações em produção e observabilidade com Grafana."
+                    ),
+                },
+            ]
+            with patch.object(pf, "ROOT", root), patch.object(pf, "FIT_JSON", target), patch.dict(
+                os.environ, {"FIT_FALLBACK_PATH": str(fallback)}, clear=False
+            ), contextlib.redirect_stdout(io.StringIO()):
+                pf.export_fit_index(jobs)
+
+            data = json.loads(target.read_text(encoding="utf-8"))
+            self.assertIn("https://example.com/job/cached", data["jobs"])
+            self.assertIn("https://example.com/job/fresh", data["jobs"])
+            self.assertNotIn("https://example.com/job/removed", data["jobs"])
+            self.assertEqual(data["count"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
