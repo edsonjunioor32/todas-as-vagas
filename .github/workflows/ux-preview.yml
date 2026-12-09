@@ -7,6 +7,7 @@ on:
       - "docs/app.js"
       - "docs/filter-terms.js"
       - "docs/index.html"
+      - "docs/jobs-worker.js"
       - "docs/styles.css"
       - "docs/aderencia/**"
       - "docs/data/fit.json"
@@ -15,6 +16,7 @@ on:
       - "tools/filter-state.test.mjs"
       - "tools/fit-engine.test.mjs"
       - "tools/frontend-perf.test.mjs"
+      - "tools/jobs-worker.test.mjs"
       - ".github/workflows/ux-preview.yml"
   workflow_dispatch:
 
@@ -62,10 +64,11 @@ jobs:
         run: |
           node --check docs/app.js
           node --check docs/analytics.js
+          node --check docs/jobs-worker.js
           node tools/filter-state.test.mjs
           node tools/excluded-terms.test.mjs
           node tools/fit-engine.test.mjs
-          node --test tools/frontend-perf.test.mjs
+          node --test tools/frontend-perf.test.mjs tools/jobs-worker.test.mjs
           python jobs-dashboard/validate_fit.py
           python jobs-dashboard/validate_snapshot.py
 

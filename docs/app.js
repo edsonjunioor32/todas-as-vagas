@@ -142,12 +142,89 @@
   const state = {
     jobs: [],
     filtered: [],
+    recentCompanies: null,
     fitPromise: null,
     page: 1,
     showingAllRecentCompanies: false,
     filtersCollapsed: false,
     initialized: false
   };
+  const workerState = {
+    instance: null,
+    ready: false,
+    disabled: false,
+    nextId: 1,
+    latestQueryId: 0,
+    pending: new Map()
+  };
+
+  function disableWorker(reason) {
+    workerState.disabled = true;
+    workerState.ready = false;
+    if (workerState.instance) {
+      try { workerState.instance.terminate(); } catch { /* ignore */ }
+      workerState.instance = null;
+    }
+    const err = reason instanceof Error ? reason : new Error(String(reason || 'Web Worker indisponível.'));
+    for (const entry of workerState.pending.values()) entry.reject(err);
+    workerState.pending.clear();
+  }
+
+  function initWorker() {
+    if (workerState.disabled || typeof Worker !== 'function') return null;
+    if (workerState.instance) return workerState.instance;
+    try {
+      const worker = new Worker('./jobs-worker.js?v=1');
+      worker.onmessage = event => {
+        const message = event?.data || {};
+        const pending = workerState.pending.get(message.requestId);
+        if (!pending) return;
+        workerState.pending.delete(message.requestId);
+        if (message.type === 'error') {
+          pending.reject(new Error(message.message || 'Erro no Web Worker.'));
+        } else {
+          pending.resolve(message);
+        }
+      };
+      worker.onerror = error => {
+        disableWorker(error?.message || 'Falha no Web Worker.');
+      };
+      workerState.instance = worker;
+      return worker;
+    } catch (error) {
+      disableWorker(error);
+      return null;
+    }
+  }
+
+  function requestWorker(payload) {
+    const worker = initWorker();
+    if (!worker) return Promise.reject(new Error('Web Worker indisponível.'));
+    const requestId = workerState.nextId++;
+    return new Promise((resolve, reject) => {
+      workerState.pending.set(requestId, { resolve, reject });
+      worker.postMessage({ ...payload, requestId });
+    });
+  }
+
+  function collectFilterState() {
+    return {
+      search: elements.searchInput.value,
+      excludeTerms: elements.excludeTerms.value,
+      source: elements.sourceFilter.value,
+      company: elements.companyFilter.value,
+      workplace: elements.workplaceFilter.value,
+      contract: elements.contractFilter.value,
+      city: elements.cityFilter.value,
+      market: elements.marketFilter.value,
+      category: elements.categoryFilter.value,
+      seniority: elements.seniorityFilter.value,
+      rating: elements.ratingFilter.value,
+      days: elements.periodFilter.value,
+      pcdOnly: elements.pcdOnly.checked,
+      duplicatesOnly: elements.duplicatesOnly.checked
+    };
+  }
   const elements = {
     totalJobs: document.querySelector('#totalJobs'),
     totalCompanies: document.querySelector('#totalCompanies'),
@@ -586,6 +663,18 @@
 
   function loadFitIndex() {
     if (state.fitPromise) return state.fitPromise;
+    if (workerState.ready) {
+      state.fitPromise = requestWorker({ type: 'loadFit' })
+        .then(result => {
+          if (Number(result?.updated || 0) > 0) render();
+          return null;
+        })
+        .catch(error => {
+          console.warn(error);
+          return null;
+        });
+      return state.fitPromise;
+    }
     state.fitPromise = fetch('./data/fit.json', { cache: 'no-cache' })
       .then(response => {
         if (!response.ok) throw new Error('Índice de palavras-chave indisponível.');
@@ -657,16 +746,21 @@
     return [...counts.values()].sort((a, b) => b.count - a.count || collator.compare(contractLabel(a.value), contractLabel(b.value)));
   }
 
-  function populateFilters() {
+  function populateFilters(facets = null) {
+    const sources = facets
+      ? facets.sources
+      : countValues(state.jobs.map(job => job.source))
+        .filter(([value]) => !['nao informado', 'portal nao informado'].includes(normalize(value)));
     appendOptions(
       elements.sourceFilter,
-      countValues(state.jobs.map(job => job.source))
-        .filter(([value]) => !['nao informado', 'portal nao informado'].includes(normalize(value)))
-        .map(([value, count]) => [value, `${sourceLabel(value)} (${numberFormatter.format(count)})`])
+      sources.map(([value, count]) => [value, `${sourceLabel(value)} (${numberFormatter.format(count)})`])
     );
 
+    const companies = facets
+      ? facets.companies
+      : countValues(state.jobs.map(job => job.company)).slice(0, 150);
     const companyFragment = document.createDocumentFragment();
-    for (const [value, count] of countValues(state.jobs.map(job => job.company)).slice(0, 150)) {
+    for (const [value, count] of companies) {
       const option = document.createElement('option');
       option.value = value;
       option.label = `${numberFormatter.format(count)} ${count === 1 ? 'vaga' : 'vagas'}`;
@@ -674,21 +768,23 @@
     }
     elements.companyOptions.append(companyFragment);
 
+    const workplaces = facets ? facets.workplaces : countValues(state.jobs.map(job => job.workplaceType));
     appendOptions(
       elements.workplaceFilter,
-      countValues(state.jobs.map(job => job.workplaceType))
-        .map(([value, count]) => [value, `${value} (${numberFormatter.format(count)})`])
+      workplaces.map(([value, count]) => [value, `${value} (${numberFormatter.format(count)})`])
     );
+
+    const contracts = facets ? facets.contracts : countContracts(state.jobs);
     appendOptions(
       elements.contractFilter,
-      countContracts(state.jobs)
-        .map(contract => [contract.value, `${contractLabel(contract.value)} (${numberFormatter.format(contract.count)})`])
+      contracts.map(contract => [contract.value, `${contractLabel(contract.value)} (${numberFormatter.format(contract.count)})`])
     );
 
     // Free text still accepts every locality; suggestions prioritize the most
     // frequent 120 so the native datalist remains usable on large snapshots.
+    const cities = facets ? facets.cities : countCities(state.jobs).slice(0, 120);
     const cityFragment = document.createDocumentFragment();
-    for (const city of countCities(state.jobs).slice(0, 120)) {
+    for (const city of cities) {
       const option = document.createElement('option');
       option.value = city.label;
       option.label = `${numberFormatter.format(city.count)} ${city.count === 1 ? 'vaga' : 'vagas'}`;
@@ -696,21 +792,25 @@
     }
     elements.cityOptions.append(cityFragment);
 
+    const markets = facets
+      ? facets.markets
+      : countValues(state.jobs.map(job => job.market))
+        .filter(([value]) => !['nao informado', 'portal nao informado'].includes(normalize(value)));
     appendOptions(
       elements.marketFilter,
-      countValues(state.jobs.map(job => job.market))
-        .filter(([value]) => !['nao informado', 'portal nao informado'].includes(normalize(value)))
-        .map(([value, count]) => [value, `${marketLabel(value)} (${numberFormatter.format(count)})`])
+      markets.map(([value, count]) => [value, `${marketLabel(value)} (${numberFormatter.format(count)})`])
     );
+
+    const categories = facets ? facets.categories : countValues(state.jobs.map(job => job.category));
     appendOptions(
       elements.categoryFilter,
-      countValues(state.jobs.map(job => job.category))
-        .map(([value, count]) => [value, `${value} (${numberFormatter.format(count)})`])
+      categories.map(([value, count]) => [value, `${value} (${numberFormatter.format(count)})`])
     );
+
+    const seniorities = facets ? facets.seniorities : countValues(state.jobs.map(job => job.seniority));
     appendOptions(
       elements.seniorityFilter,
-      countValues(state.jobs.map(job => job.seniority))
-        .map(([value, count]) => [value, `${value} (${numberFormatter.format(count)})`])
+      seniorities.map(([value, count]) => [value, `${value} (${numberFormatter.format(count)})`])
     );
   }
 
@@ -1211,7 +1311,7 @@
 
   function renderRecentCompanies() {
     if (!elements.recentCompanies || !elements.recentCompaniesList) return;
-    const all = recentCompaniesData();
+    const all = state.recentCompanies || recentCompaniesData();
     if (!all.length) {
       elements.recentCompanies.hidden = true;
       return;
@@ -1281,15 +1381,12 @@
     elements.jobList.setAttribute('aria-busy', 'true');
   }
 
-  function renderPage() {
-    const totalPages = Math.max(1, Math.ceil(state.filtered.length / PAGE_SIZE));
-    state.page = Math.min(Math.max(1, state.page), totalPages);
-    const start = (state.page - 1) * PAGE_SIZE;
-    const pageJobs = state.filtered.slice(start, start + PAGE_SIZE);
-    elements.resultCount.textContent = numberFormatter.format(state.filtered.length);
+  function paintPage({ pageJobs, totalFiltered, page, totalPages }) {
+    state.page = page;
+    elements.resultCount.textContent = numberFormatter.format(totalFiltered);
     elements.jobList.replaceChildren(...pageJobs.map(renderJob));
     elements.jobList.setAttribute('aria-busy', 'false');
-    const empty = state.filtered.length === 0;
+    const empty = totalFiltered === 0;
     setStatus(
       empty ? 'Nenhuma vaga corresponde a esses filtros. Tente remover um ou mais critérios.' : '',
       { hidden: !empty }
@@ -1302,7 +1399,45 @@
     renderActiveFilters();
   }
 
+  function renderPage() {
+    if (workerState.ready) {
+      const token = ++workerState.latestQueryId;
+      requestWorker({ type: 'page', page: state.page, pageSize: PAGE_SIZE })
+        .then(result => {
+          if (token !== workerState.latestQueryId) return;
+          paintPage(result);
+        })
+        .catch(error => {
+          console.warn(error);
+        });
+      return;
+    }
+    const totalPages = Math.max(1, Math.ceil(state.filtered.length / PAGE_SIZE));
+    state.page = Math.min(Math.max(1, state.page), totalPages);
+    const start = (state.page - 1) * PAGE_SIZE;
+    const pageJobs = state.filtered.slice(start, start + PAGE_SIZE);
+    paintPage({ pageJobs, totalFiltered: state.filtered.length, page: state.page, totalPages });
+  }
+
   function render() {
+    if (workerState.ready) {
+      const token = ++workerState.latestQueryId;
+      requestWorker({
+        type: 'query',
+        filters: collectFilterState(),
+        sort: elements.sortFilter.value,
+        page: state.page,
+        pageSize: PAGE_SIZE
+      })
+        .then(result => {
+          if (token !== workerState.latestQueryId) return;
+          paintPage(result);
+        })
+        .catch(error => {
+          console.warn(error);
+        });
+      return;
+    }
     filterJobs();
     renderPage();
   }
@@ -1321,7 +1456,27 @@
     return `"${text.replace(/"/g, '""')}"`;
   }
 
+  function saveCsvFile(csv) {
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `radar-vagas-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
   function downloadCsv() {
+    if (workerState.ready) {
+      requestWorker({ type: 'exportCsv' })
+        .then(result => {
+          if (result?.content) saveCsvFile(result.content);
+        })
+        .catch(error => console.warn(error));
+      return;
+    }
     const headers = ['Cargo', 'Empresa', 'Avaliação Glassdoor', 'Avaliações Glassdoor', 'Portal', 'Área', 'Senioridade', 'Modalidade', 'Mercado', 'Local', 'Contrato', 'Palavras-chave', 'PcD', 'Seleção às cegas', 'Salário', 'Publicada em', 'Vista em', 'Link'];
     const rows = state.filtered.map(job => {
       const rating = officialRating(job);
@@ -1336,15 +1491,7 @@
       ];
     });
     const csv = `\uFEFF${[headers, ...rows].map(row => row.map(csvCell).join(';')).join('\r\n')}`;
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `radar-vagas-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    saveCsvFile(csv);
   }
 
   let searchTimer;
@@ -1455,11 +1602,60 @@
     }
   }
 
+  function applyCatalogHeader(data, { companiesCount, sourcesCount }) {
+    elements.totalJobs.textContent = numberFormatter.format(data.count);
+    elements.totalCompanies.textContent = numberFormatter.format(companiesCount);
+    elements.totalSources.textContent = numberFormatter.format(sourcesCount);
+    elements.updatedLabel.textContent = data.generated_at
+      ? `Atualizado em ${dateTimeFormatter.format(new Date(data.generated_at))}`
+      : 'Data da última atualização não informada';
+    const warningSources = sourceWarningSources(data);
+    if (warningSources.length) {
+      elements.sourceWarning.hidden = false;
+      elements.sourceWarning.textContent = `Alguns portais não responderam nesta atualização: ${warningSources.map(sourceLabel).join(', ')}. Resultados vistos recentemente podem ser preservados por até ${data.fresh_days || 3} dias.`;
+    } else {
+      elements.sourceWarning.hidden = true;
+    }
+  }
+
+  function finishCatalogBootstrap(facets = null) {
+    populateFilters(facets);
+    loadParams();
+    renderRecentCompanies();
+    if (!state.initialized) {
+      bindEvents();
+      state.initialized = true;
+    }
+    elements.downloadCsv.disabled = false;
+    setStatus('', { hidden: true });
+    render();
+    scheduleFitLoad();
+  }
+
   async function loadData(force = false) {
     renderLoading();
     setStatus('Carregando vagas…', { hidden: false });
     if (force) {
       state.fitPromise = null;
+    }
+    if (!workerState.disabled && initWorker()) {
+      try {
+        const loaded = await requestWorker({ type: 'load', force });
+        workerState.ready = true;
+        state.jobs = [];
+        state.filtered = [];
+        state.recentCompanies = loaded.recentCompanies || [];
+        resetFilterOptions();
+        applyCatalogHeader(loaded.meta, {
+          companiesCount: loaded.meta.companies,
+          sourcesCount: loaded.meta.sourcesCount
+        });
+        finishCatalogBootstrap(loaded.facets);
+        return;
+      } catch (workerError) {
+        disableWorker(workerError);
+        console.warn('Web Worker indisponível; usando modo compatível na thread principal.', workerError);
+      }
     }
     try {
       const suffix = force ? `?retry=${Date.now()}` : '';
@@ -1476,31 +1672,13 @@
         Math.min(b._activityTimestamp, now) - Math.min(a._activityTimestamp, now)
         || collator.compare(a.title, b.title)
       );
+      state.recentCompanies = null;
       resetFilterOptions();
-      elements.totalJobs.textContent = numberFormatter.format(data.count);
-      elements.totalCompanies.textContent = numberFormatter.format(data.companies || new Set(state.jobs.map(job => job.company)).size);
-      elements.totalSources.textContent = numberFormatter.format(new Set(state.jobs.map(job => job.source)).size);
-      elements.updatedLabel.textContent = data.generated_at
-        ? `Atualizado em ${dateTimeFormatter.format(new Date(data.generated_at))}`
-        : 'Data da última atualização não informada';
-      const warningSources = sourceWarningSources(data);
-      if (warningSources.length) {
-        elements.sourceWarning.hidden = false;
-        elements.sourceWarning.textContent = `Alguns portais não responderam nesta atualização: ${warningSources.map(sourceLabel).join(', ')}. Resultados vistos recentemente podem ser preservados por até ${data.fresh_days || 3} dias.`;
-      } else {
-        elements.sourceWarning.hidden = true;
-      }
-      populateFilters();
-      loadParams();
-      renderRecentCompanies();
-      if (!state.initialized) {
-        bindEvents();
-        state.initialized = true;
-      }
-      elements.downloadCsv.disabled = false;
-      setStatus('', { hidden: true });
-      render();
-      scheduleFitLoad();
+      applyCatalogHeader(data, {
+        companiesCount: data.companies || new Set(state.jobs.map(job => job.company)).size,
+        sourcesCount: new Set(state.jobs.map(job => job.source)).size
+      });
+      finishCatalogBootstrap();
     } catch (error) {
       elements.jobList.replaceChildren();
       elements.jobList.setAttribute('aria-busy', 'false');
