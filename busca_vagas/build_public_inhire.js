@@ -161,6 +161,15 @@ async function fetchJson(url, headers, retries = 3) {
       return await response.json();
     } catch (error) {
       lastError = error;
+      if (
+        error &&
+        error.status >= 400 &&
+        error.status < 500 &&
+        error.status !== 429 &&
+        error.status !== 408
+      ) {
+        break;
+      }
       if (attempt === retries) break;
       const retryAfter = error.retryAfter ? error.retryAfter * 1000 : 0;
       const backoff = Math.max(retryAfter, 450 * attempt) + Math.floor(Math.random() * 250);

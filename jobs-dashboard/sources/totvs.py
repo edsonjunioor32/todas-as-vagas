@@ -11,6 +11,7 @@ import re
 from html.parser import HTMLParser
 from urllib.parse import urljoin
 
+from . import _detail_cache as detail_cache
 from ._common import job, strip_html, work_model_label
 from ._http import get_text
 
@@ -175,18 +176,29 @@ def parse_detail(markup):
 
 
 def _enrich(row):
-    try:
-        details = parse_detail(get_text(row["url"], timeout=25, retries=2))
-    except Exception:
-        return row, False
-    if details["work_model"]:
+    native_id = str(row.get("native_id") or "").strip()
+    cached = detail_cache.get("totvs", native_id) if native_id else None
+    if cached is not None:
+        details = cached
+    else:
+        try:
+            details = parse_detail(get_text(row["url"], timeout=25, retries=2))
+        except Exception:
+            return row, False
+        if native_id and (
+            details["work_model"] or details["city"] or details["contract_types"]
+        ):
+            detail_cache.put("totvs", native_id, details)
+    if details.get("work_model"):
         row["work_model"] = details["work_model"]
-    if details["city"]:
+    if details.get("city"):
         row["city"] = details["city"]
-        row["state"] = details["state"]
-    if details["contract_types"]:
-        row["contract_types"] = details["contract_types"]
-    return row, bool(details["work_model"] or details["city"] or details["contract_types"])
+        row["state"] = details.get("state", "")
+    if details.get("contract_types"):
+        row["contract_types"] = list(details["contract_types"])
+    return row, bool(
+        details.get("work_model") or details.get("city") or details.get("contract_types")
+    )
 
 
 def _catalog_url(board, config):

@@ -5,6 +5,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urljoin, urlparse
 
+from . import _detail_cache as detail_cache
 from ._common import iso_date, job, strip_html, work_model_label
 from ._http import get_text
 from ._html import PublicPageParser, job_posting
@@ -233,16 +234,53 @@ def _merge_links(links, additional, detail_re):
     return merged
 
 
+_CACHE_FIELDS = (
+    "title", "company", "work_model", "city", "state", "country", "market",
+    "published_date", "expires_date", "levels", "categories", "contract_types",
+    "pcd",
+)
+
+
 def _fetch_detail(url, label, source="infovagas", detail_re=DETAIL_RE,
                   company_override=""):
+    match = detail_re.search(url or "")
+    native_id = match.group(1) if match else ""
+    if native_id:
+        cached = detail_cache.get(source, native_id)
+        if cached and cached.get("title"):
+            return job(
+                source,
+                native_id,
+                title=cached["title"],
+                company=cached.get("company") or company_override or "InfoVagas",
+                url=url.split("?", 1)[0],
+                work_model=cached.get("work_model", ""),
+                city=cached.get("city", ""),
+                state=cached.get("state", ""),
+                country=cached.get("country", "BR"),
+                market=cached.get("market", "BR"),
+                published_date=cached.get("published_date", ""),
+                expires_date=cached.get("expires_date", ""),
+                levels=list(cached.get("levels") or []),
+                categories=list(cached.get("categories") or []),
+                contract_types=list(cached.get("contract_types") or []),
+                pcd=bool(cached.get("pcd")),
+            )
     try:
         markup = get_text(url, timeout=35, retries=2)
-        return _normalize(
+        row = _normalize(
             url, markup, label, source=source, detail_re=detail_re,
             company_override=company_override,
         )
     except Exception:
         return None
+    if row and row.get("native_id"):
+        detail_cache.put(
+            source,
+            row["native_id"],
+            {field: row[field] for field in _CACHE_FIELDS},
+        )
+    return row
 
 
 def _fetch_board(board, source=None, company_override=""):
