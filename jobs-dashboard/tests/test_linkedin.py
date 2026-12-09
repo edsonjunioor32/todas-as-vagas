@@ -1841,11 +1841,11 @@ class LinkedInSourceTests(unittest.TestCase):
         self.assertEqual(collect_linkedin.WORKPLACE_EVIDENCE_PRIORITY["description_explicit"], 10)
 
     def test_collect_linkedin_search_params_injection(self):
-        """Parâmetros de busca injetam f_E, f_TPR, sortBy, f_AL e f_WT conforme especificado."""
+        """Parâmetros de busca injetam f_TPR, sortBy, f_AL e f_WT sem restringir f_E."""
         params = collect_linkedin.build_linkedin_search_params(
             location="Brazil", easy_apply=True, f_wt="2"
         )
-        self.assertEqual(params.get("f_E"), "2,3,4")
+        self.assertNotIn("f_E", params)
         self.assertEqual(params.get("f_TPR"), "r604800")
         self.assertEqual(params.get("sortBy"), "DD")
         self.assertEqual(params.get("f_AL"), "true")
@@ -1919,7 +1919,7 @@ class LinkedInSourceTests(unittest.TestCase):
         collect_linkedin._CURRENT_PASS_F_WT = None
         collect_linkedin._CURRENT_EASY_APPLY = False
         injected = collect_linkedin._inject_linkedin_search_params(dict(params))
-        self.assertEqual(injected["f_E"], "2,3,4")
+        self.assertNotIn("f_E", injected)
         self.assertEqual(injected["f_TPR"], "r604800")
         self.assertEqual(injected["sortBy"], "DD")
         self.assertEqual(injected["geoId"], collect_linkedin.LINKEDIN_BRAZIL_GEO_ID)

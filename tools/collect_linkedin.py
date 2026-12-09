@@ -100,6 +100,19 @@ JOBSPY_BATCH_SIZE = 100
 LINKEDIN_BRAZIL_GEO_ID = "106057199"
 
 
+def _f_tpr_from_hours(hours_old=None):
+    """Converte a janela em horas para o parâmetro público f_TPR do LinkedIn."""
+    if hours_old is None:
+        return "r604800"
+    try:
+        hours = float(hours_old)
+    except (TypeError, ValueError):
+        return "r604800"
+    if not math.isfinite(hours) or hours <= 0:
+        return "r604800"
+    return f"r{max(3600, int(round(hours * 3600)))}"
+
+
 def _inject_linkedin_search_params(params, scraper_input=None):
     """Aplica filtros públicos do LinkedIn sem depender da biblioteca JobSpy."""
     if not isinstance(params, dict):
@@ -111,8 +124,9 @@ def _inject_linkedin_search_params(params, scraper_input=None):
     ).casefold()
     if "brazil" in loc or "brasil" in loc or not loc:
         params["geoId"] = LINKEDIN_BRAZIL_GEO_ID
-    params["f_E"] = "2,3,4"
-    params["f_TPR"] = "r604800"
+    hours_old = getattr(scraper_input, "hours_old", None) if scraper_input is not None else None
+    if hours_old is not None or not params.get("f_TPR"):
+        params["f_TPR"] = _f_tpr_from_hours(hours_old)
     params["sortBy"] = "DD"
     if (scraper_input and getattr(scraper_input, "easy_apply", False)) or _CURRENT_EASY_APPLY:
         params["f_AL"] = "true"
@@ -613,6 +627,18 @@ def _fetch_details_with_workplace_capture(session, job_id, fetch_details):
     return details
 
 
+MAX_LINKEDIN_RETRY_WAIT_SECONDS = 30.0
+
+
+def _linkedin_retry_wait(resp, attempt, max_wait=MAX_LINKEDIN_RETRY_WAIT_SECONDS):
+    """Retorna o tempo de espera para HTTP 429 limitado ao teto operacional."""
+    headers = getattr(resp, "headers", None) or {}
+    retry_after = headers.get("Retry-After")
+    if retry_after and str(retry_after).strip().isdigit():
+        return float(min(max_wait, float(str(retry_after).strip())))
+    return float(min(max_wait, 5.0 * (2 ** attempt)))
+
+
 try:
     from jobspy import scrape_jobs
     from jobspy.linkedin import LinkedIn
@@ -662,11 +688,9 @@ try:
                 for attempt in range(max_retries):
                     resp = orig_get(url, *args, **kwargs)
                     if resp.status_code == 429:
-                        retry_after = resp.headers.get("Retry-After")
-                        if retry_after and retry_after.strip().isdigit():
-                            wait_time = float(retry_after.strip())
-                        else:
-                            wait_time = float(min(45.0, 5.0 * (2 ** attempt)))
+                        if _time_budget_exhausted():
+                            return resp
+                        wait_time = _linkedin_retry_wait(resp, attempt)
                         print(
                             f"  [LinkedIn Throttling] HTTP 429 detectado no start={kwargs.get('params', {}).get('start', '?')}. "
                             f"Aplicando backoff de {wait_time:.1f}s (tentativa {attempt + 1}/{max_retries})..."
@@ -822,8 +846,10 @@ def merge_previous_snapshot(collected, previous_path, keep_days, now=None):
     """Acrescenta vagas recentes do snapshot anterior que esta coleta não trouxe.
 
     A coleta diária pede só as últimas horas; sem isso, cada execução
-    substituiria o catálogo inteiro. Vagas novas prevalecem; do snapshot
-    anterior ficam só as publicadas há até ``keep_days`` dias.
+    substituiria o catálogo inteiro. Vagas novas prevalecem, mas preservam
+    evidências mais fortes de modalidade/candidatura já verificadas no
+    snapshot anterior; do snapshot anterior ficam só as publicadas há até
+    ``keep_days`` dias.
     """
     if not keep_days or keep_days <= 0:
         return collected, 0
@@ -834,7 +860,56 @@ def merge_previous_snapshot(collected, previous_path, keep_days, now=None):
         return collected, 0
     now = now or datetime.now(timezone.utc)
     cutoff = (now - timedelta(days=keep_days)).isoformat()
-    seen = {_snapshot_job_key(job) for job in collected}
+    previous_by_key = {}
+    for prev_job in previous:
+        if isinstance(prev_job, dict):
+            previous_by_key.setdefault(_snapshot_job_key(prev_job), prev_job)
+
+    merged_collected = []
+    seen = set()
+    for item in collected:
+        key = _snapshot_job_key(item)
+        seen.add(key)
+        prev = previous_by_key.get(key)
+        if prev is not None and isinstance(item, dict):
+            enriched = dict(item)
+            new_wp_prio = WORKPLACE_EVIDENCE_PRIORITY.get(
+                str(enriched.get("workplaceEvidence") or ""), 0
+            )
+            old_wp_prio = WORKPLACE_EVIDENCE_PRIORITY.get(
+                str(prev.get("workplaceEvidence") or ""), 0
+            )
+            if (
+                prev.get("workplaceType")
+                and prev.get("workplaceVerified") is True
+                and (not enriched.get("workplaceType") or old_wp_prio > new_wp_prio)
+            ):
+                enriched["workplaceType"] = prev["workplaceType"]
+                enriched["workplaceVerified"] = True
+                enriched["workplaceEvidence"] = prev.get("workplaceEvidence") or ""
+
+            new_app_prio = APPLICATION_EVIDENCE_PRIORITY.get(
+                str(enriched.get("applicationEvidence") or ""), 0
+            )
+            old_app_prio = APPLICATION_EVIDENCE_PRIORITY.get(
+                str(prev.get("applicationEvidence") or ""), 0
+            )
+            if (
+                prev.get("applicationType")
+                and prev.get("applicationType") != "unknown"
+                and prev.get("applicationVerified") is True
+                and (
+                    enriched.get("applicationType") in (None, "", "unknown")
+                    or old_app_prio > new_app_prio
+                )
+            ):
+                enriched["applicationType"] = prev["applicationType"]
+                enriched["applicationVerified"] = True
+                enriched["applicationEvidence"] = prev.get("applicationEvidence") or ""
+            merged_collected.append(enriched)
+        else:
+            merged_collected.append(item)
+
     kept = []
     for job in previous:
         if not isinstance(job, dict):
@@ -847,7 +922,7 @@ def merge_previous_snapshot(collected, previous_path, keep_days, now=None):
             continue
         seen.add(key)
         kept.append(job)
-    return collected + kept, len(kept)
+    return merged_collected + kept, len(kept)
 
 
 def _raw_linkedin_job_key(raw):
@@ -989,14 +1064,18 @@ def _scrape_jobs_in_pages(
     return collected
 
 
-def build_linkedin_search_params(location="Brazil", easy_apply=False, f_wt=None):
+def build_linkedin_search_params(
+    location="Brazil",
+    easy_apply=False,
+    f_wt=None,
+    hours_old=None,
+):
     """Gera parâmetros canônicos de busca pública do LinkedIn."""
     params = {"location": location}
     loc = str(location or "").casefold()
     if "brazil" in loc or "brasil" in loc or not loc:
         params["geoId"] = LINKEDIN_BRAZIL_GEO_ID
-    params["f_E"] = "2,3,4"
-    params["f_TPR"] = "r604800"
+    params["f_TPR"] = _f_tpr_from_hours(hours_old)
     params["sortBy"] = "DD"
     if easy_apply:
         params["f_AL"] = "true"
@@ -1024,9 +1103,50 @@ def collect_linkedin(
         raise RuntimeError("A biblioteca 'python-jobspy' é necessária para executar collect_linkedin")
 
     global _CURRENT_EASY_APPLY, _DEADLINE
+    prev_easy_apply = _CURRENT_EASY_APPLY
+    prev_deadline = _DEADLINE
     _CURRENT_EASY_APPLY = bool(easy_apply)
     budget_minutes = _time_budget_minutes()
     _DEADLINE = time.monotonic() + budget_minutes * 60 if budget_minutes else None
+    try:
+        return _collect_linkedin_impl(
+            terms=terms,
+            location=location,
+            results_limit=results_limit,
+            remote_results_limit=remote_results_limit,
+            hours_old=hours_old,
+            out_path=out_path,
+            include_remote_pass=include_remote_pass,
+            include_hybrid_pass=include_hybrid_pass,
+            hybrid_results_limit=hybrid_results_limit,
+            easy_apply=easy_apply,
+            max_jobs_per_company=max_jobs_per_company,
+            priority_terms=priority_terms,
+            merge_previous_days=merge_previous_days,
+            budget_minutes=budget_minutes,
+        )
+    finally:
+        _CURRENT_EASY_APPLY = prev_easy_apply
+        _DEADLINE = prev_deadline
+
+
+def _collect_linkedin_impl(
+    *,
+    terms=None,
+    location="Brazil",
+    results_limit=DEFAULT_RESULTS_LIMIT,
+    remote_results_limit=DEFAULT_REMOTE_RESULTS_LIMIT,
+    hours_old=DEFAULT_HOURS_OLD,
+    out_path="docs/data/linkedin_vagas.json",
+    include_remote_pass=True,
+    include_hybrid_pass=False,
+    hybrid_results_limit=None,
+    easy_apply=False,
+    max_jobs_per_company=MAX_JOBS_PER_COMPANY,
+    priority_terms=None,
+    merge_previous_days=0,
+    budget_minutes=None,
+):
     print(f"[Tempo] Orçamento da coleta: {budget_minutes or 'sem limite'} min.")
     requested_general_limit = max(0, int(results_limit))
     requested_remote_limit = max(0, int(remote_results_limit))
@@ -1440,6 +1560,16 @@ def collect_linkedin(
             "vagas únicas atingido; podem existir anúncios não coletados."
         )
 
+    collected_list, kept_previous = merge_previous_snapshot(
+        collected_list, out_path, merge_previous_days
+    )
+    if merge_previous_days:
+        print(
+            f"[Incremental] {kept_previous} vagas mantidas do snapshot anterior "
+            f"(até {merge_previous_days} dias); total {len(collected_list)}."
+        )
+    collected_list.sort(key=lambda job: job.get("publishedAt") or "", reverse=True)
+
     remotes_count = sum(1 for job in collected_list if job.get("workplaceType") == "remote")
     hybrids_count = sum(1 for job in collected_list if job.get("workplaceType") == "hybrid")
     onsites_count = sum(1 for job in collected_list if job.get("workplaceType") == "on-site")
@@ -1464,16 +1594,6 @@ def collect_linkedin(
         f"{application_counts['unknown']}"
     )
     print("==========================================")
-
-    collected_list, kept_previous = merge_previous_snapshot(
-        collected_list, out_path, merge_previous_days
-    )
-    if merge_previous_days:
-        print(
-            f"[Incremental] {kept_previous} vagas mantidas do snapshot anterior "
-            f"(até {merge_previous_days} dias); total {len(collected_list)}."
-        )
-    collected_list.sort(key=lambda job: job.get("publishedAt") or "", reverse=True)
 
     payload = {
         "schema_version": 1,

@@ -88,7 +88,16 @@ def _header_location(header):
         re.I,
     )
     if match:
-        return match.group(1).strip(" ,-|"), match.group(2).upper()
+        city = match.group(1).strip(" ,-|")
+        if len(city) <= 80 and not any(ch in city for ch in (".", ";", ":")):
+            return city, match.group(2).upper()
+        return "", ""
+    if (
+        len(text) > 100
+        or len(text.split()) > 6
+        or any(ch in text for ch in (".", ";", ":"))
+    ):
+        return "", ""
     return text, ""
 
 
@@ -150,7 +159,9 @@ def _normalize(url, markup, fallback_title="", source="infovagas", detail_re=DET
 
     city, state, country = _posting_location(posting)
     if not city:
-        city, state = _header_location(header)
+        header_city, header_state = _header_location(header)
+        city = header_city
+        state = state or header_state
     if not city:
         city = "Brasil" if work_model == "remote" else ""
     if not country:
@@ -169,11 +180,12 @@ def _normalize(url, markup, fallback_title="", source="infovagas", detail_re=DET
         or parser.meta.get("article:published_time")
         or parser.meta.get("og:published_time")
     )
+    default_company = "InfoVagas" if source == "infovagas" else source
     return job(
         source,
         match.group(1),
         title=title,
-        company=company or company_override or "InfoVagas",
+        company=company or company_override or default_company,
         url=url.split("?", 1)[0],
         work_model=work_model,
         city=city,
@@ -184,7 +196,7 @@ def _normalize(url, markup, fallback_title="", source="infovagas", detail_re=DET
         expires_date=iso_date(posting.get("validThrough")),
         description=description,
         levels=levels,
-        categories=["InfoVagas"],
+        categories=["InfoVagas"] if source == "infovagas" else [],
         contract_types=_contract_types(header),
         pcd=bool(PCD_RE.search(f"{title} {description}")),
     )
@@ -252,7 +264,7 @@ def _fetch_detail(url, label, source="infovagas", detail_re=DETAIL_RE,
                 source,
                 native_id,
                 title=cached["title"],
-                company=cached.get("company") or company_override or "InfoVagas",
+                company=cached.get("company") or company_override or ("InfoVagas" if source == "infovagas" else source),
                 url=url.split("?", 1)[0],
                 work_model=cached.get("work_model", ""),
                 city=cached.get("city", ""),
@@ -369,7 +381,7 @@ def fetch():
 
 
 def fetch_finayatech():
-    return _fetch_board("finayatech", "finayatech")
+    return _fetch_board("finayatech", "finayatech", company_override="FinayaTech")
 
 
 def fetch_company(board, source=None, company=""):

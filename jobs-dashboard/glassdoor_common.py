@@ -7,6 +7,7 @@ Extraído de ``glassdoor.py`` em 16/11/2026 sem mudança de comportamento;
 from __future__ import annotations
 
 import html
+import math
 import os
 import re
 import unicodedata
@@ -126,15 +127,27 @@ def _iso_date(value: object) -> str | None:
 def _rating(value: object) -> float | None:
     if value is None or isinstance(value, bool):
         return None
-    text = html.unescape(str(value)).strip().replace(",", ".")
-    match = re.search(r"(?<!\d)(\d{1,2}(?:\.\d+)?)(?!\d)", text)
+    if isinstance(value, (int, float)):
+        numeric = float(value)
+        if not math.isfinite(numeric) or not 0 < numeric <= 5:
+            return None
+        return round(numeric, 2)
+    text = html.unescape(str(value)).strip()
+    if not text:
+        return None
+    if re.search(r"\b\d{4}-\d{1,2}-\d{1,2}\b", text):
+        return None
+    normalized = text.replace(",", ".")
+    if re.search(r"(?:^|[^\w.])-\s*\d", normalized):
+        return None
+    match = re.search(r"(?<![\d.-])(\d+(?:\.\d+)?)(?![\d.])", normalized)
     if not match:
         return None
     try:
         parsed = float(match.group(1))
     except ValueError:
         return None
-    if not 0 <= parsed <= 5:
+    if not math.isfinite(parsed) or not 0 < parsed <= 5:
         return None
     return round(parsed, 2)
 
@@ -142,10 +155,26 @@ def _rating(value: object) -> float | None:
 def _review_count(value: object) -> int | None:
     if value is None or isinstance(value, bool):
         return None
+    if isinstance(value, int):
+        return value if value >= 0 else None
+    if isinstance(value, float):
+        if not math.isfinite(value) or value < 0 or not value.is_integer():
+            return None
+        return int(value)
     text = html.unescape(str(value)).strip()
+    if not text:
+        return None
     # Approximate values such as 1.2K are deliberately rejected: gdc is an
     # exact count, not an estimate.
-    if not re.fullmatch(r"\d[\d., ]*", text):
+    if re.fullmatch(r"\d+", text):
+        return int(text)
+    if re.fullmatch(r"\d+\.0+", text):
+        return int(text.split(".", 1)[0])
+    if not (
+        re.fullmatch(r"\d{1,3}(?:\.\d{3})+", text)
+        or re.fullmatch(r"\d{1,3}(?:,\d{3})+", text)
+        or re.fullmatch(r"\d{1,3}(?: \d{3})+", text)
+    ):
         return None
     digits = re.sub(r"\D", "", text)
     if not digits:

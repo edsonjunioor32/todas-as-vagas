@@ -241,8 +241,13 @@ def align_cache(manifest: dict, raw_cache: dict | None) -> dict:
                 previous_url = ""
             previous_names = {
                 company_key(value) for value in (previous.get("company_names") or [])
+                if company_key(value)
             }
-            reset = previous_url != profile["url"] or previous_names != set(profile["company_keys"])
+            reset = (
+                previous_url != profile["url"]
+                or not previous_names
+                or not previous_names.issubset(set(profile["company_keys"]))
+            )
         profiles[profile_id] = _cache_metrics(previous, profile, reset=reset)
     catalog_profiles: dict[str, dict] = {}
     raw_catalog = raw_cache.get("catalog_profiles") if isinstance(raw_cache, dict) else {}
