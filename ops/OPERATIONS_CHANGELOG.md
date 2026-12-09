@@ -1,3 +1,24 @@
+## 2026-12-08 — Fase 3: performance, acessibilidade e CSP/LGPD no frontend + hardening da base privada
+
+- **Performance, segurança, acessibilidade e precisão do frontend (Épico 3.1):**
+  1. **Motor de busca, filtros e renderização (`docs/app.js`, `docs/filter-terms.js`):** eliminada a retenção de `state.meta`/`state.fit` e a alocação redundante de `keywordGroups` por vaga em `decode()`; adicionada `matchesNormalizedExcludedTerm()` e pré-normalização de `_company`, `_cities` e `_contracts` em `decode()`, acelerando `filterJobs()` em **6,0×** (benchmark V8 em 50.000 vagas com 3 filtros ativos: `135,3 ms → 22,7 ms`); `renderPage()` separado de `render()` para paginação instantânea; `#companyOptions` limitado aos 150 maiores empregadores com `DocumentFragment`; `attachFitData()` com early-return evitando re-renderização vazia; cache de `Intl.DateTimeFormat`/`Intl.NumberFormat`; correção de `tag()` multi-token (`.tag-workplace.tag-remote|hybrid|on-site`), `normalizeUrl()` estrito `https:` via `new URL()`, `csvCell()` protegendo também `\t`/`\r`, interceptação de `submit` em `#filtersForm` e alinhamento de `initFilterPanel()` em `(max-width: 960px)`.
+  2. **CSP/LGPD, SEO, WCAG AA e ativos (`docs/index.html`, `docs/analytics.js`, `docs/styles.css`, `docs/robots.txt`, `docs/aderencia/*`, `tools/prepare_fit_assets.py`):** `<meta charset>` e CSP reposicionados antes de qualquer `<script>`; removido o script inline do GA4 e o hash `'sha256-...'`, substituído por `docs/analytics.js` opt-in (desativado por padrão conforme LGPD, respeitando `DNT`/`GPC`, com controle `#analyticsConsentToggle` no rodapé); gerado `docs/og-image.png` (1200×630) para Open Graph/Twitter e `docs/assets/todos-os-cursos-icon.webp` (`3,4 KB` vs `299 KB` JPG, `-98,8%`); removidos 3 CSS órfãos (`docs/redesign.css`, `docs/redesign-grid.css`, `docs/fit-entry.css`); adicionado `Disallow: /data/` em `docs/robots.txt`; corrigidos tokens WCAG AA em `docs/styles.css` (`--muted-soft`, `--accent-gold`, `color: var(--brand-text)` em textos/ícones), `body { overflow-x: clip }` (restaurando `position: sticky`), colapso mobile unificado em `960px`, `.company-name .verified`, `.status-error` e `.analytics-consent-button`; em `docs/aderencia/`, `#resumeFile` migrou de `hidden` para `.sr-only`, `mammoth.browser.min.js` passou a carregar sob demanda apenas ao enviar `.docx` e `pdf.destroy()` foi envolvido em `try ... finally`.
+  3. **Precisão do motor de aderência (`docs/aderencia/fit-engine.js`):** aplicadas fronteiras de palavra com `RegExp` em cache para todos os aliases (eliminando falsos positivos como `"excelente" → Excel`, `"reactive" → React` e `"offspring" → Spring`), corrigida a posição contextual em `extractRequirementsFromDescription()` via `match.index` exato (evitando deslocamento por substrings como `"digital"`, `"JavaScript"`, `"WhatsApp"` e `"NoSQL"`) e roteamento de entradas `entry.kind === 'manual'` (`CNH`, viagens, turno) para `manual`.
+- **Hardening da base privada de descrições na VPS (Épico 3.2):**
+  1. **Cache TTL e matching (`collector_descriptions.py`, `description_store.py`):** adicionada `description_store.utc_offset()` (sem clamp `max(0, ...)`) corrigindo o TTL do `collector_description_cache` de `0 s` para os 14 dias reais e subtraindo `pruned` de `cache_waiting`; `should_replace()` passou a preservar descrições utilizáveis (`>= 300 chars`) mesmo quando `status` está em `stale`/`robots_denied`/`gone`; índice de URLs isolado por `url:{source}:{normalized}` eliminando colisões por path entre hosts distintos.
+  2. **Qualidade, parser e crawler (`description_quality.py`, `description_crawler.py`, `inhire_descriptions.py`):** normalização NFKD de acentos PT-BR dentro de `_section_count()` (preservando `character_count` exato e cobrindo `Atribuições`/`Qualificações`/`Experiência`/`Benefícios`/`Localização` no singular e plural) + inclusão de `blocked_url` em `_BLOCKED_STATUSES`; corrigidos em `PageParser` o decremento duplo de `skip_depth` em `</script>` dentro de `<nav>` e o vazamento de `job_depth` em void tags (`<img class="job-description">`); `quality_metrics_for_jobs()` em lotes de 500 UIDs com leitura de `http_status`/`error`; `_interleave_by_host()` com round-robin por host preservando as 3 camadas de prioridade; eliminação da dupla contagem de `inhire_api_failed_attempts`; cache de tenant por execução (`tenant_cache`) em `inhire_descriptions.fetch_description()`; captura de `http.client.HTTPException`, guarda `startswith("http://")` em `decode_catalog()` e `connection.close()` em `finally`.
+  3. **Fila unificada e relatório em streaming (`description_store.py`, `description_report.py`):** `DUE_WHERE_CLAUSE` compartilhada entre `pending_jobs()` e `stats()` (com `stale` respeitando `next_attempt_at`, `robots_denied` com texto salvo respeitando backoff e reprocessamento de parser antigo restrito a `parser_version <> ''`), ordenação `attempts ASC, next_attempt_at ASC`, novo índice `idx_job_descriptions_seen_pending` e guarda de DDL/versão em `connect()` evitando lock de escrita recorrente; `description_report.build_report()` agora faz streaming sem `.fetchall()` (pico `0,02 MiB` em 10.000 linhas sintéticas), omite `ORDER BY` com `--sample-limit 0` e define `PRAGMA busy_timeout = 30000` em `_read_only_connection()`.
+- **Impacto por portal e canal:**
+  - **Site público (GitHub Pages):** filtragem ~6× mais rápida, paginação instantânea, conformidade CSP/LGPD sem script inline, imagem OG PNG válida, contraste WCAG AA e extração de aderência sem falsos positivos. Nenhum contrato público (`vagas.json` v4, `fit.json`, `fit-taxonomy.json`) foi alterado.
+  - **Telegram, WhatsApp (`botwhats`) e Agente de vagas:** impacto zero (não consomem `docs/*.js`/CSS nem o SQLite privado).
+  - **VPS (`serverall`):** os seis módulos da base privada entram em vigor após `git pull` em `/home/ubuntu/todas-as-vagas`. Na primeira execução de `description_crawler.py` ou `collector_descriptions.py`, `connect()` criará o índice aditivo `idx_job_descriptions_seen_pending` mantendo `SCHEMA_VERSION = 2` e preservando 100% dos registros existentes.
+- **Redundância restante:** todas as agendas (`pages.yml`, `linkedin-jobs.yml`, `glassdoor-daily.yml`, `catalog-catchup.yml`, timers systemd da VPS) permanecem intactas. Nenhum publicador legado foi ativado e nenhum checkpoint foi apagado.
+- **Checagem pós-implantação:**
+  1. Confirmar todos os checks de CI verdes no PR e no `main` (`Catalog CI`, `CI - Analisador de Aderência`, `Validar melhorias de experiência do portal`).
+  2. No GitHub Pages publicado, conferir ausência de erros de CSP no console, ícone `todos-os-cursos-icon.webp`, `og-image.png` acessível, botão de consentimento LGPD no rodapé e upload `.pdf`/`.docx` em `/aderencia/`.
+  3. Na VPS, após `git pull`, executar `python3 jobs-dashboard/description_report.py --db /home/ubuntu/todas-as-vagas-private/descriptions.sqlite3 --sample-limit 0 --format json` e verificar o aumento de `complete_candidate` (títulos PT-BR acentuados agora reconhecidos) e o próximo log de `COLLECTOR_DESCRIPTIONS_METRICS` (`cache_waiting > 0` com `cache_pruned` respeitando 14 dias).
+- **Plano de reversão:** `git revert` dos commits deste PR. O índice `idx_job_descriptions_seen_pending` no SQLite privado é aditivo e 100% retrocompatível com versões anteriores de `description_store.py`; no frontend não há migração de estado persistido.
+
 ## 2026-12-08 — Fase 2: hardening de segurança CI/CD/VPS e aceleração da coleta
 
 - **Hardening de segurança (Épico 2.1):**
@@ -626,23 +647,22 @@ Escopo: 173 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `busca_vagas/inhire_tenants_seed.json` — sementes de empresas InHire.
 - `busca_vagas/validate_public_inhire.js` — valida lote InHire antes da publicação.
 - `docs/.refresh-fit-request` — marcador histórico de atualização solicitada; não é rotina.
-- `docs/aderencia/app.js` — compara currículo com descrição de vaga informada pela pessoa no navegador; não lê o SQLite privado de descrições.
+- `docs/aderencia/app.js` — compara currículo com descrição de vaga informada pela pessoa no navegador (com lazy-load de `mammoth` para `.docx` e `pdf.destroy()`); não lê o SQLite privado de descrições.
 - `docs/aderencia/fit-engine.js` — regras de cálculo de aderência no navegador.
 - `docs/aderencia/index.html` — página da análise de currículo.
 - `docs/aderencia/styles.css` — estilos da página de aderência.
+- `docs/analytics.js` — carregador opt-in (LGPD/DNT/GPC) de métricas de visita sem script inline.
 - `docs/app.js` — lógica da busca, filtros e cartões do portal.
-- `docs/assets/todos-os-cursos-icon.jpg` — ícone do atalho Todos os Cursos.
+- `docs/assets/todos-os-cursos-icon.webp` — ícone otimizado WebP do atalho Todos os Cursos.
 - `docs/data/fit-taxonomy.json` — taxonomia pública do analisador.
 - `docs/data/greenhouse-watchlist.json` — lista pública de empresas Greenhouse acompanhadas.
 - `docs/favicon.svg` — favicon do portal.
 - `docs/filter-terms.js` — normalização e termos de filtros.
-- `docs/fit-entry.css` — estilos de entrada para o analisador.
 - `docs/fit-entry.js` — CTA/entrada do analisador no portal.
 - `docs/index.html` — estrutura da página inicial.
-- `docs/og-image.svg` — imagem social do portal.
-- `docs/redesign-grid.css` — grade responsiva do redesenho.
-- `docs/redesign.css` — estilos do redesenho.
-- `docs/robots.txt` — instruções de indexação por robôs.
+- `docs/og-image.png` — imagem social PNG (1200×630) usada em Open Graph e Twitter Cards.
+- `docs/og-image.svg` — fonte vetorial da imagem social do portal.
+- `docs/robots.txt` — instruções de indexação por robôs (inclui `Disallow: /data/`).
 - `docs/smartrecruiters-brazil.md` — notas da coleta SmartRecruiters Brasil.
 - `docs/styles.css` — estilos gerais do portal.
 - `docs/theme.js` — comportamento de tema visual.
@@ -792,6 +812,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `jobs-dashboard/tests/test_ntconsult.py` — fonte NTConsult.
 - `jobs-dashboard/tests/test_perf_storage_http.py` — regressão das otimizações SQLite, pool/gzip HTTP, rollout de `_detail_cache` e higiene de seed InHire.
 - `jobs-dashboard/tests/test_phase2_collectors_glassdoor.py` — regressão de paginação `_rendered`, serialização Workday, saneamento InfoJobs/Quickin, LinkedIn e Glassdoor.
+- `jobs-dashboard/tests/test_phase3_private_descriptions.py` — regressão de TTL do cache de coletores, acentos PT-BR em `description_quality`, `PageParser`, `should_replace`, `DUE_WHERE_CLAUSE`, chunking/round-robin/InHire e streaming do relatório privado.
 - `jobs-dashboard/tests/test_pipeline.py` — orquestração e persistência.
 - `jobs-dashboard/tests/test_platform_targets.py` — fontes geradas pelas configurações Workday/Abler/Lever, nomes no registro e apelidos do módulo de 27/08.
 - `jobs-dashboard/tests/test_portal_source_resilience.py` — isolamento de falhas de fontes.
@@ -834,6 +855,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `tools/excluded-terms.test.mjs` — testa exclusões dos filtros.
 - `tools/filter-state.test.mjs` — testa persistência/estado de filtros.
 - `tools/fit-engine.test.mjs` — testa o motor de aderência no navegador.
+- `tools/frontend-perf.test.mjs` — testa performance de filtros/paginação, CSP/LGPD, contraste WCAG AA, lazy-load do `mammoth` e ativos do frontend.
 - `tools/inhire-build.test.mjs` — testa decodificação `%2f` em `harvest_inhire_public.js` e curto-circuito de HTTP 4xx em `build_public_inhire.js`.
 - `tools/iniciar-preview.bat` — abre prévia local no Windows; uso manual.
 - `tools/prepare_fit_assets.py` — prepara ativos públicos do analisador.
