@@ -87,3 +87,62 @@ test('app.js faz cache de Intl formatters, corrige tag(), normalizeUrl(), csvCel
   assert.match(app, /elements\.filtersForm\.addEventListener\('submit'/);
   assert.match(app, /event\.preventDefault\(\)/);
 });
+
+test('index.html corrige CSP sem hash inline, ordem de meta tags, analytics externo, SEO e acessibilidade', () => {
+  const html = fs.readFileSync(path.join(root, 'docs', 'index.html'), 'utf8');
+  const charsetPos = html.indexOf('<meta charset="utf-8">');
+  const cspPos = html.indexOf('http-equiv="Content-Security-Policy"');
+  const firstScriptPos = html.indexOf('<script');
+  assert.ok(charsetPos > 0 && cspPos > charsetPos && firstScriptPos > cspPos, 'meta charset e CSP devem preceder scripts');
+  assert.doesNotMatch(html, /'sha256-/);
+  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i);
+  assert.match(html, /<script src="\.\/analytics\.js/);
+  assert.match(html, /todos-os-cursos-icon\.webp/);
+  assert.match(html, /loading="lazy"/);
+  assert.match(html, /og-image\.png/);
+  assert.doesNotMatch(html, /fit-entry\.css/);
+  assert.match(html, /id="statusMessage" role="status">/);
+  assert.doesNotMatch(html, /id="pageLabel"[^>]*aria-live/);
+  assert.match(html, /<img class="brand-mark"[^>]*alt=""/);
+  assert.ok(fs.existsSync(path.join(root, 'docs', 'analytics.js')), 'docs/analytics.js ausente');
+  assert.ok(fs.existsSync(path.join(root, 'docs', 'assets', 'todos-os-cursos-icon.webp')), 'icone WebP ausente');
+  assert.ok(fs.existsSync(path.join(root, 'docs', 'og-image.png')), 'docs/og-image.png ausente');
+  assert.equal(fs.existsSync(path.join(root, 'docs', 'assets', 'todos-os-cursos-icon.jpg')), false);
+  assert.equal(fs.existsSync(path.join(root, 'docs', 'redesign.css')), false);
+  assert.equal(fs.existsSync(path.join(root, 'docs', 'redesign-grid.css')), false);
+  assert.equal(fs.existsSync(path.join(root, 'docs', 'fit-entry.css')), false);
+  const robots = fs.readFileSync(path.join(root, 'docs', 'robots.txt'), 'utf8');
+  assert.match(robots, /^Disallow:\s*\/data\/$/m);
+});
+
+test('styles.css corrige overflow-x, collapse 960px, accent-gold, verified, status-error e contraste WCAG AA', () => {
+  const css = fs.readFileSync(path.join(root, 'docs', 'styles.css'), 'utf8');
+  assert.doesNotMatch(css, /html,\s*body\s*\{\s*overflow-x:\s*hidden;/);
+  assert.match(css, /body\s*\{\s*overflow-x:\s*clip;/);
+  assert.doesNotMatch(css, /var\(--accent\)/);
+  assert.match(css, /\.glassdoor-rating\s*\{[^}]*color:\s*var\(--accent-gold\)/);
+  assert.doesNotMatch(css, /\.company-meta\s+\.verified/);
+  assert.match(css, /\.company-name\s+\.verified/);
+  assert.match(css, /\.status-error\s*\{/);
+  assert.doesNotMatch(css, /(?<![a-z-])color:\s*var\(--brand\);/);
+  const media960 = css.slice(css.indexOf('@media (max-width: 960px)'), css.indexOf('@media (max-width: 680px)'));
+  assert.match(media960, /\.filters\.is-collapsed\s+#filtersContent\s*\{\s*display:\s*none;/);
+});
+
+test('aderencia/ corrige #resumeFile .sr-only, lazy-load mammoth, pdf.destroy() e contraste WCAG AA', () => {
+  const fitHtml = fs.readFileSync(path.join(root, 'docs', 'aderencia', 'index.html'), 'utf8');
+  const fitApp = fs.readFileSync(path.join(root, 'docs', 'aderencia', 'app.js'), 'utf8');
+  const fitCss = fs.readFileSync(path.join(root, 'docs', 'aderencia', 'styles.css'), 'utf8');
+
+  assert.match(fitHtml, /id="resumeFile"[^>]*class="sr-only"/);
+  assert.doesNotMatch(fitHtml, /id="resumeFile"[^>]*\bhidden\b/);
+  assert.doesNotMatch(fitHtml, /mammoth\.browser\.min\.js/);
+  assert.match(fitApp, /mammoth\.browser\.min\.js/);
+  assert.match(fitApp, /pdf\.destroy\(\)/);
+  assert.match(fitApp, /const numberFormatter\s*=\s*new Intl\.NumberFormat\('pt-BR'\)/);
+  assert.match(fitCss, /\.sr-only\s*\{/);
+  assert.match(fitCss, /\.upload-zone:focus-within/);
+  assert.doesNotMatch(fitCss, /var\(--accent,/);
+  assert.doesNotMatch(fitCss, /var\(--input-bg,/);
+  assert.match(fitCss, /\[data-theme=["']light["']\]/);
+});

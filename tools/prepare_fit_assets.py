@@ -57,12 +57,6 @@ def verify_public_entry_point():
     parser.close()
 
     missing = []
-    has_stylesheet = any(
-        urlsplit(path or "").path == "./fit-entry.css"
-        for path in parser.stylesheets
-    )
-    if not has_stylesheet:
-        missing.append("stylesheet ./fit-entry.css")
     has_script = any(
         urlsplit(path or "").path == "./fit-entry.js"
         for path in parser.scripts

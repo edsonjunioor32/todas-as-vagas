@@ -5,6 +5,8 @@ const MAX_PDF_PAGES=40;
 const MIN_RESUME_CHARS=120;
 const MIN_JOB_DESCRIPTION_CHARS=80;
 const THEME_KEY='todas-as-vagas-theme';
+const numberFormatter = new Intl.NumberFormat('pt-BR');
+let mammothLoadPromise = null;
 
 const state={resumeText:'',resumeName:'',taxonomy:null,taxonomyIndex:null,selectedAnalysis:null,selectedJob:null};
 
@@ -83,34 +85,62 @@ function updateResumeUi(message=''){
   const text=currentResumeText(),skills=recognizedSkills(text),ready=text.length>=MIN_RESUME_CHARS;
   if(el.resumeStatus)el.resumeStatus.textContent=message||(ready?(state.resumeName?state.resumeName+' pronto para análise.':'Texto do currículo pronto para análise.'):'Adicione um currículo com conteúdo suficiente para analisar.');
   if(el.resumeSignals)el.resumeSignals.hidden=!ready;
-  if(el.resumeChars)el.resumeChars.textContent=new Intl.NumberFormat('pt-BR').format(text.length);
-  if(el.resumeSkills)el.resumeSkills.textContent=new Intl.NumberFormat('pt-BR').format(skills.length);
+  if(el.resumeChars)el.resumeChars.textContent=numberFormatter.format(text.length);
+  if(el.resumeSkills)el.resumeSkills.textContent=numberFormatter.format(skills.length);
   if(el.clearResume)el.clearResume.hidden=!text;
   updateAnalyzeButton();
 }
 
 function updateJobUi(message=''){
   const length=currentJobDescription().length,ready=length>=MIN_JOB_DESCRIPTION_CHARS;
-  if(el.jobDescriptionStatus)el.jobDescriptionStatus.textContent=message||(ready?'Descrição pronta para comparação ('+new Intl.NumberFormat('pt-BR').format(length)+' caracteres).':'Cole uma descrição com pelo menos '+MIN_JOB_DESCRIPTION_CHARS+' caracteres para continuar.');
+  if(el.jobDescriptionStatus)el.jobDescriptionStatus.textContent=message||(ready?'Descrição pronta para comparação ('+numberFormatter.format(length)+' caracteres).':'Cole uma descrição com pelo menos '+MIN_JOB_DESCRIPTION_CHARS+' caracteres para continuar.');
   updateAnalyzeButton();
+}
+
+function ensureMammothLoaded(){
+  if(window.mammoth?.extractRawText)return Promise.resolve(window.mammoth);
+  if(!mammothLoadPromise){
+    mammothLoadPromise=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='../vendor/mammoth.browser.min.js';
+      script.async=true;
+      script.onload=()=>{
+        if(window.mammoth?.extractRawText)resolve(window.mammoth);
+        else reject(new Error('Leitor DOCX não inicializou corretamente.'));
+      };
+      script.onerror=()=>{
+        mammothLoadPromise=null;
+        reject(new Error('Não foi possível carregar o leitor DOCX.'));
+      };
+      document.head.append(script);
+    });
+  }
+  return mammothLoadPromise;
 }
 
 async function extractPdf(file){
   const pdfjs=await import('../vendor/pdf.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc=new URL('../vendor/pdf.worker.mjs',import.meta.url).href;
-  const data=new Uint8Array(await file.arrayBuffer()),pdf=await pdfjs.getDocument({data}).promise,pages=[];
-  const limit=Math.min(pdf.numPages,MAX_PDF_PAGES);
-  for(let pageNumber=1;pageNumber<=limit;pageNumber+=1){
-    const page=await pdf.getPage(pageNumber),content=await page.getTextContent(),text=content.items.map(item=>item.str||'').join(' ').replace(/\s+/g,' ').trim();
-    if(text)pages.push(text);
+  const data=new Uint8Array(await file.arrayBuffer());
+  const loadingTask=pdfjs.getDocument({data});
+  const pdf=await loadingTask.promise;
+  try{
+    const pages=[];
+    const limit=Math.min(pdf.numPages,MAX_PDF_PAGES);
+    for(let pageNumber=1;pageNumber<=limit;pageNumber+=1){
+      const page=await pdf.getPage(pageNumber),content=await page.getTextContent(),text=content.items.map(item=>item.str||'').join(' ').replace(/\s+/g,' ').trim();
+      if(text)pages.push(text);
+    }
+    if(pdf.numPages>MAX_PDF_PAGES)pages.push('[Leitura limitada às primeiras '+MAX_PDF_PAGES+' páginas]');
+    return pages.join('\n');
+  }finally{
+    await pdf.destroy();
   }
-  if(pdf.numPages>MAX_PDF_PAGES)pages.push('[Leitura limitada às primeiras '+MAX_PDF_PAGES+' páginas]');
-  return pages.join('\n');
 }
 
 async function extractDocx(file){
-  if(!window.mammoth?.extractRawText)throw new Error('Leitor DOCX não foi carregado.');
-  const result=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+  const mammoth=await ensureMammothLoaded();
+  const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
   return String(result.value||'').replace(/\n{3,}/g,'\n\n').trim();
 }
 

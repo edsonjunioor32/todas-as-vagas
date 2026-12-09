@@ -11,15 +11,15 @@
     <title>Análise de aderência — Todas as Vagas</title>
     <link rel="icon" href="../favicon.svg?v=4" type="image/svg+xml">
     <script src="../theme.js?v=2"></script>
-    <link rel="stylesheet" href="../styles.css?v=14">
-    <link rel="stylesheet" href="./styles.css?v=2">
+    <link rel="stylesheet" href="../styles.css?v=25">
+    <link rel="stylesheet" href="./styles.css?v=3">
   </head>
   <body>
     <a class="skip-link" href="#analisador">Pular para o analisador</a>
     <header class="site-header fit-site-header">
       <div class="shell fit-header-inner">
         <a class="brand" href="../" aria-label="Voltar para Todas as Vagas">
-          <img class="brand-mark" src="../favicon.svg?v=4" alt="Ícone Todas as Vagas">
+          <img class="brand-mark" src="../favicon.svg?v=4" alt="">
           <span class="brand-copy"><span class="brand-title">Todas as Vagas</span><span class="header-credit">Análise de aderência</span></span>
         </a>
         <div class="fit-header-actions">
@@ -37,7 +37,7 @@
             <h1>Compare seu currículo com a vaga <span>real</span>.</h1>
             <p class="fit-lead">Carregue ou cole seu currículo e cole a descrição completa da vaga. Você pode revisar os dois conteúdos antes de iniciar a comparação.</p>
           </div>
-          <aside class="privacy-card" aria-label="Privacidade dos dados"><strong>🔒 Processamento local</strong><p>O currículo e a descrição da vaga são analisados somente no navegador. Nada é enviado, armazenado ou adicionado ao GitHub.</p></aside>
+          <aside class="privacy-card" aria-label="Privacidade dos dados"><strong><span aria-hidden="true">🔒</span> Processamento local</strong><p>O currículo e a descrição da vaga são analisados somente no navegador. Nada é enviado, armazenado ou adicionado ao GitHub.</p></aside>
         </div>
       </section>
 
@@ -45,14 +45,14 @@
         <section class="fit-panel resume-panel" aria-labelledby="resumeTitle">
           <div class="fit-panel-heading"><div><p class="section-kicker">1. SEU CURRÍCULO</p><h2 id="resumeTitle">Carregue, cole ou edite o currículo</h2></div><button class="text-button" id="clearResume" type="button" hidden>Remover</button></div>
           <label class="upload-zone" id="uploadZone" for="resumeFile">
-            <input id="resumeFile" type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
+            <input id="resumeFile" class="sr-only" type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
             <span class="upload-icon" aria-hidden="true">↑</span><strong>Arraste um arquivo ou clique para escolher</strong><span>PDF, DOCX, TXT ou Markdown · até 12 MB</span>
           </label>
           <div class="resume-divider"><span>ou</span></div>
           <label class="resume-paste-label" for="resumePaste">Cole ou edite o texto do currículo</label>
           <textarea id="resumePaste" rows="7" aria-describedby="resumeEditHint" placeholder="Cole aqui o conteúdo do seu currículo. Você pode revisar e editar o texto antes da análise."></textarea>
           <p class="resume-helper" id="resumeEditHint">O texto permanece somente nesta sessão do navegador.</p>
-          <div class="resume-status" id="resumeStatus" role="status" aria-live="polite">Nenhum currículo carregado.</div>
+          <div class="resume-status" id="resumeStatus" role="status">Nenhum currículo carregado.</div>
           <div class="resume-signals" id="resumeSignals" hidden><span><strong id="resumeChars">0</strong> caracteres analisáveis</span><span><strong id="resumeSkills">0</strong> competências reconhecidas</span></div>
         </section>
 
@@ -65,7 +65,7 @@
             <label class="job-field job-description-field" for="jobDescription"><span>Descrição completa da vaga</span><textarea id="jobDescription" rows="10" aria-describedby="jobDescriptionHint" placeholder="Cole aqui as atividades, requisitos, qualificações, diferenciais, benefícios e demais informações do anúncio."></textarea></label>
           </div>
           <p class="resume-helper" id="jobDescriptionHint">Quanto mais completa a descrição, melhor a identificação de requisitos obrigatórios e diferenciais.</p>
-          <div class="job-description-status" id="jobDescriptionStatus" role="status" aria-live="polite">Cole a descrição da vaga para continuar.</div>
+          <div class="job-description-status" id="jobDescriptionStatus" role="status">Cole a descrição da vaga para continuar.</div>
           <button id="analyzeJob" class="primary-button fit-primary-button" type="button" disabled>Comparar currículo com a vaga</button>
           <p class="fit-note">A comparação é uma estimativa local. Confirme requisitos, condições e disponibilidade no anúncio original.</p>
         </section>
@@ -79,16 +79,15 @@
           <article class="score-card"><span class="score-value small" id="coverageScore">—</span><strong>Cobertura da análise</strong><p>Quanto do texto da vaga e do currículo pôde ser avaliado com confiança.</p></article>
         </div>
         <div class="analysis-columns">
-          <article class="analysis-card good-card"><h3>✓ Evidências encontradas</h3><div class="chip-list" id="matchedList"></div></article>
-          <article class="analysis-card gap-card"><h3>! Lacunas obrigatórias</h3><div class="chip-list" id="gapList"></div></article>
-          <article class="analysis-card optional-card"><h3>☆ Diferenciais não encontrados</h3><div class="chip-list" id="optionalList"></div></article>
-          <article class="analysis-card manual-card"><h3>☑ Confirme manualmente</h3><div class="chip-list" id="manualList"></div></article>
+          <article class="analysis-card good-card"><h3><span aria-hidden="true">✓</span> Evidências encontradas</h3><div class="chip-list" id="matchedList"></div></article>
+          <article class="analysis-card gap-card"><h3><span aria-hidden="true">!</span> Lacunas obrigatórias</h3><div class="chip-list" id="gapList"></div></article>
+          <article class="analysis-card optional-card"><h3><span aria-hidden="true">☆</span> Diferenciais não encontrados</h3><div class="chip-list" id="optionalList"></div></article>
+          <article class="analysis-card manual-card"><h3><span aria-hidden="true">☑</span> Confirme manualmente</h3><div class="chip-list" id="manualList"></div></article>
         </div>
       </section>
     </main>
 
     <footer class="site-footer fit-footer"><div class="shell footer-grid"><div><strong>Todas as Vagas</strong><p>O analisador não envia nem armazena o currículo ou a descrição da vaga. Fechar ou atualizar a página encerra a sessão.</p></div><p>Confirme requisitos, elegibilidade e condições diretamente no anúncio original.</p></div></footer>
-    <script src="../vendor/mammoth.browser.min.js"></script>
-    <script type="module" src="./app.js?v=2"></script>
+    <script type="module" src="./app.js?v=3"></script>
   </body>
 </html>

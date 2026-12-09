@@ -1,38 +1,32 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-BZS6WQQHDB"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-BZS6WQQHDB');
-    </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#061317">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aCxKZSR4OT2zK4mHFqrR6vRhWFerJkM/kYuTkwpqEw0=' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://stats.g.doubleclick.net; connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://stats.g.doubleclick.net; connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="description" content="Índice independente de vagas coletadas em vários portais públicos, com pesquisa e filtros por cidade, portal, modalidade, contratação, área e mercado.">
     <meta property="og:title" content="Todas as Vagas — Aqui você encontra a sua vaga">
     <meta property="og:description" content="Pesquise oportunidades em diferentes portais e encontre a vaga ideal em um só lugar.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://edsonjunioor32.github.io/todas-as-vagas/">
-    <meta property="og:image" content="https://edsonjunioor32.github.io/todas-as-vagas/og-image.svg">
+    <meta property="og:image" content="https://edsonjunioor32.github.io/todas-as-vagas/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Todas as Vagas — oportunidades de vários portais em um só lugar">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://edsonjunioor32.github.io/todas-as-vagas/og-image.png">
     <title>Todas as Vagas — Aqui você encontra a sua vaga</title>
     <link rel="canonical" href="https://edsonjunioor32.github.io/todas-as-vagas/">
     <link rel="icon" href="./favicon.svg?v=4" type="image/svg+xml">
     <script src="./theme.js?v=2"></script>
-    <link rel="stylesheet" href="./styles.css?v=24">
-    <link rel="stylesheet" href="./fit-entry.css?v=2">
+    <link rel="stylesheet" href="./styles.css?v=25">
+    <script src="./analytics.js?v=1" defer></script>
     <script src="./fit-entry.js?v=1" defer></script>
-    <script src="./filter-terms.js?v=1" defer></script>
-    <script src="./app.js?v=23" defer></script>
+    <script src="./filter-terms.js?v=2" defer></script>
+    <script src="./app.js?v=24" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#resultados">Pular para os resultados</a>
@@ -41,7 +35,7 @@
       <div class="shell header-inner">
         <div class="brand-group">
           <a class="brand" href="./" aria-label="Todas as Vagas — início">
-            <img class="brand-mark" src="./favicon.svg?v=4" alt="Ícone Todas as Vagas">
+            <img class="brand-mark" src="./favicon.svg?v=4" alt="">
             <span class="brand-copy">
               <span class="brand-title">Todas as Vagas</span>
               <span class="header-credit">by <strong>Edson Paiva</strong></span>
@@ -83,7 +77,7 @@
             <p class="hero-copy">
               Buscamos e reunimos oportunidades de diversos portais de emprego para você economizar tempo e encontrar a vaga ideal com mais facilidade.
             </p>
-<p class="updated" id="updatedLabel" aria-live="polite">Carregando a atualização mais recente…</p>
+            <p class="updated" id="updatedLabel">Carregando a atualização mais recente…</p>
             <p class="source-warning" id="sourceWarning" hidden></p>
           </div>
           <dl class="stats" aria-label="Resumo da consulta">
@@ -107,7 +101,7 @@
           <div class="hero-access-grid" role="group" aria-label="Acessos recomendados">
             <a class="hero-cta hero-cta-courses" href="https://edsonjunioor32.github.io/todos-os-cursos-free/" target="_blank" rel="noopener noreferrer" aria-label="Conhecer o portal Todos os Cursos em uma nova aba">
               <span class="hero-cta-icon hero-cta-icon-image" aria-hidden="true">
-                <img src="./assets/todos-os-cursos-icon.jpg" alt="">
+                <img src="./assets/todos-os-cursos-icon.webp" alt="" width="52" height="52" loading="lazy" decoding="async">
               </span>
               <span class="hero-cta-copy">
                 <strong>Conheça o Todos os Cursos</strong>
@@ -307,7 +301,7 @@
             </div>
           </div>
 
-          <div class="status-message" id="statusMessage" role="status" aria-live="polite">
+          <div class="status-message" id="statusMessage" role="status">
             <p id="statusText">Carregando vagas…</p>
             <button class="secondary-button retry-button" id="retryLoad" type="button" hidden>Tentar novamente</button>
           </div>
@@ -315,7 +309,7 @@
 
           <nav class="pagination" id="pagination" aria-label="Paginação dos resultados" hidden>
             <button class="secondary-button" id="previousPage" type="button">← Anterior</button>
-            <span id="pageLabel" aria-live="polite">Página 1 de 1</span>
+            <span id="pageLabel">Página 1 de 1</span>
             <button class="secondary-button" id="nextPage" type="button">Próxima →</button>
           </nav>
         </section>
@@ -335,12 +329,17 @@
             </a>
           </div>
           <section class="support-card" aria-labelledby="supportTitle">
-            <h2 id="supportTitle">☕ Apoie o Portal Todas as Vagas</h2>
+            <h2 id="supportTitle"><span aria-hidden="true">☕</span> Apoie o Portal Todas as Vagas</h2>
             <p>O acesso ao Portal é gratuito e continuará sendo. Se esta ferramenta ajuda na sua busca por oportunidades e estiver ao seu alcance, uma contribuição voluntária ajuda a manter as atualizações, a infraestrutura e a evolução do projeto.</p>
-            <p>Qualquer valor faz diferença. Se não puder contribuir, compartilhar o Portal com quem está procurando uma oportunidade também é uma grande ajuda. 🤝</p>
+            <p>Qualquer valor faz diferença. Se não puder contribuir, compartilhar o Portal com quem está procurando uma oportunidade também é uma grande ajuda. <span aria-hidden="true">🤝</span></p>
             <p class="support-pix"><strong>Pix:</strong> edsonjunior32@hotmail.com</p>
           </section>
-          <p class="privacy-note"><strong>Privacidade:</strong> usamos métricas de visita para melhorar o portal. Não coletamos dados de candidatura. <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Saiba como desativar o Google Analytics</a>.</p>
+          <p class="privacy-note">
+            <strong>Privacidade:</strong> não coletamos dados de candidatura.
+            <span id="analyticsConsentStatus">Métricas de visita desativadas por padrão (LGPD).</span>
+            <button class="analytics-consent-button" id="analyticsConsentToggle" type="button" aria-pressed="false">Permitir métricas</button>
+            <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Sobre o Google Analytics</a>.
+          </p>
         </div>
         <p>
           O projeto não possui vínculo com os portais ou empresas listados. Não republica descrições completas e direciona a candidatura para a página original.
