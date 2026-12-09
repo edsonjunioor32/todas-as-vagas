@@ -58,18 +58,19 @@ Assim, o catálogo permanece em um único ponto de verdade: uma atualização be
 ## Portais incluídos
 
 - Brasil: **InHire, Empregare, Gupy, Sólides, Recrut.AI, Taggui RH, GeekHunter, Nerdin e InfoJobs**;
-- globais: **The Muse, Remotive, Jobicy, Remote OK, Himalayas, Working Nomads, Arbeitnow e We Work Remotely**;\n- busca pública especializada: **LinkedIn**, incluindo vagas com todos os tipos públicos de candidatura;
+- globais: **The Muse, Remotive, Jobicy, Remote OK, Himalayas, Working Nomads, Arbeitnow e We Work Remotely**;
+- busca pública especializada: **LinkedIn**, incluindo vagas com todos os tipos públicos de candidatura;
 - páginas públicas de empresas: **Stone, iFood, PicPay, Banco Original, Braskem, GM Financial, Dell Technologies, ArcelorMittal, Grupo Mateus, AutoZone, NOV, Arcor Brasil, Greenhouse Brasil, Lever e Ashby**.
 
-O painel permite combinar pesquisa livre com filtros de cidade, portal, modalidade, mercado, área, senioridade, data, vagas afirmativas para PcD e oportunidades encontradas em mais de um portal. O campo de cidade oferece sugestões a partir das localidades presentes na base e também aceita digitação livre. A exportação CSV respeita os filtros selecionados. O botão de tema no cabeçalho alterna entre os modos claro e escuro, salva a escolha no navegador e, na primeira visita, respeita a preferência do sistema.
+O painel permite combinar pesquisa livre com filtros de cidade, portal, modalidade, mercado, área, senioridade, data, vagas afirmativas para PcD e oportunidades encontradas em mais de um portal. A decodificação, filtragem, ordenação, contagem de facetas e exportação CSV rodam em segundo plano via Web Worker (`docs/jobs-worker.js`, com fallback transparente na thread principal). O campo de cidade oferece sugestões a partir das localidades presentes na base e também aceita digitação livre. O botão de tema no cabeçalho alterna entre os modos claro e escuro, salva a escolha no navegador e, na primeira visita, respeita a preferência do sistema. Métricas de visita (`docs/analytics.js`) são estritamente opt-in (LGPD/DNT/GPC).
 
 ## LinkedIn — vagas públicas
 
-O workflow [`linkedin-jobs.yml`](.github/workflows/linkedin-jobs.yml) consulta duas vezes ao dia as listagens públicas do LinkedIn, sem login, cookies ou credenciais de uma conta. A coleta busca vagas públicas no Brasil sem restringir o tipo de candidatura e aplica uma janela de **60 dias**. O padrão solicita até **1.000 resultados gerais** e permite que a busca remota complementar consulte até **1.000 anúncios brutos**. Depois da deduplicação entre as consultas, a execução guarda no máximo **1.200 anúncios únicos**; duplicatas não consomem esse teto. O mesmo limite individual vale para cada consulta no modo com termos. A quantidade final pode ficar abaixo de 1.200 quando a fonte retornar menos vagas únicas, e o resumo informa resultados, duplicatas e os limites aplicados.
+O workflow [`linkedin-jobs.yml`](.github/workflows/linkedin-jobs.yml) consulta duas vezes ao dia (10h e 22h UTC) as listagens públicas do LinkedIn, sem login, cookies ou credenciais de uma conta, em modo incremental mesclado ao snapshot anterior. A coleta busca vagas públicas no Brasil sem restringir o tipo de candidatura e aplica uma janela de **60 dias**. O padrão solicita até **1.000 resultados gerais** e permite que a busca remota complementar consulte até **1.000 anúncios brutos**. Depois da deduplicação entre as consultas, a execução guarda no máximo **1.200 anúncios únicos**; duplicatas não consomem esse teto. O mesmo limite individual vale para cada consulta no modo com termos. A quantidade final pode ficar abaixo de 1.200 quando a fonte retornar menos vagas únicas, e o resumo informa resultados, duplicatas e os limites aplicados.
 
 A modalidade é marcada somente quando há selo capturado na página individual do LinkedIn, uma declaração explícita e inequívoca na descrição ou um dos casos manuais documentados. Se não houver evidência suficiente, o portal mantém a vaga e mostra a modalidade como não informada. O filtro remoto serve apenas para ampliar a descoberta e não determina a modalidade. Para cada anúncio, o snapshot registra `applicationType` (`easy_apply`, `external` ou `unknown`), `applicationVerified` e `applicationEvidence`: candidatura simplificada exige CTA explícito; candidatura externa exige marcador explícito ou CTA com link externo verificável. Texto genérico “Candidatar-se/Apply”, sinais conflitantes ou ausência de evidência ficam como `unknown`, sem excluir a vaga. A captura enviada pelo usuário registra a vaga Dexian 4479109326 como Easy Apply e remota. Esses campos servem para auditoria e não mudam o layout do portal.
 
-O resultado é gravado em `docs/data/linkedin_vagas.json`, validado antes do commit e então incorporado ao mesmo pipeline do catálogo. O commit recebe o marcador `[linkedin-refresh]`; esse marcador faz o `pages.yml` executar a coleta completa, a deduplicação, as validações, o histórico, o snapshot `public-data` e o GitHub Pages. Assim, o LinkedIn não publica um arquivo paralelo que fique fora do portal.
+O resultado é gravado em `docs/data/linkedin_vagas.json`, validado antes do commit e incorporado ao catálogo via `repository_dispatch` (`linkedin_refresh`). No `pages.yml`, esse evento executa em modo `LINKEDIN_ONLY=true` (`jobs-dashboard/pipeline.py --sources linkedin`), atualizando somente o segmento LinkedIn no histórico e no snapshot `public-data`, preservando integralmente o `fit.json` anterior e sem bloquear os slots agendados de coleta completa do catálogo.
 
 A fonte publica somente metadados e o link oficial da vaga. Descrições completas não entram no snapshot. Se o LinkedIn estiver indisponível, o snapshot estiver vazio ou ficar desatualizado, a etapa é interrompida sem substituir os dados válidos anteriores; as demais fontes continuam seguindo a agenda normal.
 ## Gupy via MCP público de candidatos
@@ -113,82 +114,61 @@ O painel consulta páginas públicas no Oracle Recruiting Cloud de **PicPay, Ban
 
 A consulta usa páginas de até 200 registros ordenadas da publicação mais recente para a mais antiga. Até quatro páginas são consultadas em paralelo e, ao alcançar uma vaga anterior ao corte de dois meses, a paginação daquela empresa é encerrada imediatamente. Isso reduz o tempo da atualização sem retirar vagas que ainda estejam dentro do período solicitado. O paralelismo pode ser ajustado por `ORACLE_WORKERS` entre 1 e 6. Descrições e outros textos integrais não são gravados na fotografia pública.
 
-## Empregare: API e MCP
+## Empregare: MCP oficial
 
-A atualização completa usa a API pública oficial:
-
-```text
-GET https://www.empregare.com/api/pt-br/vagas/buscar-novo
-```
-
-Ela permite percorrer o catálogo ativo com páginas de 100 registros. O adaptador está em `jobs-dashboard/sources/empregare.py`.
-
-O endpoint MCP também está incluído para consultas interativas:
+A coleta automática da Empregare usa o servidor MCP público oficial (Streamable HTTP, sem login, ferramenta `buscar_vagas`):
 
 ```text
 https://www.empregare.com/api/mcp
 ```
 
-O servidor usa Streamable HTTP, não exige login e disponibiliza a ferramenta `buscar_vagas`. Para testá-la:
+O adaptador principal está em `jobs-dashboard/sources/empregare.py`, com paginação sequencial, respeito a rate limit (HTTP 429) e classificação de erros tipados. Para consultas interativas ou diagnósticas:
 
 ```powershell
 python jobs-dashboard\empregare_mcp.py --query "suporte" --localidade "João Pessoa" --itens 20
 python jobs-dashboard\empregare_mcp.py --list-tools
 ```
 
-O MCP aceita no máximo 50 resultados por página. Por isso ele é usado para consultas pontuais, enquanto a API REST alimenta a varredura automática completa.
+## Publicação no GitHub Pages
 
-## Publicar no repositório atual
+O workflow canônico de coleta e publicação vive em `.github/workflows/pages.yml` na branch `main`:
 
-1. Extraia o ZIP no computador.
-2. Envie os itens internos para a raiz do repositório `todas-as-vagas`, substituindo a versão anterior.
-3. Preserve as pastas `.github`, `busca_vagas`, `jobs-dashboard` e `docs`.
-4. No GitHub, abra **Settings → Pages**.
-5. Em **Build and deployment → Source**, selecione **GitHub Actions**.
-6. Abra **Actions**, selecione **Atualizar vagas multiportal e publicar GitHub Pages** e clique em **Run workflow**.
+1. Em **Settings → Pages → Build and deployment → Source**, mantenha **GitHub Actions**.
+2. Em **Actions**, selecione **Atualizar vagas multiportal e publicar GitHub Pages** para acionar uma execução manual (`workflow_dispatch`) quando necessário.
+3. Revise sempre o [mapa de riscos](ops/ECOSYSTEM_MAP.md) e o [histórico operacional](ops/OPERATIONS_CHANGELOG.md) antes de alterar agendas, branches de dados ou notificadores.
 
-Mantendo o nome atual do repositório, o endereço esperado continua sendo:
+Mantendo o nome atual do repositório, o endereço publicado permanece:
 
 ```text
 https://edsonjunioor32.github.io/todas-as-vagas/
 ```
 
-### Se a pasta `.github` não puder ser enviada
-
-Envie primeiro os arquivos visíveis. Depois use **Add file → Create new file** e informe este caminho:
-
-```text
-.github/workflows/pages.yml
-```
-
-**Não copie** `WORKFLOW_PARA_COPIAR.yml` sobre o workflow atual. Esse modelo é obsoleto e perderia a agenda, o runner e a recuperação configurados. O arquivo `.github/workflows/pages.yml` já existe; se precisar restaurá-lo, use a versão atual da branch `main` e revise o [mapa de riscos](ops/ECOSYSTEM_MAP.md) antes de alterar.
-
 ## Atualização automática
 
-O workflow é executado diariamente às **08h07**, **11h07**, **15h07** e **20h07**, no horário de Brasília/Fortaleza, além de permitir execução manual. A rotina:
+O workflow `.github/workflows/pages.yml` é executado diariamente às **08h07**, **11h07**, **15h07** e **20h07**, no horário de Brasília/Fortaleza (`11h07`, `14h07`, `18h07` e `23h07` UTC), além de permitir execução manual. A rotina:
 
-1. usa os catálogos já validados da InHire e do Greenhouse, atualizando as descobertas pesadas semanalmente ou sob acionamento manual;
-2. coleta portais independentes com concorrência limitada e isolamento de falhas;
-3. normaliza área, senioridade, modalidade, localização, salário e indicadores PcD;
+1. usa os catálogos já validados da InHire e do Greenhouse, atualizando as descobertas pesadas semanalmente (domingo) ou sob acionamento manual;
+2. coleta portais independentes com concorrência limitada, cache de detalhes (`detail_cache`) e isolamento de falhas;
+3. normaliza área, senioridade, modalidade, localização, salário e indicadores PcD com data de referência unificada em BRT (`America/Sao_Paulo`, via `snapshot_contract.py`);
 4. elimina duplicidades nativas e identifica anúncios equivalentes entre portais;
-5. descarta anúncios publicados há mais de dois meses e atualiza o histórico SQLite;
-6. gera um JSON compacto para o navegador e o índice público de aderência;
-7. valida links, contagens e privacidade;
-8. publica o diretório `docs` no GitHub Pages.
+5. descarta anúncios publicados há mais de dois meses e atualiza o histórico SQLite (com `VACUUM` automático quando o freelist excede 15%);
+6. gera o snapshot `vagas.json` (esquema v4) e o índice público de aderência `fit.json`;
+7. valida estrutura, contrato, links, contagens e PII (`validate_snapshot.py` e `validate_fit.py`);
+8. publica `history-data` e `public-data` como commits órfãos únicos (`tools/publish_orphan_commit.sh`, evitando crescimento ilimitado do histórico Git) e implanta o diretório `docs` no GitHub Pages.
 
 Se um portal falhar, os demais continuam. Resultados vistos recentemente podem permanecer no painel por até três dias, evitando que uma indisponibilidade momentânea esvazie uma fonte inteira.
 
 O monitor `.github/workflows/catalog-catchup.yml` roda em GitHub-hosted Ubuntu cerca de 38 minutos depois de cada horário principal e também verifica a conclusão da coleta. Se não houver execução ativa ou sucesso no horário, ele solicita uma única recuperação automática para aquele horário, reaproveitando checkpoints. Essa recuperação aparece como `repository_dispatch` com o nome **Recuperação automática do catálogo**; se ela também falhar, o monitor abre ou atualiza um alerta em vez de iniciar um ciclo de novas execuções. A tentativa seguinte fica para o próximo horário normal.
 
-O agendador externo da VPS (`ops/github_scheduler.py`) consulta o histórico paginado de execuções e mantém estado privado por horário. Ele reconhece a recuperação do monitor como coleta, limita tentativas, e só repete um disparo próprio após identificar uma execução correspondente que terminou com falha. Se o GitHub aceitar um POST mas não expuser a execução correspondente, o agendador **não tenta novamente às cegas**: registra `SCHEDULER_ALERT=dispatch_unconfirmed` para investigação. A fila do monitor conserva somente a verificação pendente mais recente; a fila de publicação continua serializando todas as publicações, sem cancelar uma coleta ativa.
+O agendador externo da VPS (`ops/github_scheduler.py`) consulta o histórico paginado de execuções e mantém estado privado por horário. Ele reconhece a recuperação do monitor como coleta, ignora atualizações parciais `[linkedin-refresh]` nos slots de catálogo completo, limita tentativas e só repete um disparo próprio após identificar uma execução correspondente que terminou com falha. Se o GitHub aceitar um POST mas não expuser a execução correspondente, o agendador **não tenta novamente às cegas**: registra `SCHEDULER_ALERT=dispatch_unconfirmed` para investigação. A fila do monitor conserva somente a verificação pendente mais recente; a fila de publicação continua serializando todas as publicações, sem cancelar uma coleta ativa.
 
-As publicações do catálogo principal, dos portais dinâmicos, do Journy e do estado do Telegram compartilham o grupo `catalog-publication`: somente um escritor publica por vez e uma nova execução não cancela a que já está em andamento. Recuperações automáticas não repetem a descoberta semanal de empresas Greenhouse nem a descoberta de novas empresas InHire.
+As publicações do catálogo principal (`pages.yml`), dos portais dinâmicos (`merge-dynamic-portals.yml`) e do estado do Telegram (`telegram.yml`) compartilham o grupo `catalog-publication`: somente um escritor publica por vez e uma nova execução não cancela a que já está em andamento. Recuperações automáticas não repetem a descoberta semanal de empresas Greenhouse nem a descoberta de novas empresas InHire.
 
 O workflow `.github/workflows/telegram.yml` deste repositório é acionado manualmente (`workflow_dispatch`) para testes, reenvios e operação controlada. Ele compara snapshots e registra o estado das notificações. O envio automático regular do canal é mantido no repositório dedicado do Telegram. O bot do WhatsApp consulta o snapshot público da branch `public-data` por meio do repositório `botwhats`.
 
 ### Enriquecimento opcional do Glassdoor
 
-O workflow separado [`glassdoor-daily.yml`](.github/workflows/glassdoor-daily.yml) atualiza, no máximo uma vez por dia, os perfis canônicos aprovados em `jobs-dashboard/data/glassdoor_profiles.json` e descobre, em lotes resumíveis, as demais empresas únicas do catálogo público. O cache público é mantido no ramo `public-data`; falhas, timeouts ou ausência de dados preservam a última avaliação válida sem interromper a coleta de vagas.
+O workflow separado [`glassdoor-daily.yml`](.github/workflows/glassdoor-daily.yml) atualiza, no máximo uma vez por dia, os perfis canônicos aprovados em `jobs-dashboard/data/glassdoor_profiles.json` e descobre, em lotes resumíveis, as demais empresas únicas do catálogo público (priorizando o container Omkar isolado quando habilitado). O cache público é mantido no ramo `public-data`; falhas, timeouts ou ausência de dados preservam a última avaliação válida sem interromper a coleta de vagas.
 
 Quando houver perfil ou empresa do catálogo confirmada, o snapshot pode conter arrays opcionais alinhados às vagas: `jobs.gdr` (média geral de 0 a 5), `jobs.gdc` (quantidade exata de avaliações), `jobs.gdu` (URL HTTPS canônica, quando validada) e `jobs.gdt` (data da última verificação). A associação exige correspondência exata do nome normalizado; a interface não captura nem exibe textos de avaliações. Empresas novas são processadas em até 100 por execução agendada, com `catalog_batch_size` ajustável em execução manual.
 
@@ -197,44 +177,51 @@ O fallback opcional usa o [HasData Glassdoor MCP](https://github.com/HasData/gla
 ### Otimizações do pipeline
 
 - até cinco fontes independentes são consultadas em paralelo, sem alterar a ordem determinística da consolidação;
+- a validação semanal dos portais dinâmicos (`.github/workflows/validate-dynamic-portals.yml`) executa em 4 shards paralelos × 5 workers com cache do Chrome for Testing;
 - a Sólides mantém a cobertura de até 12.000 vagas mais recentes (600 páginas de 20 registros) e usa até oito requisições simultâneas;
 - o Journy participa das quatro coletas programadas do catálogo, em vez de uma publicação noturna isolada;
-- detalhes da InHire são reutilizados por até 24 horas por meio do cache do GitHub Actions; vagas novas ou com título, local ou modalidade alterados são consultadas imediatamente;
+- detalhes da InHire são reutilizados por até 24 horas por meio do cache do GitHub Actions, e `Senior`, `TOTVS`, `Quickin`, `Recrut.AI` e `Compleo` reaproveitam `detail_cache` no SQLite histórico (sem armazenar descrições);
+- o cliente HTTP compartilhado (`jobs-dashboard/sources/_http.py`) usa pool keep-alive por thread, compressão `gzip`/`deflate`, teto de 32 MiB e backoff exponencial com jitter;
 - o Nerdin participa da coleta geral e, por isso, usa a mesma transação SQLite e a mesma exportação JSON das demais fontes;
-- todos os publicadores compartilham uma trava de concorrência: uma execução ativa por vez, sem cancelar uma coleta em andamento;
+- todos os publicadores compartilham uma trava de concorrência (`catalog-publication`): uma execução ativa por vez, sem cancelar uma coleta em andamento;
 - a política de reinício do runner self-hosted na VPS é mantida em `ops/systemd/actions-runner-restart.conf` e reinicia o serviço após falha inesperada;
-- cada execução mostra no resumo do GitHub Actions o tempo por etapa, a duração de cada fonte, suas contagens e eventuais falhas.
+- cada execução mostra no resumo do GitHub Actions o tempo por etapa, a duração de cada fonte, suas contagens e eventuais falhas categorizadas.
 
-## Índice privado de descrições (VPS)
+## Índice privado de descrições e observabilidade (VPS)
 
-O catálogo público continua sem descrições integrais. Para viabilizar a futura busca por aderência, o projeto agora inclui um coletor opcional que lê o snapshot público, acessa os links oficiais das vagas em baixa velocidade e guarda as descrições somente em um SQLite privado no VPS.
+O catálogo público continua sem descrições integrais. Para viabilizar a busca privada por aderência, o projeto inclui coletores que leem o snapshot público, aproveitam descrições já devolvidas pelas APIs públicas (`collector_descriptions.py`) e acessam os links oficiais em baixa velocidade (`description_crawler.py`), gravando somente em um SQLite privado na VPS.
 
 - O arquivo fica fora do checkout por padrão, em `~/todas-as-vagas-private/descriptions.sqlite3`, e possui índice FTS5 quando disponível.
 - Cada vaga é processada com checkpoint, hash, data da última tentativa, status, código HTTP e próxima tentativa. Uma falha não interrompe a fila nem apaga uma descrição já armazenada.
-- O coletor respeita `robots.txt`, processa uma requisição por vez com intervalo mínimo configurado de 1 segundo e grava checkpoints. Falhas ou páginas sem descrição não interrompem a fila.
-- Para anúncios públicos do InHire, o coletor resolve o tenant e consulta a API pública da plataforma antes de tentar renderizar a página. Respostas 404/410 são separadas como anúncio removido; uma descrição histórica, se existir, é preservada e não é tratada como bloqueio.
-- A carga inicial na VPS é contínua, sem limite artificial de itens ou duração, e segue até esgotar as vagas elegíveis pendentes. O timer horário em UTC retoma itens cujo prazo de nova tentativa venceu e recupera a coleta após reinicializações ou interrupções; o lock impede duas coletas simultâneas. O tempo real depende da latência e dos controles de acesso dos portais.
+- O coletor respeita `robots.txt`, valida URLs HTTPS públicas contra SSRF, intercala hosts por round-robin, processa com intervalo mínimo configurado de 1 segundo e grava checkpoints.
+- Para anúncios públicos do InHire, o coletor resolve o tenant (com cache por execução) e consulta a API pública da plataforma antes de tentar renderizar a página. Respostas 404/410 são separadas como anúncio removido; uma descrição histórica, se existir, é preservada e não é tratada como bloqueio.
+- A carga inicial na VPS é acionada pelo timer horário (`todas-as-vagas-descriptions.timer` → `todas-as-vagas-descriptions-watchdog.service` → `todas-as-vagas-descriptions.service`), com lock impedindo execuções simultâneas; após concluir um ciclo, o serviço voltar a `inactive/dead` é esperado.
+- Todas as 5 unidades operacionais em `ops/systemd/*.service` declaram sandboxing estrito e `OnFailure=todas-as-vagas-unit-failure@%n.service` (`ops/systemd_failure_alert.py`). O timer horário `todas-as-vagas-disk-check.timer` monitora a ocupação de `/` (aviso ≥ 80%, alerta ≥ 85%) e o tamanho do WAL privado (alerta ≥ 512 MiB). Opcionalmente, credenciais de alerta (Telegram/webhook HTTPS) podem ser colocadas em `/home/ubuntu/.config/todas-as-vagas/alerts.env` (chmod 600, fora do Git).
 - O conteúdo bruto não é enviado para GitHub Pages, `public-data`, `history-data`, logs, Telegram ou WhatsApp.
 
-Instalação no VPS (após atualizar o checkout):
+Instalação/atualização no VPS (após `git pull` em `/home/ubuntu/todas-as-vagas`):
 
 ```bash
 sudo install -d -o ubuntu -g ubuntu -m 700 /home/ubuntu/todas-as-vagas-private
-sudo install -m 644 ops/systemd/todas-as-vagas-descriptions.service /etc/systemd/system/
-sudo install -m 644 ops/systemd/todas-as-vagas-descriptions.timer /etc/systemd/system/
+sudo install -m 644 ops/systemd/todas-as-vagas-*.service /etc/systemd/system/
+sudo install -m 644 ops/systemd/todas-as-vagas-*.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now todas-as-vagas-descriptions.timer
-systemctl status todas-as-vagas-descriptions.timer --no-pager
+sudo systemctl enable --now \
+  todas-as-vagas-descriptions.timer \
+  todas-as-vagas-collector-descriptions.timer \
+  todas-as-vagas-github-scheduler.timer \
+  todas-as-vagas-docker-cache-prune.timer \
+  todas-as-vagas-disk-check.timer
+systemctl list-timers 'todas-as-vagas-*' --no-pager
 ```
 
-Para uma execução controlada antes de ativar a madrugada:
+Para uma execução controlada ou relatório somente leitura:
 
 ```bash
 cd /home/ubuntu/todas-as-vagas
 python3 jobs-dashboard/description_crawler.py --limit 10 --max-seconds 120 --min-interval 1
+python3 jobs-dashboard/description_report.py --db /home/ubuntu/todas-as-vagas-private/descriptions.sqlite3 --sample-limit 0 --format json
 ```
-
-O resultado dessa primeira etapa é uma base privada pronta para a próxima etapa: comparar o currículo com requisitos extraídos das descrições e ranquear as vagas. Nenhuma tela pública é alterada nesta fase.
 
 ## Privacidade e conteúdo
 
@@ -244,7 +231,7 @@ O painel é um índice independente e não possui vínculo com os portais ou emp
 
 ## Teste local
 
-Para atualizar tudo:
+Para executar as validações locais (Python + Node):
 
 ```powershell
 node busca_vagas\build_public_inhire.js
@@ -253,7 +240,7 @@ python jobs-dashboard\pipeline_fit.py --max-age-months 2
 python jobs-dashboard\validate_snapshot.py
 python jobs-dashboard\validate_fit.py
 python -m unittest discover -s jobs-dashboard\tests -v
-npm run test:fit
+node --test tools/*.test.mjs
 ```
 
 Para abrir o painel:
@@ -262,4 +249,4 @@ Para abrir o painel:
 python -m http.server 8000 --directory docs
 ```
 
-Depois acesse `http://localhost:8000`. O arquivo `index.html` não deve ser aberto diretamente por duplo clique, pois o navegador bloqueia a leitura local do JSON.
+Depois acesse `http://localhost:8000`. O arquivo `index.html` não deve ser aberto diretamente por duplo clique, pois o navegador bloqueia a leitura local do JSON e do Web Worker.

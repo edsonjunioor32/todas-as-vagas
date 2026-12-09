@@ -1,0 +1,23 @@
+[Unit]
+Description=Monitora uso de disco da VPS e tamanho do WAL do banco privado
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/todas-as-vagas
+EnvironmentFile=-/home/ubuntu/.config/todas-as-vagas/alerts.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /home/ubuntu/todas-as-vagas/ops/systemd_failure_alert.py --disk-check --private-dir /home/ubuntu/todas-as-vagas-private
+TimeoutStartSec=45
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=64M

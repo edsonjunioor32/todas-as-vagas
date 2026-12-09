@@ -8,11 +8,11 @@ import sqlite3
 import statistics
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
 
 import glassdoor
+import snapshot_contract
 
-LOCAL_TIMEZONE = ZoneInfo("America/Fortaleza")
+LOCAL_TIMEZONE = snapshot_contract.LOCAL_TIMEZONE
 
 # Friday through Monday have a lower volume of new postings. The public
 # catalogue therefore uses a 63-calendar-day publication window on those
@@ -25,7 +25,7 @@ EXTENDED_PUBLICATION_DAYS = 63
 # portal must be continuously unsuccessful for 24 full hours before the public
 # interface calls attention to it; previously valid rows keep the normal
 # publication-age rules.
-SOURCE_WARNING_AFTER_HOURS = 24
+SOURCE_WARNING_AFTER_HOURS = snapshot_contract.SOURCE_WARNING_AFTER_HOURS
 
 # SmartRecruiters keeps DBC's public postings active while exposing their
 # original release date. This source-specific exception is shared by the

@@ -8,7 +8,19 @@ from unittest.mock import patch
 DASHBOARD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(DASHBOARD))
 
-from sources import REGISTRY, abler, ats_boards, requested_portals_27082026, workday  # noqa: E402
+from sources import (  # noqa: E402
+    REGISTRY,
+    abler,
+    ats_boards,
+    compleo,
+    quickin,
+    requested_portals_03092026,
+    requested_portals_27082026,
+    requested_portals_29082026,
+    requested_portals_aug2026,
+    sankhya_senior,
+    workday,
+)
 
 WORKDAY_SOURCES = ["avanade", "santander", "iberdrola", "iqvia", "mdlz", "edenred", "acciona"]
 ABLER_SOURCES = ["talentodovalesc", "precisionrh"]
@@ -22,14 +34,25 @@ class PlatformTargetTests(unittest.TestCase):
                          [source for source, _sub, _company in abler.BOARDS])
         self.assertEqual([name for name, _ in ats_boards.LEVER_BOARD_TARGETS],
                          [source for source, _board, _company in ats_boards.LEVER_BOARDS])
+        self.assertEqual([name for name, _ in quickin.COMPANY_TARGETS], list(quickin.QUICKIN_TENANTS))
+        self.assertEqual(len(quickin.COMPANY_TARGETS), 155)
+        self.assertEqual(
+            [name for name, _ in sankhya_senior.MINDSIGHT_TARGETS],
+            [slug for slug, _company in sankhya_senior.MINDSIGHT_BOARDS],
+        )
+        self.assertEqual(len(sankhya_senior.MINDSIGHT_BOARDS), 19)
 
     def test_registry_keeps_every_source_name_once_and_uses_platform_fetchers(self):
         names = [name for name, _ in REGISTRY]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(len(REGISTRY), 319)
         registry = dict(REGISTRY)
         expectations = (
             (WORKDAY_SOURCES, workday.FETCHERS),
             (ABLER_SOURCES, abler.BOARD_FETCHERS),
             (LEVER_SOURCES, ats_boards.LEVER_BOARD_FETCHERS),
+            (["providerit", "beq", "emphasys"], compleo.BOARD_FETCHERS),
+            (["pontotel", "grupolev", "true"], sankhya_senior.MINDSIGHT_FETCHERS),
         )
         for sources, fetchers in expectations:
             for name in sources:
@@ -44,10 +67,24 @@ class PlatformTargetTests(unittest.TestCase):
         self.assertIs(legacy._abler_rows, abler.fetch_board)
         self.assertIs(legacy.fetch_lever_board, ats_boards.fetch_lever_board)
         self.assertIs(legacy.fetch_abler_talentodovalesc, abler.BOARD_FETCHERS["talentodovalesc"])
+        self.assertIs(legacy.fetch_beq, compleo.BOARD_FETCHERS["beq"])
+        self.assertIs(requested_portals_aug2026.fetch_providerit, compleo.BOARD_FETCHERS["providerit"])
+        self.assertIs(requested_portals_03092026.fetch_emphasys, compleo.BOARD_FETCHERS["emphasys"])
+        self.assertIs(requested_portals_03092026.COMPANY_LABELS, quickin.COMPANY_LABELS)
+        self.assertIs(requested_portals_03092026.QUICKIN_TENANTS, quickin.QUICKIN_TENANTS)
+        self.assertIs(requested_portals_03092026.QUICKIN_TARGETS, quickin.COMPANY_TARGETS)
+        self.assertIn("cprocco", quickin.COMPANY_LABELS)
+        self.assertFalse(hasattr(legacy, "NEXT_DATA_RE"))
+        self.assertFalse(hasattr(legacy, "_next_data"))
         for name in WORKDAY_SOURCES:
             self.assertIs(getattr(legacy, f"fetch_{name}"), workday.FETCHERS[name])
         for name in LEVER_SOURCES:
             self.assertIs(getattr(legacy, f"fetch_{name}"), ats_boards.LEVER_BOARD_FETCHERS[name])
+        for slug, _company in sankhya_senior.MINDSIGHT_BOARDS:
+            self.assertIs(
+                getattr(sankhya_senior, f"fetch_{slug}"),
+                sankhya_senior.MINDSIGHT_FETCHERS[slug],
+            )
         # Validador e mesclador de portais dinâmicos dependem desta lista.
         self.assertEqual(
             [name for name, _ in legacy.TARGETS],
@@ -55,11 +92,20 @@ class PlatformTargetTests(unittest.TestCase):
              "saleco", "elis", "flash", "neon", "zippi", "bv", "santander",
              "iberdrola", "iqvia", "mdlz", "edenred"],
         )
+        self.assertEqual(
+            [name for name, _ in requested_portals_29082026.TARGETS],
+            ["esig", "pontotel", "grupolev", "fiotec", "pessoaepessoa", "grupokothe",
+             "jb3investimentos", "osklen", "finayatech", "yellowipe", "somosglobal",
+             "revemar", "insper", "guaranamineiro", "tivit", "overlabs", "sicoobcocred",
+             "liquidz", "btcreditos", "glcapital", "grupoamigao", "true"],
+        )
 
     def test_fetchers_have_descriptive_names(self):
         self.assertEqual(workday.FETCHERS["mdlz"].__name__, "fetch_mdlz")
         self.assertEqual(abler.BOARD_FETCHERS["precisionrh"].__name__, "fetch_precisionrh")
         self.assertEqual(ats_boards.LEVER_BOARD_FETCHERS["bv"].__name__, "fetch_bv")
+        self.assertEqual(compleo.BOARD_FETCHERS["emphasys"].__name__, "fetch_emphasys")
+        self.assertEqual(sankhya_senior.MINDSIGHT_FETCHERS["azify"].__name__, "fetch_azify")
 
     def test_lever_board_rows_keep_source_company_and_market(self):
         payload = [{

@@ -692,8 +692,9 @@ def main(before_persist=None):
     stage_started = time.perf_counter()
     rows = normalize_market(rows)
     rows = dedupe_native(rows)
+    collection_today = storage.local_today().isoformat()
     future_publications = sanitize_future_publication_dates(
-        rows, today=storage.local_today().isoformat()
+        rows, today=collection_today
     )
     if future_publications:
         print(
@@ -703,7 +704,6 @@ def main(before_persist=None):
                 for source, count in future_publications.items()
             )
         )
-    collection_today = storage.local_today().isoformat()
     max_age_days = storage.publication_max_age_days(collection_today)
     publication_cutoff = storage.publication_cutoff(
         today=collection_today,
@@ -772,9 +772,11 @@ def main(before_persist=None):
     before = conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
     linkedin_work_models_reset = 0
     if "linkedin" in selected_sources and "linkedin" not in failed:
-        linkedin_work_models_reset = storage.upsert_linkedin_snapshot(conn, rows)
+        linkedin_work_models_reset = storage.upsert_linkedin_snapshot(
+            conn, rows, today=collection_today
+        )
     else:
-        storage.upsert(conn, rows)
+        storage.upsert(conn, rows, today=collection_today)
     # Health is tracked per source, separately from row retention. Paused
     # sources are also marked as unavailable so the UI waits the same 24 full
     # hours before showing a warning for them.

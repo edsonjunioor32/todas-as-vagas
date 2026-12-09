@@ -1,11 +1,17 @@
+import io
 import sys
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 
 DASHBOARD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(DASHBOARD))
 
+import dynamic_portals  # noqa: E402
+import merge_dynamic_portals  # noqa: E402
+import validate_dynamic_portals  # noqa: E402
 from validate_dynamic_portals import SOURCES, select_sources  # noqa: E402
 
 
@@ -24,6 +30,86 @@ class DynamicSourceSelectionTests(unittest.TestCase):
     def test_rejects_empty_targeted_selection(self):
         with self.assertRaisesRegex(ValueError, "pelo menos um"):
             select_sources([])
+
+    def test_shared_registry_has_unique_names_and_exact_merge_validation_sets(self):
+        merge_names = [name for name, _fetch in merge_dynamic_portals.TARGETS]
+        validation_names = [name for name, _fetch in validate_dynamic_portals.SOURCES]
+        self.assertEqual(len(merge_names), len(set(merge_names)))
+        self.assertEqual(len(validation_names), len(set(validation_names)))
+        self.assertEqual(set(merge_names) - set(validation_names), {"ntconsult"})
+        self.assertEqual(
+            set(validation_names) - set(merge_names),
+            {
+                "ey",
+                "heineken",
+                "journy",
+                "pwc",
+                "recargapay",
+                "skeelo",
+                "wellfound",
+                "workable_brazil",
+            },
+        )
+        self.assertEqual(
+            merge_dynamic_portals.OPTIONAL_EMPTY_SOURCES,
+            set(dynamic_portals.OPTIONAL_EMPTY_SOURCES),
+        )
+        self.assertEqual(
+            validate_dynamic_portals.OPTIONAL_EMPTY_SOURCES,
+            set(dynamic_portals.OPTIONAL_EMPTY_SOURCES),
+        )
+
+    def test_shard_targets_partitions_disjointly_and_completely(self):
+        items = tuple((f"src-{index}", lambda i=index: i) for index in range(11))
+        shards = [dynamic_portals.shard_targets(items, idx, 4) for idx in range(1, 5)]
+        self.assertEqual([len(shard) for shard in shards], [3, 3, 3, 2])
+        flattened = [name for shard in shards for name, _ in shard]
+        self.assertEqual(len(flattened), len(items))
+        self.assertEqual(set(flattened), {name for name, _ in items})
+
+    def test_parse_shard_spec_validates_bounds_and_format(self):
+        self.assertEqual(dynamic_portals.parse_shard_spec("2/4"), (2, 4))
+        self.assertIsNone(dynamic_portals.parse_shard_spec(None))
+        for invalid in ("0/4", "5/4", "1/0", "abc", "1/2/3"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    dynamic_portals.parse_shard_spec(invalid)
+
+    def test_main_supports_parallel_workers_and_sharding_with_failure_isolation(self):
+        def make_rows(source):
+            return [
+                {
+                    "source": source,
+                    "native_id": f"{source}-1",
+                    "title": f"Vaga {source}",
+                    "url": f"https://example.com/{source}/1",
+                }
+            ]
+
+        fake_sources = (
+            ("alpha", lambda: make_rows("alpha")),
+            ("beta", lambda: (_ for _ in ()).throw(RuntimeError("timeout simulado"))),
+            ("gamma", lambda: make_rows("gamma")),
+            ("delta", lambda: make_rows("delta")),
+        )
+        stdout = io.StringIO()
+        with mock.patch.object(validate_dynamic_portals, "SOURCES", fake_sources):
+            with redirect_stdout(stdout):
+                exit_code = validate_dynamic_portals.main(["--shard", "1/2", "--workers", "2"])
+        self.assertEqual(exit_code, 0)
+        output = stdout.getvalue()
+        self.assertIn("[alpha] ok", output)
+        self.assertIn("[gamma] ok", output)
+        self.assertNotIn("[beta]", output)
+
+        stdout_fail = io.StringIO()
+        with mock.patch.object(validate_dynamic_portals, "SOURCES", fake_sources):
+            with redirect_stdout(stdout_fail):
+                exit_code_fail = validate_dynamic_portals.main(["--shard", "2/2", "--workers", "2"])
+        self.assertEqual(exit_code_fail, 1)
+        output_fail = stdout_fail.getvalue()
+        self.assertIn("[beta] FALHA: timeout simulado", output_fail)
+        self.assertIn("[delta] ok", output_fail)
 
 
 if __name__ == "__main__":

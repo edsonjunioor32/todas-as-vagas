@@ -44,8 +44,7 @@ def _parallel(urls, parser, workers=10):
     return rows
 
 
-def fetch_providerit():
-    return compleo_source.fetch_board("providerit", "providerit", "Provider IT")
+fetch_providerit = compleo_source.BOARD_FETCHERS["providerit"]
 
 
 def _phenom_payload(page):

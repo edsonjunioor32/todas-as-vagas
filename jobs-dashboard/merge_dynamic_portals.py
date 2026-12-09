@@ -24,68 +24,38 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import classify  # noqa: E402
+import dynamic_portals  # noqa: E402
 import fit_requirements  # noqa: E402
 import pipeline  # noqa: E402
+import snapshot_contract  # noqa: E402
 import storage  # noqa: E402
-from sources import (  # noqa: E402
-    bradesco,
-    digisystem,
-    experian,
-    geekhunter,
-    quickin,
-    levva,
-    requested_careers,
-    smartrecruiters_brazil,
-    ntconsult,
-    requested_portals_27082026,
-    requested_portals_28082026,
-    requested_portals_29082026,
-    requested_portals_03092026,
-    sankhya_senior,
-    spassu,
-)
 
 
 DB_PATH = ROOT / "jobs-dashboard" / "data" / "jobs.db"
 JSON_PATH = ROOT / "docs" / "data" / "vagas.json"
 FIT_PATH = ROOT / "docs" / "data" / "fit.json"
-TARGETS = (
-    ("experian", experian.fetch),
-    ("spassu", spassu.fetch),
-    ("levva", levva.fetch),
-    ("infovagas", quickin.fetch),
-    ("digisystem", digisystem.fetch),
-    ("docusign", requested_careers.fetch_docusign),
-    ("smartrecruiters_brazil", smartrecruiters_brazil.fetch),
-    ("dbccompany", requested_careers.fetch_dbccompany),
-    ("boschgroup", requested_careers.fetch_boschgroup),
-    ("sankhya", sankhya_senior.fetch_sankhya),
-    ("senior", sankhya_senior.fetch_senior),
-    ("bradesco", bradesco.fetch),
-    ("nttdata", geekhunter.fetch_ntt_data),
-    ("ntconsult", ntconsult.fetch),
-) + requested_portals_27082026.TARGETS + requested_portals_28082026.TARGETS + requested_portals_29082026.TARGETS + requested_portals_03092026.TARGETS
+TARGETS = dynamic_portals.MERGE_TARGETS
 TARGET_NAMES = {name for name, _ in TARGETS}
 # Empty current feeds are kept in the general registry, but do not block a
 # partial merge for unrelated portals and are never purged by this job.
-OPTIONAL_EMPTY_SOURCES = {"fiotec", "saleco"}
+OPTIONAL_EMPTY_SOURCES = set(dynamic_portals.OPTIONAL_EMPTY_SOURCES)
 
 # A partial run must never replace a complete public catalog with only its batch.
-MIN_GUARDED_SNAPSHOT_COUNT = 10000
-MIN_ALLOWED_SNAPSHOT_RATIO = 0.5
+MIN_GUARDED_SNAPSHOT_COUNT = snapshot_contract.MIN_GUARDED_SNAPSHOT_COUNT
+MIN_ALLOWED_SNAPSHOT_RATIO = snapshot_contract.MIN_ALLOWED_SNAPSHOT_RATIO
 
 
 def ensure_snapshot_not_shrunk(previous_count, new_count):
     """Reject catastrophic partial-publication regressions before replacement."""
-    try:
-        previous = int(previous_count or 0)
-        current = int(new_count or 0)
-    except (TypeError, ValueError):
-        return
-    if previous >= MIN_GUARDED_SNAPSHOT_COUNT and current < previous * MIN_ALLOWED_SNAPSHOT_RATIO:
+    if snapshot_contract.is_unsafe_snapshot_drop(
+        previous_count,
+        new_count,
+        min_guarded=MIN_GUARDED_SNAPSHOT_COUNT,
+        min_ratio=MIN_ALLOWED_SNAPSHOT_RATIO,
+    ):
         raise RuntimeError(
             "redução insegura do snapshot parcial: "
-            f"{previous} para {current} vagas; publicação abortada"
+            f"{int(previous_count or 0)} para {int(new_count or 0)} vagas; publicação abortada"
         )
 
 
@@ -129,29 +99,12 @@ def collect_rows():
 
 
 def _source_uids(rows, source):
-    return [
-        f"{source}:{row.get('native_id') or row['url']}"
-        for row in rows
-        if row.get("source") == source
-    ]
+    return dynamic_portals.source_uids(rows, source)
 
 
 def _atomic_copy_replace(source_path: Path, target_path: Path) -> None:
     """Replace target_path via a temporary file in target_path.parent (avoids EXDEV)."""
-    target_path.parent.mkdir(parents=True, exist_ok=True)
-    fd, staged_name = tempfile.mkstemp(
-        prefix=f".{target_path.name}.",
-        suffix=".tmp",
-        dir=str(target_path.parent),
-    )
-    os.close(fd)
-    staged = Path(staged_name)
-    try:
-        shutil.copy2(source_path, staged)
-        os.replace(staged, target_path)
-    except Exception:  # noqa: BLE001 - limpa arquivo temporário antes de propagar erro
-        staged.unlink(missing_ok=True)
-        raise
+    dynamic_portals.atomic_copy_replace(source_path, target_path)
 
 
 def merge_fit_index(rows, existing_path=FIT_PATH, output_path=None):
@@ -256,6 +209,7 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
     failed_after = sorted((previous_failed - healthy_sources) | failed_this_run)
     previous_collected = dict(current.get("collected_source_counts") or {})
     previous_collected.update(collected_counts)
+    merge_today = storage.local_today().isoformat()
 
     with tempfile.TemporaryDirectory(prefix="partial-vagas-") as temporary:
         temp_dir = Path(temporary)
@@ -264,7 +218,7 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
         temp_fit = temp_dir / "fit.json"
         shutil.copy2(db_path, temp_db)
         conn = storage.connect(str(temp_db))
-        storage.upsert(conn, rows)
+        storage.upsert(conn, rows, today=merge_today)
         storage.update_source_health(
             conn,
             attempted_sources=touched_sources,
@@ -280,9 +234,10 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
             public_count, size_mb = storage.export_snapshot(
                 conn,
                 str(temp_json),
-                fresh_days=3,
-                max_age_months=2,
-                max_age_days=storage.publication_max_age_days(),
+                fresh_days=snapshot_contract.DEFAULT_FRESH_DAYS,
+                today=merge_today,
+                max_age_months=snapshot_contract.DEFAULT_MAX_AGE_MONTHS,
+                max_age_days=storage.publication_max_age_days(merge_today),
                 source_counts=dict(sorted(previous_collected.items())),
                 failed_sources=failed_after,
                 glassdoor_cache=pipeline.load_glassdoor_cache(),

@@ -11,71 +11,30 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-UTC = timezone.utc
-PRIVATE_KEYS = {
-    "description",
-    "descricao",
-    "requirements",
-    "requisitos",
-    "email",
-    "phone",
-}
-REQUIRED_COLUMNS = {
-    "title",
-    "src",
-    "cmp",
-    "area",
-    "sen",
-    "wm",
-    "mk",
-    "co",
-    "city",
-    "pub",
-    "seen",
-    "exp",
-    "url",
-    "np",
-    "sk",
-    "smin",
-    "smax",
-    "cur",
-    "pcd",
-    "blind",
-    "ct",
-    "status",
-    "type",
-    "publication_type",
-}
-REQUIRED_DICTIONARIES = {
-    "source",
-    "company",
-    "area",
-    "seniority",
-    "work_model",
-    "market",
-    "country",
-    "currency",
-}
+import snapshot_contract
+
+UTC = snapshot_contract.UTC
+LOCAL_TIMEZONE = snapshot_contract.LOCAL_TIMEZONE
+PRIVATE_KEYS = set(snapshot_contract.PRIVATE_KEYS)
+REQUIRED_COLUMNS = set(snapshot_contract.REQUIRED_COLUMNS)
+REQUIRED_DICTIONARIES = set(snapshot_contract.REQUIRED_DICTIONARIES)
 
 
 class PreflightError(ValueError):
     """Raised when a snapshot is unsafe to use as collection input/output."""
 
 
-def _as_utc(value: datetime) -> datetime:
-    if value.tzinfo is None:
-        return value.replace(tzinfo=UTC)
-    return value.astimezone(UTC)
+_as_utc = snapshot_contract.as_utc
 
 
 def parse_timestamp(value: Any, field: str) -> datetime:
     text = str(value or "").strip()
     if not text:
         raise PreflightError(f"{field} ausente")
-    try:
-        return _as_utc(datetime.fromisoformat(text.replace("Z", "+00:00")))
-    except ValueError as error:
-        raise PreflightError(f"{field} inválido: {text!r}") from error
+    parsed = snapshot_contract.parse_iso_utc(text)
+    if parsed is None:
+        raise PreflightError(f"{field} inválido: {text!r}")
+    return parsed
 
 
 def load_snapshot(path: Path) -> dict[str, Any]:
@@ -123,7 +82,8 @@ def validate_shape(
         generated_date = date.fromisoformat(str(data.get("generated_date") or ""))
     except ValueError as error:
         raise PreflightError("generated_date inválido") from error
-    if generated_date > reference.date() + timedelta(days=1):
+    reference_local_date = reference.astimezone(LOCAL_TIMEZONE).date()
+    if generated_date > reference_local_date + timedelta(days=1):
         raise PreflightError(f"generated_date está no futuro: {generated_date}")
 
     try:
@@ -138,33 +98,9 @@ def validate_shape(
     if not str(data.get("publication_cutoff") or "").strip():
         raise PreflightError("publication_cutoff ausente")
 
-    jobs = data.get("jobs")
-    if not isinstance(jobs, dict):
-        raise PreflightError("jobs ausente ou inválido")
-    missing_columns = REQUIRED_COLUMNS - set(jobs)
-    if missing_columns:
-        raise PreflightError(
-            "colunas ausentes: " + ", ".join(sorted(missing_columns))
-        )
-    for name in REQUIRED_COLUMNS:
-        values = jobs.get(name)
-        if not isinstance(values, list) or len(values) != count:
-            actual = len(values) if isinstance(values, list) else "não-lista"
-            raise PreflightError(
-                f"coluna {name} tem {actual} itens; esperado: {count}"
-            )
-    if PRIVATE_KEYS & set(jobs):
-        keys = ", ".join(sorted(PRIVATE_KEYS & set(jobs)))
-        raise PreflightError(f"fotografia contém colunas privadas: {keys}")
-
-    dictionaries = data.get("dict")
-    if not isinstance(dictionaries, dict):
-        raise PreflightError("dict ausente ou inválido")
-    missing_dictionaries = REQUIRED_DICTIONARIES - set(dictionaries)
-    if missing_dictionaries:
-        raise PreflightError(
-            "dicionários ausentes: " + ", ".join(sorted(missing_dictionaries))
-        )
+    structure_error = snapshot_contract.validate_snapshot_structure(data, count)
+    if structure_error:
+        raise PreflightError(structure_error)
 
     return count, generated_at
 
@@ -221,7 +157,9 @@ def check_after_collection(
             f"atual={current_generated_at.isoformat()}, "
             f"anterior={previous_generated_at.isoformat()}"
         )
-    if previous_count >= 10000 and current_count < previous_count * minimum_ratio:
+    if snapshot_contract.is_unsafe_snapshot_drop(
+        previous_count, current_count, min_ratio=minimum_ratio
+    ):
         raise PreflightError(
             "redução insegura antes da publicação: "
             f"{previous_count} para {current_count} vagas "
@@ -234,18 +172,8 @@ def check_after_collection(
     )
 
 
-def _env_int(name: str, default: int) -> int:
-    try:
-        return int(os.environ.get(name, str(default)))
-    except (TypeError, ValueError):
-        return default
-
-
-def _env_float(name: str, default: float) -> float:
-    try:
-        return float(os.environ.get(name, str(default)))
-    except (TypeError, ValueError):
-        return default
+_env_int = snapshot_contract.env_int
+_env_float = snapshot_contract.env_float
 
 
 def main() -> int:

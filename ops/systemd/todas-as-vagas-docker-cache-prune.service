@@ -1,6 +1,7 @@
 [Unit]
 Description=Prune unused Docker builder cache older than seven days
 After=docker.service
+OnFailure=todas-as-vagas-unit-failure@%n.service
 
 [Service]
 Type=oneshot

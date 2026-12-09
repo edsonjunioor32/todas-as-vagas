@@ -313,77 +313,45 @@ def _fetch_mindsight_board(slug, company):
     )
 
 
-def fetch_azify():
-    return _fetch_mindsight_board("azify", "Azify")
+MINDSIGHT_BOARDS = (
+    ("azify", "Azify"),
+    ("pontotel", "Pontotel"),
+    ("grupolev", "Grupo Lev"),
+    ("fiotec", "Fiotec"),
+    ("pessoaepessoa", "Pessoa e Pessoa"),
+    ("grupokothe", "Grupo Kothe"),
+    ("jb3investimentos", "JB3 Investimentos"),
+    ("osklen", "Osklen"),
+    ("somosglobal", "Somos Global"),
+    ("revemar", "Revemar"),
+    ("insper", "Insper"),
+    ("guaranamineiro", "Guaraná Mineiro"),
+    ("overlabs", "Overlabs"),
+    ("sicoobcocred", "Sicoob Cocred"),
+    ("liquidz", "Liquidz"),
+    ("btcreditos", "BT Créditos"),
+    ("glcapital", "GL Capital"),
+    ("grupoamigao", "Grupo Amigão"),
+    ("true", "True"),
+)
 
 
-def fetch_pontotel():
-    return _fetch_mindsight_board("pontotel", "Pontotel")
+def _make_mindsight_fetcher(slug, company):
+    def _fetch():
+        return _fetch_mindsight_board(slug, company)
+
+    _fetch.__name__ = f"fetch_{slug}"
+    _fetch.__qualname__ = _fetch.__name__
+    return _fetch
 
 
-def fetch_grupolev():
-    return _fetch_mindsight_board("grupolev", "Grupo Lev")
+MINDSIGHT_FETCHERS = {
+    slug: _make_mindsight_fetcher(slug, company)
+    for slug, company in MINDSIGHT_BOARDS
+}
+MINDSIGHT_TARGETS = tuple(
+    (slug, MINDSIGHT_FETCHERS[slug]) for slug, _company in MINDSIGHT_BOARDS
+)
 
-
-def fetch_fiotec():
-    return _fetch_mindsight_board("fiotec", "Fiotec")
-
-
-def fetch_pessoaepessoa():
-    return _fetch_mindsight_board("pessoaepessoa", "Pessoa e Pessoa")
-
-
-def fetch_grupokothe():
-    return _fetch_mindsight_board("grupokothe", "Grupo Kothe")
-
-
-def fetch_jb3investimentos():
-    return _fetch_mindsight_board("jb3investimentos", "JB3 Investimentos")
-
-
-def fetch_osklen():
-    return _fetch_mindsight_board("osklen", "Osklen")
-
-
-def fetch_somosglobal():
-    return _fetch_mindsight_board("somosglobal", "Somos Global")
-
-
-def fetch_revemar():
-    return _fetch_mindsight_board("revemar", "Revemar")
-
-
-def fetch_insper():
-    return _fetch_mindsight_board("insper", "Insper")
-
-
-def fetch_guaranamineiro():
-    return _fetch_mindsight_board("guaranamineiro", "Guaraná Mineiro")
-
-
-def fetch_overlabs():
-    return _fetch_mindsight_board("overlabs", "Overlabs")
-
-
-def fetch_sicoobcocred():
-    return _fetch_mindsight_board("sicoobcocred", "Sicoob Cocred")
-
-
-def fetch_liquidz():
-    return _fetch_mindsight_board("liquidz", "Liquidz")
-
-
-def fetch_btcreditos():
-    return _fetch_mindsight_board("btcreditos", "BT Créditos")
-
-
-def fetch_glcapital():
-    return _fetch_mindsight_board("glcapital", "GL Capital")
-
-
-def fetch_grupoamigao():
-    return _fetch_mindsight_board("grupoamigao", "Grupo Amigão")
-
-
-def fetch_true():
-    return _fetch_mindsight_board("true", "True")
+for _slug, _fetcher in MINDSIGHT_FETCHERS.items():
+    globals()[f"fetch_{_slug}"] = _fetcher
