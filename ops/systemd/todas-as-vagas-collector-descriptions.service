@@ -2,6 +2,7 @@
 Description=Grava no banco privado as descricoes ja entregues pelos coletores publicos
 Wants=network-online.target
 After=network-online.target
+OnFailure=todas-as-vagas-unit-failure@%n.service
 [Service]
 Type=oneshot
 User=ubuntu

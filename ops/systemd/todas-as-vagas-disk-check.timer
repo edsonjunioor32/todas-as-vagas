@@ -1,0 +1,11 @@
+[Unit]
+Description=Agenda verificacao horaria de disco e WAL privado da VPS
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=120
+Persistent=true
+Unit=todas-as-vagas-disk-check.service
+
+[Install]
+WantedBy=timers.target

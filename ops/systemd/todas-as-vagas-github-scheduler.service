@@ -2,6 +2,7 @@
 Description=Recover missed Todas as Vagas catalog runs
 Wants=network-online.target
 After=network-online.target
+OnFailure=todas-as-vagas-unit-failure@%n.service
 
 [Service]
 Type=oneshot

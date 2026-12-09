@@ -76,6 +76,7 @@ jobs:
             jobs-dashboard/glassdoor_catalog.py \
             jobs-dashboard/hasdata_glassdoor_mcp.py \
             ops/github_scheduler.py \
+            ops/systemd_failure_alert.py \
             tools/linkedin_api.py
 
       - name: Validar scripts shell operacionais

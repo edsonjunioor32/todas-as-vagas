@@ -4,6 +4,7 @@ Wants=network-online.target
 After=network-online.target
 StartLimitIntervalSec=1h
 StartLimitBurst=3
+OnFailure=todas-as-vagas-unit-failure@%n.service
 
 [Service]
 Type=simple

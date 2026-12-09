@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import gzip
+import io
 import json
+import os
 import socket
 import subprocess
 import sys
 import tempfile
 import unittest
 import urllib.request
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -142,7 +146,7 @@ class LinkedInAPISSRFTests(unittest.TestCase):
 class SystemdHardeningTests(unittest.TestCase):
     def test_all_systemd_services_enable_baseline_sandboxing(self):
         services = sorted((ROOT / "ops" / "systemd").glob("*.service"))
-        self.assertEqual(len(services), 5)
+        self.assertEqual(len(services), 7)
         required = (
             "NoNewPrivileges=true",
             "PrivateTmp=true",
@@ -159,6 +163,35 @@ class SystemdHardeningTests(unittest.TestCase):
                 with self.subTest(service=path.name, directive=directive):
                     self.assertIn(directive, text)
 
+        operational_services = (
+            "todas-as-vagas-collector-descriptions.service",
+            "todas-as-vagas-descriptions.service",
+            "todas-as-vagas-descriptions-watchdog.service",
+            "todas-as-vagas-docker-cache-prune.service",
+            "todas-as-vagas-github-scheduler.service",
+        )
+        for name in operational_services:
+            text = (ROOT / "ops" / "systemd" / name).read_text(encoding="utf-8")
+            with self.subTest(service=name):
+                self.assertIn("OnFailure=todas-as-vagas-unit-failure@%n.service", text)
+
+        failure_unit = (
+            ROOT / "ops" / "systemd" / "todas-as-vagas-unit-failure@.service"
+        ).read_text(encoding="utf-8")
+        self.assertNotIn("OnFailure=", failure_unit)
+        self.assertIn("EnvironmentFile=-/home/ubuntu/.config/todas-as-vagas/alerts.env", failure_unit)
+        self.assertIn("MemoryMax=64M", failure_unit)
+
+        disk_unit = (
+            ROOT / "ops" / "systemd" / "todas-as-vagas-disk-check.service"
+        ).read_text(encoding="utf-8")
+        self.assertIn("EnvironmentFile=-/home/ubuntu/.config/todas-as-vagas/alerts.env", disk_unit)
+        self.assertIn("MemoryMax=64M", disk_unit)
+        disk_timer = (
+            ROOT / "ops" / "systemd" / "todas-as-vagas-disk-check.timer"
+        ).read_text(encoding="utf-8")
+        self.assertIn("OnCalendar=hourly", disk_timer)
+
         desc = (ROOT / "ops" / "systemd" / "todas-as-vagas-descriptions.service").read_text(encoding="utf-8")
         self.assertIn("ReadWritePaths=/home/ubuntu/todas-as-vagas-private", desc)
         self.assertIn("MemoryMax=", desc)
@@ -167,6 +200,58 @@ class SystemdHardeningTests(unittest.TestCase):
         sched = (ROOT / "ops" / "systemd" / "todas-as-vagas-github-scheduler.service").read_text(encoding="utf-8")
         self.assertIn("ReadWritePaths=/home/ubuntu/.local/state/todas-as-vagas", sched)
         self.assertIn("MemoryMax=", sched)
+
+    def test_systemd_failure_alert_sanitizes_secrets_blocks_ssrf_and_evaluates_disk(self):
+        sys.path.insert(0, str(ROOT / "ops"))
+        import systemd_failure_alert  # noqa: E402
+
+        sanitized = systemd_failure_alert.sanitize_text(
+            "failed Authorization: Bearer top-secret-123 https://api.telegram.org/bot12345:AASECRET/sendMessage ghp_abcdef123456"
+        )
+        self.assertNotIn("top-secret-123", sanitized)
+        self.assertNotIn("AASECRET", sanitized)
+        self.assertNotIn("ghp_abcdef123456", sanitized)
+
+        for bad_url in (
+            "http://hooks.example.com/alert",
+            "https://127.0.0.1/alert",
+            "https://169.254.169.254/latest/meta-data",
+            "https://10.0.0.5/internal",
+        ):
+            with self.subTest(bad_url=bad_url):
+                with self.assertRaises(ValueError):
+                    systemd_failure_alert.validate_webhook_url(bad_url)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            priv = Path(tmp)
+            (priv / "descriptions.sqlite3").write_bytes(b"x" * 2048)
+            (priv / "descriptions.sqlite3-wal").write_bytes(b"y" * 4096)
+            usage = mock.Mock(total=100 * 1024**3, used=88 * 1024**3, free=12 * 1024**3)
+            with mock.patch.object(systemd_failure_alert.shutil, "disk_usage", return_value=usage):
+                report = systemd_failure_alert.check_disk_health(
+                    path=tmp,
+                    private_dir=priv,
+                    warn_pct=80.0,
+                    alert_pct=85.0,
+                    max_wal_mb=512.0,
+                )
+        self.assertEqual(report["severity"], "alert")
+        self.assertGreaterEqual(report["used_pct"], 85.0)
+        self.assertGreater(report["private_db_bytes"], 0)
+        self.assertGreater(report["private_wal_bytes"], 0)
+
+        # Without configured alert transports, main exits 0 and emits structured JSON
+        stdout = io.StringIO()
+        with (
+            mock.patch.dict(os.environ, {}, clear=True),
+            mock.patch.object(systemd_failure_alert, "collect_unit_context", return_value={"result": "failed", "tail": "boom"}),
+            redirect_stdout(stdout),
+        ):
+            code = systemd_failure_alert.main(["--unit", "todas-as-vagas-descriptions.service"])
+        self.assertEqual(code, 0)
+        event = json.loads(stdout.getvalue().strip())
+        self.assertEqual(event["event"], "systemd_unit_failure")
+        self.assertEqual(event["unit"], "todas-as-vagas-descriptions.service")
 
 
 class PIIDefenseTests(unittest.TestCase):
