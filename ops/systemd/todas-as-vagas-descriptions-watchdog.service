@@ -6,3 +6,13 @@ After=network-online.target
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/systemctl start --no-block todas-as-vagas-descriptions.service
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=128M

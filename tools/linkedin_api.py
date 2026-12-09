@@ -6,10 +6,12 @@ sem dependência de webhooks intermediários (como Make.com).
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import mimetypes
 import os
 import re
+import socket
 import sys
 import urllib.error
 import urllib.parse
@@ -21,6 +23,80 @@ LINKEDIN_REST_BASE = "https://api.linkedin.com/rest"
 DEFAULT_ORG_URN = "urn:li:organization:146671035"
 API_VERSION = "202611"
 PROTOCOL_VERSION = "2.0.0"
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+_ALLOWED_UPLOAD_HOST_SUFFIXES = (".linkedin.com", ".licdn.com")
+_BLOCKED_HOST_SUFFIXES = (".localhost", ".local", ".internal")
+_ORIG_URLOPEN = urllib.request.urlopen
+
+
+def _is_global_ip(raw_ip: str) -> bool:
+    try:
+        addr = ipaddress.ip_address(raw_ip)
+    except ValueError:
+        return False
+    return bool(addr.is_global)
+
+
+def _validate_https_url(
+    url: str,
+    *,
+    allowed_host_suffixes: tuple[str, ...] | None = None,
+    resolve_dns: bool = True,
+    allow_unresolved_dns: bool = False,
+) -> str:
+    candidate = str(url or "").strip()
+    if not candidate or any(ord(ch) < 32 for ch in candidate):
+        raise ValueError("URL vazia ou com caracteres de controle")
+    parsed = urllib.parse.urlsplit(candidate)
+    if parsed.scheme.casefold() != "https":
+        raise ValueError(f"esquema não permitido: {parsed.scheme or 'ausente'}")
+    if parsed.username or parsed.password:
+        raise ValueError("URL com credenciais embutidas não é permitida")
+    host = (parsed.hostname or "").strip().rstrip(".").casefold()
+    if not host or host in {"localhost", "metadata.google.internal"} or host.endswith(_BLOCKED_HOST_SUFFIXES):
+        raise ValueError(f"host interno bloqueado: {host or 'vazio'}")
+    if allowed_host_suffixes is not None:
+        if not any(host == suffix.lstrip(".") or host.endswith(suffix) for suffix in allowed_host_suffixes):
+            raise ValueError(f"host não autorizado para upload: {host}")
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        ip = None
+    if ip is not None:
+        if not ip.is_global:
+            raise ValueError(f"endereço IP não público bloqueado: {host}")
+        return candidate
+    if resolve_dns:
+        port = parsed.port or 443
+        try:
+            infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        except socket.gaierror as exc:
+            if allow_unresolved_dns:
+                return candidate
+            raise ValueError(f"falha ao resolver host {host}: {exc}") from exc
+        if not infos:
+            raise ValueError(f"host sem registros DNS utilizáveis: {host}")
+        for info in infos:
+            resolved_ip = info[4][0]
+            if not _is_global_ip(resolved_ip):
+                raise ValueError(f"host {host} resolveu para IP não público")
+    return candidate
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urljoin(req.full_url, newurl)
+        _validate_https_url(target, resolve_dns=True)
+        return super().redirect_request(req, fp, code, msg, headers, target)
+
+
+_SAFE_OPENER = urllib.request.build_opener(_SafeRedirectHandler)
+
+
+def _safe_urlopen(req: urllib.request.Request, timeout: float):
+    if urllib.request.urlopen is _ORIG_URLOPEN:
+        return _SAFE_OPENER.open(req, timeout=timeout)
+    return urllib.request.urlopen(req, timeout=timeout)
 
 
 class LinkedInAPIError(Exception):
@@ -75,14 +151,20 @@ def upload_image_binary(upload_url: str, image_bytes: bytes, token: str, content
     """
     Faz o upload binário (PUT) da imagem para o endpoint temporário da LinkedIn CDN.
     """
+    safe_url = _validate_https_url(
+        upload_url,
+        allowed_host_suffixes=_ALLOWED_UPLOAD_HOST_SUFFIXES,
+        resolve_dns=True,
+        allow_unresolved_dns=(urllib.request.urlopen is not _ORIG_URLOPEN),
+    )
     headers = {
         "Authorization": f"Bearer {token.strip()}",
         "Content-Type": content_type,
     }
-    req = urllib.request.Request(upload_url, data=image_bytes, headers=headers, method="PUT")
+    req = urllib.request.Request(safe_url, data=image_bytes, headers=headers, method="PUT")
 
     try:
-        with urllib.request.urlopen(req, timeout=40) as resp:
+        with _safe_urlopen(req, timeout=40) as resp:
             if resp.status not in (200, 201):
                 raise LinkedInAPIError(f"Status inesperado no upload binário: HTTP {resp.status}")
     except urllib.error.HTTPError as exc:
@@ -92,19 +174,34 @@ def upload_image_binary(upload_url: str, image_bytes: bytes, token: str, content
 
 def load_image_bytes(image_path_or_url: str) -> tuple[bytes, str]:
     """
-    Carrega os bytes da imagem a partir de um arquivo local ou URL.
+    Carrega os bytes da imagem a partir de um arquivo local ou URL HTTPS pública.
     Retorna (bytes, content_type).
     """
-    local_p = Path(image_path_or_url)
-    if local_p.exists() and local_p.is_file():
-        mime, _ = mimetypes.guess_type(local_p.name)
-        return local_p.read_bytes(), mime or "image/jpeg"
+    raw = str(image_path_or_url or "").strip()
+    parsed = urllib.parse.urlsplit(raw)
+    if not parsed.scheme:
+        local_p = Path(raw)
+        if local_p.exists() and local_p.is_file():
+            data = local_p.read_bytes()
+            if len(data) > MAX_IMAGE_BYTES:
+                raise ValueError(f"imagem local excede {MAX_IMAGE_BYTES} bytes")
+            mime, _ = mimetypes.guess_type(local_p.name)
+            return data, mime or "image/jpeg"
 
-    # Se for uma URL
-    req = urllib.request.Request(image_path_or_url, headers={"User-Agent": "TodasAsVagasBot/1.0"})
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        content_type = resp.headers.get("Content-Type", "image/jpeg").split(";")[0].strip()
-        return resp.read(), content_type
+    safe_url = _validate_https_url(
+        raw,
+        resolve_dns=True,
+        allow_unresolved_dns=(urllib.request.urlopen is not _ORIG_URLOPEN),
+    )
+    req = urllib.request.Request(safe_url, headers={"User-Agent": "TodasAsVagasBot/1.0"})
+    with _safe_urlopen(req, timeout=25) as resp:
+        content_type = resp.headers.get("Content-Type", "image/jpeg").split(";")[0].strip().casefold()
+        if not content_type.startswith("image/"):
+            raise ValueError(f"Content-Type de imagem inválido: {content_type}")
+        body = resp.read(MAX_IMAGE_BYTES + 1)
+        if len(body) > MAX_IMAGE_BYTES:
+            raise ValueError(f"imagem remota excede {MAX_IMAGE_BYTES} bytes")
+        return body, content_type
 
 
 def upload_image(image_path_or_url: str, token: str, org_urn: str = DEFAULT_ORG_URN) -> str:
