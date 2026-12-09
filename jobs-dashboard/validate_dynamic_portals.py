@@ -8,7 +8,9 @@ malformed source.  The isolated workflow can therefore be run while the main
 catalogue remains untouched.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -17,98 +19,31 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from sources import (  # noqa: E402
-    bradesco,
-    digisystem,
-    ey,
-    experian,
-    geekhunter,
-    quickin,
-    levva,
-    requested_careers,
-    pwc,
-    smartrecruiters_brazil,
-    requested_portals_27082026,
-    requested_portals_28082026,
-    requested_portals_29082026,
-    requested_portals_03092026,
-    sankhya_senior,
-    spassu,
-    journy,
-    skeelo,
-    heineken,
-    wellfound,
-    workable,
-    workable_brazil,
-)
+import dynamic_portals  # noqa: E402
+import snapshot_contract  # noqa: E402
 
 
-SOURCES = (("levva", levva.fetch),) + requested_portals_29082026.TARGETS + (
-    ("bradesco", bradesco.fetch),
-    ("nttdata", geekhunter.fetch_ntt_data),
-) + requested_portals_28082026.TARGETS + (
-    ("digisystem", digisystem.fetch),
-    ("docusign", requested_careers.fetch_docusign),
-    ("smartrecruiters_brazil", smartrecruiters_brazil.fetch),
-    ("dbccompany", requested_careers.fetch_dbccompany),
-    ("pwc", pwc.fetch),
-    ("boschgroup", requested_careers.fetch_boschgroup),
-    ("sankhya", sankhya_senior.fetch_sankhya),
-    ("senior", sankhya_senior.fetch_senior),
-    ("experian", experian.fetch),
-    ("spassu", spassu.fetch),
-    ("infovagas", quickin.fetch),
-    ("journy", journy.fetch),
-    ("skeelo", skeelo.fetch),
-    ("heineken", heineken.fetch),
-) + requested_portals_27082026.TARGETS + requested_portals_03092026.TARGETS + (
-    ("wellfound", wellfound.fetch),
-    ("recargapay", workable.fetch),
-    ("workable_brazil", workable_brazil.fetch),
-    ("ey", ey.fetch),
-)
-
-# These two already-registered feeds currently expose no active cards. They
-# stay monitored by the general pipeline, but must not block an isolated merge
-# for other requested portals while their last valid rows remain preserved.
-OPTIONAL_EMPTY_SOURCES = {"fiotec", "saleco"}
+SOURCES = dynamic_portals.VALIDATION_SOURCES
+OPTIONAL_EMPTY_SOURCES = set(dynamic_portals.OPTIONAL_EMPTY_SOURCES)
+DEFAULT_WORKERS = max(1, min(8, snapshot_contract.env_int("JOBS_SOURCE_WORKERS", 5)))
 
 
 def _validate_rows(name, rows):
-    if not rows:
-        raise RuntimeError("a fonte retornou zero vagas")
-    seen = set()
-    for row in rows:
-        if not isinstance(row, dict):
-            raise RuntimeError("a fonte retornou um registro que não é objeto")
-        native_id = str(row.get("native_id") or "").strip()
-        title = str(row.get("title") or "").strip()
-        url = str(row.get("url") or "").strip()
-        if not native_id or not title or not url:
-            raise RuntimeError("há vaga sem native_id, título ou URL")
-        if native_id in seen:
-            raise RuntimeError(f"native_id duplicado: {native_id}")
-        seen.add(native_id)
-        if row.get("source") != name:
-            raise RuntimeError(f"registro {native_id} está marcado como {row.get('source')!r}")
-    return len(seen)
+    return dynamic_portals.validate_portal_rows(name, rows)
 
 
 def select_sources(source_names=None):
     """Return only selected sources; None means the explicit full-scan mode."""
-    if source_names is None:
-        return SOURCES
+    return dynamic_portals.select_targets(SOURCES, source_names)
 
-    requested = {str(name).strip() for name in source_names if str(name).strip()}
-    if not requested:
-        raise ValueError("informe pelo menos um identificador em --sources")
 
-    available = {name for name, _fetch in SOURCES}
-    unknown = requested - available
-    if unknown:
-        raise ValueError(f"fonte(s) desconhecida(s): {', '.join(sorted(unknown))}")
-
-    return tuple((name, fetch) for name, fetch in SOURCES if name in requested)
+def _run_single_source(name, fetch):
+    started = time.monotonic()
+    try:
+        count = _validate_rows(name, fetch())
+    except Exception as error:  # noqa: BLE001 - fronteira de isolamento por portal no smoke test
+        return name, None, error, time.monotonic() - started
+    return name, count, None, time.monotonic() - started
 
 
 def main(argv=None):
@@ -117,30 +52,58 @@ def main(argv=None):
         "--sources",
         help="lista separada por vírgulas de identificadores de portais; sem esta opção, executa a varredura completa",
     )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=DEFAULT_WORKERS,
+        help="quantidade de threads para validação paralela (padrão: JOBS_SOURCE_WORKERS ou 5, limite 1..8)",
+    )
+    parser.add_argument(
+        "--shard",
+        help="partição INDICE/TOTAL (1-based) para distribuir a varredura em matriz, ex.: 1/4",
+    )
     args = parser.parse_args(argv)
 
-    source_names = None
-    if args.sources is not None:
-        source_names = [part.strip() for part in args.sources.split(",") if part.strip()]
+    source_names = dynamic_portals.parse_source_names(args.sources)
     try:
         sources = select_sources(source_names)
+        shard = dynamic_portals.parse_shard_spec(args.shard)
     except ValueError as error:
         parser.error(str(error))
 
+    if shard is not None:
+        sources = dynamic_portals.shard_targets(sources, shard[0], shard[1])
+
+    workers = max(1, min(8, int(args.workers or 1)))
     failures = []
+    runnable = []
     for name, fetch in sources:
         if name in OPTIONAL_EMPTY_SOURCES:
             print(f"[{name}] sem vagas ativas; histórico preservado", flush=True)
             continue
-        started = time.monotonic()
-        try:
-            count = _validate_rows(name, fetch())
-        except Exception as error:  # keep every diagnostic in one run
-            failures.append((name, error))
-            print(f"[{name}] FALHA: {error}", flush=True)
-            continue
-        elapsed = time.monotonic() - started
-        print(f"[{name}] ok       {count} vagas ({elapsed:.1f}s)", flush=True)
+        runnable.append((name, fetch))
+
+    print_lock = threading.Lock()
+
+    def _emit_result(name, count, error, elapsed):
+        with print_lock:
+            if error is not None:
+                failures.append((name, error))
+                print(f"[{name}] FALHA: {error}", flush=True)
+            else:
+                print(f"[{name}] ok       {count} vagas ({elapsed:.1f}s)", flush=True)
+
+    if workers == 1 or len(runnable) <= 1:
+        for name, fetch in runnable:
+            _emit_result(*_run_single_source(name, fetch))
+    else:
+        with ThreadPoolExecutor(max_workers=min(workers, len(runnable))) as executor:
+            future_map = {
+                executor.submit(_run_single_source, name, fetch): name
+                for name, fetch in runnable
+            }
+            for future in as_completed(future_map):
+                _emit_result(*future.result())
 
     if failures:
         print(f"{len(failures)} fonte(s) falharam; nenhuma coleta geral foi executada.", flush=True)
@@ -150,8 +113,6 @@ def main(argv=None):
         flush=True,
     )
     return 0
-
-
 
 
 if __name__ == "__main__":

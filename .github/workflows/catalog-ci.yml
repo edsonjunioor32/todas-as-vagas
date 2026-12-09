@@ -60,7 +60,12 @@ jobs:
         run: |
           python -m py_compile \
             jobs-dashboard/catalog_catchup.py \
+            jobs-dashboard/snapshot_contract.py \
+            jobs-dashboard/dynamic_portals.py \
+            jobs-dashboard/preflight_catalog.py \
             jobs-dashboard/validate_snapshot.py \
+            jobs-dashboard/merge_dynamic_portals.py \
+            jobs-dashboard/validate_dynamic_portals.py \
             jobs-dashboard/storage.py \
             jobs-dashboard/pipeline.py \
             jobs-dashboard/pipeline_fit.py \

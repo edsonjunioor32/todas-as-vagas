@@ -25,6 +25,9 @@ on:
       - "jobs-dashboard/sources/sankhya_senior.py"
       - "jobs-dashboard/pipeline.py"
       - "jobs-dashboard/storage.py"
+      - "jobs-dashboard/snapshot_contract.py"
+      - "jobs-dashboard/dynamic_portals.py"
+      - "jobs-dashboard/merge_dynamic_portals.py"
       - "jobs-dashboard/validate_dynamic_portals.py"
       - "jobs-dashboard/tests/test_dynamic_portals.py"
       - "jobs-dashboard/tests/test_merge_dynamic_portals.py"
@@ -41,7 +44,7 @@ on:
       - "jobs-dashboard/sources/workable_brazil.py"
       - "jobs-dashboard/tests/test_validate_dynamic_portals.py"
   schedule:
-    # Varredura completa semanal, isolada da publicação do catálogo.
+    # Varredura completa semanal em 4 shards paralelos, isolada da publicação do catálogo.
     - cron: "23 8 * * 0"
   workflow_dispatch:
     inputs:
@@ -90,16 +93,31 @@ jobs:
           python -m unittest discover -s jobs-dashboard/tests -p 'test_ngcash.py' -v
           python -m unittest discover -s jobs-dashboard/tests -p 'test_validate_dynamic_portals.py' -v
 
-  live-validation:
-    if: github.event_name != 'pull_request'
+  live-validation-targeted:
+    if: github.event_name == 'workflow_dispatch' && !inputs.full_scan
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     env:
       TARGET_SOURCES: ${{ inputs.sources || '' }}
-      FULL_SCAN: ${{ inputs.full_scan || 'false' }}
+      JOBS_SOURCE_WORKERS: "5"
+      COLLECTOR_BROWSER_WORKERS: "2"
+      COLLECTOR_BROWSER_SLOT_TIMEOUT: "120"
+      PYTHONUNBUFFERED: "1"
     steps:
       - name: Baixar o repositório
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Restaurar cache do navegador
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/todas-as-vagas/chrome-for-testing
+          key: cft-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/ensure_chromium.sh') }}
+          restore-keys: |
+            cft-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Preparar navegador Chrome for Testing
+        shell: bash
+        run: bash tools/ensure_chromium.sh
 
       - name: Preparar Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -119,15 +137,65 @@ jobs:
           python -m unittest discover -s jobs-dashboard/tests -p 'test_ngcash.py' -v
           python -m unittest discover -s jobs-dashboard/tests -p 'test_validate_dynamic_portals.py' -v
 
-      - name: Validar portais selecionados ou varredura completa
+      - name: Validar portais selecionados
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == "schedule" || "$FULL_SCAN" == "true" ]]; then
-            python jobs-dashboard/validate_dynamic_portals.py
-          elif [[ -n "$TARGET_SOURCES" ]]; then
-            python jobs-dashboard/validate_dynamic_portals.py --sources "$TARGET_SOURCES"
+          if [[ -n "$TARGET_SOURCES" ]]; then
+            python jobs-dashboard/validate_dynamic_portals.py --sources "$TARGET_SOURCES" --workers "$JOBS_SOURCE_WORKERS"
           else
             echo "::error::Informe 'sources' para smoke test direcionado ou marque 'full_scan'."
             exit 2
           fi
+
+  live-validation-full-scan:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_scan)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      SHARD_INDEX: ${{ matrix.shard }}
+      SHARD_TOTAL: "4"
+      JOBS_SOURCE_WORKERS: "5"
+      COLLECTOR_BROWSER_WORKERS: "2"
+      COLLECTOR_BROWSER_SLOT_TIMEOUT: "120"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Restaurar cache do navegador
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/todas-as-vagas/chrome-for-testing
+          key: cft-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/ensure_chromium.sh') }}
+          restore-keys: |
+            cft-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Preparar navegador Chrome for Testing
+        shell: bash
+        run: bash tools/ensure_chromium.sh
+
+      - name: Preparar Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: jobs-dashboard/requirements.txt
+
+      - name: Instalar dependências
+        run: pip install -r jobs-dashboard/requirements.txt
+
+      - name: Executar testes offline antes da varredura
+        run: |
+          python -m unittest discover -s jobs-dashboard/tests -p 'test_*dynamic_portals.py' -v
+          python -m unittest discover -s jobs-dashboard/tests -p 'test_validate_dynamic_portals.py' -v
+
+      - name: Validar shard dos portais dinâmicos
+        shell: bash
+        run: |
+          set -euo pipefail
+          python jobs-dashboard/validate_dynamic_portals.py --shard "${SHARD_INDEX}/${SHARD_TOTAL}" --workers "$JOBS_SOURCE_WORKERS"
