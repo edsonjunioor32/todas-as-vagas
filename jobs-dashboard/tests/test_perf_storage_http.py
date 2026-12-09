@@ -145,6 +145,79 @@ class HttpPerfTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 _http.get_text("https://example.com/huge", retries=1, max_bytes=64)
 
+    def test_keepalive_opener_handles_200_gzip_302_redirect_304_and_404(self):
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        import threading
+
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, format, *args):
+                return None
+
+            def do_GET(self):
+                if self.path == "/redirect":
+                    self.send_response(302)
+                    self.send_header("Location", "/target")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                if self.path == "/target":
+                    body = gzip.compress(b'{"redirected": true}')
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Encoding", "gzip")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                if self.path == "/etag":
+                    if self.headers.get("If-None-Match") == '"v1"':
+                        self.send_response(304)
+                        self.send_header("ETag", '"v1"')
+                        self.end_headers()
+                        return
+                    body = b'{"cached": 1}'
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("ETag", '"v1"')
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                body = b"not found"
+                self.send_response(404)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            base = f"http://127.0.0.1:{port}"
+            self.assertEqual(
+                _http.get_json(f"{base}/redirect", retries=1),
+                {"redirected": True},
+            )
+            with tempfile.TemporaryDirectory() as tmp:
+                cache_file = Path(tmp) / "etag.json"
+                self.assertEqual(
+                    _http.get_json(f"{base}/etag", retries=1, cache_file=str(cache_file)),
+                    {"cached": 1},
+                )
+                self.assertEqual(
+                    _http.get_json(f"{base}/etag", retries=1, cache_file=str(cache_file)),
+                    {"cached": 1},
+                )
+            with self.assertRaises(_http.urllib.error.HTTPError) as ctx:
+                _http.get_text(f"{base}/missing", retries=1)
+            self.assertEqual(ctx.exception.code, 404)
+        finally:
+            server.shutdown()
+            server.server_close()
+
 
 class DetailCacheRolloutTests(unittest.TestCase):
     def tearDown(self):

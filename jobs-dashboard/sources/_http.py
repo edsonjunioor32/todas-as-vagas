@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import gzip
 import http.client
+import io
 import json
 import math
 import os
@@ -31,6 +32,7 @@ import time
 import urllib.request
 import urllib.error
 import urllib.parse
+import urllib.response
 import zlib
 
 from ._errors import exhausted
@@ -55,6 +57,20 @@ _CACHE_STATS_LOCK = threading.Lock()
 _MISSING = object()
 _ORIG_URLOPEN = urllib.request.urlopen
 _THREAD_LOCAL = threading.local()
+
+
+def _build_urllib_response(url, status, reason, resp_headers, data):
+    """Build a urllib-compatible response object backed by an in-memory buffer."""
+    resp = urllib.response.addinfourl(
+        io.BytesIO(data),
+        resp_headers,
+        url,
+        code=status,
+    )
+    resp.msg = reason
+    resp.reason = reason
+    resp.hdrs = resp_headers
+    return resp
 
 
 class _KeepAliveConnectionMixin:
@@ -83,6 +99,7 @@ class _KeepAliveConnectionMixin:
         if not host:
             raise urllib.error.URLError("no host given")
         timeout = req.timeout
+        cap = max(1, int(getattr(req, "_max_bytes", DEFAULT_MAX_RESPONSE_BYTES)))
         key = (self._scheme_name, host.casefold())
         pool = self._pool()
         headers = {k.title(): v for k, v in req.header_items()}
@@ -91,6 +108,7 @@ class _KeepAliveConnectionMixin:
         selector = req.selector
         method = req.get_method()
         body = req.data
+        chunked = req.has_header("Transfer-encoding")
 
         for attempt in range(2):
             conn = pool.get(key)
@@ -99,10 +117,24 @@ class _KeepAliveConnectionMixin:
                 conn = self._make_connection(host, timeout)
             else:
                 conn.timeout = timeout
+                if conn.sock is not None:
+                    conn.sock.settimeout(timeout)
             try:
-                conn.request(method, selector, body=body, headers=headers)
+                conn.request(
+                    method,
+                    selector,
+                    body=body,
+                    headers=headers,
+                    encode_chunked=chunked,
+                )
                 raw = conn.getresponse()
-                data = raw.read()
+                data = raw.read(cap + 1)
+                if len(data) > cap:
+                    conn.close()
+                    pool.pop(key, None)
+                    raise RuntimeError(
+                        f"HTTP response exceeded safety cap of {cap} bytes"
+                    )
                 resp_headers = raw.msg
                 status = raw.status
                 reason = raw.reason
@@ -121,8 +153,10 @@ class _KeepAliveConnectionMixin:
                         except OSError:
                             pass
                     pool[key] = conn
-                return _BufferedResponse(req.full_url, status, reason, resp_headers, data)
-            except (http.client.HTTPException, OSError):
+                return _build_urllib_response(
+                    req.get_full_url(), status, reason, resp_headers, data
+                )
+            except (http.client.HTTPException, OSError) as err:
                 try:
                     conn.close()
                 except OSError:
@@ -130,52 +164,19 @@ class _KeepAliveConnectionMixin:
                 pool.pop(key, None)
                 if reused and attempt == 0:
                     continue
+                if isinstance(err, OSError) and not isinstance(
+                    err, (urllib.error.URLError, TimeoutError)
+                ):
+                    raise urllib.error.URLError(err) from err
                 raise
-
-
-class _BufferedResponse:
-    def __init__(self, url, status, reason, headers, data):
-        self.url = url
-        self.status = status
-        self.code = status
-        self.reason = reason
-        self.headers = headers
-        self._data = data
-        self._pos = 0
-
-    def getcode(self):
-        return self.status
-
-    def geturl(self):
-        return self.url
-
-    def info(self):
-        return self.headers
-
-    def read(self, amt=-1):
-        if amt is None or amt < 0:
-            chunk = self._data[self._pos:]
-            self._pos = len(self._data)
-            return chunk
-        end = self._pos + amt
-        chunk = self._data[self._pos:end]
-        self._pos = min(len(self._data), end)
-        return chunk
-
-    def close(self):
-        return None
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc_info):
-        return False
 
 
 class _KeepAliveHTTPHandler(_KeepAliveConnectionMixin, urllib.request.HTTPHandler):
     _scheme_name = "http"
 
     def http_open(self, req):
+        if getattr(req, "_tunnel_host", None):
+            return super().http_open(req)
         return self._open_keepalive(req)
 
 
@@ -183,6 +184,8 @@ class _KeepAliveHTTPSHandler(_KeepAliveConnectionMixin, urllib.request.HTTPSHand
     _scheme_name = "https"
 
     def https_open(self, req):
+        if getattr(req, "_tunnel_host", None):
+            return super().https_open(req)
         return self._open_keepalive(req)
 
 
