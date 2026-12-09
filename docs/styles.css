@@ -18,7 +18,7 @@
   --ink: #f2f7f7;
   --ink-secondary: #d1e2e5;
   --muted: #8caab0;
-  --muted-soft: #63858c;
+  --muted-soft: #88a8b0;
 
   --border: rgba(45, 102, 115, 0.45);
   --border-hover: rgba(29, 225, 189, 0.55);
@@ -87,7 +87,7 @@
   --ink: #0c181e;
   --ink-secondary: #274047;
   --muted: #536c73;
-  --muted-soft: #7a949b;
+  --muted-soft: #526b73;
 
   --border: #d2e4e7;
   --border-hover: #08b89b;
@@ -100,7 +100,7 @@
   --brand-text: #047764;
   --brand-glow: rgba(8, 184, 155, 0.2);
 
-  --accent-gold: #b47800;
+  --accent-gold: #925c00;
   --accent-gold-subtle: #fff8e6;
   --accent-blue: #0284c7;
   --accent-blue-subtle: #f0f9ff;
@@ -273,7 +273,7 @@ img, svg {
 }
 
 .header-credit strong {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .header-linkedin-link {
@@ -411,7 +411,7 @@ img, svg {
 }
 
 .hero-accent {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .hero-copy {
@@ -424,7 +424,7 @@ img, svg {
 
 .updated {
   margin: 10px 0 0;
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 0.78rem;
   font-weight: 600;
   display: inline-flex;
@@ -486,7 +486,7 @@ img, svg {
 
 .stat-card-jobs .stat-icon {
   background: var(--brand-subtle);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .stat-card-companies .stat-icon {
@@ -577,7 +577,7 @@ img, svg {
 
 .hero-cta-svg-telegram { color: #29a9eb; }
 .hero-cta-svg-whatsapp { color: #25d366; }
-.hero-cta-svg-fit { color: var(--brand); }
+.hero-cta-svg-fit { color: var(--brand-text); }
 
 .hero-cta-copy {
   display: flex;
@@ -604,7 +604,7 @@ img, svg {
   padding: 1px 6px;
   border-radius: var(--radius-full);
   background: var(--brand-subtle);
-  color: var(--brand);
+  color: var(--brand-text);
   border: 1px solid var(--brand-border);
   font-size: 0.65rem;
   font-weight: 750;
@@ -620,7 +620,7 @@ img, svg {
 }
 
 .hero-cta:hover .hero-cta-arrow {
-  color: var(--brand);
+  color: var(--brand-text);
   transform: translate(2px, -2px);
 }
 
@@ -656,7 +656,7 @@ img, svg {
 .section-kicker {
   display: block;
   margin: 0 0 2px;
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -705,7 +705,7 @@ img, svg {
 }
 
 #clearFilters {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 #filtersForm {
@@ -861,7 +861,7 @@ input::placeholder {
   justify-content: center;
   width: 14px;
   height: 14px;
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 0.9rem;
   line-height: 1;
   background: transparent;
@@ -936,14 +936,14 @@ input::placeholder {
 }
 
 .recent-company-button:hover {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .new-badge {
   padding: 2px 6px;
   border-radius: var(--radius-full);
   background: var(--brand-subtle);
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 0.6rem;
   font-weight: 750;
   border: 1px solid var(--brand-border);
@@ -953,7 +953,7 @@ input::placeholder {
   margin-top: 8px;
   border: 0;
   background: transparent;
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 0.78rem;
   font-weight: 700;
   padding: 4px 0;
@@ -993,7 +993,7 @@ input::placeholder {
 }
 
 .results-toolbar h2 span {
-  color: var(--brand);
+  color: var(--brand-text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1058,6 +1058,13 @@ input::placeholder {
 
 .status-message[hidden] {
   display: none;
+}
+
+.status-error {
+  border-color: var(--danger);
+  border-style: solid;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 /* ==========================================================================
@@ -1127,7 +1134,7 @@ input::placeholder {
 
 .job-source {
   margin: 0 0 4px;
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -1155,7 +1162,7 @@ input::placeholder {
   padding: 2px 7px;
   border-radius: var(--radius-full);
   background: var(--brand-subtle);
-  color: var(--brand);
+  color: var(--brand-text);
   border: 1px solid var(--brand-border);
   font-size: 0.64rem;
   font-weight: 750;
@@ -1185,8 +1192,9 @@ input::placeholder {
   gap: 4px;
 }
 
-.company-meta .verified {
-  color: var(--brand);
+.company-name .verified {
+  color: var(--brand-text);
+  margin-left: 4px;
 }
 .glassdoor-meta {
   display: flex;
@@ -1203,11 +1211,11 @@ input::placeholder {
   gap: 4px;
 }
 .glassdoor-rating {
-  color: var(--accent);
+  color: var(--accent-gold);
   font-weight: 800;
 }
 .glassdoor-link {
-  color: var(--brand);
+  color: var(--brand-text);
   font-weight: 760;
   text-decoration: none;
 }
@@ -1406,7 +1414,7 @@ input::placeholder {
 
 .creator-credit strong {
   display: inline;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .linkedin-link {
@@ -1414,7 +1422,7 @@ input::placeholder {
   align-items: center;
   gap: 6px;
   text-decoration: none;
-  color: var(--brand);
+  color: var(--brand-text);
   font-weight: 650;
 }
 
@@ -1466,7 +1474,30 @@ input::placeholder {
 }
 
 .privacy-note a {
-  color: var(--brand);
+  color: var(--brand-text);
+}
+
+.analytics-consent-button {
+  margin-inline: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 0.72rem;
+  font-weight: 650;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.analytics-consent-button:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  color: var(--ink);
+  background: var(--surface-hover);
+}
+
+.analytics-consent-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .noscript {
@@ -1495,8 +1526,8 @@ input::placeholder {
    RESPONSIVIDADE & OTIMIZAÇÃO MOBILE DE ALTA PERFORMANCE
    ========================================================================== */
 
-html, body {
-  overflow-x: hidden;
+body {
+  overflow-x: clip;
 }
 
 @media (max-width: 1200px) {
@@ -1522,6 +1553,15 @@ html, body {
   .filters {
     position: static;
     top: auto;
+  }
+  .filters.is-collapsed #filtersContent {
+    display: none;
+  }
+  .filters-heading {
+    margin-bottom: 0;
+  }
+  .filters:not(.is-collapsed) .filters-heading {
+    margin-bottom: 12px;
   }
   .filter-toggle {
     display: inline-flex;
@@ -1649,15 +1689,6 @@ html, body {
   .filters {
     padding: 14px;
     border-radius: var(--radius-md);
-  }
-  .filters.is-collapsed #filtersContent {
-    display: none;
-  }
-  .filters-heading {
-    margin-bottom: 0;
-  }
-  .filters:not(.is-collapsed) .filters-heading {
-    margin-bottom: 12px;
   }
   .filter-toggle {
     display: inline-flex;

@@ -6,6 +6,10 @@
   const themePreference = window.matchMedia('(prefers-color-scheme: dark)');
   const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
   const numberFormatter = new Intl.NumberFormat('pt-BR');
+  const ratingFormatter = new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 2
+  });
   const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
     timeStyle: 'short',
@@ -17,6 +21,26 @@
     year: 'numeric',
     timeZone: 'America/Fortaleza'
   });
+  const timeFormatter = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Fortaleza',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  });
+  const currencyFormatters = new Map();
+  function getCurrencyFormatter(currency) {
+    const code = currency || 'BRL';
+    let formatter = currencyFormatters.get(code);
+    if (!formatter) {
+      formatter = new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: code,
+        maximumFractionDigits: code === 'BRL' ? 2 : 0
+      });
+      currencyFormatters.set(code, formatter);
+    }
+    return formatter;
+  }
   const SOURCE_LABELS = {
     inhire: 'InHire',
     empregare: 'Empregare',
@@ -118,8 +142,6 @@
   const state = {
     jobs: [],
     filtered: [],
-    meta: null,
-    fit: null,
     fitPromise: null,
     page: 1,
     showingAllRecentCompanies: false,
@@ -369,7 +391,15 @@
   }
 
   function normalizeUrl(value) {
-    return String(value || '').trim().replace(/^http:\/\//i, 'https://');
+    const raw = String(value || '').trim().replace(/^http:\/\//i, 'https://');
+    if (!raw) return '';
+    try {
+      const parsed = new URL(raw);
+      if (parsed.protocol !== 'https:') return '';
+      return parsed.href;
+    } catch (error) {
+      return '';
+    }
   }
 
   function glassdoorUrl(value) {
@@ -436,12 +466,7 @@
   function publicationClock(value) {
     const time = toTime(value);
     if (!time || time > Date.now()) return '';
-    return ` às ${new Intl.DateTimeFormat('pt-BR', {
-      timeZone: 'America/Fortaleza',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23'
-    }).format(time)}`;
+    return ` às ${timeFormatter.format(time)}`;
   }
 
   function activityLabel(job) {
@@ -476,18 +501,20 @@
       const source = get('source', jobs.src[index]);
       const contracts = String(jobs.ct[index] || '').split(' · ').filter(Boolean);
       const rawLocation = jobs.city[index] || '';
+      const cities = extractCityNames(rawLocation);
+      const companyName = get('company', jobs.cmp[index]) || 'Empresa não informada';
       const item = {
         title: jobs.title[index] || '',
         source,
         sourceLabel: sourceLabel(source),
-        company: get('company', jobs.cmp[index]) || 'Empresa não informada',
+        company: companyName,
         category: categoryLabel(get('area', jobs.area[index])) || 'Outros',
         seniority: get('seniority', jobs.sen[index]) || 'Não informado',
         workplaceType: workplaceLabel(get('work_model', jobs.wm[index])),
         market: marketLabel(get('market', jobs.mk[index])),
         country: get('country', jobs.co[index]),
         location: rawLocation || get('country', jobs.co[index]) || 'Local não informado',
-        cities: extractCityNames(rawLocation),
+        cities,
         publishedAt: jobs.pub[index] || '',
         lastSeenAt: jobs.seen[index] || '',
         expiresAt: jobs.exp[index] || '',
@@ -495,7 +522,6 @@
         portals: Number(jobs.np[index] || 1),
         skills: jobs.sk[index] || '',
         keywords: [],
-        keywordGroups: { mandatory: [], preferred: [], context: [], manual: [] },
         fitConfidence: 0,
         salaryMin: jobs.smin[index],
         salaryMax: jobs.smax[index],
@@ -512,6 +538,9 @@
         glassdoorFallbackCheckedAt: glassdoorFallbackCheckedAt[index] || ''
       };
       item._activityTimestamp = toTime(item.publishedAt) || toTime(item.lastSeenAt);
+      item._company = normalize(companyName);
+      item._cities = cities.map(normalize);
+      item._contracts = contracts.map(type => normalize(contractLabel(type))).filter(Boolean);
       item._location = normalize(rawLocation);
       item._search = buildSearchText(item);
       output.push(item);
@@ -542,13 +571,17 @@
   function attachFitData(payload) {
     const terms = Array.isArray(payload?.terms) ? payload.terms : [];
     const entries = payload?.jobs && typeof payload.jobs === 'object' ? payload.jobs : {};
+    if (!terms.length || !Object.keys(entries).length) return 0;
+    let updated = 0;
     for (const job of state.jobs) {
-      const fit = decodeFitEntry(entries[normalizeUrl(job.url)], terms);
+      if (!job.url) continue;
+      const fit = decodeFitEntry(entries[job.url], terms);
       if (!fit) continue;
       Object.assign(job, fit);
       job._search = buildSearchText(job);
+      updated += 1;
     }
-    state.fit = payload;
+    return updated;
   }
 
   function loadFitIndex() {
@@ -562,23 +595,25 @@
         if (payload.schema_version !== 1 || !Array.isArray(payload.terms) || !payload.jobs) {
           throw new Error('Formato do índice de palavras-chave inválido.');
         }
-        attachFitData(payload);
-        render();
-        return payload;
+        if (attachFitData(payload) > 0) render();
+        return null;
       })
       .catch(error => {
         console.warn(error);
-        state.fit = null;
         return null;
       });
     return state.fitPromise;
   }
 
-  function appendOption(select, value, label) {
-    const option = document.createElement('option');
-    option.value = value;
-    option.textContent = label;
-    select.append(option);
+  function appendOptions(select, items) {
+    const fragment = document.createDocumentFragment();
+    for (const [value, label] of items) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      fragment.append(option);
+    }
+    select.append(fragment);
   }
 
   function countValues(values) {
@@ -623,44 +658,60 @@
   }
 
   function populateFilters() {
-    for (const [value, count] of countValues(state.jobs.map(job => job.source))) {
-      if (['nao informado', 'portal nao informado'].includes(normalize(value))) continue;
-      appendOption(elements.sourceFilter, value, `${sourceLabel(value)} (${numberFormatter.format(count)})`);
-    }
-    for (const [value, count] of countValues(state.jobs.map(job => job.company))) {
+    appendOptions(
+      elements.sourceFilter,
+      countValues(state.jobs.map(job => job.source))
+        .filter(([value]) => !['nao informado', 'portal nao informado'].includes(normalize(value)))
+        .map(([value, count]) => [value, `${sourceLabel(value)} (${numberFormatter.format(count)})`])
+    );
+
+    const companyFragment = document.createDocumentFragment();
+    for (const [value, count] of countValues(state.jobs.map(job => job.company)).slice(0, 150)) {
       const option = document.createElement('option');
       option.value = value;
       option.label = `${numberFormatter.format(count)} ${count === 1 ? 'vaga' : 'vagas'}`;
-      elements.companyOptions.append(option);
+      companyFragment.append(option);
     }
-    for (const [value, count] of countValues(state.jobs.map(job => job.workplaceType))) {
-      appendOption(elements.workplaceFilter, value, `${value} (${numberFormatter.format(count)})`);
-    }
-    for (const contract of countContracts(state.jobs)) {
-      appendOption(
-        elements.contractFilter,
-        contract.value,
-        `${contractLabel(contract.value)} (${numberFormatter.format(contract.count)})`
-      );
-    }
+    elements.companyOptions.append(companyFragment);
+
+    appendOptions(
+      elements.workplaceFilter,
+      countValues(state.jobs.map(job => job.workplaceType))
+        .map(([value, count]) => [value, `${value} (${numberFormatter.format(count)})`])
+    );
+    appendOptions(
+      elements.contractFilter,
+      countContracts(state.jobs)
+        .map(contract => [contract.value, `${contractLabel(contract.value)} (${numberFormatter.format(contract.count)})`])
+    );
+
     // Free text still accepts every locality; suggestions prioritize the most
     // frequent 120 so the native datalist remains usable on large snapshots.
+    const cityFragment = document.createDocumentFragment();
     for (const city of countCities(state.jobs).slice(0, 120)) {
       const option = document.createElement('option');
       option.value = city.label;
       option.label = `${numberFormatter.format(city.count)} ${city.count === 1 ? 'vaga' : 'vagas'}`;
-      elements.cityOptions.append(option);
+      cityFragment.append(option);
     }
-    for (const [value, count] of countValues(state.jobs.map(job => job.market))) {
-      if (['nao informado', 'portal nao informado'].includes(normalize(value))) continue;
-      appendOption(elements.marketFilter, value, `${marketLabel(value)} (${numberFormatter.format(count)})`);
-    }
-    for (const [value, count] of countValues(state.jobs.map(job => job.category))) {
-      appendOption(elements.categoryFilter, value, `${value} (${numberFormatter.format(count)})`);
-    }
-    for (const [value, count] of countValues(state.jobs.map(job => job.seniority))) {
-      appendOption(elements.seniorityFilter, value, `${value} (${numberFormatter.format(count)})`);
-    }
+    elements.cityOptions.append(cityFragment);
+
+    appendOptions(
+      elements.marketFilter,
+      countValues(state.jobs.map(job => job.market))
+        .filter(([value]) => !['nao informado', 'portal nao informado'].includes(normalize(value)))
+        .map(([value, count]) => [value, `${marketLabel(value)} (${numberFormatter.format(count)})`])
+    );
+    appendOptions(
+      elements.categoryFilter,
+      countValues(state.jobs.map(job => job.category))
+        .map(([value, count]) => [value, `${value} (${numberFormatter.format(count)})`])
+    );
+    appendOptions(
+      elements.seniorityFilter,
+      countValues(state.jobs.map(job => job.seniority))
+        .map(([value, count]) => [value, `${value} (${numberFormatter.format(count)})`])
+    );
   }
 
   function loadParams() {
@@ -831,7 +882,7 @@
 
   function initFilterPanel() {
     if (!elements.filterToggle) return;
-    const mobile = window.matchMedia('(max-width: 680px)').matches;
+    const mobile = window.matchMedia('(max-width: 960px)').matches;
     setFilterPanelCollapsed(mobile);
     elements.filterToggle.addEventListener('click', () => setFilterPanelCollapsed(!state.filtersCollapsed));
   }
@@ -857,43 +908,45 @@
     const company = normalize(elements.companyFilter.value);
     const workplace = elements.workplaceFilter.value;
     const contract = elements.contractFilter.value;
+    const contractTarget = contract ? normalize(contractLabel(contract)) : '';
     const city = normalize(elements.cityFilter.value);
     const market = elements.marketFilter.value;
     const category = elements.categoryFilter.value;
     const seniority = elements.seniorityFilter.value;
     const rating = elements.ratingFilter.value;
+    const minRating = rating && rating !== 'unrated' ? Number(rating) : null;
     // The published snapshot already applies the two-month retention window.
     // An empty period means that default snapshot, not a second rolling filter.
     const days = Number(elements.periodFilter.value || 0);
     const pcdOnly = elements.pcdOnly.checked;
     const duplicatesOnly = elements.duplicatesOnly.checked;
     const now = Date.now();
+    const maxAgeMs = days ? days * 86400000 : 0;
 
     state.filtered = state.jobs.filter(job => {
       if (search && !job._search.includes(search)) return false;
-      if (window.TodasAsVagasFilterTerms.matchesExcludedTerm(job._search, excludedTerms)) return false;
+      if (window.TodasAsVagasFilterTerms.matchesNormalizedExcludedTerm(job._search, excludedTerms)) return false;
       if (source && job.source !== source) return false;
-      if (company && !normalize(job.company).includes(company)) return false;
+      if (company && !job._company.includes(company)) return false;
       if (workplace && job.workplaceType !== workplace) return false;
-      if (contract) {
-        const target = normalize(contractLabel(contract));
-        if (!job.contractTypes.some(type => normalize(contractLabel(type)) === target)) return false;
-      }
+      if (contractTarget && !job._contracts.includes(contractTarget)) return false;
       if (city) {
-        const cityMatch = job.cities.some(item => normalize(item).includes(city)) || job._location.includes(city);
+        const cityMatch = job._cities.some(item => item.includes(city)) || job._location.includes(city);
         if (!cityMatch) return false;
       }
       if (market && job.market !== market) return false;
       if (category && job.category !== category) return false;
       if (seniority && job.seniority !== seniority) return false;
-      const jobRating = officialRating(job);
-      if (rating === 'unrated' && jobRating !== null) return false;
-      if (rating && rating !== 'unrated' && (jobRating === null || jobRating < Number(rating))) return false;
+      if (rating) {
+        const jobRating = officialRating(job);
+        if (rating === 'unrated' && jobRating !== null) return false;
+        if (minRating !== null && (jobRating === null || jobRating < minRating)) return false;
+      }
       if (pcdOnly && !job.pcd) return false;
       if (duplicatesOnly && job.portals <= 1) return false;
-      if (days) {
+      if (maxAgeMs) {
         const activity = activityTime(job);
-        if (!activity || (now - activity) > days * 86400000) return false;
+        if (!activity || (now - activity) > maxAgeMs) return false;
       }
       return true;
     });
@@ -912,10 +965,7 @@
 
   function formatSalary(job) {
     if (!job.salaryMin && !job.salaryMax) return '';
-    const currency = job.currency || 'BRL';
-    const formatter = new Intl.NumberFormat('pt-BR', {
-      style: 'currency', currency, maximumFractionDigits: currency === 'BRL' ? 2 : 0
-    });
+    const formatter = getCurrencyFormatter(job.currency);
     const low = job.salaryMin ? formatter.format(job.salaryMin) : '';
     const high = job.salaryMax ? formatter.format(job.salaryMax) : '';
     if (low && high) return `${low} a ${high}`;
@@ -970,8 +1020,21 @@
 
   function tag(text, variant = '') {
     const span = document.createElement('span');
-    span.className = `tag${variant ? ` tag-${variant}` : ''}`;
+    const variantClasses = String(variant || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(token => `tag-${token}`)
+      .join(' ');
+    span.className = variantClasses ? `tag ${variantClasses}` : 'tag';
     span.textContent = text;
+    return span;
+  }
+
+  function decorativeGlyph(glyph) {
+    const span = document.createElement('span');
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = glyph;
     return span;
   }
 
@@ -994,6 +1057,7 @@
     const normalizedLogo = logoClass(job.company).replace('logo-', '');
     const knownClass = ['ifood', 'stone', 'nubank', 'c6-bank', 'xp-inc', 'rd-station'].includes(normalizedLogo) ? logoClass(job.company) : 'logo-default';
     logo.className = `company-logo ${knownClass}`;
+    logo.setAttribute('aria-hidden', 'true');
     const logoTextEl = document.createElement('span');
     logoTextEl.className = 'company-logo-text';
     logoTextEl.textContent = logoText(job.company);
@@ -1023,7 +1087,7 @@
     const meta = document.createElement('div');
     meta.className = 'company-meta';
     const location = document.createElement('span');
-    location.textContent = `⌖ ${job.location || 'Não informado'}`;
+    location.append(decorativeGlyph('⌖'), ` ${job.location || 'Não informado'}`);
     const verified = document.createElement('span');
     verified.className = 'verified';
     verified.textContent = '✦';
@@ -1032,7 +1096,7 @@
     meta.append(location);
     if (job.market && job.market !== 'Não informado') {
       const market = document.createElement('span');
-      market.textContent = `◉ ${job.market}`;
+      market.append(decorativeGlyph('◉'), ` ${job.market}`);
       meta.append(market);
     }
 
@@ -1042,13 +1106,13 @@
     if (rating !== null && rating >= 0 && rating <= 5) {
       const ratingLabel = document.createElement('span');
       ratingLabel.className = 'glassdoor-rating';
-      ratingLabel.textContent = `★ ${rating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}/5`;
+      ratingLabel.append(decorativeGlyph('★'), ` ${ratingFormatter.format(rating)}/5`);
       glassdoor.append(ratingLabel);
     }
     const reviewCount = optionalGlassdoorNumber(job.glassdoorReviewCount);
     if (reviewCount !== null && Number.isInteger(reviewCount) && reviewCount >= 0) {
       const reviews = document.createElement('span');
-      reviews.textContent = `${reviewCount.toLocaleString('pt-BR')} avaliações`;
+      reviews.textContent = `${numberFormatter.format(reviewCount)} avaliações`;
       glassdoor.append(reviews);
     }
     if (job.glassdoorUrl) {
@@ -1065,7 +1129,7 @@
     const fallbackRating = optionalGlassdoorNumber(job.glassdoorFallbackRating);
     if (fallbackRating !== null && fallbackRating >= 0 && fallbackRating <= 5) {
       const fallbackLabel = document.createElement('span');
-      fallbackLabel.textContent = `Média geral: ★ ${fallbackRating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}/5`;
+      fallbackLabel.append('Média geral: ', decorativeGlyph('★'), ` ${ratingFormatter.format(fallbackRating)}/5`);
       glassdoor.append(fallbackLabel);
     }
     if (job.glassdoorFallbackUrl) {
@@ -1103,25 +1167,30 @@
     footer.className = 'job-footer';
     const date = document.createElement('span');
     date.className = 'job-date';
-    date.textContent = publicationLabel(job);
+    const pubLabel = publicationLabel(job);
+    date.textContent = pubLabel;
     date.title = activityLabel(job);
-    date.setAttribute('aria-label', publicationLabel(job));
-    const link = document.createElement('a');
-    link.className = 'primary-link';
-    link.href = job.url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = 'Ver vaga original ↗';
-    link.setAttribute('aria-label', `Ver vaga ${job.title} no portal ${job.sourceLabel}`);
-    link.addEventListener('click', () => {
-      trackAnalyticsEvent('clique_vaga_original', {
-        portal: job.sourceLabel,
-        modalidade: job.workplaceType,
-        mercado: job.market,
-        area: job.category
+    date.setAttribute('aria-label', pubLabel);
+    if (job.url) {
+      const link = document.createElement('a');
+      link.className = 'primary-link';
+      link.href = job.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Ver vaga original ↗';
+      link.setAttribute('aria-label', `Ver vaga ${job.title} no portal ${job.sourceLabel}`);
+      link.addEventListener('click', () => {
+        trackAnalyticsEvent('clique_vaga_original', {
+          portal: job.sourceLabel,
+          modalidade: job.workplaceType,
+          mercado: job.market,
+          area: job.category
+        });
       });
-    });
-    footer.append(date, link);
+      footer.append(date, link);
+    } else {
+      footer.append(date);
+    }
 
     article.append(head, footer);
     return article;
@@ -1132,7 +1201,7 @@
     // state.jobs is already in recency order, so the visible 16 companies can
     // be selected in one short pass instead of sorting and scanning the catalog.
     for (const job of state.jobs) {
-      const key = normalize(job.company);
+      const key = job._company;
       if (!key || unique.has(key)) continue;
       unique.set(key, { company: job.company, activity: activityTime(job) });
       if (unique.size === 16) break;
@@ -1153,6 +1222,7 @@
       li.className = 'recent-company-item';
       const logo = document.createElement('span');
       logo.className = `recent-company-logo company-tone-${index % 8}`;
+      logo.setAttribute('aria-hidden', 'true');
       logo.textContent = initials(item.company);
       const name = document.createElement('button');
       name.type = 'button';
@@ -1211,8 +1281,7 @@
     elements.jobList.setAttribute('aria-busy', 'true');
   }
 
-  function render() {
-    filterJobs();
+  function renderPage() {
     const totalPages = Math.max(1, Math.ceil(state.filtered.length / PAGE_SIZE));
     state.page = Math.min(Math.max(1, state.page), totalPages);
     const start = (state.page - 1) * PAGE_SIZE;
@@ -1233,6 +1302,11 @@
     renderActiveFilters();
   }
 
+  function render() {
+    filterJobs();
+    renderPage();
+  }
+
   function resetFilters() {
     elements.filtersForm.reset();
     elements.sortFilter.value = 'recent';
@@ -1243,21 +1317,24 @@
 
   function csvCell(value) {
     let text = Array.isArray(value) ? value.join(' | ') : String(value ?? '');
-    if (/^[=+\-@]/.test(text)) text = `'${text}`;
+    if (/^[\t\r=+\-@]/.test(text)) text = `'${text}`;
     return `"${text.replace(/"/g, '""')}"`;
   }
 
   function downloadCsv() {
     const headers = ['Cargo', 'Empresa', 'Avaliação Glassdoor', 'Avaliações Glassdoor', 'Portal', 'Área', 'Senioridade', 'Modalidade', 'Mercado', 'Local', 'Contrato', 'Palavras-chave', 'PcD', 'Seleção às cegas', 'Salário', 'Publicada em', 'Vista em', 'Link'];
-    const rows = state.filtered.map(job => [
-      job.title, job.company,
-      officialRating(job) === null ? '' : officialRating(job).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 }),
-      job.glassdoorReviewCount ?? '', job.sourceLabel, job.category, job.seniority,
-      job.workplaceType, job.market, job.location, job.contractTypes, job.keywords,
-      job.pcd ? 'Sim' : 'Não',
-      job.blindSelection ? 'Sim' : 'Não', formatSalary(job), job.publishedAt,
-      job.lastSeenAt, job.url
-    ]);
+    const rows = state.filtered.map(job => {
+      const rating = officialRating(job);
+      return [
+        job.title, job.company,
+        rating === null ? '' : ratingFormatter.format(rating),
+        job.glassdoorReviewCount ?? '', job.sourceLabel, job.category, job.seniority,
+        job.workplaceType, job.market, job.location, job.contractTypes, job.keywords,
+        job.pcd ? 'Sim' : 'Não',
+        job.blindSelection ? 'Sim' : 'Não', formatSalary(job), job.publishedAt,
+        job.lastSeenAt, job.url
+      ];
+    });
     const csv = `\uFEFF${[headers, ...rows].map(row => row.map(csvCell).join(';')).join('\r\n')}`;
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -1310,6 +1387,12 @@
   }
 
   function bindEvents() {
+    elements.filtersForm.addEventListener('submit', event => {
+      event.preventDefault();
+      clearTimeout(searchTimer);
+      state.page = 1;
+      render();
+    });
     elements.searchInput.addEventListener('input', () => {
       scheduleRender();
       clearTimeout(searchAnalyticsTimer);
@@ -1334,12 +1417,12 @@
     });
     elements.previousPage.addEventListener('click', () => {
       state.page -= 1;
-      render();
+      renderPage();
       elements.resultsTitle.scrollIntoView({ block: 'start' });
     });
     elements.nextPage.addEventListener('click', () => {
       state.page += 1;
-      render();
+      renderPage();
       elements.resultsTitle.scrollIntoView({ block: 'start' });
     });
     if (elements.recentCompaniesMore) {
@@ -1376,7 +1459,6 @@
     renderLoading();
     setStatus('Carregando vagas…', { hidden: false });
     if (force) {
-      state.fit = null;
       state.fitPromise = null;
     }
     try {
@@ -1389,7 +1471,6 @@
       if (![3, 4].includes(data.schema_version) || !data.jobs || !Number.isInteger(data.count)) {
         throw new Error('O formato da base de vagas é inválido.');
       }
-      state.meta = data;
       const now = Date.now();
       state.jobs = decode(data).sort((a, b) =>
         Math.min(b._activityTimestamp, now) - Math.min(a._activityTimestamp, now)

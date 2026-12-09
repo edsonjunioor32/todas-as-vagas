@@ -11,8 +11,9 @@ The crawler is intentionally conservative:
 from __future__ import annotations
 
 import argparse
-from collections import Counter
+from collections import Counter, deque
 import html
+import http.client
 import ipaddress
 import json
 import os
@@ -187,6 +188,8 @@ class PageParser(HTMLParser):
             if name in {"description", "og:description", "twitter:description"}:
                 self.meta_description = values.get("content", "")
             return
+        if tag in VOID_TAGS:
+            return
         if tag == "script":
             script_type = values.get("type", "").casefold()
             self._jsonld_depth = 1 if "ld+json" in script_type else 0
@@ -204,8 +207,7 @@ class PageParser(HTMLParser):
             self.main_depth += 1
         if is_job:
             self.job_depth += 1
-        if tag not in VOID_TAGS:
-            self._stack.append((tag, is_main, is_job, is_skip))
+        self._stack.append((tag, is_main, is_job, is_skip))
 
     def handle_endtag(self, tag: str) -> None:
         tag = tag.casefold()
@@ -218,8 +220,6 @@ class PageParser(HTMLParser):
                     pass
             self._jsonld_depth = 0
             self._jsonld_parts = []
-            if self.skip_depth:
-                self.skip_depth -= 1
         for index in range(len(self._stack) - 1, -1, -1):
             current, is_main, is_job, is_skip = self._stack[index]
             if current != tag:
@@ -449,7 +449,7 @@ def fetch_page(
         ) from error
     except ValueError as error:
         raise FetchError("blocked_url", str(error)[:200], retryable=False) from error
-    except (urllib.error.URLError, TimeoutError, OSError) as error:
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as error:
         raise FetchError("network_error", str(error)[:200]) from error
 
 
@@ -547,14 +547,14 @@ class RobotsCache:
                 with _safe_urlopen(request, timeout=self.timeout) as response:
                     body = response.read(MAX_ROBOTS_BYTES)
                 parser.parse(body.decode("utf-8", errors="replace").splitlines())
-            except (OSError, ValueError, urllib.error.URLError):
+            except (OSError, ValueError, urllib.error.URLError, http.client.HTTPException):
                 # Preserve the previous fail-open behavior for unavailable robots.txt,
                 # but bound the wait so one portal cannot stall the whole backfill.
                 parser.parse(["User-agent: *", "Disallow:"])
             self._cache[origin] = parser
         try:
             return self._cache[origin].can_fetch(self.user_agent, safe_url)
-        except (OSError, ValueError, urllib.error.URLError):
+        except (OSError, ValueError, urllib.error.URLError, http.client.HTTPException):
             return True
 
 
@@ -586,6 +586,9 @@ def decode_catalog(payload: dict) -> list[dict]:
         if not source or not title or not url:
             continue
         native_id = url
+        normalized_url = (
+            url.replace("http://", "https://", 1) if url.startswith("http://") else url
+        )
         rows.append(
             {
                 "source": source,
@@ -594,7 +597,7 @@ def decode_catalog(payload: dict) -> list[dict]:
                 "company": _catalog_value(
                     dictionaries, "company", _column_value(columns, "cmp", index)
                 ),
-                "url": url.replace("http://", "https://", 1),
+                "url": normalized_url,
             }
         )
     return rows
@@ -617,27 +620,61 @@ def load_catalog(path: str, url: str, *, timeout: float, user_agent: str) -> lis
     return rows
 
 
+def _interleave_by_host(pending: list) -> list:
+    """Round-robin pending jobs by host while preserving the 3 priority tiers."""
+    tiers: tuple[list, list, list] = ([], [], [])
+    for job in pending:
+        description = str(job["description"] or "")
+        source = str(job["source"] or "")
+        if not description and source == "inhire":
+            tiers[0].append(job)
+        elif not description:
+            tiers[1].append(job)
+        else:
+            tiers[2].append(job)
+
+    interleaved: list = []
+    for tier in tiers:
+        if len(tier) <= 2:
+            interleaved.extend(tier)
+            continue
+        buckets: dict[str, deque] = {}
+        for job in tier:
+            host = (urllib.parse.urlsplit(str(job["url"] or "")).hostname or "").casefold()
+            buckets.setdefault(host, deque()).append(job)
+        active = deque(buckets.values())
+        while active:
+            queue = active.popleft()
+            interleaved.append(queue.popleft())
+            if queue:
+                active.append(queue)
+    return interleaved
+
+
 def quality_metrics_for_jobs(connection, job_uids: list[str]) -> dict[str, dict]:
     """Classify only rows processed by the current crawler execution."""
     unique_uids = list(dict.fromkeys(str(uid) for uid in job_uids if uid))
     if not unique_uids:
         return {"quality": {}, "by_source": {}}
-    placeholders = ",".join("?" for _ in unique_uids)
-    rows = connection.execute(
-        f"""
-        SELECT job_uid, source, description, status, checked_at
-        FROM job_descriptions
-        WHERE job_uid IN ({placeholders})
-        """,
-        unique_uids,
-    ).fetchall()
     quality = Counter()
     by_source: dict[str, Counter] = {}
-    for row in rows:
-        assessment = assess_row(row)
-        quality[assessment.level] += 1
-        source = str(row["source"] or "unknown")
-        by_source.setdefault(source, Counter())[assessment.level] += 1
+    chunk_size = 500
+    for offset in range(0, len(unique_uids), chunk_size):
+        chunk = unique_uids[offset : offset + chunk_size]
+        placeholders = ",".join("?" for _ in chunk)
+        cursor = connection.execute(
+            f"""
+            SELECT job_uid, source, description, status, http_status, error, checked_at
+            FROM job_descriptions
+            WHERE job_uid IN ({placeholders})
+            """,
+            chunk,
+        )
+        for row in cursor:
+            assessment = assess_row(row)
+            quality[assessment.level] += 1
+            source = str(row["source"] or "unknown")
+            by_source.setdefault(source, Counter())[assessment.level] += 1
     return {
         "quality": dict(sorted(quality.items())),
         "by_source": {
@@ -734,174 +771,174 @@ def main() -> None:
         user_agent=args.user_agent,
     )
     connection = description_store.connect(args.db)
-    seen_at, manifest_count = description_store.sync_manifest(connection, jobs=jobs)
     try:
-        min_manifest_ratio = float(
-            os.environ.get("DESCRIPTION_MIN_MANIFEST_RATIO", "0.5")
+        seen_at, manifest_count = description_store.sync_manifest(connection, jobs=jobs)
+        try:
+            min_manifest_ratio = float(
+                os.environ.get("DESCRIPTION_MIN_MANIFEST_RATIO", "0.5")
+            )
+        except ValueError:
+            min_manifest_ratio = 0.5
+        removed = description_store.prune_missing(
+            connection,
+            jobs,
+            min_manifest_ratio=min_manifest_ratio,
         )
-    except ValueError:
-        min_manifest_ratio = 0.5
-    removed = description_store.prune_missing(
-        connection,
-        jobs,
-        min_manifest_ratio=min_manifest_ratio,
-    )
-    pending = description_store.pending_jobs(
-        connection,
-        seen_at=seen_at,
-        refresh_after_days=max(0, args.refresh_after_days),
-        force=args.force,
-        source=args.source.strip(),
-    )
-    robots = RobotsCache(args.user_agent, timeout=args.timeout)
-    started = time.monotonic()
-    last_request = 0.0
-    processed = 0
-    fetched = 0
-    failed = 0
-    denied = 0
-    obscura_fetched = 0
-    obscura_failed = 0
-    inhire_fetched = 0
-    inhire_gone = 0
-    inhire_failed = 0
-    failures_by_status: Counter[str] = Counter()
-    processed_job_uids: list[str] = []
-
-    obscura_host_failures: Counter = Counter()
-    obscura_skipped_by_breaker = 0
-
-    def obscura_fallback(job: dict) -> tuple[str, str]:
-        nonlocal obscura_failed, obscura_skipped_by_breaker
-        if args.disable_obscura_fallback:
-            return "", ""
-        host = (urllib.parse.urlsplit(job["url"]).hostname or "").lower()
-        limit = max(0, args.obscura_host_failure_limit)
-        if limit and obscura_host_failures[host] >= limit:
-            obscura_skipped_by_breaker += 1
-            return "", ""
-        description, kind, error = fetch_description_with_obscura(
-            job["url"],
-            binary=args.obscura_bin,
-            timeout=max(5.0, args.obscura_timeout),
-            min_chars=max(1, args.min_description_chars),
+        pending = _interleave_by_host(
+            description_store.pending_jobs(
+                connection,
+                seen_at=seen_at,
+                refresh_after_days=max(0, args.refresh_after_days),
+                force=args.force,
+                source=args.source.strip(),
+            )
         )
-        if error:
-            obscura_failed += 1
-            obscura_host_failures[host] += 1
-        elif description:
-            obscura_host_failures[host] = 0
-        return description, kind
+        robots = RobotsCache(args.user_agent, timeout=args.timeout)
+        started = time.monotonic()
+        last_request = 0.0
+        processed = 0
+        fetched = 0
+        failed = 0
+        denied = 0
+        obscura_fetched = 0
+        obscura_failed = 0
+        inhire_fetched = 0
+        inhire_gone = 0
+        inhire_failed = 0
+        failures_by_status: Counter[str] = Counter()
+        processed_job_uids: list[str] = []
 
-    def inhire_fallback(
-        job: dict,
-    ) -> inhire_descriptions.InhireDescriptionResult | None:
-        if not inhire_descriptions.is_inhire_url(job["url"]):
-            return None
-        return inhire_descriptions.fetch_description(
-            job["url"],
-            timeout=args.timeout,
-            user_agent=args.user_agent,
-            min_chars=max(1, args.min_description_chars),
-        )
+        obscura_host_failures: Counter = Counter()
+        obscura_skipped_by_breaker = 0
+        inhire_tenant_cache: dict[str, str] = {}
 
-    def store_inhire_result(
-        job: dict,
-        result: inhire_descriptions.InhireDescriptionResult | None,
-    ) -> bool:
-        """Persist a decisive InHire API result and report whether it was handled."""
-        nonlocal failed, inhire_failed, inhire_fetched, inhire_gone
-        if result is None:
-            return False
-        if result.status == "fetched":
-            description_store.record_success(
-                connection,
-                job,
-                result.description,
-                content_kind=result.content_kind,
-                http_status=result.http_status or 200,
-                refresh_after_days=max(1, args.refresh_after_days),
+        def obscura_fallback(job: dict) -> tuple[str, str]:
+            nonlocal obscura_failed, obscura_skipped_by_breaker
+            if args.disable_obscura_fallback:
+                return "", ""
+            host = (urllib.parse.urlsplit(job["url"]).hostname or "").lower()
+            limit = max(0, args.obscura_host_failure_limit)
+            if limit and obscura_host_failures[host] >= limit:
+                obscura_skipped_by_breaker += 1
+                return "", ""
+            description, kind, error = fetch_description_with_obscura(
+                job["url"],
+                binary=args.obscura_bin,
+                timeout=max(5.0, args.obscura_timeout),
+                min_chars=max(1, args.min_description_chars),
             )
-            inhire_fetched += 1
-            return True
-        if result.status == "gone":
-            description_store.record_failure(
-                connection,
-                job,
-                status="gone",
-                error=result.error or "anúncio InHire não encontrado",
-                http_status=result.http_status,
-                retry_after_seconds=30 * 86400,
-                permanent=True,
-            )
-            inhire_gone += 1
-            failed += 1
-            failures_by_status["gone"] += 1
-            return True
-        if result.status == "no_description":
-            description_store.record_failure(
-                connection,
-                job,
-                status="no_description",
-                error=result.error,
-                http_status=result.http_status,
-                retry_after_seconds=7 * 86400,
-            )
-            failed += 1
-            failures_by_status["no_description"] += 1
-            return True
-        inhire_failed += 1
-        return False
+            if error:
+                obscura_failed += 1
+                obscura_host_failures[host] += 1
+            elif description:
+                obscura_host_failures[host] = 0
+            return description, kind
 
-    for job in pending:
-        if args.limit and processed >= args.limit:
-            break
-        if args.max_seconds and time.monotonic() - started >= args.max_seconds:
-            break
-        wait = args.min_interval - (time.monotonic() - last_request)
-        if last_request and wait > 0:
-            time.sleep(wait)
-        if not args.ignore_robots and not robots.allowed(job["url"]):
-            description_store.record_failure(
-                connection,
-                job,
-                status="robots_denied",
-                error="robots.txt não autoriza a coleta",
-                retry_after_seconds=ROBOTS_RETRY_BASE_SECONDS,
+        def inhire_fallback(
+            job: dict,
+        ) -> inhire_descriptions.InhireDescriptionResult | None:
+            if not inhire_descriptions.is_inhire_url(job["url"]):
+                return None
+            return inhire_descriptions.fetch_description(
+                job["url"],
+                timeout=args.timeout,
+                user_agent=args.user_agent,
+                min_chars=max(1, args.min_description_chars),
+                tenant_cache=inhire_tenant_cache,
             )
-            denied += 1
-            failures_by_status["robots_denied"] += 1
-            processed_job_uids.append(job["job_uid"])
-            processed += 1
-            continue
-        # InHire pages are client-rendered shells. The public API is the
-        # authoritative, cheaper path for supported URLs, so consult it
-        # before downloading the HTML page. Non-decisive API failures still
-        # fall through to the existing page/Obscura strategy.
-        inhire_result = inhire_fallback(job)
-        if inhire_result is not None:
-            last_request = time.monotonic()
-            if store_inhire_result(job, inhire_result):
-                fetched += int(
-                    bool(inhire_result.status == "fetched")
+
+        def store_inhire_result(
+            job: dict,
+            result: inhire_descriptions.InhireDescriptionResult | None,
+        ) -> bool:
+            """Persist a decisive InHire API result and report whether it was handled."""
+            nonlocal failed, inhire_failed, inhire_fetched, inhire_gone
+            if result is None:
+                return False
+            if result.status == "fetched":
+                description_store.record_success(
+                    connection,
+                    job,
+                    result.description,
+                    content_kind=result.content_kind,
+                    http_status=result.http_status or 200,
+                    refresh_after_days=max(1, args.refresh_after_days),
                 )
+                inhire_fetched += 1
+                return True
+            if result.status == "gone":
+                description_store.record_failure(
+                    connection,
+                    job,
+                    status="gone",
+                    error=result.error or "anúncio InHire não encontrado",
+                    http_status=result.http_status,
+                    retry_after_seconds=30 * 86400,
+                    permanent=True,
+                )
+                inhire_gone += 1
+                failed += 1
+                failures_by_status["gone"] += 1
+                return True
+            if result.status == "no_description":
+                description_store.record_failure(
+                    connection,
+                    job,
+                    status="no_description",
+                    error=result.error,
+                    http_status=result.http_status,
+                    retry_after_seconds=7 * 86400,
+                )
+                failed += 1
+                failures_by_status["no_description"] += 1
+                return True
+            inhire_failed += 1
+            return False
+
+        for job in pending:
+            if args.limit and processed >= args.limit:
+                break
+            if args.max_seconds and time.monotonic() - started >= args.max_seconds:
+                break
+            wait = args.min_interval - (time.monotonic() - last_request)
+            if last_request and wait > 0:
+                time.sleep(wait)
+            if not args.ignore_robots and not robots.allowed(job["url"]):
+                description_store.record_failure(
+                    connection,
+                    job,
+                    status="robots_denied",
+                    error="robots.txt não autoriza a coleta",
+                    retry_after_seconds=ROBOTS_RETRY_BASE_SECONDS,
+                )
+                denied += 1
+                failures_by_status["robots_denied"] += 1
                 processed_job_uids.append(job["job_uid"])
                 processed += 1
                 continue
-        try:
-            body, content_type, http_status = fetch_page(
-                job["url"], timeout=args.timeout, user_agent=args.user_agent
-            )
-            last_request = time.monotonic()
-            description, kind = extract_description(
-                body, content_type, min_chars=max(1, args.min_description_chars)
-            )
-            if not description:
+            # InHire pages are client-rendered shells. The public API is the
+            # authoritative, cheaper path for supported URLs, so consult it
+            # before downloading the HTML page. Non-decisive API failures still
+            # fall through to the existing page/Obscura strategy.
+            inhire_result = inhire_fallback(job)
+            if inhire_result is not None:
+                last_request = time.monotonic()
                 if store_inhire_result(job, inhire_result):
                     fetched += int(
-                        bool(inhire_result and inhire_result.status == "fetched")
+                        bool(inhire_result.status == "fetched")
                     )
-                else:
+                    processed_job_uids.append(job["job_uid"])
+                    processed += 1
+                    continue
+            try:
+                body, content_type, http_status = fetch_page(
+                    job["url"], timeout=args.timeout, user_agent=args.user_agent
+                )
+                last_request = time.monotonic()
+                description, kind = extract_description(
+                    body, content_type, min_chars=max(1, args.min_description_chars)
+                )
+                if not description:
                     description, kind = obscura_fallback(job)
                     if description:
                         description_store.record_success(
@@ -933,84 +970,78 @@ def main() -> None:
                         )
                         failed += 1
                         failures_by_status["no_description"] += 1
-            else:
-                description_store.record_success(
-                    connection,
-                    job,
-                    description,
-                    content_kind=kind,
-                    http_status=http_status,
-                    refresh_after_days=max(1, args.refresh_after_days),
-                )
-                fetched += 1
-        except FetchError as error:
-            last_request = time.monotonic()
-            description = ""
-            kind = ""
-            handled_by_inhire = store_inhire_result(job, inhire_result)
-            if handled_by_inhire:
-                fetched += int(
-                    bool(inhire_result and inhire_result.status == "fetched")
-                )
-            elif error.status in OBSCURA_FALLBACK_STATUSES:
-                description, kind = obscura_fallback(job)
-            if handled_by_inhire:
-                pass
-            elif description:
-                description_store.record_success(
-                    connection,
-                    job,
-                    description,
-                    content_kind=kind,
-                    http_status=error.http_status or 200,
-                    refresh_after_days=max(1, args.refresh_after_days),
-                )
-                fetched += 1
-                obscura_fetched += 1
-            elif error.http_status in GONE_HTTP_STATUSES:
+                else:
+                    description_store.record_success(
+                        connection,
+                        job,
+                        description,
+                        content_kind=kind,
+                        http_status=http_status,
+                        refresh_after_days=max(1, args.refresh_after_days),
+                    )
+                    fetched += 1
+            except FetchError as error:
+                last_request = time.monotonic()
+                description = ""
+                kind = ""
+                if error.status in OBSCURA_FALLBACK_STATUSES:
+                    description, kind = obscura_fallback(job)
+                if description:
+                    description_store.record_success(
+                        connection,
+                        job,
+                        description,
+                        content_kind=kind,
+                        http_status=error.http_status or 200,
+                        refresh_after_days=max(1, args.refresh_after_days),
+                    )
+                    fetched += 1
+                    obscura_fetched += 1
+                elif error.http_status in GONE_HTTP_STATUSES:
+                    description_store.record_failure(
+                        connection,
+                        job,
+                        status="gone",
+                        error=str(error),
+                        http_status=error.http_status,
+                        retry_after_seconds=GONE_RETRY_SECONDS,
+                        permanent=True,
+                    )
+                    failed += 1
+                    failures_by_status["gone"] += 1
+                else:
+                    description_store.record_failure(
+                        connection,
+                        job,
+                        status=error.status,
+                        error=str(error),
+                        http_status=error.http_status,
+                        retry_after_seconds=3600 if error.retryable else 7 * 86400,
+                        permanent=not error.retryable,
+                    )
+                    failed += 1
+                    failures_by_status[error.status] += 1
+            except (ValueError, TypeError, UnicodeError) as error:
                 description_store.record_failure(
                     connection,
                     job,
-                    status="gone",
-                    error=str(error),
-                    http_status=error.http_status,
-                    retry_after_seconds=GONE_RETRY_SECONDS,
-                    permanent=True,
+                    status="parse_error",
+                    error=str(error)[:300],
+                    retry_after_seconds=7 * 86400,
                 )
                 failed += 1
-                failures_by_status["gone"] += 1
-            else:
-                description_store.record_failure(
-                    connection,
-                    job,
-                    status=error.status,
-                    error=str(error),
-                    http_status=error.http_status,
-                    retry_after_seconds=3600 if error.retryable else 7 * 86400,
-                    permanent=not error.retryable,
-                )
-                failed += 1
-                failures_by_status[error.status] += 1
-        except (ValueError, TypeError, UnicodeError) as error:
-            description_store.record_failure(
-                connection,
-                job,
-                status="parse_error",
-                error=str(error)[:300],
-                retry_after_seconds=7 * 86400,
-            )
-            failed += 1
-            failures_by_status["parse_error"] += 1
-        processed_job_uids.append(job["job_uid"])
-        processed += 1
+                failures_by_status["parse_error"] += 1
+            processed_job_uids.append(job["job_uid"])
+            processed += 1
 
-    summary = description_store.stats(
-        connection,
-        seen_at=seen_at,
-        refresh_after_days=max(0, args.refresh_after_days),
-    )
-    quality_metrics = quality_metrics_for_jobs(connection, processed_job_uids)
-    connection.close()
+        summary = description_store.stats(
+            connection,
+            seen_at=seen_at,
+            refresh_after_days=max(0, args.refresh_after_days),
+        )
+        quality_metrics = quality_metrics_for_jobs(connection, processed_job_uids)
+    finally:
+        connection.close()
     elapsed = time.monotonic() - started
     http_failures = sum(
         amount

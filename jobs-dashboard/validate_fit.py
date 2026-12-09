@@ -13,6 +13,15 @@ ALLOWED_ENTRY_KEYS = {"m", "p", "c", "x", "q", "t", "e", "l", "w", "d"}
 META_LIMITS = {"t": 180, "e": 140, "l": 120, "w": 40, "d": 40}
 EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
 PHONE = re.compile(r"(?:\+?\d[\s().-]*){9,}")
+# Formatted phone pattern for public catalog metadata (title/company/location):
+# blocks real phone numbers like "(11) 99876-5432" or "+55 11 98765-4321"
+# without false-positiving on CEPs + store IDs ("CEP 12941-650(589499)"),
+# cost-center codes ("579.7635092"), or alphanumeric req IDs ("RP024282026").
+META_PHONE = re.compile(
+    r"(?:(?:\+\d{1,3}[\s.-]?)?\(\d{2,3}\)\s*\d{4,5}[-\s]\d{4}"
+    r"|\+\d{1,3}[\s.-]?\d{2,3}[\s.-]?\d{4,5}[-\s]\d{4}"
+    r"|(?<!\d)\d{2}[\s-]\d{4,5}-\d{4}(?!\d))"
+)
 
 
 def fail(message):
@@ -47,7 +56,7 @@ def validate_entry(url, entry, term_count):
             return f"metadado {key} parece conter texto indevido: {url}"
         if EMAIL.search(value):
             return f"metadado {key} parece conter PII: {url}"
-        if key != "d" and PHONE.search(value):
+        if key != "d" and META_PHONE.search(value):
             return f"metadado {key} parece conter PII: {url}"
     return None
 

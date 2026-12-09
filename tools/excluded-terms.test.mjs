@@ -14,20 +14,26 @@ assert.match(html, /<input id="excludeTerms" name="excluir" type="text" placehol
 assert.match(html, /Separe os termos por vírgula[\s\S]*qualquer termo/i);
 assert.match(html, /filter-terms\.js[^\n]*defer[\s\S]*app\.js/);
 
-const { parseExcludedTerms, matchesExcludedTerm } = require(path.join(root, 'docs', 'filter-terms.js'));
+const {
+  parseExcludedTerms,
+  matchesExcludedTerm,
+  matchesNormalizedExcludedTerm
+} = require(path.join(root, 'docs', 'filter-terms.js'));
 const terms = parseExcludedTerms(' vitru, estágio, , VITRU, sem experiência ');
 assert.deepEqual(terms, ['vitru', 'estagio', 'sem experiencia']);
 assert.equal(matchesExcludedTerm('Analista de Suporte • VITRU • Belo Horizonte', terms), true);
 assert.equal(matchesExcludedTerm('Estágio em Administração', terms), true);
 assert.equal(matchesExcludedTerm('Analista de Suporte em Belo Horizonte', terms), false);
 assert.equal(matchesExcludedTerm('Analista de Suporte • VITRU', []), false);
+assert.equal(matchesNormalizedExcludedTerm('analista de suporte vitru belo horizonte', terms), true);
+assert.equal(matchesNormalizedExcludedTerm('analista de suporte belo horizonte', terms), false);
 
 assert.match(app, /excludeTerms: document\.querySelector\('#excludeTerms'\)/);
 assert.match(app, /params\.get\('excluir'\)/);
 assert.match(app, /excluir: elements\.excludeTerms\.value\.trim\(\)/);
 assert.match(app, /add\('excluir', 'Não exibir vagas com'/);
 assert.match(app, /excluir: elements\.excludeTerms/);
-assert.match(app, /matchesExcludedTerm\(job\._search, excludedTerms\)/);
+assert.match(app, /matchesNormalizedExcludedTerm\(job\._search, excludedTerms\)/);
 assert.match(app, /elements\.excludeTerms\.addEventListener\('input', scheduleRender\)/);
 
 console.log('Filtro de exclusão por termos separados por vírgula validado.');
