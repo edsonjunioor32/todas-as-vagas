@@ -10,12 +10,12 @@ def _norm(value):
 
 
 SENIORITY_PATTERNS = [
-    ("Estágio", r"estagi|intern(ship)?|\bstage\b"),
+    ("Estágio", r"estagi|\bintern(ship)?\b|\bstage\b"),
     ("Trainee/Aprendiz", r"trainee|aprendiz"),
     ("Júnior/Assistente", r"junior|\bjr\b|entry[- ]?level|assistente|auxiliar"),
     ("Pleno", r"pleno|\bpl\b|mid[- ]?level|\bmid\b|\bii\b"),
     ("Sênior/Especialista", r"senior|\bsr\b|especialista|specialist|staff|principal|\biii\b"),
-    ("Liderança", r"coordenador|supervisor|gerente|manager|\blead\b|head|diretor|director|\bvp\b|chefe"),
+    ("Liderança", r"coordenador|supervisor|gerente|manager|\blead\b|\bhead\b|diretor|director|\bvp\b|chefe"),
 ]
 
 STRUCTURED_LEVEL = {
@@ -31,6 +31,8 @@ STRUCTURED_LEVEL = {
     "junior": "Júnior/Assistente",
     "entry": "Júnior/Assistente",
     "assistent": "Júnior/Assistente",
+    "assistente": "Júnior/Assistente",
+    "assistant": "Júnior/Assistente",
     "pleno": "Pleno",
     "mid": "Pleno",
     "senior/especialista": "Sênior/Especialista",

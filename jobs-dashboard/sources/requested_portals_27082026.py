@@ -38,20 +38,6 @@ BRAZIL_UFS = {
 }
 
 
-NEXT_DATA_RE = re.compile(
-    r'<script[^>]+id=["\']__NEXT_DATA__["\'][^>]*>(.*?)</script>',
-    re.I | re.S,
-)
-
-
-def _next_data(page):
-    match = NEXT_DATA_RE.search(page)
-    if not match:
-        raise RuntimeError("page without __NEXT_DATA__")
-    return json.loads(html.unescape(match.group(1)))
-
-
-
 _workday_rows = workday_source.fetch_tenant
 fetch_avanade = workday_source.FETCHERS["avanade"]
 fetch_santander = workday_source.FETCHERS["santander"]
@@ -361,8 +347,7 @@ fetch_abler_talentodovalesc = abler_source.BOARD_FETCHERS["talentodovalesc"]
 fetch_precisionrh = abler_source.BOARD_FETCHERS["precisionrh"]
 
 
-def fetch_beq():
-    return _compleo_rows("beq", "BEQ", "B&Q Energia")
+fetch_beq = compleo_source.BOARD_FETCHERS["beq"]
 
 
 fetch_lever_board = ats_boards_source.fetch_lever_board

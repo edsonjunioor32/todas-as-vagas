@@ -327,6 +327,25 @@ def _groups(rows, max_rows=10, max_chars=3700):
     return groups
 
 
+MAX_RETRY_AFTER_SECONDS = 60
+_BOT_TOKEN_RE = re.compile(r"bot\d+:[A-Za-z0-9_-]+")
+
+
+def _sanitize_error(text, token=""):
+    cleaned = str(text or "")
+    if token:
+        cleaned = cleaned.replace(f"bot{token}", "bot[redacted]").replace(token, "[redacted]")
+    return _BOT_TOKEN_RE.sub("bot[redacted]", cleaned)
+
+
+def _retry_sleep_seconds(retry_after):
+    try:
+        delay = int(retry_after)
+    except (TypeError, ValueError):
+        return 1
+    return min(MAX_RETRY_AFTER_SECONDS, max(1, delay))
+
+
 def _send(token, chat_id, message):
     payload = urllib.parse.urlencode({
         "chat_id": chat_id,
@@ -352,19 +371,22 @@ def _send(token, chat_id, message):
                 data = {}
             retry_after = data.get("parameters", {}).get("retry_after")
             if error.code == 429 and retry_after and attempt < 3:
-                time.sleep(max(1, int(retry_after)))
+                time.sleep(_retry_sleep_seconds(retry_after))
                 continue
-            raise RuntimeError(f"Telegram request failed ({error.code}): {body}") from error
-        except Exception as error:
-            raise RuntimeError(f"Telegram request failed: {error}") from error
+            safe_body = _sanitize_error(body, token)
+            raise RuntimeError(f"Telegram request failed ({error.code}): {safe_body}") from error
+        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as error:
+            safe_error = _sanitize_error(error, token)
+            raise RuntimeError(f"Telegram request failed: {safe_error}") from error
 
         if data.get("ok"):
             return
         retry_after = data.get("parameters", {}).get("retry_after")
         if data.get("error_code") == 429 and retry_after and attempt < 3:
-            time.sleep(max(1, int(retry_after)))
+            time.sleep(_retry_sleep_seconds(retry_after))
             continue
-        raise RuntimeError(f"Telegram rejected the message: {data.get('description', 'unknown error')}")
+        safe_desc = _sanitize_error(data.get("description", "unknown error"), token)
+        raise RuntimeError(f"Telegram rejected the message: {safe_desc}")
 
     raise RuntimeError("Telegram rate limit persisted after retries.")
 

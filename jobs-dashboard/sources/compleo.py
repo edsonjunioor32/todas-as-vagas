@@ -238,6 +238,31 @@ def fetch_grandy():
     return rows
 
 
+EXTRA_BOARDS = (
+    ("providerit", "providerit", "Provider IT"),
+    ("beq", "BEQ", "B&Q Energia"),
+    ("emphasys", "emphasys", "Emphasys IT Services"),
+)
+
+
+def _make_board_fetcher(source, board, company):
+    def _fetch():
+        return fetch_board(source, board, company)
+
+    _fetch.__name__ = f"fetch_{source.replace('.', '_')}"
+    _fetch.__qualname__ = _fetch.__name__
+    return _fetch
+
+
+BOARD_FETCHERS = {
+    source: _make_board_fetcher(source, board, company)
+    for source, board, company in EXTRA_BOARDS
+}
+for _board, _company in COMPANIES:
+    if _board != "grandy":
+        BOARD_FETCHERS[_board] = _make_board_fetcher(_board, _board, _company)
+BOARD_FETCHERS["grandy"] = fetch_grandy
+
 TARGETS = tuple(
     (board, partial(fetch_board, board, board, company))
     for board, company in COMPANIES if board != "grandy"
