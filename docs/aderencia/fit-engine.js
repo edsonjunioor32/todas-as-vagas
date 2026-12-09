@@ -5,14 +5,34 @@ export function normalizeText(value) {
 }
 function escapeRegExp(value) { return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
-export function containsAlias(normalizedResume, alias) {
-  const token = normalizeText(alias);
-  if (!token) return false;
-  if (token === 'sql') return /(^|[^a-z0-9])(?:sql|pl\/sql|plsql)(?=$|[^a-z0-9])/.test(normalizedResume);
-  if (token.length <= 4 || /[.+#/-]/.test(token)) {
-    return new RegExp(`(^|[^a-z0-9])${escapeRegExp(token)}(?=$|[^a-z0-9])`).test(normalizedResume);
+const SQL_ALIAS_RE = /(^|[^a-z0-9])(?:sql|pl\/sql|plsql)(?=$|[^a-z0-9])/;
+const ALIAS_REGEX_CACHE = new Map();
+
+function getAliasRegex(token) {
+  if (token === 'sql') return SQL_ALIAS_RE;
+  let regex = ALIAS_REGEX_CACHE.get(token);
+  if (!regex) {
+    regex = new RegExp(`(^|[^a-z0-9])${escapeRegExp(token)}(?=$|[^a-z0-9])`);
+    ALIAS_REGEX_CACHE.set(token, regex);
   }
-  return normalizedResume.includes(token);
+  return regex;
+}
+
+function findAliasMatch(normalizedText, alias) {
+  const token = normalizeText(alias);
+  if (!token) return null;
+  if (token !== 'sql' && !normalizedText.includes(token)) return null;
+  const match = getAliasRegex(token).exec(normalizedText);
+  if (!match) return null;
+  const leadLength = match[1] ? match[1].length : 0;
+  return {
+    index: match.index + leadLength,
+    length: match[0].length - leadLength
+  };
+}
+
+export function containsAlias(normalizedResume, alias) {
+  return findAliasMatch(normalizedResume, alias) !== null;
 }
 
 export function buildTaxonomyIndex(taxonomy) {
@@ -38,7 +58,7 @@ function supersets(entry, index) {
 function genericPhraseMatch(resume, label) {
   const normalized = normalizeText(label);
   if (!normalized) return false;
-  if (resume.includes(normalized)) return true;
+  if (containsAlias(resume, normalized)) return true;
   const tokens = normalized.split(/[^a-z0-9+#./-]+/).filter(token => token.length > 1 && !STOP_WORDS.has(token));
   if (!tokens.length) return false;
   if (tokens.length === 1) return containsAlias(resume, tokens[0]);
@@ -162,43 +182,75 @@ export function rankJobs(jobs, fitData, resumeText, taxonomy, limit = 30) {
 }
 
 
-const DESCRIPTION_MANDATORY_HINTS=['obrigatorio','obrigatória','essencial','necessario','necessária','imprescindivel','imprescindível','requisito','requisitos','experiencia','experiência','conhecimento','formacao','formação','qualificacao','qualificação','deve possuir','required','must have'];
-const DESCRIPTION_PREFERRED_HINTS=['diferencial','diferenciais','desejavel','desejável','nice to have','preferred','plus'];
+const DESCRIPTION_MANDATORY_SECTIONS = [
+  'obrigatorio', 'obrigatoria', 'essencial', 'necessario', 'necessaria',
+  'imprescindivel', 'requisito', 'requisitos', 'qualificacao', 'qualificacoes',
+  'deve possuir', 'required', 'must have'
+];
+const DESCRIPTION_MANDATORY_CUES = [
+  'experiencia', 'conhecimento', 'formacao', 'dominio', 'vivencia'
+];
+const DESCRIPTION_PREFERRED_HINTS = [
+  'diferencial', 'diferenciais', 'desejavel', 'desejaveis', 'nice to have', 'preferred', 'plus'
+];
 
-function uniqueLabels(values){return [...new Set(values.filter(Boolean))]}
+function uniqueLabels(values) { return [...new Set(values.filter(Boolean))]; }
 
-function nearbyDescriptionContext(text,position,length){
-  return text.slice(Math.max(0,position-180),Math.min(text.length,position+length+180));
+function lastHintIndex(text, hints) {
+  let best = -1;
+  for (const hint of hints) {
+    const pos = text.lastIndexOf(hint);
+    if (pos > best) best = pos;
+  }
+  return best;
 }
 
-export function extractRequirementsFromDescription(description,taxonomy){
-  const raw=String(description||'').trim();
-  const normalized=normalizeText(raw);
-  const index=buildTaxonomyIndex(taxonomy);
-  const mandatory=[],preferred=[],context=[];
-  for(const entry of index.entries||[]){
-    const label=String(entry.label||'').trim();
-    if(!label)continue;
-    const aliases=[label,...(entry.aliases||[])];
-    let matchedAlias='',position=-1;
-    for(const alias of aliases){
-      const token=normalizeText(alias);
-      if(token&&containsAlias(normalized,token)){matchedAlias=token;position=normalized.indexOf(token);break}
+function classifyDescriptionContext(normalized, position, length) {
+  const before = normalized.slice(Math.max(0, position - 260), position);
+  const afterRaw = normalized.slice(position + length, Math.min(normalized.length, position + length + 60));
+  const immediateAfter = afterRaw.split(/[.;:]/)[0].split('(')[0];
+  const prefBefore = lastHintIndex(before, DESCRIPTION_PREFERRED_HINTS);
+  const mandSectionBefore = lastHintIndex(before, DESCRIPTION_MANDATORY_SECTIONS);
+  if (prefBefore > mandSectionBefore && prefBefore >= 0) return 'preferred';
+  if (lastHintIndex(immediateAfter, DESCRIPTION_PREFERRED_HINTS) >= 0) return 'preferred';
+  if (mandSectionBefore >= 0 || lastHintIndex(before, DESCRIPTION_MANDATORY_CUES) >= 0) return 'mandatory';
+  return 'context';
+}
+
+export function extractRequirementsFromDescription(description, taxonomy) {
+  const raw = String(description || '').trim();
+  const normalized = normalizeText(raw);
+  const index = buildTaxonomyIndex(taxonomy);
+  const mandatory = [], preferred = [], context = [], manualEntries = [];
+  for (const entry of index.entries || []) {
+    const label = String(entry.label || '').trim();
+    if (!label) continue;
+    const aliases = [label, ...(entry.aliases || [])];
+    let matched = null;
+    for (const alias of aliases) {
+      const found = findAliasMatch(normalized, alias);
+      if (found) {
+        matched = found;
+        break;
+      }
     }
-    if(position<0)continue;
-    const nearby=nearbyDescriptionContext(normalized,position,matchedAlias.length);
-    const isPreferred=DESCRIPTION_PREFERRED_HINTS.some(hint=>nearby.includes(normalizeText(hint)));
-    const isMandatory=!isPreferred&&DESCRIPTION_MANDATORY_HINTS.some(hint=>nearby.includes(normalizeText(hint)));
-    if(isPreferred)preferred.push(label);
-    else if(isMandatory)mandatory.push(label);
+    if (!matched) continue;
+    if (entry.kind === 'manual') {
+      manualEntries.push(label);
+      continue;
+    }
+    const bucket = classifyDescriptionContext(normalized, matched.index, matched.length);
+    if (bucket === 'preferred') preferred.push(label);
+    else if (bucket === 'mandatory') mandatory.push(label);
     else context.push(label);
   }
-  const mandatoryLabels=uniqueLabels(mandatory);
-  const preferredLabels=uniqueLabels(preferred).filter(label=>!mandatoryLabels.includes(label));
-  const contextLabels=uniqueLabels(context).filter(label=>!mandatoryLabels.includes(label)&&!preferredLabels.includes(label));
-  const allCount=mandatoryLabels.length+preferredLabels.length+contextLabels.length;
-  const hasStructuredSections=/(requisit|qualific|responsabil|atividade|diferencial|mandatory|preferred)/.test(normalized);
-  const confidence=allCount?Math.min(95,Math.max(35,45+Math.min(25,Math.floor(normalized.length/120))+(hasStructuredSections?20:0))):0;
-  const manual=raw.split(/\n+/).map(line=>line.trim()).filter(line=>line&&/(salario|salário|remuner|beneficio|benefício|escala|horario|horário|viagem|disponibilidade|localiza)/i.test(line)).slice(0,6);
-  return{mandatory:mandatoryLabels,preferred:preferredLabels,context:contextLabels,manual,confidence,scoreable:allCount>0,source:'manual-description'};
+  const mandatoryLabels = uniqueLabels(mandatory);
+  const preferredLabels = uniqueLabels(preferred).filter(label => !mandatoryLabels.includes(label));
+  const contextLabels = uniqueLabels(context).filter(label => !mandatoryLabels.includes(label) && !preferredLabels.includes(label));
+  const allCount = mandatoryLabels.length + preferredLabels.length + contextLabels.length;
+  const hasStructuredSections = /(requisit|qualific|responsabil|atividade|diferencial|mandatory|preferred)/.test(normalized);
+  const confidence = allCount ? Math.min(95, Math.max(35, 45 + Math.min(25, Math.floor(normalized.length / 120)) + (hasStructuredSections ? 20 : 0))) : 0;
+  const manualFromLines = raw.split(/\n+/).map(line => line.trim()).filter(line => line && /(salario|salário|remuner|beneficio|benefício|escala|horario|horário|viagem|disponibilidade|localiza)/i.test(line)).slice(0, 6);
+  const manual = uniqueLabels([...manualEntries, ...manualFromLines]).slice(0, 8);
+  return { mandatory: mandatoryLabels, preferred: preferredLabels, context: contextLabels, manual, confidence, scoreable: allCount > 0, source: 'manual-description' };
 }

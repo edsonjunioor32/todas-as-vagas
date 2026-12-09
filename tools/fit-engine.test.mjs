@@ -3,13 +3,40 @@ import fs from 'node:fs';
 
 const engineSource=fs.readFileSync(new URL('../docs/aderencia/fit-engine.js',import.meta.url),'utf8');
 const engine=await import(`data:text/javascript;base64,${Buffer.from(engineSource).toString('base64')}`);
-const {buildTaxonomyIndex,decodeRequirementEntry,evaluateCandidateFit,fallbackRequirements,matchRequirement,rankJobs}=engine;
+const {buildTaxonomyIndex,containsAlias,decodeRequirementEntry,evaluateCandidateFit,extractRequirementsFromDescription,fallbackRequirements,matchRequirement,rankJobs}=engine;
 const taxonomy=JSON.parse(fs.readFileSync(new URL('../docs/data/fit-taxonomy.json',import.meta.url),'utf8'));
 const index=buildTaxonomyIndex(taxonomy);
 assert.equal(matchRequirement('Experiência com C# e .NET Framework','C#',index),true);
 assert.equal(matchRequirement('Experiência com Java e Spring Boot','C#',index),false);
 assert.equal(matchRequirement('English fluent','Inglês intermediário',index),true);
 assert.equal(matchRequirement('MBA em Gestão e graduação em Sistemas de Informação','Ensino superior completo',index),true);
+
+// Fronteira de palavra em aliases >= 5 caracteres (evita falsos positivos por substring)
+assert.equal(containsAlias('excelente comunicacao e proatividade','excel'),false,'excel não deve casar dentro de excelente');
+assert.equal(containsAlias('programacao reactive e reacao rapida','react'),false,'react não deve casar dentro de reactive');
+assert.equal(containsAlias('projeto offspring corporativo','spring'),false,'spring não deve casar dentro de offspring');
+assert.equal(matchRequirement('Excelente comunicação e organização','Excel',index),false);
+assert.equal(matchRequirement('Domínio de Excel avançado e React','Excel',index),true);
+assert.equal(matchRequirement('Domínio de Excel avançado e React','React',index),true);
+
+// Posição exata do match (não indexOf dentro de palavras maiores) na extração de descrição
+const filler='Atuação em projetos corporativos de grande porte com foco em eficiência operacional, atendimento consultivo e acompanhamento contínuo de indicadores de qualidade e metas estratégicas da companhia em múltiplas unidades de negócio no Brasil. ';
+const descWithSubstrings=`Somos uma empresa de transformação digital usando JavaScript, WhatsApp e bancos NoSQL no ecossistema de atendimento.\n${filler}${filler}\nRequisitos obrigatórios: experiência sólida com Git, Java e SQL.\nDiferenciais: conhecimento em SAP.`;
+const extracted=extractRequirementsFromDescription(descWithSubstrings,taxonomy);
+assert.ok(extracted.mandatory.includes('Git'),`Git deveria estar em mandatory (não preso no "digital"); recebido mandatory=${JSON.stringify(extracted.mandatory)} context=${JSON.stringify(extracted.context)}`);
+assert.ok(extracted.mandatory.includes('Java'),`Java deveria estar em mandatory (não preso no "JavaScript"); recebido mandatory=${JSON.stringify(extracted.mandatory)}`);
+assert.ok(extracted.mandatory.includes('SQL'),`SQL deveria estar em mandatory (não preso no "NoSQL"); recebido mandatory=${JSON.stringify(extracted.mandatory)}`);
+assert.ok(extracted.preferred.includes('SAP'),`SAP deveria estar em preferred (não preso no "WhatsApp"); recebido preferred=${JSON.stringify(extracted.preferred)}`);
+
+// Itens da taxonomia com kind === "manual" devem ir para manual, nunca para mandatory/preferred/context
+const descWithManual='Requisitos obrigatórios: experiência com SQL, Python, CNH categoria B e disponibilidade para viagens.';
+const extractedManual=extractRequirementsFromDescription(descWithManual,taxonomy);
+assert.ok(extractedManual.mandatory.includes('SQL'));
+assert.ok(extractedManual.mandatory.includes('Python'));
+assert.ok(extractedManual.manual.includes('CNH'),`CNH deveria estar em manual; recebido ${JSON.stringify(extractedManual.manual)}`);
+assert.ok(extractedManual.manual.includes('Disponibilidade para viagens'),`Disponibilidade para viagens deveria estar em manual; recebido ${JSON.stringify(extractedManual.manual)}`);
+assert.equal(extractedManual.mandatory.includes('CNH'),false,'CNH não deve penalizar mandatory');
+assert.equal(extractedManual.mandatory.includes('Disponibilidade para viagens'),false,'Viagens não deve penalizar mandatory');
 
 const supportResume='Analista de Suporte N2. Experiência com SQL, Oracle, APIs REST, logs, Splunk, Datadog, Grafana, troubleshooting, gestão de incidentes e RCA. Atendimento B2B e meios de pagamento.';
 const dotnetFit=evaluateCandidateFit({mandatory:['C#','.NET','ASP.NET','SQL Server','JavaScript'],preferred:['APIs REST','Git'],context:[],manual:[],confidence:95},supportResume,taxonomy);
