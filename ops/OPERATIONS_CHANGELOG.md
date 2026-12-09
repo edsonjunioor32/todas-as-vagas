@@ -1,3 +1,24 @@
+## 2026-12-08 — Fase 2: hardening de segurança CI/CD/VPS e aceleração da coleta
+
+- **Hardening de segurança (Épico 2.1):**
+  1. **Workflows, supply-chain e Node 24:** eliminadas todas as interpolações diretas `${{ inputs.* }}`, `${{ steps.*.outputs.* }}` e `${{ github.token }}` dentro de `run:` (`glassdoor-daily.yml`, `linkedin-jobs.yml`, `telegram.yml`), passando a usar `env:` + arrays bash; todas as 66 referências `uses:` nos 15 workflows foram pinadas por SHA-40 em versões compatíveis com Node 24 (`checkout@v7.0.1`, `setup-python@v7.1.0`, `setup-node@v7.2.0`, `cache@v6.1.0`, `upload-artifact@v7.0.2`, `configure-pages@v6.0.0`, `upload-pages-artifact@v5.0.0`, `deploy-pages@v5.0.1`); `package-lock.json` commitado com migração para `npm ci --no-audit --no-fund`, `selenium==4.54.0` pinado em `jobs-dashboard/requirements.txt` e `pandas==3.1.2` em `linkedin-jobs.yml`; permissões de `pages.yml` movidas para nível de job (`publicar-interface` restrito a `contents: read`); container Omkar em `glassdoor-daily.yml` confinado com `--cap-drop=ALL --security-opt=no-new-privileges --memory=1g --cpus=1`; `catalog-ci.yml` expandido para `push: main` e caminhos `tools/**`, `ops/**`, `busca_vagas/**` com verificação sintática de `ops/github_scheduler.py`, `tools/linkedin_api.py` e `tools/publish_orphan_commit.sh`; redação de `Bearer` e cobertura total de `_safe_error` em `glassdoor_common.py` e `glassdoor.py`.
+  2. **Proteção SSRF, sandboxing systemd e guardas de PII:** `jobs-dashboard/description_crawler.py` valida URLs públicas HTTPS (`ipaddress.is_global`), revalida redirecionamentos 30x e passa `--` antes da URL ao Obscura; `tools/linkedin_api.py` exige HTTPS público, limite de 10 MiB, `Content-Type: image/*` e hosts de upload `*.linkedin.com`/`*.licdn.com`; todas as 5 units em `ops/systemd/*.service` ganharam isolamento (`NoNewPrivileges=true`, `PrivateTmp=true`, `ProtectSystem=strict`, `ProtectKernel*`, `ProtectControlGroups=true`, `RestrictSUIDSGID=true`, `LockPersonality=true`, `MemoryMax=` e `ReadWritePaths=` estritos — preservando JIT V8 do Obscura sem `MemoryDenyWriteExecute` em `descriptions.service`); ampliados os guardas recursivos de chaves privadas e PII em `validate_fit.py`, `sources/_detail_cache.py`, `pipeline._write_checkpoint` (strip não mutante de `description`) e `busca_vagas/validate_public_inhire.js`.
+- **Performance da coleta, storage e saneamento de fontes (Épico 2.2):**
+  1. **Motor de aderência (`fit_requirements.py` e `pipeline_fit.py`):** cache compilado de taxonomia/regex com fronteiras de palavra (`@lru_cache`), pré-filtro literal em C, normalização única por vaga, substituição do alias ambíguo `"sem"` por `"search engine marketing"` em `docs/data/fit-taxonomy.json` e distinção entre marcador de seção e marcador inline de desejáveis; benchmark empírico caiu de `43,84 ms/vaga` para **`1,53 ms/vaga` (28,6× mais rápido; ~351 s → 12,3 s em 8.000 vagas)**. `pipeline_fit.py` elimina 3 releituras redundantes de disco, grava atomicamente com `os.replace` e preserva entradas válidas de `FIT_FALLBACK_PATH` para vagas ativas cuja descrição foi omitida (ex.: cache hit ou checkpoint).
+  2. **SQLite, cliente HTTP, `_detail_cache` e InHire:** índices `idx_source_volume_source_observed` e `idx_detail_cache_fetched` em `jobs-dashboard/storage.py`; `backfill_source_health` em 1 SQL, `source_volume_alerts` em 1 query de intervalo (fim do N+1), `record_source_volumes` com `executemany`, `reconcile_greenhouse_boards` O(B+N) e 1 única chamada a `source_health_snapshot` em `export_snapshot`. `jobs-dashboard/sources/_http.py` adiciona `Accept-Encoding: gzip, deflate`, teto de 32 MiB (`max_bytes`) e pool HTTP/HTTPS keep-alive por thread (compatível com monkeypatches de teste). `_detail_cache` estendido a `totvs.py`, `quickin.py`, `recrut_ai.py` e `compleo.py` (sem armazenar descrições). InHire: decodificação `%2f` em `harvest_inhire_public.js`, eliminação de retries em 4xx permanentes em `build_public_inhire.js` e remoção de 14 duplicatas `2f*` em `inhire_tenants_seed.json` (preservando `2future`).
+  3. **Correções de coletores, LinkedIn e Glassdoor:** `_rendered.py` adiciona limites `initial_timeout=25s` e `page_change_timeout=15s` preservando páginas já coletadas; `workday.py` serializa tenants por cluster (`wd3`/`wd1`/`wd103`) com pausa entre páginas (`WORKDAY_PAGE_DELAY=0.4s`) e `retries=4, backoff=3.0` contra HTTP 429; `infojobs.py` bloqueia vazamento de distância (`Km de você`) e modalidade em título/empresa/descrição; `quickin.py` corrige categorias de quadros corporativos, fallback de empresa (`FinayaTech`) e proteção contra prosa em `_header_location`; `tools/collect_linkedin.py` remove `f_E="2,3,4"` forçado, deriva `f_TPR` de `hours_old`, limita `Retry-After` a 30s, reseta `_DEADLINE` em `finally`, calcula contagens pós-merge e preserva evidências verificadas mais fortes em `merge_previous_snapshot`; `glassdoor_catalog.py` prioriza Omkar por nome quando `OMKAR_GLASSDOOR_ENABLED=true`, `glassdoor.py::align_cache` preserva métricas ao adicionar aliases com mesma URL, `glassdoor_profiles.py` ignora void tags HTML no parser de busca e `glassdoor_common.py` endurece `_rating`/`_review_count`.
+- **Impacto por portal e canal:**
+  - **Site público (GitHub Pages):** coleta mais rápida, menor taxa de timeouts Selenium/Workday 429, `fit.json` mais preciso e ~28,6× mais rápido na extração, notas Glassdoor de catálogo priorizando Omkar local sem esgotar Browserless e metadados InfoJobs/Quickin/LinkedIn mais limpos. Nenhuma quebra de contrato de `vagas.json` ou `fit.json`.
+  - **Telegram, WhatsApp (`botwhats`) e Agente de vagas:** sem alteração de URL, esquema ou checkpoints (`state.json`, `sync_state.json`). Recebem dados mais limpos (InfoJobs/Quickin/LinkedIn) e menos atrasos por 429/timeout.
+  - **VPS (`serverall`):** as units endurecidas em `ops/systemd/*.service` só entram em vigor após `git pull` + `sudo systemctl daemon-reload` na VPS (os serviços continuam operando sem interrupção até a sincronização).
+- **Redundância restante:** mantidas integralmente as agendas principais (`pages.yml`, `linkedin-jobs.yml`, `glassdoor-daily.yml`), `catalog-catchup.yml` e `ops/github_scheduler.py`. Nenhum publicador legado foi ativado e nenhum checkpoint foi apagado.
+- **Checagem pós-implantação:**
+  1. Confirmar todos os checks de CI verdes no PR e no `main` (`Catalog CI`, `CI - Analisador de Aderência`, `Preview da interface`).
+  2. Conferir no primeiro ciclo completo de `pages.yml` a queda de duração total, `detail_cache` com hits em `totvs`/`quickin`/`recrut_ai`/`compleo`, ausência de 429 em lote nos tenants `wd3` da Workday e contagem íntegra de `fit.json`.
+  3. Conferir no próximo `glassdoor-daily.yml` que `resolution_disabled` permanece zero com Omkar ativo e que o container Omkar sobe normalmente sob `--cap-drop=ALL --memory=1g --cpus=1`.
+  4. Na VPS, após `git pull`, aplicar `sudo systemctl daemon-reload` e confirmar `systemctl status` + `journalctl` dos timers/serviços de descrições, scheduler e docker-cache-prune.
+- **Plano de reversão:** `git revert` dos commits deste PR restaura o comportamento anterior sem migração destrutiva de banco (os novos índices SQLite são retrocompatíveis e aditivos; `detail_cache` já existia e pode ser desativado instantaneamente via `JOBS_DETAIL_CACHE_TTL_DAYS=0`).
+
 ## 2026-12-08 — Fase 1: estancamento de incidentes P0/P1 e restauração do CI
 
 - **Incidentes e defeitos corrigidos:**
@@ -596,6 +617,7 @@ Escopo: 173 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `THIRD_PARTY_NOTICES.md` — atribuições e licenças de terceiros.
 - `WORKFLOW_PARA_COPIAR.yml` — modelo obsoleto fora do Actions; **não copiar sobre o `pages.yml` atual**, pois agenda, runner e recuperação divergem.
 - `package.json` — dependências e scripts Node do site e do pré-processamento.
+- `package-lock.json` — lockfile determinístico das dependências Node usado por `npm ci` nos workflows.
 
 ### Descoberta InHire e site público
 
@@ -768,6 +790,8 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `jobs-dashboard/tests/test_ngcash.py` — fonte NG.CASH.
 - `jobs-dashboard/tests/test_notify_telegram.py` — notificação Telegram.
 - `jobs-dashboard/tests/test_ntconsult.py` — fonte NTConsult.
+- `jobs-dashboard/tests/test_perf_storage_http.py` — regressão das otimizações SQLite, pool/gzip HTTP, rollout de `_detail_cache` e higiene de seed InHire.
+- `jobs-dashboard/tests/test_phase2_collectors_glassdoor.py` — regressão de paginação `_rendered`, serialização Workday, saneamento InfoJobs/Quickin, LinkedIn e Glassdoor.
 - `jobs-dashboard/tests/test_pipeline.py` — orquestração e persistência.
 - `jobs-dashboard/tests/test_platform_targets.py` — fontes geradas pelas configurações Workday/Abler/Lever, nomes no registro e apelidos do módulo de 27/08.
 - `jobs-dashboard/tests/test_portal_source_resilience.py` — isolamento de falhas de fontes.
@@ -781,6 +805,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `jobs-dashboard/tests/test_rendered_browser.py` — navegador renderizado.
 - `jobs-dashboard/tests/test_requested_portals_16092026.py` — portais do lote de 16/09.
 - `jobs-dashboard/tests/test_schedule.py` — agenda e recuperação na VPS.
+- `jobs-dashboard/tests/test_security_hardening.py` — regressão SSRF, sandboxing systemd, privacidade de checkpoints/detail_cache e PII em `validate_fit.py`.
 - `jobs-dashboard/tests/test_smartrecruiters_brazil.py` — fonte SmartRecruiters.
 - `jobs-dashboard/tests/test_source_errors.py` — classificação de falhas das fontes, erros tipados do cliente HTTP e categorias no pipeline e no resumo do Actions.
 - `jobs-dashboard/tests/test_source_volume.py` — detecção de queda de volume por fonte e resumo do Actions.
@@ -789,6 +814,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `jobs-dashboard/tests/test_validate_dynamic_portals.py` — seleção/validação dinâmica.
 - `jobs-dashboard/tests/test_validate_snapshot.py` — integridade do snapshot.
 - `jobs-dashboard/tests/test_valorei.py` — fonte Valorei.
+- `jobs-dashboard/tests/test_workflow_security.py` — contrato de segurança dos workflows (SHA-40, ausência de injeção `${{ inputs.* }}` em `run:`, permissões job-level e sandboxing Docker).
 
 ### Operação, scripts e testes Node
 
@@ -808,6 +834,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `tools/excluded-terms.test.mjs` — testa exclusões dos filtros.
 - `tools/filter-state.test.mjs` — testa persistência/estado de filtros.
 - `tools/fit-engine.test.mjs` — testa o motor de aderência no navegador.
+- `tools/inhire-build.test.mjs` — testa decodificação `%2f` em `harvest_inhire_public.js` e curto-circuito de HTTP 4xx em `build_public_inhire.js`.
 - `tools/iniciar-preview.bat` — abre prévia local no Windows; uso manual.
 - `tools/prepare_fit_assets.py` — prepara ativos públicos do analisador.
 - `tools/preview_server.ps1` — servidor local de prévia; uso manual.
@@ -817,6 +844,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `tools/publish_orphan_commit.sh` — publica o índice staged de um worktree como commit órfão único em ramos de dados (`public-data` e `history-data`) usando `--force-with-lease`.
 - `tools/refresh_request.txt` — registro histórico de pedido manual de atualização.
 - `tools/update_nerdin.py` — manutenção pontual da fonte Nerdin; uso manual.
+- `tools/validate-inhire.test.mjs` — testa guardas recursivos de chaves privadas e PII em `busca_vagas/validate_public_inhire.js`.
 
 ## 2026-10-17 — Correção de metadados INSI e HUNT IT
 
