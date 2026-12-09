@@ -23,11 +23,19 @@
       .filter(Boolean))];
   }
 
-  function matchesExcludedTerm(searchableText, terms) {
-    if (!Array.isArray(terms) || terms.length === 0) return false;
-    const normalizedText = normalize(searchableText);
-    return Boolean(normalizedText && terms.some(term => normalizedText.includes(term)));
+  function matchesNormalizedExcludedTerm(normalizedText, terms) {
+    if (!normalizedText || !Array.isArray(terms) || terms.length === 0) return false;
+    return terms.some(term => normalizedText.includes(term));
   }
 
-  return Object.freeze({ parseExcludedTerms, matchesExcludedTerm });
+  function matchesExcludedTerm(searchableText, terms) {
+    if (!Array.isArray(terms) || terms.length === 0) return false;
+    return matchesNormalizedExcludedTerm(normalize(searchableText), terms);
+  }
+
+  return Object.freeze({
+    parseExcludedTerms,
+    matchesExcludedTerm,
+    matchesNormalizedExcludedTerm
+  });
 });
