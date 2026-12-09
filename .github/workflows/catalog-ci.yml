@@ -6,6 +6,20 @@ on:
       - "jobs-dashboard/**"
       - ".github/workflows/**"
       - "docs/data/**"
+      - "tools/**"
+      - "ops/**"
+      - "busca_vagas/**"
+      - "package.json"
+      - "package-lock.json"
+  push:
+    branches: [main]
+    paths:
+      - "jobs-dashboard/**"
+      - ".github/workflows/**"
+      - "docs/data/**"
+      - "tools/**"
+      - "ops/**"
+      - "busca_vagas/**"
       - "package.json"
       - "package-lock.json"
   workflow_dispatch:
@@ -25,12 +39,12 @@ jobs:
 
     steps:
       - name: Baixar o código da alteração
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
 
       - name: Preparar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -55,10 +69,12 @@ jobs:
             jobs-dashboard/glassdoor_profiles.py \
             jobs-dashboard/glassdoor_hasdata.py \
             jobs-dashboard/glassdoor_catalog.py \
-            jobs-dashboard/hasdata_glassdoor_mcp.py
+            jobs-dashboard/hasdata_glassdoor_mcp.py \
+            ops/github_scheduler.py \
+            tools/linkedin_api.py
 
-      - name: Validar script do navegador nativo
-        run: bash -n tools/ensure_chromium.sh
+      - name: Validar scripts shell operacionais
+        run: bash -n tools/ensure_chromium.sh tools/publish_orphan_commit.sh
 
       - name: Validar sintaxe YAML dos workflows
         run: |

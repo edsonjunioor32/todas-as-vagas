@@ -45,6 +45,10 @@ def validate_entry(url, entry, term_count):
             return f"metadado {key} longo demais: {url}"
         if "description" in value.casefold() or len(value.split()) > 28:
             return f"metadado {key} parece conter texto indevido: {url}"
+        if EMAIL.search(value):
+            return f"metadado {key} parece conter PII: {url}"
+        if key != "d" and PHONE.search(value):
+            return f"metadado {key} parece conter PII: {url}"
     return None
 
 

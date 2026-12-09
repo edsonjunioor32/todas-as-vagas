@@ -6,4 +6,14 @@ After=docker.service
 Type=oneshot
 ExecCondition=/usr/bin/docker info --format={{.ServerVersion}}
 ExecStart=/usr/bin/docker builder prune --filter until=168h --force
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=256M
 

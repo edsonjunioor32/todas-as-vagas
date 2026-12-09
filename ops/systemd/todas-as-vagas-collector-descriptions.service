@@ -13,3 +13,13 @@ Environment=COLLECTOR_DESCRIPTION_SOURCES=solides,arbeitnow,himalayas,vagascom,t
 ExecStart=/usr/bin/flock --nonblock /run/todas-as-vagas-collector-descriptions/run.lock /usr/bin/python3 jobs-dashboard/collector_descriptions.py
 UMask=0077
 TimeoutStartSec=1800
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/ubuntu/todas-as-vagas-private
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=1G

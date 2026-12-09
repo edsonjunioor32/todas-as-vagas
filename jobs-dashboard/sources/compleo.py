@@ -9,6 +9,7 @@ from functools import partial
 
 from urllib.parse import urlsplit
 
+from . import _detail_cache as detail_cache
 from ._common import is_brazil_location, iso_date, job, strip_html, work_model_label
 from ._http import get_text
 
@@ -53,10 +54,45 @@ def _sitemap_urls():
     return _SITEMAP_URLS
 
 
+_CACHE_FIELDS = (
+    "title", "company", "work_model", "city", "state", "country", "market",
+    "published_date", "expires_date", "categories", "levels", "skills",
+    "contract_types",
+)
+
+
 def _compleo_row(source, url, company):
+    cache_key = url.rstrip("/").split("/")[-1]
+    if cache_key:
+        cached = detail_cache.get(source, cache_key)
+        if cached is not None:
+            if cached.get("_open") is False:
+                return None
+            if cached.get("title") and cached.get("native_id"):
+                return job(
+                    source,
+                    cached["native_id"],
+                    title=cached["title"],
+                    company=cached.get("company") or company,
+                    url=url,
+                    work_model=cached.get("work_model", ""),
+                    city=cached.get("city", "Brasil"),
+                    state=cached.get("state", ""),
+                    country=cached.get("country", "BR"),
+                    market=cached.get("market", "BR"),
+                    published_date=cached.get("published_date", ""),
+                    expires_date=cached.get("expires_date", ""),
+                    categories=list(cached.get("categories") or []),
+                    levels=list(cached.get("levels") or []),
+                    skills=list(cached.get("skills") or []),
+                    contract_types=list(cached.get("contract_types") or []),
+                )
+
     data = _next_data(get_text(url, timeout=45, retries=2))
     value = data.get("props", {}).get("pageProps", {}).get("jobViewData") or {}
     if not value or not value.get("isAvailableOnCareersSite", True):
+        if cache_key:
+            detail_cache.put(source, cache_key, {"_open": False})
         return None
 
     location = value.get("location") or {}
@@ -79,6 +115,8 @@ def _compleo_row(source, url, company):
     if country_text and not (
         is_brazil_location(location_text) or BRAZIL_WORDS.search(location_text)
     ):
+        if cache_key:
+            detail_cache.put(source, cache_key, {"_open": False})
         return None
 
     native_id = str(value.get("pk") or url.rstrip("/").split("/")[-1])
@@ -89,7 +127,7 @@ def _compleo_row(source, url, company):
     description = " ".join(str(value.get(field) or "") for field in (
         "description", "responsibilities", "requirements",
     ))
-    return job(
+    row = job(
         source, native_id, title=title, company=company, url=url,
         work_model=work_model_label(raw=model.get("label") or model.get("label-pt-BR")),
         city=str(city.get("label") or city.get("value") or "Brasil").strip(),
@@ -102,6 +140,17 @@ def _compleo_row(source, url, company):
         skills=[str(tag).strip() for tag in tags if str(tag).strip()],
         contract_types=[str(contract.get("label") or "").strip()] if contract.get("label") else [],
     )
+    if cache_key:
+        detail_cache.put(
+            source,
+            cache_key,
+            {
+                "_open": True,
+                "native_id": native_id,
+                **{field: row[field] for field in _CACHE_FIELDS},
+            },
+        )
+    return row
 
 
 def fetch_board(source, board, company):

@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import threading
 import zlib
@@ -27,6 +28,21 @@ TTL_ENV = "JOBS_DETAIL_CACHE_TTL_DAYS"
 DEFAULT_TTL_DAYS = 3.0
 MAX_TTL_DAYS = 30.0
 RETENTION_DAYS = 30
+_FORBIDDEN_KEY_MARKERS = (
+    "description",
+    "about",
+    "requirement",
+    "responsibilit",
+    "benefit",
+    "summary",
+    "body",
+    "html",
+    "raw",
+)
+_EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
+_PHONE_RE = re.compile(r"(?:\+?\d[\s().-]*){9,}")
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$")
+_MAX_STRING_CHARS = 300
 
 _lock = threading.Lock()
 _state = {"active": False, "ttl": timedelta(0), "now": None}
@@ -64,13 +80,48 @@ def _parse_time(value):
     return moment
 
 
+def _is_forbidden_key(key):
+    folded = str(key or "").casefold()
+    return any(marker in folded for marker in _FORBIDDEN_KEY_MARKERS)
+
+
+def _contains_pii_text(text):
+    if _EMAIL_RE.search(text):
+        return True
+    if _ISO_DATE_RE.match(text.strip()):
+        return False
+    return bool(_PHONE_RE.search(text))
+
+
+def _sanitize_value(value):
+    if isinstance(value, dict):
+        cleaned = {}
+        for key, item in value.items():
+            if _is_forbidden_key(key):
+                continue
+            sanitized = _sanitize_value(item)
+            if sanitized is not None:
+                cleaned[str(key)] = sanitized
+        return cleaned if cleaned else None
+    if isinstance(value, list):
+        cleaned_list = []
+        for item in value:
+            sanitized = _sanitize_value(item)
+            if sanitized is not None:
+                cleaned_list.append(sanitized)
+        return cleaned_list
+    if isinstance(value, str):
+        if _contains_pii_text(value):
+            return None
+        return value[:_MAX_STRING_CHARS]
+    return value
+
+
 def _without_text(payload):
-    """Remove qualquer campo de descrição: o cache vai para um ramo público."""
-    return {
-        str(key): value
-        for key, value in payload.items()
-        if "description" not in str(key).casefold()
-    }
+    """Remove recursivamente campos privados/descrições e PII antes de gravar no ramo público."""
+    if not isinstance(payload, dict):
+        return {}
+    return _sanitize_value(payload) or {}
 
 
 def _counter(source):

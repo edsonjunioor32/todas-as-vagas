@@ -72,7 +72,7 @@ class ScheduleTests(unittest.TestCase):
         self.assertIn("  contents: write", workflow)
         self.assertIn("  actions: read", workflow)
         self.assertIn("runs-on: ubuntu-latest", workflow)
-        self.assertIn("setup-python@v5", workflow)
+        self.assertIn("actions/setup-python@", workflow)
         self.assertIn("workflow_run:", workflow)
         self.assertIn("issues: write", workflow)
         self.assertIn("CATCHUP_GRACE_MINUTES", workflow)

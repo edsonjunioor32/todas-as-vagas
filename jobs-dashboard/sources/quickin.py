@@ -5,6 +5,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urljoin, urlparse
 
+from . import _detail_cache as detail_cache
 from ._common import iso_date, job, strip_html, work_model_label
 from ._http import get_text
 from ._html import PublicPageParser, job_posting
@@ -87,7 +88,16 @@ def _header_location(header):
         re.I,
     )
     if match:
-        return match.group(1).strip(" ,-|"), match.group(2).upper()
+        city = match.group(1).strip(" ,-|")
+        if len(city) <= 80 and not any(ch in city for ch in (".", ";", ":")):
+            return city, match.group(2).upper()
+        return "", ""
+    if (
+        len(text) > 100
+        or len(text.split()) > 6
+        or any(ch in text for ch in (".", ";", ":"))
+    ):
+        return "", ""
     return text, ""
 
 
@@ -149,7 +159,9 @@ def _normalize(url, markup, fallback_title="", source="infovagas", detail_re=DET
 
     city, state, country = _posting_location(posting)
     if not city:
-        city, state = _header_location(header)
+        header_city, header_state = _header_location(header)
+        city = header_city
+        state = state or header_state
     if not city:
         city = "Brasil" if work_model == "remote" else ""
     if not country:
@@ -168,11 +180,12 @@ def _normalize(url, markup, fallback_title="", source="infovagas", detail_re=DET
         or parser.meta.get("article:published_time")
         or parser.meta.get("og:published_time")
     )
+    default_company = "InfoVagas" if source == "infovagas" else source
     return job(
         source,
         match.group(1),
         title=title,
-        company=company or company_override or "InfoVagas",
+        company=company or company_override or default_company,
         url=url.split("?", 1)[0],
         work_model=work_model,
         city=city,
@@ -183,7 +196,7 @@ def _normalize(url, markup, fallback_title="", source="infovagas", detail_re=DET
         expires_date=iso_date(posting.get("validThrough")),
         description=description,
         levels=levels,
-        categories=["InfoVagas"],
+        categories=["InfoVagas"] if source == "infovagas" else [],
         contract_types=_contract_types(header),
         pcd=bool(PCD_RE.search(f"{title} {description}")),
     )
@@ -233,16 +246,53 @@ def _merge_links(links, additional, detail_re):
     return merged
 
 
+_CACHE_FIELDS = (
+    "title", "company", "work_model", "city", "state", "country", "market",
+    "published_date", "expires_date", "levels", "categories", "contract_types",
+    "pcd",
+)
+
+
 def _fetch_detail(url, label, source="infovagas", detail_re=DETAIL_RE,
                   company_override=""):
+    match = detail_re.search(url or "")
+    native_id = match.group(1) if match else ""
+    if native_id:
+        cached = detail_cache.get(source, native_id)
+        if cached and cached.get("title"):
+            return job(
+                source,
+                native_id,
+                title=cached["title"],
+                company=cached.get("company") or company_override or ("InfoVagas" if source == "infovagas" else source),
+                url=url.split("?", 1)[0],
+                work_model=cached.get("work_model", ""),
+                city=cached.get("city", ""),
+                state=cached.get("state", ""),
+                country=cached.get("country", "BR"),
+                market=cached.get("market", "BR"),
+                published_date=cached.get("published_date", ""),
+                expires_date=cached.get("expires_date", ""),
+                levels=list(cached.get("levels") or []),
+                categories=list(cached.get("categories") or []),
+                contract_types=list(cached.get("contract_types") or []),
+                pcd=bool(cached.get("pcd")),
+            )
     try:
         markup = get_text(url, timeout=35, retries=2)
-        return _normalize(
+        row = _normalize(
             url, markup, label, source=source, detail_re=detail_re,
             company_override=company_override,
         )
     except Exception:
         return None
+    if row and row.get("native_id"):
+        detail_cache.put(
+            source,
+            row["native_id"],
+            {field: row[field] for field in _CACHE_FIELDS},
+        )
+    return row
 
 
 def _fetch_board(board, source=None, company_override=""):
@@ -331,7 +381,7 @@ def fetch():
 
 
 def fetch_finayatech():
-    return _fetch_board("finayatech", "finayatech")
+    return _fetch_board("finayatech", "finayatech", company_override="FinayaTech")
 
 
 def fetch_company(board, source=None, company=""):

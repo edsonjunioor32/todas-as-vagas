@@ -76,7 +76,11 @@ DATE_RE = re.compile(
     re.I,
 )
 LOCATION_RE = re.compile(
-    r"^(.+?)\s+-\s+([A-Z]{2}),\s*\d+(?:[,.]\d+)?\s*Km de você\.?$",
+    r"^(.+?)\s+-\s+([A-Z]{2}),\s*(?:a\s+)?\d+(?:[,.]\d+)?\s*Km de você\.?$",
+    re.I,
+)
+DISTANCE_RE = re.compile(
+    r"^(?:a\s+)?\d+(?:[,.]\d+)?\s*km\s+de\s+voc[eê]\.?$",
     re.I,
 )
 SIMPLE_LOCATION_RE = re.compile(r"^(.+?)\s+-\s+([A-Z]{2})$", re.I)
@@ -209,6 +213,12 @@ def _company_from_lines(lines, date_index):
         "contratação urgente",
         "home office",
         "remoto",
+        "remota",
+        "híbrido",
+        "hibrido",
+        "presencial",
+        "on-site",
+        "onsite",
         "vagas semelhantes",
         "candidatar-me",
         "candidatura enviada",
@@ -217,8 +227,12 @@ def _company_from_lines(lines, date_index):
         folded = line.casefold()
         if folded in ignored or RATING_RE.match(line) or SALARY_RE.match(line):
             continue
-        if (LOCATION_RE.match(line) or SIMPLE_LOCATION_RE.match(line)
-                or folded in {"todo brasil", "brasil"}):
+        if (
+            LOCATION_RE.match(line)
+            or DISTANCE_RE.match(line)
+            or SIMPLE_LOCATION_RE.match(line)
+            or folded in {"todo brasil", "brasil"}
+        ):
             continue
         if DATE_RE.match(folded):
             continue
@@ -251,7 +265,12 @@ def _description_from_lines(lines):
         "candidatar-me",
         "candidatura enviada",
     }
-    parts = [line for line in lines if line.casefold() not in excluded]
+    parts = [
+        line for line in lines
+        if line.casefold() not in excluded
+        and not DISTANCE_RE.match(line)
+        and not LOCATION_RE.match(line)
+    ]
     return " ".join(parts)[:3000]
 
 
@@ -263,13 +282,18 @@ def _canonical_url(value):
 def _title_from_lines(title_lines, card_lines):
     ignored = {
         "nova", "contratação urgente", "home office", "remoto", "remota",
-        "híbrido", "hibrido", "presencial",
+        "híbrido", "hibrido", "presencial", "on-site", "onsite",
     }
     for line in title_lines + card_lines[:12]:
         folded = line.casefold()
         if folded in ignored or DATE_RE.match(folded) or RATING_RE.match(line):
             continue
-        if SALARY_RE.match(line) or LOCATION_RE.match(line):
+        if (
+            SALARY_RE.match(line)
+            or LOCATION_RE.match(line)
+            or DISTANCE_RE.match(line)
+            or SIMPLE_LOCATION_RE.match(line)
+        ):
             continue
         return line
     return ""

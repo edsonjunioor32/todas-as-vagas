@@ -43,6 +43,7 @@ from glassdoor_profiles import (
     _browserless_token,
     browserless_enabled,
     fetch_profile,
+    omkar_enabled,
     resolve_catalog_profile_via_browserless,
 )
 
@@ -452,9 +453,10 @@ def update_catalog_cache(
             resolution = {"status": "matched", "url": None, "source": "injected"}
         elif resolver is not None:
             resolution = resolve_catalog_profile(company_name, resolver)
-        elif not browserless_enabled():
-            # Sem resolvedor de URL configurado, segue a consulta pelo nome no
-            # Omkar, que exige correspondência exata e não precisa de URL.
+        elif omkar_enabled() or not browserless_enabled():
+            # Com Omkar ativo (ou sem Browserless), prioriza a consulta pelo
+            # nome no Omkar, que exige correspondência exata e não consome
+            # cota do Browserless.
             resolution = {"status": "matched", "url": None, "source": "name"}
         elif browserless_budget <= 0:
             resolution = {

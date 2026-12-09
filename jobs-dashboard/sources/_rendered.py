@@ -225,29 +225,43 @@ def _next_pagination_control(driver):
     )
 
 
-def rendered_paginated_links(url, href_pattern, timeout=120, max_pages=100):
+def rendered_paginated_links(
+    url,
+    href_pattern,
+    timeout=120,
+    max_pages=100,
+    initial_timeout=25,
+    page_change_timeout=15,
+):
     """Collect vacancy links across a JavaScript-rendered paginated board.
 
     The helper follows the board's visible "next" control instead of guessing
     query-string parameters. It stops when there is no enabled next control,
-    when a page repeats, or when ``max_pages`` is reached.
+    when a page repeats, when a pagination wait expires, or when ``max_pages``
+    is reached.
     """
     driver = _webdriver()
     try:
         driver.set_page_load_timeout(timeout)
         driver.get(url)
         deadline = time.monotonic() + timeout
+        first_wait = max(1.0, min(float(timeout), float(initial_timeout)))
+        change_wait = max(1.0, min(float(timeout), float(page_change_timeout)))
         collected = {}
         seen_pages = set()
 
-        for _ in range(max_pages):
+        for page_index in range(max_pages):
             rows = []
-            while time.monotonic() < deadline:
+            page_limit = first_wait if page_index == 0 else change_wait
+            page_deadline = min(deadline, time.monotonic() + page_limit)
+            while time.monotonic() < page_deadline:
                 rows = _visible_links(driver, href_pattern)
                 if rows:
                     break
                 time.sleep(0.5)
             if not rows:
+                if collected:
+                    break
                 raise RuntimeError("no public vacancy links after JavaScript rendering")
 
             fingerprint = tuple(sorted(href for href, _text in rows))
@@ -256,6 +270,9 @@ def rendered_paginated_links(url, href_pattern, timeout=120, max_pages=100):
             seen_pages.add(fingerprint)
             for href, text in rows:
                 collected.setdefault(href, text)
+
+            if time.monotonic() >= deadline:
+                break
 
             control = _next_pagination_control(driver)
             if control is None:
@@ -268,7 +285,8 @@ def rendered_paginated_links(url, href_pattern, timeout=120, max_pages=100):
             driver.execute_script("arguments[0].click();", control)
 
             changed = False
-            while time.monotonic() < deadline:
+            change_deadline = min(deadline, time.monotonic() + change_wait)
+            while time.monotonic() < change_deadline:
                 time.sleep(0.25)
                 current = _visible_links(driver, href_pattern)
                 current_fingerprint = tuple(sorted(href for href, _text in current))

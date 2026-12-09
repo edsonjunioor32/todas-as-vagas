@@ -13,9 +13,11 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import html
+import ipaddress
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import time
@@ -331,6 +333,80 @@ class FetchError(RuntimeError):
         self.retryable = retryable
 
 
+_BLOCKED_HOST_SUFFIXES = (".localhost", ".local", ".internal")
+_ORIG_URLOPEN = urllib.request.urlopen
+_ORIG_SUBPROCESS_RUN = subprocess.run
+
+
+def validate_public_url(
+    url: str,
+    *,
+    resolve_dns: bool = True,
+    allow_unresolved_dns: bool = False,
+) -> str:
+    """Validate that a vacancy/robots URL targets a public HTTPS host."""
+    raw = str(url or "").strip()
+    if not raw or raw.startswith("-") or any(ord(ch) < 32 for ch in raw):
+        raise ValueError("URL vazia, com controle ou iniciando com '-'")
+    parsed_raw = urllib.parse.urlsplit(raw)
+    scheme = parsed_raw.scheme.casefold()
+    if scheme not in {"http", "https"}:
+        raise ValueError(f"esquema não permitido: {scheme or 'ausente'}")
+    candidate = raw.replace("http://", "https://", 1) if scheme == "http" else raw
+    parsed = urllib.parse.urlsplit(candidate)
+    if parsed.username or parsed.password:
+        raise ValueError("URL com credenciais embutidas não é permitida")
+    host = (parsed.hostname or "").strip().rstrip(".").casefold()
+    if (
+        not host
+        or host in {"localhost", "metadata.google.internal"}
+        or host.endswith(_BLOCKED_HOST_SUFFIXES)
+    ):
+        raise ValueError(f"host interno bloqueado: {host or 'vazio'}")
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        ip = None
+    if ip is not None:
+        if not ip.is_global:
+            raise ValueError(f"IP não público bloqueado: {host}")
+        return candidate
+    if resolve_dns:
+        port = parsed.port or 443
+        try:
+            infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        except socket.gaierror as error:
+            if allow_unresolved_dns:
+                return candidate
+            raise ValueError(f"falha DNS para {host}: {error}") from error
+        if not infos:
+            raise ValueError(f"host sem registros DNS utilizáveis: {host}")
+        for info in infos:
+            try:
+                resolved = ipaddress.ip_address(info[4][0])
+            except ValueError as error:
+                raise ValueError(f"IP resolvido inválido para {host}") from error
+            if not resolved.is_global:
+                raise ValueError(f"host {host} resolveu para IP não público")
+    return candidate
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urljoin(req.full_url, newurl)
+        validate_public_url(target, resolve_dns=True)
+        return super().redirect_request(req, fp, code, msg, headers, target)
+
+
+_SAFE_OPENER = urllib.request.build_opener(_SafeRedirectHandler)
+
+
+def _safe_urlopen(request: urllib.request.Request, timeout: float):
+    if urllib.request.urlopen is _ORIG_URLOPEN:
+        return _SAFE_OPENER.open(request, timeout=timeout)
+    return urllib.request.urlopen(request, timeout=timeout)
+
+
 def fetch_page(
     url: str,
     *,
@@ -338,15 +414,23 @@ def fetch_page(
     user_agent: str,
     max_bytes: int = MAX_RESPONSE_BYTES,
 ) -> tuple[bytes, str, int]:
+    try:
+        safe_url = validate_public_url(
+            url,
+            resolve_dns=True,
+            allow_unresolved_dns=(urllib.request.urlopen is not _ORIG_URLOPEN),
+        )
+    except ValueError as error:
+        raise FetchError("blocked_url", str(error)[:200], retryable=False) from error
     request = urllib.request.Request(
-        url.replace("http://", "https://", 1),
+        safe_url,
         headers={
             "User-Agent": user_agent,
             "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.1",
         },
     )
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with _safe_urlopen(request, timeout=timeout) as response:
             body = response.read(max_bytes + 1)
             if len(body) > max_bytes:
                 raise FetchError(
@@ -363,6 +447,8 @@ def fetch_page(
             http_status=error.code,
             retryable=retryable,
         ) from error
+    except ValueError as error:
+        raise FetchError("blocked_url", str(error)[:200], retryable=False) from error
     except (urllib.error.URLError, TimeoutError, OSError) as error:
         raise FetchError("network_error", str(error)[:200]) from error
 
@@ -378,11 +464,18 @@ def fetch_description_with_obscura(
     executable = str(binary or "").strip()
     if not executable:
         return "", "", "obscura desabilitado"
-    render_wait = 3 if ORACLE_HCM_URL_MARKER in url.casefold() else 1
+    try:
+        safe_url = validate_public_url(
+            url,
+            resolve_dns=True,
+            allow_unresolved_dns=(subprocess.run is not _ORIG_SUBPROCESS_RUN),
+        )
+    except ValueError as error:
+        return "", "", f"URL bloqueada por política SSRF: {error}"
+    render_wait = 3 if ORACLE_HCM_URL_MARKER in safe_url.casefold() else 1
     command = [
         executable,
         "fetch",
-        url.replace("http://", "https://", 1),
         "--timeout",
         str(max(5, int(timeout))),
         "--wait-until",
@@ -392,6 +485,8 @@ def fetch_description_with_obscura(
         "--eval",
         OBSCURA_DESCRIPTION_EXPRESSION,
         "--quiet",
+        "--",
+        safe_url,
     ]
     try:
         result = subprocess.run(
@@ -431,7 +526,15 @@ class RobotsCache:
         self._cache: dict[str, urllib.robotparser.RobotFileParser] = {}
 
     def allowed(self, url: str) -> bool:
-        parsed = urllib.parse.urlsplit(url)
+        try:
+            safe_url = validate_public_url(
+                url,
+                resolve_dns=True,
+                allow_unresolved_dns=(urllib.request.urlopen is not _ORIG_URLOPEN),
+            )
+        except ValueError:
+            return False
+        parsed = urllib.parse.urlsplit(safe_url)
         origin = f"{parsed.scheme}://{parsed.netloc}"
         if origin not in self._cache:
             robots_url = f"{origin}/robots.txt"
@@ -441,7 +544,7 @@ class RobotsCache:
                 robots_url, headers={"User-Agent": self.user_agent}
             )
             try:
-                with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                with _safe_urlopen(request, timeout=self.timeout) as response:
                     body = response.read(MAX_ROBOTS_BYTES)
                 parser.parse(body.decode("utf-8", errors="replace").splitlines())
             except (OSError, ValueError, urllib.error.URLError):
@@ -450,7 +553,7 @@ class RobotsCache:
                 parser.parse(["User-agent: *", "Disallow:"])
             self._cache[origin] = parser
         try:
-            return self._cache[origin].can_fetch(self.user_agent, url)
+            return self._cache[origin].can_fetch(self.user_agent, safe_url)
         except (OSError, ValueError, urllib.error.URLError):
             return True
 

@@ -257,6 +257,7 @@ CREATE TABLE IF NOT EXISTS source_volume (
     jobs         INTEGER NOT NULL,
     PRIMARY KEY (observed_at, source)
 );
+CREATE INDEX IF NOT EXISTS idx_source_volume_source_observed ON source_volume(source, observed_at);
 CREATE TABLE IF NOT EXISTS detail_cache (
     source       TEXT NOT NULL,
     native_id    TEXT NOT NULL,
@@ -264,6 +265,7 @@ CREATE TABLE IF NOT EXISTS detail_cache (
     fetched_at   TEXT NOT NULL,
     PRIMARY KEY (source, native_id)
 );
+CREATE INDEX IF NOT EXISTS idx_detail_cache_fetched ON detail_cache(fetched_at);
 """
 
 MIGRATION_COLUMNS = {
@@ -349,28 +351,24 @@ def utc_now_iso():
 
 def backfill_source_health(conn):
     """Seed health timestamps from existing job history after the migration."""
-    rows = conn.execute(
-        "SELECT source, MAX(last_seen_date) FROM jobs GROUP BY source"
-    ).fetchall()
-    for source, last_seen in rows:
-        source = str(source or "").strip()
-        last_seen = str(last_seen or "").strip()[:10]
-        if not source or not last_seen:
-            continue
-        fallback = f"{last_seen}T23:59:59+00:00"
-        conn.execute(
-            """
-            INSERT INTO source_health (source, last_success_at, failure_started_at)
-            VALUES (?, ?, '')
-            ON CONFLICT(source) DO UPDATE SET
-                last_success_at = CASE
-                    WHEN TRIM(COALESCE(source_health.last_success_at, '')) = ''
-                    THEN excluded.last_success_at
-                    ELSE source_health.last_success_at
-                END
-            """,
-            (source, fallback),
-        )
+    conn.execute(
+        """
+        INSERT INTO source_health (source, last_success_at, failure_started_at)
+        SELECT TRIM(source),
+               SUBSTR(TRIM(MAX(last_seen_date)), 1, 10) || 'T23:59:59+00:00',
+               ''
+        FROM jobs
+        WHERE TRIM(COALESCE(source, '')) <> ''
+          AND TRIM(COALESCE(last_seen_date, '')) <> ''
+        GROUP BY TRIM(source)
+        ON CONFLICT(source) DO UPDATE SET
+            last_success_at = CASE
+                WHEN TRIM(COALESCE(source_health.last_success_at, '')) = ''
+                THEN excluded.last_success_at
+                ELSE source_health.last_success_at
+            END
+        """
+    )
     conn.commit()
 
 
@@ -391,19 +389,23 @@ def source_volume_alerts(conn, counts, healthy_sources, observed_at=None,
     jobs than usual. Small baselines are ignored to avoid noise.
     """
     observed_at = str(observed_at or utc_now_iso()).strip()
+    sources = sorted({str(s).strip() for s in healthy_sources if str(s).strip()})
+    if not sources:
+        return []
     since = (
         datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
         - timedelta(days=window_days)
     ).isoformat()
+    history_by_source = {}
+    for source, jobs in conn.execute(
+        "SELECT source, jobs FROM source_volume WHERE observed_at >= ? "
+        "AND observed_at < ?",
+        (since, observed_at),
+    ):
+        history_by_source.setdefault(str(source or "").strip(), []).append(jobs)
     alerts = []
-    for source in sorted({str(s).strip() for s in healthy_sources if str(s).strip()}):
-        history = [
-            row[0] for row in conn.execute(
-                "SELECT jobs FROM source_volume WHERE source = ? AND observed_at >= ? "
-                "AND observed_at < ?",
-                (source, since, observed_at),
-            )
-        ]
+    for source in sources:
+        history = history_by_source.get(source)
         if not history:
             continue
         baseline = statistics.median(history)
@@ -422,11 +424,15 @@ def record_source_volumes(conn, counts, healthy_sources, observed_at=None,
                           retention_days=SOURCE_VOLUME_RETENTION_DAYS):
     """Store per-source job counts for healthy sources and prune old samples."""
     observed_at = str(observed_at or utc_now_iso()).strip()
-    for source in sorted({str(s).strip() for s in healthy_sources if str(s).strip()}):
-        conn.execute(
+    rows = [
+        (observed_at, source, int(counts.get(source, 0)))
+        for source in sorted({str(s).strip() for s in healthy_sources if str(s).strip()})
+    ]
+    if rows:
+        conn.executemany(
             "INSERT OR REPLACE INTO source_volume (observed_at, source, jobs) "
             "VALUES (?, ?, ?)",
-            (observed_at, source, int(counts.get(source, 0))),
+            rows,
         )
     cutoff = (
         datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
@@ -829,6 +835,11 @@ def reconcile_greenhouse_boards(conn, health):
     candidates = conn.execute(
         "SELECT job_uid, url FROM jobs WHERE source = 'greenhouse'"
     ).fetchall()
+    by_board = {}
+    for job_uid, url in candidates:
+        board_slug = greenhouse_board_from_url(url)
+        if board_slug:
+            by_board.setdefault(board_slug, []).append(job_uid)
     to_delete = []
     for board, result in boards.items():
         if not isinstance(result, dict):
@@ -836,15 +847,16 @@ def reconcile_greenhouse_boards(conn, health):
         status = str(result.get("status") or "").strip().casefold()
         if status not in {"ok", "retired"}:
             continue
+        board_slug = str(board or "").strip().casefold()
+        board_uids = by_board.get(board_slug)
+        if not board_uids:
+            continue
         allowed = {
             str(uid or "").strip()
             for uid in (result.get("uids") or [])
             if str(uid or "").strip()
         }
-        board_slug = str(board or "").strip().casefold()
-        for job_uid, url in candidates:
-            if greenhouse_board_from_url(url) != board_slug:
-                continue
+        for job_uid in board_uids:
             if status == "retired" or str(job_uid or "").strip() not in allowed:
                 to_delete.append((job_uid,))
     if to_delete:
@@ -1011,8 +1023,9 @@ def export_snapshot(conn, out_path, fresh_days=3, today=None, max_jobs=None,
         str(source).strip() for source in (selected_sources or [])
         if str(source).strip()
     } if selected_sources is not None else None
+    health_snapshot = source_health_snapshot(conn)
     persisted_failures = [
-        source for source, item in source_health_snapshot(conn).items()
+        source for source, item in health_snapshot.items()
         if item.get("failure_started_at")
     ]
     raw_failed = list(failed_sources or [])
@@ -1209,12 +1222,12 @@ def export_snapshot(conn, out_path, fresh_days=3, today=None, max_jobs=None,
         "source_warning_after_hours": SOURCE_WARNING_AFTER_HOURS,
         "source_last_success_at": {
             source: item["last_success_at"]
-            for source, item in source_health_snapshot(conn).items()
+            for source, item in health_snapshot.items()
             if item["last_success_at"]
         },
         "source_failure_started_at": {
             source: item["failure_started_at"]
-            for source, item in source_health_snapshot(conn).items()
+            for source, item in health_snapshot.items()
             if item["failure_started_at"]
         },
         "companies": len({row[2] for row in rows if row[2]}),

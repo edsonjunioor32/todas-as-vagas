@@ -241,8 +241,13 @@ def align_cache(manifest: dict, raw_cache: dict | None) -> dict:
                 previous_url = ""
             previous_names = {
                 company_key(value) for value in (previous.get("company_names") or [])
+                if company_key(value)
             }
-            reset = previous_url != profile["url"] or previous_names != set(profile["company_keys"])
+            reset = (
+                previous_url != profile["url"]
+                or not previous_names
+                or not previous_names.issubset(set(profile["company_keys"]))
+            )
         profiles[profile_id] = _cache_metrics(previous, profile, reset=reset)
     catalog_profiles: dict[str, dict] = {}
     raw_catalog = raw_cache.get("catalog_profiles") if isinstance(raw_cache, dict) else {}
@@ -389,7 +394,7 @@ def update_cache(
             summary["succeeded"] += 1
         except Exception as error:  # one optional profile never blocks others
             summary["failed"] += 1
-            summary["errors"][profile_id] = str(error)[:180]
+            summary["errors"][profile_id] = _safe_error(error)
     cache["generated_at"] = _utc_iso(now)
     return cache, summary
 
@@ -535,7 +540,7 @@ def run_daily(
         try:
             snapshot_payload = json.loads(snapshot.read_text(encoding="utf-8"))
         except (OSError, ValueError, TypeError, json.JSONDecodeError) as error:
-            catalog_summary["errors"]["snapshot"] = str(error)[:180]
+            catalog_summary["errors"]["snapshot"] = _safe_error(error)
     if (
         snapshot_payload is not None
         and str(os.environ.get("OMKAR_GLASSDOOR_ENABLED") or "").strip().casefold()
@@ -571,7 +576,7 @@ def run_daily(
             "succeeded": 0,
             "failed": 1,
             "capped": 0,
-            "errors": {"configuration": str(error)[:180]},
+            "errors": {"configuration": _safe_error(error)},
         }
     write_cache(cache_path, cache)
     snapshot_changed = False
@@ -676,7 +681,7 @@ def main(argv: list[str] | None = None) -> int:
     for company_id, error in sorted((catalog.get("errors") or {}).items()):
         print(f"  [Glassdoor catálogo:{company_id}] aviso: {_safe_error(error)}")
     for profile_id, error in sorted(result["errors"].items()):
-        print(f"  [{profile_id}] aviso: {error}")
+        print(f"  [{profile_id}] aviso: {_safe_error(error)}")
     mcp = result.get("hasdata_mcp") or {}
     print(
         "HasData MCP: "
@@ -687,7 +692,7 @@ def main(argv: list[str] | None = None) -> int:
         f"{mcp.get('capped', 0)} limitadas"
     )
     for query_id, error in sorted((mcp.get("errors") or {}).items()):
-        print(f"  [HasData:{query_id}] aviso: {error}")
+        print(f"  [HasData:{query_id}] aviso: {_safe_error(error)}")
     if result["snapshot_changed"]:
         print(f"  snapshot Glassdoor atualizado: {DEFAULT_SNAPSHOT_PATH}")
     return 0

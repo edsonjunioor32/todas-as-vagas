@@ -26,7 +26,7 @@ function addDiscoveredSlug(value) {
 }
 
 function collectFromText(value) {
-  const text = String(value || '').replace(/\\\//g, '/');
+  const text = String(value || '').replace(/\\\//g, '/').replace(/%2f/gi, '/');
   for (const match of text.matchAll(/\b([a-z0-9-]+)\.inhire\.app\b/gi)) {
     addDiscoveredSlug(match[1]);
   }

@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Restaurar snapshots públicos
         shell: bash
         run: |
@@ -62,10 +62,10 @@ jobs:
           mkdir -p docs/data
           git archive origin/public-data data/vagas.json data/fit.json | tar -x -C docs
           test -s docs/data/fit.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -73,7 +73,7 @@ jobs:
       - name: Instalar dependências
         run: |
           pip install -r jobs-dashboard/requirements.txt
-          npm install --no-audit --no-fund --package-lock=false
+          npm ci --no-audit --no-fund
       - name: Testar Python
         run: python -m unittest discover -s jobs-dashboard/tests -v
       - name: Testar motor de aderência
@@ -111,7 +111,7 @@ jobs:
           Nenhum dado é enviado ao GitHub ou ao site público.
           EOF
       - name: Disponibilizar preview para teste
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: todas-as-vagas-preview
           path: preview

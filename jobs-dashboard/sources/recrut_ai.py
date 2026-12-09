@@ -6,6 +6,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
+from . import _detail_cache as detail_cache
 from ._common import iso_date, job, strip_html
 from ._html import PublicPageParser, job_posting
 from ._http import get_text
@@ -151,7 +152,34 @@ def _header_location(text):
     return matches[-1] if matches else ("", "")
 
 
+_CACHE_FIELDS = (
+    "title", "company", "work_model", "city", "state", "country", "market",
+    "published_date", "skills", "categories", "contract_types",
+)
+
+
 def _parse_detail(source, fallback_company, url, fallback_text=""):
+    native_id = _job_id(url)
+    if not native_id:
+        return None
+    cached = detail_cache.get(source, native_id)
+    if cached and cached.get("title"):
+        return job(
+            source,
+            native_id,
+            title=cached["title"],
+            company=cached.get("company") or fallback_company,
+            url=url,
+            work_model=cached.get("work_model", ""),
+            city=cached.get("city", ""),
+            state=cached.get("state", ""),
+            country=cached.get("country", "BR"),
+            market=cached.get("market", "BR"),
+            published_date=cached.get("published_date", ""),
+            skills=list(cached.get("skills") or []),
+            categories=list(cached.get("categories") or ["Recrut.AI"]),
+            contract_types=list(cached.get("contract_types") or []),
+        )
     markup = get_text(url, timeout=40, retries=2)
     parser = PublicPageParser()
     parser.feed(markup)
@@ -167,8 +195,7 @@ def _parse_detail(source, fallback_company, url, fallback_text=""):
         ), "")
     if not title and fallback_text:
         title = strip_html(fallback_text).split(" · ")[0].strip()
-    native_id = _job_id(url)
-    if not native_id or not title:
+    if not title:
         return None
 
     organization = posting.get("hiringOrganization") or {}
@@ -190,7 +217,7 @@ def _parse_detail(source, fallback_company, url, fallback_text=""):
     if not city:
         city, state = _header_location(header)
     employment = posting.get("employmentType")
-    return job(
+    row = job(
         source, native_id, title=title, company=company, url=url,
         work_model=model,
         city=city or ("Brasil" if model == "remote" else ""),
@@ -200,6 +227,12 @@ def _parse_detail(source, fallback_company, url, fallback_text=""):
         categories=["Recrut.AI"],
         contract_types=[str(employment).strip()] if employment else [],
     )
+    detail_cache.put(
+        source,
+        native_id,
+        {field: row[field] for field in _CACHE_FIELDS},
+    )
+    return row
 
 
 def _fetch_tenant(config):

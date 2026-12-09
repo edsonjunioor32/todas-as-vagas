@@ -25,9 +25,48 @@ if (meta.totalJobs !== jobs.length) fail('a contagem de vagas não corresponde a
 if (!meta.collectedAt || Number.isNaN(Date.parse(meta.collectedAt))) fail('data de atualização ausente');
 
 const ids = new Set();
-const forbiddenKeys = new Set(['description', 'descriptionSummary', 'about', 'requirements']);
+const forbiddenKeys = new Set([
+  'description',
+  'descriptionsummary',
+  'about',
+  'requirements',
+  'responsibilities',
+  'benefits'
+]);
+const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
+const PHONE_RE = /(?:\+?\d[\s().-]*){9,}/;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 const requiredStrings = ['id', 'company', 'title', 'category', 'seniority', 'workplaceType', 'location', 'url'];
 const allowedWorkplaceTypes = new Set(['Remoto', 'Híbrido', 'Presencial', 'Não informada']);
+
+function inspectPublicNode(jobId, node, parentKey = '') {
+  if (Array.isArray(node)) {
+    for (const item of node) inspectPublicNode(jobId, item, parentKey);
+    return;
+  }
+  if (node && typeof node === 'object') {
+    for (const [key, value] of Object.entries(node)) {
+      if (forbiddenKeys.has(key.toLowerCase())) {
+        fail(`vaga ${jobId}: o campo privado ${key} não pode ser publicado`);
+      }
+      inspectPublicNode(jobId, value, key);
+    }
+    return;
+  }
+  if (typeof node === 'string') {
+    if (EMAIL_RE.test(node)) {
+      fail(`vaga ${jobId}: campo ${parentKey} parece conter PII (e-mail)`);
+    }
+    if (
+      parentKey !== 'url' &&
+      parentKey !== 'id' &&
+      !ISO_DATE_RE.test(node.trim()) &&
+      PHONE_RE.test(node)
+    ) {
+      fail(`vaga ${jobId}: campo ${parentKey} parece conter PII (telefone)`);
+    }
+  }
+}
 
 for (const [index, job] of jobs.entries()) {
   for (const key of requiredStrings) {
@@ -43,9 +82,7 @@ for (const [index, job] of jobs.entries()) {
   if (!Array.isArray(job.contractTypes) || !Array.isArray(job.alerts)) {
     fail(`vaga ${job.id}: contratos ou alertas inválidos`);
   }
-  for (const key of Object.keys(job)) {
-    if (forbiddenKeys.has(key)) fail(`vaga ${job.id}: o campo privado ${key} não pode ser publicado`);
-  }
+  inspectPublicNode(job.id, job);
 }
 
 const companies = new Set(jobs.map(job => job.company)).size;

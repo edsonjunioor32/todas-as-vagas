@@ -322,11 +322,17 @@ def _write_checkpoint(checkpoint_dir, name, result):
         return
     path = _checkpoint_path(checkpoint_dir, name)
     path.parent.mkdir(parents=True, exist_ok=True)
+    sanitized_rows = [
+        {key: value for key, value in row.items() if key != "description"}
+        if isinstance(row, dict)
+        else row
+        for row in (result.get("rows") or [])
+    ]
     payload = {
         "schema_version": CHECKPOINT_SCHEMA_VERSION,
         "status": "ok",
         "source": name,
-        "rows": result.get("rows") or [],
+        "rows": sanitized_rows,
         "dropped": result.get("dropped") or 0,
         "seconds": result.get("seconds") or 0.0,
         "health": result.get("health"),

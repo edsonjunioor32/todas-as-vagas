@@ -446,6 +446,11 @@ def resolve_catalog_profile_via_browserless(
         }
 
     class _SearchLinkParser(HTMLParser):
+        _VOID_TAGS = frozenset({
+            "area", "base", "br", "col", "embed", "hr", "img", "input",
+            "link", "meta", "param", "source", "track", "wbr",
+        })
+
         def __init__(self) -> None:
             super().__init__(convert_charrefs=True)
             self.links: list[tuple[str, str]] = []
@@ -454,20 +459,24 @@ def resolve_catalog_profile_via_browserless(
             self._nested = 0
 
         def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-            if tag.casefold() == "a" and self._href is None:
+            tag_name = tag.casefold()
+            if tag_name == "a" and self._href is None:
                 attributes = dict(attrs)
                 href = attributes.get("href")
                 if href:
                     self._href = href
                     self._text = []
                     self._nested = 0
-            elif self._href is not None:
+            elif self._href is not None and tag_name not in self._VOID_TAGS:
                 self._nested += 1
 
         def handle_endtag(self, tag: str) -> None:
             if self._href is None:
                 return
-            if tag.casefold() == "a" and self._nested == 0:
+            tag_name = tag.casefold()
+            if tag_name in self._VOID_TAGS:
+                return
+            if tag_name == "a" and self._nested == 0:
                 self.links.append((self._href, " ".join(self._text)))
                 self._href = None
                 self._text = []
@@ -609,6 +618,13 @@ def _fetch_direct_profile(
     ) from last_error
 
 
+def omkar_enabled() -> bool:
+    return (
+        str(os.environ.get("OMKAR_GLASSDOOR_ENABLED") or "").strip().casefold()
+        in _OMKAR_ENABLED_VALUES
+    )
+
+
 def fetch_profile(
     profile: dict,
     *,
@@ -620,9 +636,8 @@ def fetch_profile(
 ) -> dict:
     """Fetch primary data and use Browserless only for curated profiles on failure."""
     use_fallback = profile.get("browserless_fallback") is True and browserless_enabled()
-    omkar_enabled = str(os.environ.get("OMKAR_GLASSDOOR_ENABLED") or "").strip().casefold() in _OMKAR_ENABLED_VALUES
     try:
-        if omkar_enabled:
+        if omkar_enabled():
             return fetch_omkar_profile(profile, timeout=timeout, opener=opener)
         return _fetch_direct_profile(
             profile,
