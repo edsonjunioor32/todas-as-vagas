@@ -311,9 +311,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-08T19:19:46.204909-03:00",
       "urn": "urn:li:share:7536192827324583936"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-09T08:03:08.681773-03:00",
+      "urn": "urn:li:share:7536384936660893696"
     }
   ],
-  "last_morning_posted_date": "2026-12-08",
+  "last_morning_posted_date": "2026-12-09",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -934,7 +941,19 @@
     "https://www.geekhunter.com/pt/confidential/jobs/desenvolvedor-full-stack-senior--java-react--1",
     "https://compass.gupy.io/job/eyjqb2jjzci6mti5odk2nzmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://jobs.quickin.io/sinqia/jobs/6b1836645007f60012194e6c",
-    "https://jobs.quickin.io/evtit/jobs/6b182c72bec13d001336e147"
+    "https://jobs.quickin.io/evtit/jobs/6b182c72bec13d001336e147",
+    "https://jobs.quickin.io/sapiens/jobs/6b18ae923500b40013f82fd8",
+    "https://riachuelo.inhire.app/vagas/519c6020-37b0-4247-9323-700481c02d96/consultor-comercial-visual-merchandising-goiania",
+    "https://randoncorp.gupy.io/job/eyjqb2jjzci6mti5ndm3mjesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vagas.solides.com.br/vaga/964560/analista-fiscal",
+    "https://www.infojobs.com.br/vaga-de-analista-ti-lider-aplicacao-pim-em-parana__12291984.aspx",
+    "https://jobs.quickin.io/modaxo/jobs/6ab42b17759df50013f04c18",
+    "https://www.infojobs.com.br/vaga-de-analista-relacionamento-o-cliente-concessionaria-em-bahia__12232283.aspx",
+    "https://frete.inhire.app/vagas/edd0c19e-6721-46e3-9803-eabeb304d75b/especialista-em-relacionamento-comercial-grandes-contas",
+    "https://www.infojobs.com.br/vaga-de-supervisor-trade-marketing-guarulhos-zona-leste-em-sao-paulo__12291945.aspx",
+    "https://turbo.inhire.app/vagas/21c22036-8a80-4066-bf9a-c07a8516d35e/head-de-marketing",
+    "https://www.infojobs.com.br/vaga-de-auxiliar-compras-auxiliar-na-area-compras-cadastra-em-sao-paulo__12291973.aspx",
+    "https://wyntech.gupy.io/job/eyjqb2jjzci6mti5odm0odesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1543,6 +1562,18 @@
     "empresa confidencial:desenvolvedor fullstack sênior",
     "compass uol:analista de dados pleno",
     "evertec brasil:qa sênior",
-    "evt:product owner sênior 71433"
+    "evt:product owner sênior 71433",
+    "sapiens gestão com pessoa:consultora de vendas",
+    "riachuelo:consultor comercial visual mer",
+    "randoncorp:assistente administrativo qual",
+    "atos edicoes ltda:analista fiscal",
+    "delta pro tecnologia:analista de ti  líder de aplic",
+    "modaxo:estágio em qualidade de softwa",
+    "solverh consultoria:analista de relacionamento com",
+    "fretecom:especialista em relacionamento",
+    "spar brasil servicos ltda:supervisor trade marketing  gu",
+    "turbo:head de marketing",
+    "dia a dia distribuidora d:auxiliar de compras  auxiliar ",
+    "wyntech:apoio de logistica  técnico de"
   ]
 }
