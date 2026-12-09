@@ -1,3 +1,27 @@
+## 2026-12-08 — Fase 4: Web Worker no frontend, contratos compartilhados, consolidação de fontes, observabilidade VPS e higiene
+
+- **Offloading de frontend via Web Worker (Épico 4.1):**
+  1. **`docs/jobs-worker.js` e `docs/app.js`:** criado Web Worker clássico (`importScripts('./filter-terms.js?v=2')`) que mantém a matriz completa de 50k–80k vagas fora da thread principal e transfere apenas a fatia da página atual (24 cartões sem campos internos `_`), `meta` leve, facetas pré-calculadas, top-16 `recentCompanies`, enriquecimento de `fit.json` e CSV gerado no worker com proteção contra fórmula (`[\t\r=+\-@]`). `docs/app.js` integra `workerState`, `initWorker()`/`disableWorker()`/`requestWorker()` e guarda de `requestId` contra respostas obsoletas, preservando fallback 100% transparente na thread principal caso o navegador bloqueie workers.
+  2. **CSP e CI (`docs/index.html`, `.github/workflows/ux-preview.yml`, `tools/jobs-worker.test.mjs`):** adicionada diretiva `worker-src 'self'` ao CSP de `docs/index.html`, incrementado `app.js?v=25` e incluídos `docs/jobs-worker.js` e `tools/jobs-worker.test.mjs` no workflow `ux-preview.yml`.
+- **Contratos compartilhados, paralelismo, consolidação, observabilidade VPS e higiene (Épico 4.2):**
+  1. **Contrato `vagas.json` v4 e correção de drift UTC/BRT (`jobs-dashboard/snapshot_contract.py`):** centralizados em fonte única de verdade `LOCAL_TIMEZONE` (`America/Sao_Paulo`), `SNAPSHOT_SCHEMA_VERSION = 4`, colunas/dicionários obrigatórios, `FORBIDDEN_KEYS`/`PRIVATE_KEYS`, evidência pública Gupy, guarda de queda de snapshot e parsers UTC/env; `storage.py`, `validate_snapshot.py`, `preflight_catalog.py`, `pipeline.py` e `merge_dynamic_portals.py` passaram a delegar a `snapshot_contract.py` e fixar a data de referência BRT (`storage.local_today()`), eliminando rejeições espúrias entre 21h e 23h59 BRT.
+  2. **Registro dinâmico unificado e validação paralela em shards (`jobs-dashboard/dynamic_portals.py`, `validate_dynamic_portals.py`, `merge_dynamic_portals.py`, `.github/workflows/validate-dynamic-portals.yml`):** unificadas as tabelas de 213 alvos de mesclagem e 220 fontes de validação (sem divergência silenciosa), adicionados `--workers` (padrão 5, `ThreadPoolExecutor`) e `--shard INDICE/TOTAL` (round-robin determinístico) em `validate_dynamic_portals.py`, e paralelizada a varredura semanal em 4 shards com cache de Chrome for Testing (`actions/cache` + `tools/ensure_chromium.sh`).
+  3. **Consolidação declarativa de adaptadores, correções em `classify.py` e hardening de `notify_telegram.py`:** consolidados declarativamente Quickin (155 tenants + `COMPANY_LABELS` em `sources/quickin.py`), Compleo (`EXTRA_BOARDS`/`BOARD_FETCHERS` em `sources/compleo.py`) e Mindsight (19 quadros em `sources/sankhya_senior.py`), mantendo todos os reexports de compatibilidade e `len(sources.REGISTRY) == 319`, além de remover `_next_data`/`NEXT_DATA_RE` mortos em `requested_portals_27082026.py`. Em `classify.py`, corrigidos 3 bugs reais (`\bintern(ship)?\b`, `\bhead\b` e `"assistente"`/`"assistant"` em `STRUCTURED_LEVEL`, eliminando falsos positivos como `"Auditor Interno"` → Estágio e `"Analista de Overhead"` → Liderança) com nova suíte `test_classify.py`. Em `notify_telegram.py`, limitado `retry_after` a 60 s, substituído `except Exception` por exceções tipadas e aplicada redação de token `bot[redacted]` em erros de transporte.
+  4. **Observabilidade `systemd` na VPS (`ops/systemd_failure_alert.py`, `ops/systemd/todas-as-vagas-unit-failure@.service`, `ops/systemd/todas-as-vagas-disk-check.{service,timer}`):** adicionada diretiva `OnFailure=todas-as-vagas-unit-failure@%n.service` às 5 units operacionais existentes, alerta estruturado JSON em journald (com envio opcional Telegram/webhook HTTPS validado contra SSRF via `/home/ubuntu/.config/todas-as-vagas/alerts.env` e sanitização de segredos) e monitoramento horário de uso de disco (`/` aviso 80%, alerta 85%) + tamanho do WAL privado (`>= 512 MiB`), todos com os 8 controles de sandboxing verificados por `test_security_hardening.py`.
+  5. **Higiene segura, documentação sincronizada e guarda de CI (`jobs-dashboard/tests/test_ops_file_map.py`):** removidos 8 artefatos comprovadamente mortos sem referências em código/workflows (`WORKFLOW_PARA_COPIAR.yml`, `.github/telegram-trigger`, `docs/.refresh-fit-request`, `tools/refresh_request.txt`, `tools/update_nerdin.py`, `docs/assets/img/card_melhores_vagas_da_semana.jpg`, `docs/assets/img/card_linkedin_todas_as_vagas.png`, `docs/assets/img/card_linkedin_todas_as_vagas_quadrado.png`), preservando 100% dos checkpoints e assets ativos; atualizados `README.md`, `ops/ECOSYSTEM_MAP.md` e `ops/OPERATIONS_CHANGELOG.md` (movida a entrada de `2026-11-05` que estava intercalada no mapa e reconciliados 100% dos arquivos rastreados sob verificação automática em CI).
+- **Impacto por portal e canal:**
+  - **Site público (GitHub Pages):** interface permanece responsiva durante decodificação, filtros, ordenação e CSV de 50k–80k vagas; classificação de senioridade mais precisa (`classify.py`); contrato `vagas.json` v4 e `fit.json` 100% preservados.
+  - **Telegram, WhatsApp (`botwhats`) e Agente de vagas:** impacto zero em esquema, URLs ou checkpoints (`.github/telegram_state.json` e `docs/data/linkedin_digest_state.json` intocados).
+  - **Validação semanal de portais dinâmicos:** executa em 4 shards paralelos com navegador pré-cacheado, reduzindo o risco de timeout sem alterar publicação.
+  - **VPS (`serverall`):** as 2 novas units (`todas-as-vagas-unit-failure@.service`, `todas-as-vagas-disk-check.{service,timer}`) e o `OnFailure=` das 5 units existentes entram em vigor após `git pull`, cópia para `/etc/systemd/system/`, `sudo systemctl daemon-reload` e `sudo systemctl enable --now todas-as-vagas-disk-check.timer`.
+- **Redundância restante:** permanecem íntegras todas as agendas (`pages.yml`, `linkedin-jobs.yml`, `glassdoor-daily.yml`, `catalog-catchup.yml`, timers da VPS). Nenhum publicador legado foi ativado e nenhum checkpoint foi apagado.
+- **Checagem pós-implantação:**
+  1. Confirmar todos os checks de CI verdes no PR e no `main` (`Catalog CI`, `CI - Analisador de Aderência`, `Validar melhorias de experiência do portal`, `Validar portais dinâmicos (isolado)`).
+  2. No GitHub Pages publicado, verificar carregamento de `docs/jobs-worker.js` sem erros de CSP, filtragem/ordenação/CSV funcionais e fallback em modo degradado.
+  3. No próximo `validate-dynamic-portals.yml` (domingo ou `workflow_dispatch`), confirmar conclusão paralela dos 4 shards com hit de cache do Chrome for Testing.
+  4. Na VPS, após `git pull` e instalação das units, verificar `systemctl list-timers 'todas-as-vagas-*'`, rodar `python3 ops/systemd_failure_alert.py --disk-check` e confirmar saída JSON limpa no journald.
+- **Plano de reversão:** `git revert` dos commits deste PR. Nenhuma alteração destrutiva de schema (`vagas.json` v4, `fit.json`, SQLite público ou privado) foi realizada; na VPS, `sudo systemctl disable --now todas-as-vagas-disk-check.timer` desativa o timer novo imediatamente se necessário.
+
 ## 2026-12-08 — Fase 3: performance, acessibilidade e CSP/LGPD no frontend + hardening da base privada
 
 - **Performance, segurança, acessibilidade e precisão do frontend (Épico 3.1):**
@@ -445,6 +469,13 @@
 - **Validação:** adicionados testes para o calendário/filtragem do LinkedIn, isolamento do estado, leitura do workflow correto e dispatch do workflow correto. O `py_compile` do scheduler passou; os testes direcionados passaram no Windows. A suíte completa local foi bloqueada por limitações do Python nativo do Windows (`fcntl` ausente e erro de `os.replace` no diretório temporário); a validação final deve ocorrer no runner Linux antes da instalação na VPS.
 - **Implantação e rollback:** após o merge, atualizar o checkout `/home/ubuntu/todas-as-vagas` na VPS e executar uma verificação somente leitura do serviço. Não disparar manualmente lotes extras se o scheduler já registrar a execução do slot. Para reverter, desfazer a alteração de `ops/github_scheduler.py`; o campo `linkedin_dispatched_slots` pode permanecer no estado privado sem afetar a versão anterior.
 
+## 2026-11-05 — Inclusão do quadro Positivo S+ na Pandapé
+
+- O adaptador existente de quadros Pandapé em `jobs-dashboard/sources/requested_portals_03092026.py` foi generalizado para aceitar mais de uma URL, empresa e identificador de fonte.
+- O quadro público `https://positivosmais.pandape.infojobs.com.br/` foi registrado como `positivosmais`, com empresa `Positivo S+`, links oficiais `/Detail/<id>`, localidade e modalidade preservadas. O texto em inglês `Presential` é normalizado para presencial (`on-site`).
+- A fonte usa o mesmo navegador renderizado do coletor Pandapé/Minsait e fica isolada das falhas dos demais portais. Ela entra no registro regular e na mesclagem dinâmica, portanto uma falha desse quadro preserva o último estado válido sem bloquear os outros.
+- A fonte foi incluída na lista de quadros ativos e no rótulo das mensagens do Telegram; não houve mudança no esquema público nem nos consumidores site, Telegram, WhatsApp ou agente.
+
 ## 2026-11-04 — Inclusão do portal Heineken
 
 - **Fonte pública:** `https://careers.theheinekencompany.com/Job-Listing`, com os filtros oficiais de Brasil (`field_location_country_code_1=BR` e `operatings_company=289`). A coleta usa somente HTML público, sem Selenium.
@@ -611,32 +642,31 @@ Se houver `dispatch_unconfirmed`, verificar manualmente o run no GitHub antes de
 
 ## Mapa dos arquivos rastreados
 
-Escopo: 173 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
+Escopo: 258 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
 
 ### Raiz e automação GitHub
 
 - `AGENTS.md` — exige análise de impacto e atualização do mapa antes de mudanças operacionais.
-- `.github/telegram-trigger` — marcador histórico de acionamento pontual do Telegram; não é agenda.
 - `.github/telegram_state.json` — estado de deduplicação do envio manual do Telegram.
 - `.github/workflows/benchmark-solides.yml` — diagnóstico isolado da Sólides em pushes filtrados de `main` ou manualmente; não publica catálogo.
 - `.github/workflows/catalog-catchup.yml` — vigia atrasos e despacha recuperação do catálogo.
-- `.github/workflows/catalog-ci.yml` — validação sem publicação em PRs filtrados ou manualmente.
+- `.github/workflows/catalog-ci.yml` — validação sem publicação em PRs, pushes em `main` filtrados ou manualmente.
 - `.github/workflows/fit-ci.yml` — testes e preview do analisador; verifica a entrada pública e dispara quando o CTA ou estilo do portal muda.
-- `.github/workflows/linkedin-daily-digest.yml` — publica a edição diária no LinkedIn via webhook do Make (secret `MAKE_LINKEDIN_WEBHOOK_URL`) de segunda a sexta a partir das 18h15 BRT e persiste o estado do digest; ticks de cron mais conclusão do catálogo e da coleta LinkedIn como gatilhos redundantes.
-- `.github/workflows/linkedin-jobs.yml` — coleta diária pública do LinkedIn Easy Apply e validação do snapshot intermediário.
-- `.github/workflows/linkedin-morning-desperta.yml` — publica a edição matinal Desperta Vagas no LinkedIn via webhook do Make (secret `MAKE_LINKEDIN_WEBHOOK_URL`), 07h17–13h BRT; ticks de cron mais conclusão do catálogo.
-- `.github/workflows/linkedin-weekly-digest.yml` — publica a edição semanal executiva de sexta-feira no LinkedIn via webhook do Make (secret `MAKE_LINKEDIN_WEBHOOK_URL`) a partir das 19h15 BRT; ticks de cron mais conclusão do catálogo.
+- `.github/workflows/glassdoor-daily.yml` — atualiza diariamente os perfis aprovados e lotes do catálogo no cache Glassdoor (`public-data`) com container Omkar isolado e fallback opcional HasData MCP.
+- `.github/workflows/linkedin-daily-digest.yml` — publica a edição diária no LinkedIn via API nativa ou webhook do Make de segunda a sexta a partir das 18h15 BRT e persiste o estado do digest.
+- `.github/workflows/linkedin-jobs.yml` — coleta diária pública incremental do LinkedIn (10h e 22h UTC) e validação do snapshot intermediário.
+- `.github/workflows/linkedin-morning-desperta.yml` — publica a edição matinal Desperta Vagas no LinkedIn de segunda a sexta (07h17–13h BRT).
+- `.github/workflows/linkedin-weekly-digest.yml` — publica a edição semanal executiva no LinkedIn (sexta-feira a partir das 19h15 BRT e fallback de sábado até 12h BRT).
 - `.github/workflows/mercado-livre-isolated.yml` — validação isolada do coletor Mercado Livre.
 - `.github/workflows/merge-dynamic-portals.yml` — mesclagem controlada de portais dinâmicos.
-- `.github/workflows/pages.yml` — coleta em quatro horários diários e um horário semanal Greenhouse, acionamento manual/recuperação e deploy de interface em push; push comum pode publicar apenas a interface. A publicação usa `publication_guard.py` para tolerar commits só de dados; o deploy espera o artefato e repete uma vez.
+- `.github/workflows/pages.yml` — coleta em quatro horários diários e um horário semanal Greenhouse, acionamento manual/recuperação, atualização isolada `LINKEDIN_ONLY` e deploy de interface em push.
 - `.github/workflows/telegram.yml` — envio operacional/manual e estado do Telegram.
-- `.github/workflows/ux-preview.yml` — validação da interface em PRs.
-- `.github/workflows/validate-dynamic-portals.yml` — valida portais dinâmicos em PRs, varredura semanal e execução manual; não publica catálogo.
+- `.github/workflows/ux-preview.yml` — validação da interface e Web Worker em PRs.
+- `.github/workflows/validate-dynamic-portals.yml` — valida portais dinâmicos em PRs (offline), smoke test direcionado ou varredura semanal em 4 shards paralelos com cache Chrome for Testing; não publica catálogo.
 - `.gitignore` — ignora saídas geradas e caminhos privados específicos; não substitui revisão de segredos.
 - `LICENSE` — licença do repositório.
-- `README.md` — visão geral, operação e integrações Telegram/WhatsApp.
+- `README.md` — visão geral, operação, VPS e integrações Telegram/WhatsApp.
 - `THIRD_PARTY_NOTICES.md` — atribuições e licenças de terceiros.
-- `WORKFLOW_PARA_COPIAR.yml` — modelo obsoleto fora do Actions; **não copiar sobre o `pages.yml` atual**, pois agenda, runner e recuperação divergem.
 - `package.json` — dependências e scripts Node do site e do pré-processamento.
 - `package-lock.json` — lockfile determinístico das dependências Node usado por `npm ci` nos workflows.
 
@@ -646,22 +676,29 @@ Escopo: 173 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `busca_vagas/harvest_inhire_public.js` — descobre vagas públicas InHire.
 - `busca_vagas/inhire_tenants_seed.json` — sementes de empresas InHire.
 - `busca_vagas/validate_public_inhire.js` — valida lote InHire antes da publicação.
-- `docs/.refresh-fit-request` — marcador histórico de atualização solicitada; não é rotina.
 - `docs/aderencia/app.js` — compara currículo com descrição de vaga informada pela pessoa no navegador (com lazy-load de `mammoth` para `.docx` e `pdf.destroy()`); não lê o SQLite privado de descrições.
 - `docs/aderencia/fit-engine.js` — regras de cálculo de aderência no navegador.
 - `docs/aderencia/index.html` — página da análise de currículo.
 - `docs/aderencia/styles.css` — estilos da página de aderência.
 - `docs/analytics.js` — carregador opt-in (LGPD/DNT/GPC) de métricas de visita sem script inline.
-- `docs/app.js` — lógica da busca, filtros e cartões do portal.
+- `docs/app.js` — lógica da busca, filtros, paginação, ponte com Web Worker e fallback na thread principal.
+- `docs/assets/img/banner_linkedin_semanal.jpg` — arte visual referenciada pela edição semanal dos digests no LinkedIn.
+- `docs/assets/img/card_desperta_vagas.jpg` — arte visual referenciada pela edição matinal Desperta Vagas no LinkedIn.
+- `docs/assets/img/card_melhores_vagas_do_dia.jpg` — arte visual referenciada pela edição diária dos digests no LinkedIn.
 - `docs/assets/todos-os-cursos-icon.webp` — ícone otimizado WebP do atalho Todos os Cursos.
 - `docs/data/fit-taxonomy.json` — taxonomia pública do analisador.
 - `docs/data/greenhouse-watchlist.json` — lista pública de empresas Greenhouse acompanhadas.
+- `docs/data/linkedin_digest_state.json` — checkpoint de idempotência das publicações de digests do LinkedIn.
+- `docs/data/linkedin_vagas.json` — snapshot intermediário público validado das vagas do LinkedIn incorporado ao catálogo.
 - `docs/favicon.svg` — favicon do portal.
-- `docs/filter-terms.js` — normalização e termos de filtros.
+- `docs/filter-terms.js` — normalização e termos de filtros compartilhados entre `app.js` e `jobs-worker.js`.
 - `docs/fit-entry.js` — CTA/entrada do analisador no portal.
-- `docs/index.html` — estrutura da página inicial.
+- `docs/glassdoor.md` — documentação dos limites, perfis e fallback HasData do enriquecimento Glassdoor.
+- `docs/index.html` — estrutura da página inicial e CSP estrito (incluindo `worker-src 'self'`).
+- `docs/jobs-worker.js` — Web Worker que descarrega decode, filtros, ordenação, facetas, enriquecimento `fit.json` e CSV fora da thread principal.
 - `docs/og-image.png` — imagem social PNG (1200×630) usada em Open Graph e Twitter Cards.
 - `docs/og-image.svg` — fonte vetorial da imagem social do portal.
+- `docs/plans/2026-11-11-description-quality.md` — plano técnico e contrato de qualidade da base privada de descrições.
 - `docs/robots.txt` — instruções de indexação por robôs (inclui `Disallow: /data/`).
 - `docs/smartrecruiters-brazil.md` — notas da coleta SmartRecruiters Brasil.
 - `docs/styles.css` — estilos gerais do portal.
@@ -671,35 +708,40 @@ Escopo: 173 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 
 - `jobs-dashboard/benchmark_solides.py` — mede o comportamento da fonte Sólides; uso diagnóstico.
 - `jobs-dashboard/catalog_catchup.py` — decide atrasos/recuperação sem sobrepor coleta ativa.
-- `jobs-dashboard/classify.py` — classificação e normalização de vagas.
+- `jobs-dashboard/classify.py` — classificação bilíngue de área e senioridade para o painel público.
+- `jobs-dashboard/collector_descriptions.py` — ingestão privada das descrições já entregues pelos coletores públicos (APIs), com cache de pendentes e casamento por URL.
+- `jobs-dashboard/data/glassdoor_mcp_queries.json` — consultas configuradas para o fallback MCP HasData Glassdoor.
+- `jobs-dashboard/data/glassdoor_profiles.json` — manifesto de perfis canônicos aprovados do Glassdoor e aliases.
 - `jobs-dashboard/data/greenhouse_br_companies.json` — empresas brasileiras descobertas no Greenhouse.
 - `jobs-dashboard/data/greenhouse_watchlist.json` — empresas Greenhouse sob acompanhamento.
 - `jobs-dashboard/data/revolut_br_seed.json` — semente de vagas brasileiras da Revolut.
 - `jobs-dashboard/description_crawler.py` — coleta separada de descrições completas para SQLite privado.
-- `jobs-dashboard/inhire_descriptions.py` — adaptador da API pública de descrições do InHire, com resolução de tenant e classificação de 404/410.
-- `jobs-dashboard/description_store.py` — persistência e estado da coleta privada.
 - `jobs-dashboard/description_quality.py` — classificação determinística de qualidade, bloqueio, remoção e atualização.
-- `jobs-dashboard/description_report.py` — relatório somente leitura por portal e categoria.
-- `jobs-dashboard/collector_descriptions.py` — ingestão privada das descrições já entregues pelos coletores públicos (APIs), com cache de pendentes e casamento por URL.
+- `jobs-dashboard/description_report.py` — relatório somente leitura em streaming por portal e categoria.
+- `jobs-dashboard/description_store.py` — persistência e estado da coleta privada.
 - `jobs-dashboard/discover_greenhouse_br.py` — descobre empresas/vagas Greenhouse no Brasil.
+- `jobs-dashboard/dynamic_portals.py` — registro compartilhado e utilitários de seleção, sharding e validação de portais dinâmicos.
 - `jobs-dashboard/empregare_mcp.py` — consulta diagnóstica/manual da fonte Empregare via MCP.
 - `jobs-dashboard/fit_requirements.py` — extrai requisitos e termos do índice de aderência.
 - `jobs-dashboard/glassdoor.py` — fluxo diário das notas Glassdoor (manifesto, cache, enriquecimento do snapshot e CLI); reexporta os módulos `glassdoor_*`.
-- `jobs-dashboard/glassdoor_catalog.py` — cache de notas para as empresas do catálogo (lotes, resolução via Browserless e métricas).
+- `jobs-dashboard/glassdoor_catalog.py` — cache de notas para as empresas do catálogo (lotes, resolução via Omkar/Browserless e métricas).
 - `jobs-dashboard/glassdoor_common.py` — constantes, exceções, URLs canônicas e utilitários compartilhados do Glassdoor.
 - `jobs-dashboard/glassdoor_hasdata.py` — complemento das notas pelo MCP Glassdoor da HasData.
 - `jobs-dashboard/glassdoor_profiles.py` — busca e leitura de perfis públicos (página, Omkar e Browserless) com robots.txt.
 - `jobs-dashboard/hasdata_glassdoor_mcp.py` — cliente do MCP Glassdoor da HasData.
+- `jobs-dashboard/inhire_descriptions.py` — adaptador da API pública de descrições do InHire, com resolução de tenant e classificação de 404/410.
 - `jobs-dashboard/merge_dynamic_portals.py` — mescla resultados dos portais dinâmicos.
-- `jobs-dashboard/notify_telegram.py` — formata e envia notificações Telegram com deduplicação.
+- `jobs-dashboard/notify_telegram.py` — formata e envia notificações Telegram com deduplicação e redação de token em erros.
 - `jobs-dashboard/pipeline.py` — coordena coletores, histórico e snapshot público.
 - `jobs-dashboard/pipeline_fit.py` — gera índice auxiliar de aderência.
+- `jobs-dashboard/preflight_catalog.py` — verifica integridade do banco histórico e snapshot anterior antes de iniciar coleta/publicação.
 - `jobs-dashboard/publication_guard.py` — decide se o `main` avançou com mudanças de código durante a coleta; commits só de dados automáticos ou Markdown não bloqueiam a publicação.
 - `jobs-dashboard/requirements.txt` — dependências Python da coleta e validação.
+- `jobs-dashboard/snapshot_contract.py` — fonte única de verdade do contrato `vagas.json` v4, fuso BRT (`America/Sao_Paulo`), colunas/dicionários obrigatórios e guardas de snapshot.
 - `jobs-dashboard/storage.py` — histórico SQLite (inclui as tabelas `source_volume` e `detail_cache`) e exportação compacta do snapshot.
-- `jobs-dashboard/validate_dynamic_portals.py` — valida seleção/resultados dos portais dinâmicos.
-- `jobs-dashboard/validate_fit.py` — valida índice de aderência antes da publicação.
-- `jobs-dashboard/validate_snapshot.py` — valida integridade e segurança do snapshot.
+- `jobs-dashboard/validate_dynamic_portals.py` — valida seleção/resultados dos portais dinâmicos com suporte a `--workers` e `--shard`.
+- `jobs-dashboard/validate_fit.py` — valida índice de aderência e ausência de PII antes da publicação.
+- `jobs-dashboard/validate_snapshot.py` — valida integridade, contrato v4 e segurança do snapshot.
 
 ### Fontes de vagas
 
@@ -710,24 +752,24 @@ O registro de adaptadores fica em `jobs-dashboard/sources/__init__.py`. Cada mó
 - `jobs-dashboard/sources/_detail_cache.py` — cache, entre execuções, dos campos de detalhe sem descrição (tabela `detail_cache` do `jobs.db`), ativado só pelo pipeline; `JOBS_DETAIL_CACHE_TTL_DAYS=0` desliga.
 - `jobs-dashboard/sources/_errors.py` — taxonomia de falhas (`bloqueio`, `indisponivel`, `timeout`, `formato`…) e classificador usado pelo pipeline.
 - `jobs-dashboard/sources/_html.py` — extração/parsing HTML compartilhados.
-- `jobs-dashboard/sources/_http.py` — requisições HTTP compartilhadas.
-- `jobs-dashboard/sources/_rendered.py` — captura de páginas renderizadas.
+- `jobs-dashboard/sources/_http.py` — requisições HTTP compartilhadas (keep-alive, gzip/deflate, teto 32 MiB e backoff).
+- `jobs-dashboard/sources/_rendered.py` — captura de páginas renderizadas com limites de concorrência/timeout.
 - `jobs-dashboard/sources/abler.py` — fontes da plataforma Abler: Agência Team (`fetch`) e quadros por empresa declarados em `BOARDS` (`talentodovalesc`, `precisionrh`).
 - `jobs-dashboard/sources/accenture.py` — vagas Accenture.
 - `jobs-dashboard/sources/ats_boards.py` — quadros Greenhouse, Lever e Ashby; inclui os quadros Lever por empresa declarados em `LEVER_BOARDS` (`flash`, `neon`, `zippi`, `bv`).
 - `jobs-dashboard/sources/bradesco.py` — vagas Bradesco.
 - `jobs-dashboard/sources/company_careers.py` — carreiras Stone e iFood.
-- `jobs-dashboard/sources/compleo.py` — empresas na plataforma Compleo.
+- `jobs-dashboard/sources/compleo.py` — empresas na plataforma Compleo (incluindo `EXTRA_BOARDS` e `BOARD_FETCHERS` declarativos para `providerit`, `beq` e `emphasys`).
 - `jobs-dashboard/sources/convagas.py` — fontes da plataforma Convagas.
 - `jobs-dashboard/sources/digisystem.py` — vagas Digisystem.
 - `jobs-dashboard/sources/eightfold.py` — fonte Vale na plataforma Eightfold.
 - `jobs-dashboard/sources/empregare.py` — vagas Empregare via servidor MCP oficial (`/api/mcp`).
 - `jobs-dashboard/sources/experian.py` — vagas Experian.
 - `jobs-dashboard/sources/ey.py` — vagas EY.
-- `jobs-dashboard/sources/sonda.py` — vagas SONDA.
 - `jobs-dashboard/sources/geekhunter.py` — GeekHunter e NTT Data.
 - `jobs-dashboard/sources/github_boards.py` — fontes de vagas publicadas no GitHub.
 - `jobs-dashboard/sources/gupy.py` — vagas Gupy.
+- `jobs-dashboard/sources/heineken.py` — vagas Heineken Brasil.
 - `jobs-dashboard/sources/infojobs.py` — funções de coleta InfoJobs (fuso Brasil).
 - `jobs-dashboard/sources/inhire.py` — vagas InHire.
 - `jobs-dashboard/sources/jobii.py` — vagas Jobii.
@@ -740,20 +782,22 @@ O registro de adaptadores fica em `jobs-dashboard/sources/__init__.py`. Cada mó
 - `jobs-dashboard/sources/ntconsult.py` — vagas NTConsult/Compleo.
 - `jobs-dashboard/sources/oracle_careers.py` — empresas em Oracle Careers.
 - `jobs-dashboard/sources/pwc.py` — vagas PwC.
-- `jobs-dashboard/sources/quickin.py` — vagas na plataforma Quickin.
+- `jobs-dashboard/sources/quickin.py` — vagas na plataforma Quickin e catálogo declarativo dos 155 tenants empresariais (`COMPANY_LABELS`, `QUICKIN_TENANTS`, `COMPANY_TARGETS`).
 - `jobs-dashboard/sources/recrut_ai.py` — empresas na plataforma Recrut.ai.
 - `jobs-dashboard/sources/recrutei.py` — vagas Recrutei.
 - `jobs-dashboard/sources/remote_boards.py` — agregadores de trabalho remoto.
 - `jobs-dashboard/sources/requested_careers.py` — empresas de carreira solicitadas individualmente.
-- `jobs-dashboard/sources/requested_portals_03092026.py` — grupo de portais incluídos em 03/09.
+- `jobs-dashboard/sources/requested_portals_03092026.py` — quadros Pandapé (`minsait`, `positivosmais`) e reexports de compatibilidade para `emphasys` e os 155 tenants Quickin.
 - `jobs-dashboard/sources/requested_portals_16092026.py` — grupo de portais incluídos em 16/09.
-- `jobs-dashboard/sources/requested_portals_27082026.py` — adaptadores específicos do grupo de 27/08 (huntit, forza, saleco, elis, beq) e apelidos de compatibilidade para os quadros movidos a `workday.py`, `abler.py` e `ats_boards.py`.
+- `jobs-dashboard/sources/requested_portals_27082026.py` — adaptadores específicos do grupo de 27/08 (`huntit`, `forza`, `saleco`, `elis`) e apelidos de compatibilidade para os quadros consolidados em `workday.py`, `abler.py`, `compleo.py` e `ats_boards.py`.
 - `jobs-dashboard/sources/requested_portals_28082026.py` — grupo de portais incluídos em 28/08.
 - `jobs-dashboard/sources/requested_portals_29082026.py` — grupo de portais incluídos em 29/08.
 - `jobs-dashboard/sources/requested_portals_aug2026.py` — demais portais solicitados em agosto.
-- `jobs-dashboard/sources/sankhya_senior.py` — vagas Sankhya e Senior; o detalhe por vaga da Senior reaproveita o cache de detalhes.
+- `jobs-dashboard/sources/sankhya_senior.py` — vagas Sankhya, Senior (com `detail_cache`) e catálogo declarativo dos 19 quadros Mindsight (`MINDSIGHT_BOARDS`, `MINDSIGHT_FETCHERS`, `MINDSIGHT_TARGETS`).
+- `jobs-dashboard/sources/skeelo.py` — vagas Skeelo (API ATS Rippling).
 - `jobs-dashboard/sources/smartrecruiters_brazil.py` — empresas SmartRecruiters no Brasil.
 - `jobs-dashboard/sources/solides.py` — vagas Sólides.
+- `jobs-dashboard/sources/sonda.py` — vagas SONDA.
 - `jobs-dashboard/sources/spassu.py` — vagas Spassu.
 - `jobs-dashboard/sources/taggui.py` — vagas Taggui RH.
 - `jobs-dashboard/sources/themuse.py` — vagas The Muse.
@@ -766,57 +810,59 @@ O registro de adaptadores fica em `jobs-dashboard/sources/__init__.py`. Cada mó
 - `jobs-dashboard/sources/wise.py` — vagas Wise.
 - `jobs-dashboard/sources/workable.py` — vagas RecargaPay via Workable.
 - `jobs-dashboard/sources/workable_brazil.py` — busca Workable no Brasil.
-- `jobs-dashboard/sources/workday.py` — quadros Workday via API CXS; empresas declaradas em `TENANTS` (avanade, santander, iberdrola, iqvia, mdlz, edenred, acciona).
+- `jobs-dashboard/sources/workday.py` — quadros Workday via API CXS com serialização por cluster; empresas declaradas em `TENANTS`.
 - `jobs-dashboard/sources/wwr.py` — vagas We Work Remotely.
-
-## 2026-11-05 — Inclusão do quadro Positivo S+ na Pandapé
-
-- O adaptador existente de quadros Pandapé em `jobs-dashboard/sources/requested_portals_03092026.py` foi generalizado para aceitar mais de uma URL, empresa e identificador de fonte.
-- O quadro público `https://positivosmais.pandape.infojobs.com.br/` foi registrado como `positivosmais`, com empresa `Positivo S+`, links oficiais `/Detail/<id>`, localidade e modalidade preservadas. O texto em inglês `Presential` é normalizado para presencial (`on-site`).
-- A fonte usa o mesmo navegador renderizado do coletor Pandapé/Minsait e fica isolada das falhas dos demais portais. Ela entra no registro regular e na mesclagem dinâmica, portanto uma falha desse quadro preserva o último estado válido sem bloquear os outros.
-- A fonte foi incluída na lista de quadros ativos e no rótulo das mensagens do Telegram; não houve mudança no esquema público nem nos consumidores site, Telegram, WhatsApp ou agente.
 
 ### Testes do coletor
 
 Todos os arquivos desta seção são testes automatizados; não são coletores nem devem ser agendados como fontes.
 
-- `jobs-dashboard/tests/test_abler_precision.py` — precisão Abler e formato Telegram.
 - `jobs-dashboard/tests/broad_except_baseline.json` — baseline por arquivo de `except` amplos sem justificativa; só deve diminuir.
+- `jobs-dashboard/tests/test_abler_precision.py` — precisão Abler e formato Telegram.
 - `jobs-dashboard/tests/test_broad_except_ratchet.py` — falha quando um arquivo ganha `except` amplo sem `# noqa: BLE001 - motivo`; `--update` regrava a baseline.
 - `jobs-dashboard/tests/test_catalog_catchup.py` — decisões e falhas do recuperador.
+- `jobs-dashboard/tests/test_classify.py` — classificação bilíngue de área e senioridade (fronteiras `intern`/`head`, níveis estruturados e 14 áreas).
+- `jobs-dashboard/tests/test_collector_descriptions.py` — casamento por URL, preservação de descrições válidas, simulação sem escrita, cache de pendentes e isolamento por fonte.
+- `jobs-dashboard/tests/test_crawler_quality_metrics.py` — métricas de qualidade por lote do crawler privado.
 - `jobs-dashboard/tests/test_description_crawler.py` — extração de descrições.
-- `jobs-dashboard/tests/test_inhire_descriptions.py` — contrato da API pública do InHire e classificação de anúncio removido.
 - `jobs-dashboard/tests/test_description_quality.py` — classificação de conteúdo, bloqueio, remoção e atualização.
 - `jobs-dashboard/tests/test_description_report.py` — relatório somente leitura e separação de removidas.
 - `jobs-dashboard/tests/test_detail_cache.py` — cache de detalhes: inatividade por padrão, validade com espalhamento, remoção de descrições, poda e reaproveitamento na Senior com linhas idênticas.
-- `jobs-dashboard/tests/test_private_descriptions.py` — persistência, backoff, crawler e integração das descrições privadas.
-- `jobs-dashboard/tests/test_collector_descriptions.py` — casamento por URL, preservação de descrições válidas, simulação sem escrita, cache de pendentes e isolamento por fonte.
 - `jobs-dashboard/tests/test_dynamic_portals.py` — contratos dos portais dinâmicos.
 - `jobs-dashboard/tests/test_eightfold.py` — fonte Eightfold.
 - `jobs-dashboard/tests/test_empregare.py` — adaptador Empregare via MCP (paginação sequencial, 429, erros tipados) e preservação de datas no upsert.
 - `jobs-dashboard/tests/test_fit_requirements.py` — extração de requisitos.
+- `jobs-dashboard/tests/test_github_boards.py` — fontes de vagas publicadas no GitHub.
+- `jobs-dashboard/tests/test_glassdoor.py` — contrato de perfis, alinhamento de cache e enriquecimento Glassdoor no portal.
+- `jobs-dashboard/tests/test_glassdoor_catalog_coverage.py` — fila de cobertura e priorização de empresas do catálogo Glassdoor.
 - `jobs-dashboard/tests/test_gupy.py` — fonte Gupy.
+- `jobs-dashboard/tests/test_hasdata_glassdoor_mcp.py` — cliente e integração do fallback MCP HasData Glassdoor.
 - `jobs-dashboard/tests/test_homepage_cta_styles.py` — CTAs da página inicial.
 - `jobs-dashboard/tests/test_http_retry.py` — backoff exponencial com jitter, `Retry-After` e não retentativa de erros permanentes no cliente HTTP compartilhado.
-- `jobs-dashboard/tests/test_linkedin.py` — contrato do snapshot LinkedIn, janela de 30 dias e rejeição de dados inválidos.
-- `jobs-dashboard/tests/test_linkedin_incremental.py` — junção da coleta LinkedIn com o snapshot anterior e modos do workflow.
-- `jobs-dashboard/tests/test_linkedin_token_check.py` — verificação do token da Community Management API sem expor o token e com diagnóstico por código HTTP.
-- `jobs-dashboard/tests/test_linkedin_time_budget.py` — orçamento de tempo da coleta LinkedIn e publicação com rebase e repetição.
+- `jobs-dashboard/tests/test_inhire_barte.py` — regressão de coleta InHire para o tenant Barte.
+- `jobs-dashboard/tests/test_inhire_descriptions.py` — contrato da API pública do InHire e classificação de anúncio removido.
+- `jobs-dashboard/tests/test_linkedin.py` — contrato do snapshot LinkedIn, janela de 60 dias e rejeição de dados inválidos.
+- `jobs-dashboard/tests/test_linkedin_api.py` — publicação nativa na API do LinkedIn, upload de imagem e proteção SSRF.
 - `jobs-dashboard/tests/test_linkedin_digest_schedule.py` — trava de dias úteis do digest diário e ausência do recuperador como gatilho dos digests.
+- `jobs-dashboard/tests/test_linkedin_incremental.py` — junção da coleta LinkedIn com o snapshot anterior e modos do workflow.
+- `jobs-dashboard/tests/test_linkedin_time_budget.py` — orçamento de tempo da coleta LinkedIn e publicação com rebase e repetição.
 - `jobs-dashboard/tests/test_linkedin_webhook_config.py` — webhook do Make só via configuração: sem URL embutida, erro sem secret, dry-run sem webhook e URL fora dos logs.
 - `jobs-dashboard/tests/test_mercadolivre.py` — fonte Mercado Livre.
 - `jobs-dashboard/tests/test_merge_dynamic_portals.py` — mesclagem dinâmica.
 - `jobs-dashboard/tests/test_new_sources.py` — fontes recém-incorporadas.
 - `jobs-dashboard/tests/test_ngcash.py` — fonte NG.CASH.
-- `jobs-dashboard/tests/test_notify_telegram.py` — notificação Telegram.
+- `jobs-dashboard/tests/test_notify_telegram.py` — decodificação v4, agrupamento, retry 429, redação de token e notificação Telegram.
 - `jobs-dashboard/tests/test_ntconsult.py` — fonte NTConsult.
+- `jobs-dashboard/tests/test_ops_file_map.py` — guarda de CI impondo 100% de paridade entre `git ls-files` e o mapa de arquivos em `ops/OPERATIONS_CHANGELOG.md`.
 - `jobs-dashboard/tests/test_perf_storage_http.py` — regressão das otimizações SQLite, pool/gzip HTTP, rollout de `_detail_cache` e higiene de seed InHire.
 - `jobs-dashboard/tests/test_phase2_collectors_glassdoor.py` — regressão de paginação `_rendered`, serialização Workday, saneamento InfoJobs/Quickin, LinkedIn e Glassdoor.
 - `jobs-dashboard/tests/test_phase3_private_descriptions.py` — regressão de TTL do cache de coletores, acentos PT-BR em `description_quality`, `PageParser`, `should_replace`, `DUE_WHERE_CLAUSE`, chunking/round-robin/InHire e streaming do relatório privado.
 - `jobs-dashboard/tests/test_pipeline.py` — orquestração e persistência.
-- `jobs-dashboard/tests/test_platform_targets.py` — fontes geradas pelas configurações Workday/Abler/Lever, nomes no registro e apelidos do módulo de 27/08.
+- `jobs-dashboard/tests/test_platform_targets.py` — fontes geradas declarativamente por plataforma (Workday, Abler, Lever, Quickin, Compleo, Mindsight), unicidade do registro e apelidos legados.
 - `jobs-dashboard/tests/test_portal_source_resilience.py` — isolamento de falhas de fontes.
+- `jobs-dashboard/tests/test_preflight_catalog.py` — verificações pré-coleta do banco histórico e snapshot anterior.
 - `jobs-dashboard/tests/test_prepare_fit_assets.py` — valida o ponto público de entrada e os ativos locais do analisador.
+- `jobs-dashboard/tests/test_private_descriptions.py` — persistência, backoff, crawler e integração das descrições privadas.
 - `jobs-dashboard/tests/test_publication_concurrency.py` — prevenção de publicações concorrentes.
 - `jobs-dashboard/tests/test_publication_guard.py` — guarda de publicação (dados x código), índices sem bloquear o deploy e repetição do deploy do Pages.
 - `jobs-dashboard/tests/test_pwc_source.py` — fonte PwC.
@@ -826,46 +872,56 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `jobs-dashboard/tests/test_rendered_browser.py` — navegador renderizado.
 - `jobs-dashboard/tests/test_requested_portals_16092026.py` — portais do lote de 16/09.
 - `jobs-dashboard/tests/test_schedule.py` — agenda e recuperação na VPS.
-- `jobs-dashboard/tests/test_security_hardening.py` — regressão SSRF, sandboxing systemd, privacidade de checkpoints/detail_cache e PII em `validate_fit.py`.
+- `jobs-dashboard/tests/test_security_hardening.py` — regressão SSRF, sandboxing das 7 units systemd, `OnFailure` + `systemd_failure_alert.py`, privacidade de checkpoints/detail_cache e PII em `validate_fit.py`.
 - `jobs-dashboard/tests/test_smartrecruiters_brazil.py` — fonte SmartRecruiters.
+- `jobs-dashboard/tests/test_snapshot_contract.py` — contrato compartilhado `vagas.json` v4 e correção de drift UTC/BRT.
+- `jobs-dashboard/tests/test_sonda.py` — fonte SONDA.
 - `jobs-dashboard/tests/test_source_errors.py` — classificação de falhas das fontes, erros tipados do cliente HTTP e categorias no pipeline e no resumo do Actions.
 - `jobs-dashboard/tests/test_source_volume.py` — detecção de queda de volume por fonte e resumo do Actions.
 - `jobs-dashboard/tests/test_trakstar.py` — fonte Trakstar.
 - `jobs-dashboard/tests/test_vagascom.py` — fonte Vagas.com.
-- `jobs-dashboard/tests/test_validate_dynamic_portals.py` — seleção/validação dinâmica.
+- `jobs-dashboard/tests/test_validate_dynamic_portals.py` — seleção, registro compartilhado, sharding e validação paralela de portais dinâmicos.
 - `jobs-dashboard/tests/test_validate_snapshot.py` — integridade do snapshot.
 - `jobs-dashboard/tests/test_valorei.py` — fonte Valorei.
 - `jobs-dashboard/tests/test_workflow_security.py` — contrato de segurança dos workflows (SHA-40, ausência de injeção `${{ inputs.* }}` em `run:`, permissões job-level e sandboxing Docker).
 
 ### Operação, scripts e testes Node
 
-- `ops/OPERATIONS_CHANGELOG.md` — histórico operacional e este mapa de responsabilidades.
 - `ops/ECOSYSTEM_MAP.md` — inventário dos repositórios vinculados, branches de dados, dependências e riscos.
+- `ops/OPERATIONS_CHANGELOG.md` — histórico operacional e este mapa de responsabilidades.
+- `ops/RISK_REGISTER.md` — registro de riscos operacionais e controles preventivos.
 - `ops/github_scheduler.py` — agendador externo da VPS, com estado de tentativas.
 - `ops/systemd/actions-runner-restart.conf` — política de reinício do runner.
-- `ops/systemd/todas-as-vagas-descriptions.service` — serviço de coleta privada de descrições.
-- `ops/systemd/todas-as-vagas-descriptions.timer` — agenda da coleta privada.
 - `ops/systemd/todas-as-vagas-collector-descriptions.service` — execução da ingestão privada das descrições dos coletores.
 - `ops/systemd/todas-as-vagas-collector-descriptions.timer` — agenda às :40 após cada coleta pública (11, 14, 18 e 23 UTC).
-- `ops/systemd/todas-as-vagas-github-scheduler.service` — unidade do agendador GitHub na VPS.
-- `ops/systemd/todas-as-vagas-github-scheduler.timer` — timer de verificação da agenda.
+- `ops/systemd/todas-as-vagas-descriptions-watchdog.service` — watchdog `oneshot` disparado pelo timer para garantir a execução do coletor privado de descrições.
+- `ops/systemd/todas-as-vagas-descriptions.service` — serviço de coleta privada de descrições.
+- `ops/systemd/todas-as-vagas-descriptions.timer` — agenda horária da coleta privada (via watchdog).
+- `ops/systemd/todas-as-vagas-disk-check.service` — verificação de ocupação de `/` e tamanho do WAL privado na VPS.
+- `ops/systemd/todas-as-vagas-disk-check.timer` — agenda horária do monitoramento de disco e WAL privado.
 - `ops/systemd/todas-as-vagas-docker-cache-prune.service` — confirma a disponibilidade do daemon e limpa cache de build Docker antigo, sem tocar em imagens, containers ou volumes.
 - `ops/systemd/todas-as-vagas-docker-cache-prune.timer` — agenda diária da limpeza limitada de cache Docker.
-- `tools/ensure_chromium.sh` — prepara Chromium ARM64 para a coleta.
+- `ops/systemd/todas-as-vagas-github-scheduler.service` — unidade do agendador GitHub na VPS.
+- `ops/systemd/todas-as-vagas-github-scheduler.timer` — timer de verificação da agenda.
+- `ops/systemd/todas-as-vagas-unit-failure@.service` — template `OnFailure=` que aciona alertas estruturados e sanitizados em falhas de unidades systemd.
+- `ops/systemd_failure_alert.py` — coletor/emissor de alertas estruturados JSON (journald + Telegram/webhook HTTPS opcional com proteção SSRF) para falhas systemd e disco da VPS.
+- `tools/collect_linkedin.py` — coleta pública incremental do LinkedIn com evidências verificadas de modalidade e tipo de candidatura.
+- `tools/delete_linkedin_post.py` — utilitário operacional para exclusão controlada de publicação via API nativa do LinkedIn.
+- `tools/ensure_chromium.sh` — prepara Chrome for Testing (com cache) para a coleta renderizada.
 - `tools/excluded-terms.test.mjs` — testa exclusões dos filtros.
 - `tools/filter-state.test.mjs` — testa persistência/estado de filtros.
 - `tools/fit-engine.test.mjs` — testa o motor de aderência no navegador.
 - `tools/frontend-perf.test.mjs` — testa performance de filtros/paginação, CSP/LGPD, contraste WCAG AA, lazy-load do `mammoth` e ativos do frontend.
 - `tools/inhire-build.test.mjs` — testa decodificação `%2f` em `harvest_inhire_public.js` e curto-circuito de HTTP 4xx em `build_public_inhire.js`.
 - `tools/iniciar-preview.bat` — abre prévia local no Windows; uso manual.
-- `tools/prepare_fit_assets.py` — prepara ativos públicos do analisador.
+- `tools/jobs-worker.test.mjs` — testa decode, filtros, ordenação, facetas, enriquecimento `fit.json`, CSV e contrato do Web Worker `docs/jobs-worker.js`.
+- `tools/linkedin_api.py` — cliente da API nativa do LinkedIn (posts + upload de imagem com validação SSRF).
+- `tools/prepare_fit_assets.py` — prepara e verifica os ativos públicos do analisador (`pdf.mjs`, `mammoth`).
 - `tools/preview_server.ps1` — servidor local de prévia; uso manual.
-- `tools/publish_linkedin_daily.py` — cura e envia a edição diária via API nativa do LinkedIn ou webhook do Make; exige `MAKE_LINKEDIN_WEBHOOK_URL` ou `--webhook-url` fora do `--dry-run` quando sem token nativo.
-- `tools/publish_linkedin_morning.py` — cura e envia a edição matinal via API nativa ou webhook do Make; mesma exigência de configuração.
-- `tools/publish_linkedin_weekly.py` — cura e envia a edição semanal e concentra os utilitários compartilhados dos digests, incluindo a resolução do webhook.
+- `tools/publish_linkedin_daily.py` — cura e envia a edição diária via API nativa do LinkedIn ou webhook do Make.
+- `tools/publish_linkedin_morning.py` — cura e envia a edição matinal via API nativa ou webhook do Make.
+- `tools/publish_linkedin_weekly.py` — cura e envia a edição semanal e concentra os utilitários compartilhados dos digests.
 - `tools/publish_orphan_commit.sh` — publica o índice staged de um worktree como commit órfão único em ramos de dados (`public-data` e `history-data`) usando `--force-with-lease`.
-- `tools/refresh_request.txt` — registro histórico de pedido manual de atualização.
-- `tools/update_nerdin.py` — manutenção pontual da fonte Nerdin; uso manual.
 - `tools/validate-inhire.test.mjs` — testa guardas recursivos de chaves privadas e PII em `busca_vagas/validate_public_inhire.js`.
 
 ## 2026-10-17 — Correção de metadados INSI e HUNT IT
