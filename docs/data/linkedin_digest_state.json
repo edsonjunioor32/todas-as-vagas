@@ -1,5 +1,5 @@
 {
-  "last_daily_posted_date": "2026-12-09",
+  "last_daily_posted_date": "2026-12-10",
   "last_weekly_posted_date": "2026-11-27",
   "history": [
     {
@@ -332,6 +332,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-10T08:03:19.535348-03:00",
       "urn": "urn:li:share:7536747369887936512"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-10T20:03:14.097539-03:00",
+      "urn": "urn:li:share:7536928541058408450"
     }
   ],
   "last_morning_posted_date": "2026-12-10",
@@ -991,7 +998,19 @@
     "https://helppi.gupy.io/job/eyjqb2jjzci6mti5mzq1mtysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://abcbrasil.gupy.io/job/eyjqb2jjzci6mti5ndk3mdqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://skillcerto.gupy.io/job/eyjqb2jjzci6mtmwmtm2mdqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://contabilizei.inhire.app/vagas/58bf3830-f3d9-400f-9171-9c6d6b1fc41f/ativacao-gerente-de-planejamento-e-controle"
+    "https://contabilizei.inhire.app/vagas/58bf3830-f3d9-400f-9171-9c6d6b1fc41f/ativacao-gerente-de-planejamento-e-controle",
+    "https://mazzatech.inhire.app/vagas/5b98f7d2-0eab-4d0f-a298-ea726c1a6f5a/3791-analista-cloud-sec",
+    "https://globalhitss.gupy.io/job/eyjqb2jjzci6mti5ndgyndisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://avanti.gupy.io/job/eyjqb2jjzci6mtmwmte1ntcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://caju.gupy.io/job/eyjqb2jjzci6mti5ntu1odesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://fcamara.gupy.io/job/eyjqb2jjzci6mtmwmdg3otusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://starian.gupy.io/job/eyjqb2jjzci6mti5mjazotisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://stefanini.gupy.io/job/eyjqb2jjzci6mtmwmtcwmtasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://spread.gupy.io/job/eyjqb2jjzci6mtmwmtuymdusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://contabilizei.inhire.app/vagas/50a86e8c-42b8-47df-949e-c92de34a1ef0/cross-sell-analista-de-produtos-e-projetos-senior",
+    "https://aircompany.gupy.io/job/eyjqb2jjzci6mtmwmti3odesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://magazineluiza.inhire.app/vagas/0565b780-722f-43aa-92d0-d60f3509da73/analista-financeiro-sr-backoffice-financeiro",
+    "https://vemprabip.gupy.io/job/eyjqb2jjzci6mtmwmty5ndusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1636,6 +1655,18 @@
     "helppi:analista de growth marketing s",
     "quem somos:programa de estágio estágio em",
     "skillcerto:auxiliar de compras",
-    "contabilizei:ativação gerente de planejamen"
+    "contabilizei:ativação gerente de planejamen",
+    "mazzatech:analista cloud sec",
+    "hitss brasil:administrador de banco de dado",
+    "penseavanti:analista de cro ecommerce",
+    "caju:pessoa analista de dados sênio",
+    "venha ser sanguelaranja:desenvolvedor fullstack net  p",
+    "starian:pessoa analista de customer su",
+    "stefanini group:analista contábil sr",
+    "spread tecnologia:engenheiro de segurança do tra",
+    "contabilizei:cross sell analista de produto",
+    "air company:engenheiro de dados databricks",
+    "magazine luiza:analista financeiro sr  backof",
+    "bip brasil:pessoa engenheira de dados"
   ]
 }
