@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-09T23:32:58.687450+00:00",
+  "generated_at": "2026-12-10T11:32:07.242671+00:00",
   "candidate_count": 8331,
-  "company_count": 68,
+  "company_count": 51,
   "companies": [
     {
       "board": "abinbev",
@@ -167,7 +167,7 @@
     {
       "board": "c6bank",
       "company": "C6 Bank",
-      "brazil_jobs": 171
+      "brazil_jobs": 172
     },
     {
       "board": "candidaturasdirecionadasxpinc",
@@ -177,7 +177,7 @@
     {
       "board": "capco",
       "company": "Capco",
-      "brazil_jobs": 152
+      "brazil_jobs": 151
     },
     {
       "board": "caronsale",
@@ -225,6 +225,16 @@
       "brazil_jobs": 1
     },
     {
+      "board": "counterpart",
+      "company": "Counterpart",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "coursera",
+      "company": "Coursera",
+      "brazil_jobs": 1
+    },
+    {
       "board": "artefactlinkedin",
       "company": "LinkedIn Job Wrapping",
       "brazil_jobs": 24
@@ -235,104 +245,9 @@
       "brazil_jobs": 1
     },
     {
-      "board": "mercyforanimals",
-      "company": "Mercy For Animals",
-      "brazil_jobs": 1
-    },
-    {
       "board": "agency",
       "company": "Meridial",
       "brazil_jobs": 8
-    },
-    {
-      "board": "miqdigital",
-      "company": "MiQ Digital",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "mongodb",
-      "company": "MongoDB",
-      "brazil_jobs": 4
-    },
-    {
-      "board": "monks",
-      "company": "Monks",
-      "brazil_jobs": 46
-    },
-    {
-      "board": "mrbeastyoutube",
-      "company": "MrBeast",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "mutato",
-      "company": "Mutato",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "napratica",
-      "company": "Na Prática",
-      "brazil_jobs": 4
-    },
-    {
-      "board": "netcracker",
-      "company": "Netcracker",
-      "brazil_jobs": 4
-    },
-    {
-      "board": "netskope",
-      "company": "Netskope",
-      "brazil_jobs": 5
-    },
-    {
-      "board": "ohalogenetics",
-      "company": "Ohalo",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "okx",
-      "company": "OKX",
-      "brazil_jobs": 6
-    },
-    {
-      "board": "oliverbrazil",
-      "company": "OLIVER - Brasil",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "oneacrefund",
-      "company": "One Acre Fund",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "openfx",
-      "company": "OpenFX",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "opswat",
-      "company": "OPSWAT",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "orcasecurity",
-      "company": "Orca Security",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "orderly",
-      "company": "Orderly",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "otter",
-      "company": "Otter",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "ouihelp",
-      "company": "Ouihelp",
-      "brazil_jobs": 1
     },
     {
       "board": "cloudbedsthirdpartyboard",
