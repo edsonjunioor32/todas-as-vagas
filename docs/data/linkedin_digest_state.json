@@ -325,9 +325,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-09T20:03:31.714183-03:00",
       "urn": "urn:li:share:7536566227276804097"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-10T08:03:19.535348-03:00",
+      "urn": "urn:li:share:7536747369887936512"
     }
   ],
-  "last_morning_posted_date": "2026-12-09",
+  "last_morning_posted_date": "2026-12-10",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -972,7 +979,19 @@
     "https://venturus.inhire.app/vagas/2fe73fc0-1713-4fff-ae6b-d4c92fc85fe2/1336-pessoa-desenvolvedora-android-sr-meios-de-pagamento-remoto",
     "https://zallpy.inhire.app/vagas/5b806c58-e39d-4ada-ac82-74fa3c06f98e/pessoa-desenvolvedora-topaz-sr",
     "https://grupoboticario.gupy.io/job/eyjqb2jjzci6mti5nja2mjksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://frameworkdigital.inhire.app/vagas/d64ba633-be58-4d33-ae2c-91db39201b3d/desenvolvedor-a-fullstack-node-js-react-js-senior"
+    "https://frameworkdigital.inhire.app/vagas/d64ba633-be58-4d33-ae2c-91db39201b3d/desenvolvedor-a-fullstack-node-js-react-js-senior",
+    "https://fortbras.gupy.io/job/eyjqb2jjzci6mti5mzuxnjisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://fisiatalentos.gupy.io/job/eyjqb2jjzci6mtmwmteymdusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://aramis.gupy.io/job/eyjqb2jjzci6mtmwmtm2mtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://maisaedu.gupy.io/job/eyjqb2jjzci6mtmwmtm1ndcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://aircompany.gupy.io/job/eyjqb2jjzci6mtmwmtm1otksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://brq.inhire.app/vagas/63bad4e8-c974-4df1-a39e-95701090b4c7/pessoa-consultora-salesforce-service-cloud",
+    "https://localiza.gupy.io/job/eyjqb2jjzci6mti5odk4odcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://nuvemshop-tiendanube.inhire.app/vagas/45997eb8-149d-4406-8077-d5a860663caa/customer-success-coordinator-sp",
+    "https://helppi.gupy.io/job/eyjqb2jjzci6mti5mzq1mtysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://abcbrasil.gupy.io/job/eyjqb2jjzci6mti5ndk3mdqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://skillcerto.gupy.io/job/eyjqb2jjzci6mtmwmtm2mdqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://contabilizei.inhire.app/vagas/58bf3830-f3d9-400f-9171-9c6d6b1fc41f/ativacao-gerente-de-planejamento-e-controle"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1605,6 +1624,18 @@
     "venturus:1336 pessoa desenvolvedora and",
     "zallpy digital:pessoa desenvolvedora topaz sr",
     "grupo boticário:pessoa desenvolvedora backend ",
-    "framework:desenvolvedora fullstack nodej"
+    "framework:desenvolvedora fullstack nodej",
+    "fortbras:vendedora internoa  união gove",
+    "fisia talentos:pessoa consultor de vendas nik",
+    "aramis:analista contabil ii",
+    "a educação:analista fiscal",
+    "air company:kotlinjava backend developer  ",
+    "brq:pessoa consultora salesforce s",
+    "localizaco:consultor de relacionamento co",
+    "nuvemshop:customer success coordinator s",
+    "helppi:analista de growth marketing s",
+    "quem somos:programa de estágio estágio em",
+    "skillcerto:auxiliar de compras",
+    "contabilizei:ativação gerente de planejamen"
   ]
 }
