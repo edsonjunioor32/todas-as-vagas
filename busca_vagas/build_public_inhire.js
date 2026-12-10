@@ -14,6 +14,15 @@ const OUTPUT_DIR = process.env.INHIRE_OUTPUT_DIR
   ? path.resolve(process.env.INHIRE_OUTPUT_DIR)
   : path.join(ROOT, 'jobs-dashboard', 'data', 'inhire');
 const API = 'https://api.inhire.app/job-posts/public/pages';
+const RESOLVE_API = 'https://api.inhire.app/tenants/public/config/resolve/';
+// Paginação da listagem: a API pública NÃO pagina. Verificado ao vivo em
+// 10/12/2026 (tenant akadseguros: a resposta traz só tenantName/about/
+// background/logo/openGraph/jobsPage, 16 vagas, sem total/page/next/cursor) e
+// confirmado pelo adaptador do freehire ("list fetches a board's job-post list
+// (no pagination)"). Por isso fetchTenant abaixo NÃO inventa ?page=: ele
+// detecta marcadores de paginação caso um dia apareçam e os registra em meta
+// (paginationObserved), sem quebrar a coleta. Se a InHire passar a paginar,
+// o formato real precisa ser observado antes de implementar o loop.
 const HEADERS = {
   'X-Inhire-Client': 'web-inhire',
   'Content-Type': 'application/json',
@@ -102,6 +111,34 @@ function slugify(value) {
     .replace(/^-+|-+$/g, '') || 'vaga';
 }
 
+async function resolveTenantActive(slug) {
+  // Validador canônico, sem auth: o resolve público confirma existência e status.
+  try {
+    const data = await fetchJson(RESOLVE_API + encodeURIComponent(slug), HEADERS);
+    if (!data || data.__error) return false;
+    const tenant = data.tenant || data;
+    return String(tenant && tenant.status || '').toLowerCase() === 'active';
+  } catch {
+    return false;
+  }
+}
+
+function collectInfraSlugs() {
+  // Slugs da seed que a blocklist INFRA hoje excluiria sem checar.
+  const found = new Set();
+  for (const file of [
+    'inhire_tenants_seed.json',
+    'inhire_tenants.json',
+    'inhire_all_tenants.json'
+  ]) {
+    for (const tenant of readJson(file, [])) {
+      const slug = String(tenant && tenant.slug || '').toLowerCase().trim();
+      if (INFRA.has(slug)) found.add(slug);
+    }
+  }
+  return [...found].sort();
+}
+
 function collectSlugs() {
   const slugs = new Set();
   const addSlug = value => {
@@ -176,7 +213,10 @@ async function fetchJson(url, headers, retries = 3) {
       await sleep(backoff);
     }
   }
-  return { __error: cleanText(lastError && lastError.message, 120) || 'Falha desconhecida' };
+  return {
+    __error: cleanText(lastError && lastError.message, 120) || 'Falha desconhecida',
+    __status: (lastError && lastError.status) || 0
+  };
 }
 
 async function pool(items, worker, concurrency) {
@@ -199,11 +239,23 @@ async function pool(items, worker, concurrency) {
 
 async function fetchTenant(slug) {
   const data = await fetchJson(API, { ...HEADERS, 'X-Tenant': slug });
-  if (!data || data.__error || Array.isArray(data) || data.tenantName === undefined) return null;
+  if (!data || data.__error) {
+    return { slug, __failed: true, error: data ? data.__error : 'Resposta vazia', status: (data && data.__status) || 0 };
+  }
+  if (Array.isArray(data) || data.tenantName === undefined) {
+    return { slug, __failed: true, error: 'Resposta inválida ou tenant sem nome', status: 0 };
+  }
+  // Detecção defensiva de paginação (hoje inexistente na API): se um dia a
+  // resposta trouxer marcadores, eles são registrados em meta em vez de as
+  // vagas além da primeira página sumirem em silêncio.
+  const paginationObserved = Boolean(
+    data.totalPages || data.nextPage || data.next || data.cursor || data.total
+  );
   return {
     slug,
     tenantName: cleanText(data.tenantName || slug, 180),
-    jobs: Array.isArray(data.jobsPage) ? data.jobsPage : []
+    jobs: Array.isArray(data.jobsPage) ? data.jobsPage : [],
+    paginationObserved
   };
 }
 
@@ -340,10 +392,31 @@ function canReuseDetail(cached, tenant, job, now) {
   const candidateSlugs = collectSlugs();
   if (!candidateSlugs.length) throw new Error('Nenhum tenant candidato foi encontrado.');
 
+  // A blocklist INFRA nunca é permanente: um slug bloqueado só continua fora
+  // se o resolve público confirmar que ele não é um tenant ativo.
+  const infraSlugs = collectInfraSlugs();
+  const infraRevalidated = [];
+  for (const slug of infraSlugs) {
+    if (await resolveTenantActive(slug)) {
+      candidateSlugs.push(slug);
+      infraRevalidated.push(slug);
+    }
+  }
+  if (infraRevalidated.length) {
+    console.log(`INFRA revalidada: ${infraRevalidated.length} tenant(s) ativo(s) readmitido(s): ${infraRevalidated.join(', ')}`);
+  }
+
   console.log(`Tenants candidatos: ${candidateSlugs.length}`);
   const tenantResults = await pool(candidateSlugs, fetchTenant, 10);
-  const tenants = tenantResults.filter(Boolean);
+  const tenants = tenantResults.filter(item => item && !item.__failed);
+  const failedTenants = tenantResults
+    .filter(item => item && item.__failed)
+    .map(item => ({ slug: item.slug, status: item.status || 0, error: item.error || 'Falha desconhecida' }))
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+  const paginationObserved = tenants.some(item => item.paginationObserved);
   console.log(`Tenants públicos confirmados: ${tenants.length}`);
+  console.log(`Tenants com falha: ${failedTenants.length}`);
+  if (paginationObserved) console.log('ATENÇÃO: marcadores de paginação detectados na resposta da API (ver meta.paginationObserved).');
 
   const publishedCandidates = [];
   let excludedDemoJobs = 0;
@@ -441,6 +514,10 @@ function canReuseDetail(cached, tenant, job, now) {
     durationSeconds: Math.round((finishedAt - startedAt) / 1000),
     candidateTenants: candidateSlugs.length,
     confirmedTenants: tenants.length,
+    failedTenantCount: failedTenants.length,
+    failedTenants,
+    infraRevalidated,
+    paginationObserved,
     totalJobs: jobs.length,
     companies: companies.size,
     detailsLoaded: detailCount,
@@ -450,7 +527,7 @@ function canReuseDetail(cached, tenant, job, now) {
     jobsWithAlerts: jobs.filter(job => job.alerts.length).length,
     excludedDemoJobs,
     source: 'Páginas públicas de carreiras da InHire',
-    coverageNote: 'A InHire não oferece um catálogo global. A cobertura corresponde aos tenants públicos descobertos e confirmados pela rotina.',
+    coverageNote: 'A InHire não oferece um catálogo global. A cobertura corresponde aos tenants públicos descobertos e confirmados pela rotina (harvest sem tetos + seed + revalidação INFRA). A listagem /job-posts/public/pages não pagina: jobsPage vem completo em uma chamada (verificado ao vivo e no adaptador do freehire); se marcadores de paginação surgirem, meta.paginationObserved = true.',
     byWorkplace: Object.fromEntries(Object.entries(byWorkplace).sort((a, b) => b[1] - a[1])),
     byCategory: Object.fromEntries(Object.entries(byCategory).sort((a, b) => b[1] - a[1])),
     byContract: Object.fromEntries(Object.entries(byContract).sort((a, b) => b[1] - a[1]))
