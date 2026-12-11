@@ -132,6 +132,10 @@
     "tenantName": "FIAP"
   },
   {
+    "slug": "amaggi",
+    "tenantName": "Amaggi"
+  },
+  {
     "slug": "amaro",
     "tenantName": "AMARO"
   },
@@ -1610,6 +1614,10 @@
   {
     "slug": "mutant",
     "tenantName": "Mutant"
+  },
+  {
+    "slug": "myralis",
+    "tenantName": "Myralis"
   },
   {
     "slug": "nava",
