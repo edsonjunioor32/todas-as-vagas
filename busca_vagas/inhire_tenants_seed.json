@@ -24,6 +24,10 @@
     "tenantName": "Aarin Techfin"
   },
   {
+    "slug": "abzservicos",
+    "tenantName": "ABZ Serviços"
+  },
+  {
     "slug": "adias",
     "tenantName": "A.Dias"
   },
@@ -186,6 +190,10 @@
   {
     "slug": "atlastechnol",
     "tenantName": "Atlas"
+  },
+  {
+    "slug": "aurengrowth",
+    "tenantName": "Auren Growth"
   },
   {
     "slug": "autoglass",
@@ -586,6 +594,10 @@
   {
     "slug": "dartz",
     "tenantName": "Dartz Ideal Recruitment"
+  },
+  {
+    "slug": "dasa-rpovirtual",
+    "tenantName": "Dasa"
   },
   {
     "slug": "data-viz",
@@ -1292,6 +1304,10 @@
     "tenantName": "JOTA"
   },
   {
+    "slug": "jump",
+    "tenantName": "Jump"
+  },
+  {
     "slug": "justos",
     "tenantName": "Justos"
   },
@@ -1602,6 +1618,10 @@
   {
     "slug": "neoway",
     "tenantName": "Neoway"
+  },
+  {
+    "slug": "newwavegroup",
+    "tenantName": "New Wave"
   },
   {
     "slug": "nexaas",
