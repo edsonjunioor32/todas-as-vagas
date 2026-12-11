@@ -1,5 +1,5 @@
 {
-  "last_daily_posted_date": "2026-12-10",
+  "last_daily_posted_date": "2026-12-11",
   "last_weekly_posted_date": "2026-11-27",
   "history": [
     {
@@ -346,6 +346,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-11T08:03:22.394688-03:00",
       "urn": "urn:li:share:7537109769627619329"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-11T20:03:35.965793-03:00",
+      "urn": "urn:li:share:7537291020594774016"
     }
   ],
   "last_morning_posted_date": "2026-12-11",
@@ -1029,7 +1036,19 @@
     "https://vagas.solides.com.br/vaga/965701/estagiario-a-de-marketing-e-criacao-de-conteudo",
     "https://vagas.solides.com.br/vaga/965706/assistente-de-marketing-e-projetos-presencial-londrina-pr",
     "https://priner.inhire.app/vagas/ab6d6dd3-241e-482d-ac71-cf48c683d8a4/a31c-ass-de-planejamento",
-    "https://www.infojobs.com.br/vaga-de-analista-planejamento-obras-em-sao-paulo__12299907.aspx"
+    "https://www.infojobs.com.br/vaga-de-analista-planejamento-obras-em-sao-paulo__12299907.aspx",
+    "https://projectivaholding.inhire.app/vagas/615e3281-24ed-420d-986e-7a1f503a53e1/engenheiro-a-de-seguranca-ofensiva-para-ia",
+    "https://nava.inhire.app/vagas/c3f7f265-7a33-4549-8b11-4c7242102a9d/arquiteto-de-solucoes-tecnico-banco-de-talentos",
+    "https://afya.gupy.io/job/eyjqb2jjzci6mti3ntk0njmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://asaas.gupy.io/job/eyjqb2jjzci6mti5otyxmzmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/verity/jobs/6b1c300cc3552100132b3dbe",
+    "https://nstech.inhire.app/vagas/6f3004ad-312d-4d2c-8505-4e3f37d96787/analista-devops-senior",
+    "https://globalhitss.gupy.io/job/eyjqb2jjzci6mti5ndgyndusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://frete.inhire.app/vagas/c1b859a4-d61c-4900-b79f-22d18002fac8/senior-staff-cloud-engineer",
+    "https://stefanini.gupy.io/job/eyjqb2jjzci6mtmwmje4mjusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://gaudium.gupy.io/job/eyjqb2jjzci6mtmwmje2otusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://dtidigital.inhire.app/vagas/4eda5b66-7923-4cb0-9622-b3e81341e842/cientista-de-dados-senior-projeto-internacional",
+    "https://zallpy.inhire.app/vagas/e04f1487-6ce0-4c16-bc2f-f1501f7e4acc/fullstack-software-engineer-latin-america-brazil-colombia-or-peru"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1698,6 +1717,18 @@
     "relou rh especializado:estagiárioa de marketing e cri",
     "programa leilões:assistente de marketing e proj",
     "priner:a31c ass de planejamento",
-    "rh ggandes talentos e des:analista de planejamento de ob"
+    "rh ggandes talentos e des:analista de planejamento de ob",
+    "projectiva holding:engenheiroa de segurança ofens",
+    "nava:arquiteto de soluções técnico ",
+    "afya:analista de planejamento e orç",
+    "asaas:analista de cibersegurança sên",
+    "verity:net backend developer pleno",
+    "nstech:analista devops sênior",
+    "hitss brasil:desenvolvedor java  full stack",
+    "fretecom:senior staff cloud engineer",
+    "stefanini group:analista sistemas sr mainframe",
+    "gaudium:analista de suporte",
+    "dti digital:cientista de dados sênior  pro",
+    "zallpy digital:fullstack software engineer  l"
   ]
 }
