@@ -339,9 +339,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-10T20:03:14.097539-03:00",
       "urn": "urn:li:share:7536928541058408450"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-11T08:03:22.394688-03:00",
+      "urn": "urn:li:share:7537109769627619329"
     }
   ],
-  "last_morning_posted_date": "2026-12-10",
+  "last_morning_posted_date": "2026-12-11",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1010,7 +1017,19 @@
     "https://contabilizei.inhire.app/vagas/50a86e8c-42b8-47df-949e-c92de34a1ef0/cross-sell-analista-de-produtos-e-projetos-senior",
     "https://aircompany.gupy.io/job/eyjqb2jjzci6mtmwmti3odesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://magazineluiza.inhire.app/vagas/0565b780-722f-43aa-92d0-d60f3509da73/analista-financeiro-sr-backoffice-financeiro",
-    "https://vemprabip.gupy.io/job/eyjqb2jjzci6mtmwmty5ndusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://vemprabip.gupy.io/job/eyjqb2jjzci6mtmwmty5ndusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://ambev.gupy.io/job/eyjqb2jjzci6mtmwmdi1njasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/felexrh/jobs/6b1b56f98792a70013366c1b",
+    "https://onfly.gupy.io/job/eyjqb2jjzci6mti5nzawntqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://grupofn.inhire.app/vagas/9bd6c39d-b493-4098-b95a-569c6a0faada/auxiliar-de-departamento-pessoal-banco-de-talentos-grupo-fn",
+    "https://gogroup.inhire.app/vagas/40899e33-d1b1-4146-83ad-3642819480e4/software-engineer-senior-frontend-vue",
+    "https://multi7.inhire.app/vagas/405fc817-e327-42f0-8eed-af3ee0b7cace/analista-de-suporte-pleno",
+    "https://www.vagas.com.br/vagas/v2838868/supervisor-a-de-logistica-csn-cimentos",
+    "https://deloitte.inhire.app/vagas/67bb4215-0aeb-4bf9-b242-192be0eb60ad/consultor-a-csirt-servico-de-tratamento-de-incidentes-de-seguranca-da-informacao-rio-de-janeiro",
+    "https://vagas.solides.com.br/vaga/965701/estagiario-a-de-marketing-e-criacao-de-conteudo",
+    "https://vagas.solides.com.br/vaga/965706/assistente-de-marketing-e-projetos-presencial-londrina-pr",
+    "https://priner.inhire.app/vagas/ab6d6dd3-241e-482d-ac71-cf48c683d8a4/a31c-ass-de-planejamento",
+    "https://www.infojobs.com.br/vaga-de-analista-planejamento-obras-em-sao-paulo__12299907.aspx"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1667,6 +1686,18 @@
     "contabilizei:cross sell analista de produto",
     "air company:engenheiro de dados databricks",
     "magazine luiza:analista financeiro sr  backof",
-    "bip brasil:pessoa engenheira de dados"
+    "bip brasil:pessoa engenheira de dados",
+    "ambev:ambev i vendedora externo moto",
+    "felex rh:atendente de vendas",
+    "novas oportunidades na on:analista fiscal sênior  hibrid",
+    "grupo fn:auxiliar de departamento pesso",
+    "gogroup:software engineer sênior  fron",
+    "m7 soluções financeiras:analista de suporte pleno",
+    "csn cimentos:supervisora de logística  csn ",
+    "deloitte:consultora csirt  serviço de t",
+    "relou rh especializado:estagiárioa de marketing e cri",
+    "programa leilões:assistente de marketing e proj",
+    "priner:a31c ass de planejamento",
+    "rh ggandes talentos e des:analista de planejamento de ob"
   ]
 }
