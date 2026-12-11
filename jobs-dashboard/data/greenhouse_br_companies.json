@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11T18:33:23.092305+00:00",
+  "generated_at": "2026-12-11T23:32:13.395518+00:00",
   "candidate_count": 8331,
-  "company_count": 82,
+  "company_count": 51,
   "companies": [
     {
       "board": "abinbev",
@@ -22,7 +22,7 @@
     {
       "board": "adyen",
       "company": "Adyen",
-      "brazil_jobs": 8
+      "brazil_jobs": 9
     },
     {
       "board": "aestudio",
@@ -32,7 +32,7 @@
     {
       "board": "agibank",
       "company": "Agibank",
-      "brazil_jobs": 99
+      "brazil_jobs": 91
     },
     {
       "board": "agilize",
@@ -97,7 +97,7 @@
     {
       "board": "assessoriadeinvestimentosxp",
       "company": "Assessoria de Investimentos - XP Inc.",
-      "brazil_jobs": 22
+      "brazil_jobs": 20
     },
     {
       "board": "awin",
@@ -182,7 +182,7 @@
     {
       "board": "capco",
       "company": "Capco",
-      "brazil_jobs": 157
+      "brazil_jobs": 162
     },
     {
       "board": "caronsale",
@@ -210,26 +210,6 @@
       "brazil_jobs": 1
     },
     {
-      "board": "clara",
-      "company": "Clara",
-      "brazil_jobs": 64
-    },
-    {
-      "board": "jusbrasil",
-      "company": "Jusbrasil",
-      "brazil_jobs": 6
-    },
-    {
-      "board": "knowbe4",
-      "company": "KnowBe4",
-      "brazil_jobs": 12
-    },
-    {
-      "board": "launch2",
-      "company": "Launch Potato",
-      "brazil_jobs": 1
-    },
-    {
       "board": "artefactlinkedin",
       "company": "LinkedIn Job Wrapping",
       "brazil_jobs": 23
@@ -240,179 +220,44 @@
       "brazil_jobs": 1
     },
     {
-      "board": "lumimeds",
-      "company": "Lumimeds",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "lynxtech",
-      "company": "Lynx",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "majorleaguebaseball",
-      "company": "Major League Baseball",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "mammothbrands",
-      "company": "Mammoth Brands",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "mercyforanimals",
-      "company": "Mercy For Animals",
-      "brazil_jobs": 1
-    },
-    {
       "board": "agency",
       "company": "Meridial",
       "brazil_jobs": 8
     },
     {
-      "board": "miqdigital",
-      "company": "MiQ Digital",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "mongodb",
-      "company": "MongoDB",
+      "board": "schonfeld",
+      "company": "Schonfeld",
       "brazil_jobs": 4
     },
     {
-      "board": "monks",
-      "company": "Monks",
-      "brazil_jobs": 43
+      "board": "sertradingsa",
+      "company": "Sertrading",
+      "brazil_jobs": 8
     },
     {
-      "board": "mrbeastyoutube",
-      "company": "MrBeast",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "mutato",
-      "company": "Mutato",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "tripactions",
-      "company": "Navan",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "try-picnic",
-      "company": "Picnic Delivery",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "telnyx54",
-      "company": "Telnyx",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "thanx",
-      "company": "Thanx",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "theorchard",
-      "company": "The Orchard",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "thrivedigital",
-      "company": "Thrive Digital",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "thunes",
-      "company": "Thunes",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "toradex",
-      "company": "Toradex",
-      "brazil_jobs": 6
-    },
-    {
-      "board": "trinks",
-      "company": "Trinks",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "turing",
-      "company": "Turing",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "tweag",
-      "company": "Tweag by Modus Create",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "twilio",
-      "company": "Twilio",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "usergems",
-      "company": "UserGems",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "valtech",
-      "company": "Valtech",
-      "brazil_jobs": 6
-    },
-    {
-      "board": "vectranetworks",
-      "company": "Vectra",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "verifone",
-      "company": "Verifone",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "verkada",
-      "company": "Verkada",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "verve",
-      "company": "Verve",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "vitta",
-      "company": "Vitta",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "vmlenterprisesolutions",
-      "company": "VML/WPP Enterprise Solutions",
+      "board": "sezzle",
+      "company": "Sezzle",
       "brazil_jobs": 20
     },
     {
-      "board": "vtex",
-      "company": "VTEX",
-      "brazil_jobs": 14
+      "board": "shifttechnology",
+      "company": "Shift Technology",
+      "brazil_jobs": 1
     },
     {
-      "board": "wildlifestudios",
-      "company": "Wildlife Studios",
-      "brazil_jobs": 12
+      "board": "smartlyio",
+      "company": "Smartly",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "sohohouseco",
+      "company": "Soho House & Co.",
+      "brazil_jobs": 9
     },
     {
       "board": "agencywithin",
       "company": "WITHIN",
       "brazil_jobs": 1
-    },
-    {
-      "board": "wizinc",
-      "company": "Wiz, Inc.",
-      "brazil_jobs": 5
     }
   ]
 }
