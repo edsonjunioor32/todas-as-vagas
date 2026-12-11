@@ -6,9 +6,11 @@ the same public card/detail markup. Individual customer pages can be retired
 without affecting the remaining companies or the regular portal update.
 """
 import concurrent.futures
+import json
 import os
 import re
 from html.parser import HTMLParser
+from pathlib import Path
 from urllib.parse import urljoin
 
 from . import _detail_cache as detail_cache
@@ -19,10 +21,16 @@ from ._http import get_text
 BASE_URL = "https://atracaodetalentos.totvs.app"
 MIN_EXPECTED_TOTVS_JOBS = 20
 MAX_WORKERS = max(1, int(os.environ.get("TOTVS_WORKERS", "10")))
+# Catalog pages are fetched in parallel too: with hundreds of boards, fetching
+# them one by one (45s timeout, 3 retries each) would hold up every board
+# behind a single slow one. Bounded so the platform is not hammered.
+CATALOG_MAX_WORKERS = max(1, min(32, int(os.environ.get("TOTVS_CATALOG_WORKERS", "10"))))
+SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "totvs_boards_seed.json"
 
-# The first entry is the primary, official TOTVS board. The remaining pages
-# were explicitly requested and are retried on every general update.
-BOARDS = {
+# Fallback used only if the external seed is missing or invalid. The first
+# entry is the primary, official TOTVS board; the remaining pages were
+# explicitly requested and are retried on every general update.
+FALLBACK_BOARDS = {
     "vempratotvs": {"company": "TOTVS", "catalog": "extended", "required": True},
     "universoecommerce": {"company": "Universo E-commerce", "catalog": "extended"},
     "vidya": {"company": "Vidya", "catalog": "extended"},
@@ -46,6 +54,54 @@ BOARDS = {
     "netratecnologia": {"company": "Netra Tecnologia", "catalog": "extended"},
     "vagasecomex": {"company": "eCOMEX", "catalog": "extended"},
 }
+
+
+def _load_boards():
+    """Load boards from the external seed, falling back to the original 22.
+
+    Seed format (jobs-dashboard/data/totvs_boards_seed.json), mirroring
+    greenhouse_br_companies.json: {"schema_version": 1, "boards": [
+    {"board": slug, "company": name, "catalog": "extended",
+     "required": true only for the primary board}, ...]}.
+    Extra seed fields (board_title, jobs_at_discovery) are audit metadata
+    from discovery and are ignored here.
+    """
+    try:
+        with open(SEED_PATH, encoding="utf-8") as handle:
+            entries = json.load(handle).get("boards") or []
+        boards = {}
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            slug = str(entry.get("board") or "").strip()
+            company = str(entry.get("company") or "").strip()
+            if not slug or not company or slug in boards:
+                continue
+            config = {"company": company, "catalog": entry.get("catalog") or "extended"}
+            if entry.get("required"):
+                config["required"] = True
+            boards[slug] = config
+        if not boards:
+            return dict(FALLBACK_BOARDS)
+        # The primary board must always be present and required, even if a
+        # future seed edit drops it.
+        primary = boards.get("vempratotvs")
+        if primary is None:
+            boards = {"vempratotvs": dict(FALLBACK_BOARDS["vempratotvs"]), **boards}
+        else:
+            primary["required"] = True
+        return boards
+    except (OSError, ValueError, TypeError, AttributeError):
+        return dict(FALLBACK_BOARDS)
+
+
+BOARDS = _load_boards()
+
+# Per-board catalog failures/stats from the most recent fetch(), for
+# inspection by the pipeline/tests. A failed non-required board is isolated
+# (it does not drop the others) but is always recorded here and printed.
+LAST_CATALOG_FAILURES = []
+LAST_CATALOG_STATS = {}
 
 
 class CatalogParser(HTMLParser):
@@ -213,24 +269,59 @@ def _fetch_board(board, config):
 
 
 def fetch():
+    global LAST_CATALOG_FAILURES, LAST_CATALOG_STATS
+    boards = _load_boards()
     rows = []
     primary_rows = None
+    failures = []
+    empty_boards = []
+    boards_ok = 0
+    required_error = None
 
-    for board, config in BOARDS.items():
-        try:
-            board_rows = _fetch_board(board, config)
-        except Exception as error:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=CATALOG_MAX_WORKERS) as executor:
+        futures = {
+            executor.submit(_fetch_board, board, config): (board, config)
+            for board, config in boards.items()
+        }
+        for future in concurrent.futures.as_completed(futures):
+            board, config = futures[future]
+            try:
+                board_rows = future.result()
+            except Exception as error:  # isolated per board, recorded below
+                failures.append(
+                    {"board": board, "error": f"{type(error).__name__}: {error}"[:200]}
+                )
+                if config.get("required"):
+                    required_error = error
+                    for pending in futures:
+                        pending.cancel()
+                continue
+
+            boards_ok += 1
             if config.get("required"):
-                raise RuntimeError(f"TOTVS primary catalog failed: {error}") from error
-            print(f"    [totvs:{board}] {str(error)[:80]}")
-            continue
+                primary_rows = board_rows
+            elif not board_rows:
+                empty_boards.append(board)
+            rows.extend(board_rows)
 
-        if config.get("required"):
-            primary_rows = board_rows
-        elif not board_rows:
-            print(f"    [totvs:{board}] no active public jobs")
+    failures.sort(key=lambda failure: failure["board"])
+    LAST_CATALOG_FAILURES = failures
+    LAST_CATALOG_STATS = {
+        "boards_total": len(boards),
+        "boards_ok": boards_ok,
+        "boards_failed": len(failures),
+        "boards_empty": len(empty_boards),
+        "catalog_jobs": len(rows),
+    }
+    print(
+        f"    [totvs] catalogs: {boards_ok} ok, {len(failures)} failed, "
+        f"{len(empty_boards)} empty (of {len(boards)} boards)"
+    )
+    for failure in failures:
+        print(f"    [totvs:{failure['board']}] FAILED {failure['error'][:120]}")
 
-        rows.extend(board_rows)
+    if required_error is not None:
+        raise RuntimeError(f"TOTVS primary catalog failed: {required_error}") from required_error
 
     if primary_rows is None or len(primary_rows) < MIN_EXPECTED_TOTVS_JOBS:
         count = len(primary_rows or [])

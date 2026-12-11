@@ -19,6 +19,7 @@ from sources import (  # noqa: E402
     requested_portals_29082026,
     requested_portals_aug2026,
     sankhya_senior,
+    totvs,
     workday,
 )
 
@@ -41,6 +42,38 @@ class PlatformTargetTests(unittest.TestCase):
             [slug for slug, _company in sankhya_senior.MINDSIGHT_BOARDS],
         )
         self.assertEqual(len(sankhya_senior.MINDSIGHT_BOARDS), 19)
+        # TOTVS: seed externa com os 22 originais + 619 válidos da enumeração
+        # de 2026-12-11 (5 boards aparentemente de teste ficam fora).
+        self.assertEqual(len(totvs.BOARDS), 641)
+        self.assertEqual(len(totvs.FALLBACK_BOARDS), 22)
+        self.assertTrue(totvs.BOARDS["vempratotvs"]["required"])
+        for test_slug in ("agabriellateste", "oportunidadesconfidenciais",
+                          "admissaodigital", "inglesteste", "pagtestesenacpi"):
+            self.assertNotIn(test_slug, totvs.BOARDS)
+
+    def test_totvs_catalogs_are_parallel_and_failures_are_isolated(self):
+        boards = {
+            "vempratotvs": {"company": "TOTVS", "catalog": "extended", "required": True},
+            "okboard": {"company": "OK", "catalog": "extended"},
+            "badboard": {"company": "Bad", "catalog": "extended"},
+        }
+        primary = [{"company": "TOTVS", "native_id": f"vempratotvs:{i}"} for i in range(20)]
+
+        def fake_fetch_board(board, _config):
+            if board == "badboard":
+                raise RuntimeError("boom")
+            return primary if board == "vempratotvs" else [
+                {"company": "OK", "native_id": "okboard:1"}
+            ]
+
+        with patch.object(totvs, "_load_boards", return_value=boards), \
+                patch.object(totvs, "_fetch_board", side_effect=fake_fetch_board), \
+                patch.object(totvs, "_enrich", side_effect=lambda row: (row, True)):
+            rows = totvs.fetch()
+        self.assertEqual(len(rows), 21)
+        self.assertEqual([f["board"] for f in totvs.LAST_CATALOG_FAILURES], ["badboard"])
+        self.assertEqual(totvs.LAST_CATALOG_STATS["boards_failed"], 1)
+        self.assertEqual(totvs.LAST_CATALOG_STATS["boards_total"], 3)
 
     def test_registry_keeps_every_source_name_once_and_uses_platform_fetchers(self):
         names = [name for name, _ in REGISTRY]
