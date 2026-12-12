@@ -4,11 +4,23 @@
 Oracle Candidate Experience exposes the active requisitions of a public career
 site through the ``recruitingCEJobRequisitions`` resource. Each company remains
 a named source in the dashboard so visitors can filter it directly.
+
+Companies live in the external seed
+``jobs-dashboard/data/oracle_boards_seed.json`` (10 originals + the named
+sites validated in the 2026-12-12 enumeration); ``SITES`` groups boards by
+source name and ``TARGETS``/``FETCHERS`` are generated from it, so a new
+company is one seed entry instead of edits in five files. Global boards
+carry ``brazil_only`` and publish only ``country == BR`` rows, like
+AutoZone always did. ``FALLBACK_SITES`` keeps the original 10 if the seed
+goes missing. Display labels in docs/notify still fall back to the source
+slug when a label is not listed there.
 """
 import calendar
+import json
 import os
 import re
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 from datetime import datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
@@ -23,7 +35,11 @@ EXPAND = (
     "requisitionList.secondaryLocations"
 )
 
-SITES = {
+SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "oracle_boards_seed.json"
+CATALOG_MAX_WORKERS = max(1, min(16, int(os.environ.get("ORACLE_CATALOG_WORKERS", "5"))))
+
+# Fallback used only if the external seed is missing or invalid.
+FALLBACK_SITES = {
     "picpay": {
         "host": "https://epdm.fa.la1.oraclecloud.com",
         "site_number": "CX_3001",
@@ -79,6 +95,7 @@ SITES = {
         "site_slug": "CX_1",
         "locale": "en",
         "company": "AutoZone",
+        "brazil_only": True,
     },
     "nov": {
         "host": "https://egay.fa.us6.oraclecloud.com",
@@ -95,6 +112,81 @@ SITES = {
         "company": "Arcor Brasil",
     },
 }
+
+def _site_entry(config):
+    return {
+        "host": config["host"],
+        "site_number": config["site_number"],
+        "site_slug": config["site_slug"],
+        "locale": config["locale"],
+    }
+
+
+def _load_sites():
+    """Load boards from the external seed, grouped by source name.
+
+    Extra seed fields (jobs_at_discovery, validated_on) are audit
+    metadata; ``pending_identification`` entries are never collected.
+    Boards sharing a ``source`` become one source whose sites are
+    collected together and deduplicated by requisition Id.
+    """
+    try:
+        with open(SEED_PATH, encoding="utf-8") as handle:
+            entries = json.load(handle).get("boards") or []
+        sites = {}
+        seen_boards = set()
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            board = str(entry.get("board") or "").strip()
+            source = str(entry.get("source") or board).strip()
+            host = str(entry.get("host") or "").strip()
+            if host and not host.startswith("http"):
+                host = f"https://{host}"
+            site_number = str(entry.get("site_number") or "").strip()
+            site_slug = str(entry.get("site_slug") or site_number).strip()
+            locale = str(entry.get("locale") or "pt-BR").strip()
+            company = str(entry.get("company") or "").strip()
+            if not board or board in seen_boards:
+                continue
+            if not source or not host or not site_number or not company:
+                continue
+            seen_boards.add(board)
+            config = sites.setdefault(source, {
+                "company": company, "sites": [],
+                "brazil_only": False, "allow_empty": False,
+            })
+            config["sites"].append({
+                "host": host, "site_number": site_number,
+                "site_slug": site_slug, "locale": locale,
+            })
+            if entry.get("brazil_only"):
+                config["brazil_only"] = True
+            if entry.get("allow_empty"):
+                config["allow_empty"] = True
+        if not sites:
+            raise ValueError("empty seed")
+        for config in sites.values():
+            if len(config["sites"]) == 1:
+                config.update(config["sites"][0])
+        return sites
+    except (OSError, ValueError, TypeError, AttributeError):
+        sites = {}
+        for name, config in FALLBACK_SITES.items():
+            flat = dict(config)
+            flat["sites"] = [_site_entry(config)]
+            flat.setdefault("brazil_only", False)
+            flat.setdefault("allow_empty", False)
+            sites[name] = flat
+        return sites
+
+
+SITES = _load_sites()
+
+# Per-site failures/stats from the most recent fetch_all_sites().
+LAST_CATALOG_FAILURES = []
+LAST_CATALOG_STATS = {}
+
 
 PCD_PATTERN = re.compile(
     r"\bpcd\b|pessoa(?:s)?\s+com\s+defici|vaga\s+(?:afirmativa|exclusiva).{0,40}defici",
@@ -267,18 +359,12 @@ def _keep_recent(page, cutoff, collected):
     return bool(dated) and all(dated) and any(published < cutoff for published in dated)
 
 
-def _fetch(source):
-    config = SITES[source]
+def _fetch_site_items(site_config, cutoff, workers):
+    """Collect recent requisition items from one Oracle site."""
     collected = []
-    cutoff = _publication_cutoff()
-    try:
-        workers = min(6, max(1, int(os.environ.get("ORACLE_WORKERS", "4"))))
-    except ValueError:
-        workers = 4
-
-    first_page, total = _fetch_page(config, 0)
+    first_page, total = _fetch_page(site_config, 0)
     if not first_page:
-        return []
+        return collected
     if _keep_recent(first_page, cutoff, collected) or len(first_page) < PAGE_SIZE:
         total = len(first_page)
 
@@ -289,62 +375,98 @@ def _fetch(source):
             offsets = list(
                 range(next_offset, min(total, next_offset + PAGE_SIZE * workers), PAGE_SIZE)
             )
-            pages = list(executor.map(lambda offset: _fetch_page(config, offset)[0], offsets))
+            pages = list(
+                executor.map(lambda offset: _fetch_page(site_config, offset)[0], offsets)
+            )
             for page in pages:
                 if not page or _keep_recent(page, cutoff, collected) or len(page) < PAGE_SIZE:
                     stop = True
                     break
             next_offset += PAGE_SIZE * len(offsets)
+    return collected
 
+
+def _fetch(source):
+    config = SITES[source]
+    cutoff = _publication_cutoff()
+    try:
+        workers = min(6, max(1, int(os.environ.get("ORACLE_WORKERS", "4"))))
+    except ValueError:
+        workers = 4
+
+    # A source may group several sites (e.g. a second Braskem site);
+    # requisitions are deduplicated by Id across them.
     unique = {}
-    for item in collected:
-        key = str(item.get("Id") or "")
-        if key:
-            unique[key] = item
-    normalized = [_normalize(source, config, item) for item in unique.values()]
-    if source == "autozone":
-        # AutoZone shares one global Oracle board. The dashboard is focused on
-        # Brazil, so never publish jobs from the US, Mexico, India, or entries
-        # whose country cannot be confirmed by Oracle.
+    for site_config in config.get("sites") or [_site_entry(config)]:
+        merged = {**site_config, "company": config["company"]}
+        for item in _fetch_site_items(site_config, cutoff, workers):
+            key = str(item.get("Id") or "")
+            if key and key not in unique:
+                unique[key] = (merged, item)
+    normalized = [
+        _normalize(source, merged, item) for merged, item in unique.values()
+    ]
+    if config.get("brazil_only"):
+        # Global Oracle boards (AutoZone, Sherwin-Williams, IHG, ...) are
+        # shared worldwide. The dashboard is focused on Brazil, so never
+        # publish jobs whose country Oracle does not confirm as BR.
         normalized = [row for row in normalized if row.get("country") == "BR"]
     return normalized
 
 
-def fetch_picpay():
-    return _fetch("picpay")
+def fetch_all_sites(sites=None):
+    """Collect every source in parallel; isolate and record failures.
+
+    The pipeline already collects one source per company in parallel;
+    this aggregator collects the whole seed at once (bounded workers)
+    without one dead site dropping the others. Sources validated with
+    only a handful of Brazilian vacancies are ``allow_empty`` and count
+    as empty, not failed, when they return nothing.
+    """
+    global LAST_CATALOG_FAILURES, LAST_CATALOG_STATS
+    names = list((sites or SITES).keys())
+    rows, failures, empty = [], [], 0
+    with ThreadPoolExecutor(max_workers=CATALOG_MAX_WORKERS) as pool:
+        futures = {pool.submit(_fetch, name): name for name in names}
+        for future in as_completed(futures):
+            name = futures[future]
+            try:
+                found = future.result()
+            except Exception as error:  # noqa: BLE001 - isolate per site
+                failures.append({"board": name, "error": str(error)[:300]})
+                print(f"[oracle:{name}] FAILED {str(error)[:180]}")
+                continue
+            if not found:
+                empty += 1
+            rows.extend(found)
+    failures.sort(key=lambda item: item["board"])
+    LAST_CATALOG_FAILURES = failures
+    LAST_CATALOG_STATS = {
+        "boards_total": len(names),
+        "boards_failed": len(failures),
+        "boards_empty": empty,
+        "boards_ok": len(names) - len(failures) - empty,
+    }
+    print(
+        f"[oracle] sites: {LAST_CATALOG_STATS['boards_ok']} ok, "
+        f"{len(failures)} failed, {empty} empty (of {len(names)} sources)"
+    )
+    return rows
 
 
-def fetch_bancooriginal():
-    return _fetch("bancooriginal")
+def _fetcher(name):
+    def fetch():
+        return _fetch(name)
+
+    fetch.__name__ = fetch.__qualname__ = f"fetch_{name}"
+    fetch.__doc__ = f"Collect {SITES[name]['company']} vacancies from Oracle."
+    return fetch
 
 
-def fetch_braskem():
-    return _fetch("braskem")
-
-
-def fetch_gmfinancial():
-    return _fetch("gmfinancial")
-
-
-def fetch_dell():
-    return _fetch("dell")
-
-
-def fetch_arcelormittal():
-    return _fetch("arcelormittal")
-
-
-def fetch_grupomateus():
-    return _fetch("grupomateus")
-
-
-def fetch_autozone():
-    return _fetch("autozone")
-
-
-def fetch_nov():
-    return _fetch("nov")
-
-
-def fetch_arcorbrasil():
-    return _fetch("arcorbrasil")
+FETCHERS = {name: _fetcher(name) for name in SITES}
+TARGETS = tuple(FETCHERS.items())
+# Backward-compatible fetch_<slug> attributes, generated from the seed
+# instead of one hand-written function per company.
+for _name, _fetch_fn in FETCHERS.items():
+    globals()[f"fetch_{_name}"] = _fetch_fn
+del _name, _fetch_fn
