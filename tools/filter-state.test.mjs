@@ -42,10 +42,30 @@ assert.match(
   /const warningSources = sourceWarningSources\(data\)/,
   'A interface deve ocultar falhas ainda dentro da tolerância de 24 horas.'
 );
+assert.match(
+  app,
+  /elements\.sourceWarning\.open = false;/,
+  'O aviso de portais sem resposta deve iniciar retraído por padrão.'
+);
 
 console.log('Filtro sem seleção não gera chips fantasma.');
 
 const html = fs.readFileSync(path.join(root, 'docs', 'index.html'), 'utf8');
+assert.match(
+  html,
+  /<details class="source-warning" id="sourceWarning" hidden>/,
+  'O aviso de portais sem resposta deve usar <details> retraído por padrão.'
+);
+assert.match(
+  html,
+  /<summary class="source-warning-summary" id="sourceWarningSummary"><\/summary>/,
+  'O aviso retraído deve exibir um resumo clicável acessível.'
+);
+assert.match(
+  html,
+  /<p class="source-warning-details" id="sourceWarningDetails"><\/p>/,
+  'A lista completa de portais sem resposta deve ficar dentro do corpo expansível.'
+);
 assert.doesNotMatch(html, /EMPRESAS MONITORADAS/i, 'O quadro de empresas monitoradas não deve aparecer no portal.');
 assert.doesNotMatch(html, /id="monitoredCompanies"/, 'O contêiner de empresas monitoradas deve ser removido.');
 assert.doesNotMatch(app, /renderMonitoredCompanies|greenhouse-watchlist/, 'A interface não deve buscar nem renderizar a lista removida.');
