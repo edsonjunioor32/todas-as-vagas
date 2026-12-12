@@ -366,6 +366,7 @@ jobs:
             inhire-details-v1-
 
       - name: Coletar a InHire
+        id: inhire-build
         if: ${{ !((github.event_name == 'workflow_dispatch' && inputs.publish_linkedin_only) || (github.event_name == 'repository_dispatch' && github.event.action == 'linkedin_refresh')) }}
         continue-on-error: true
         env:
@@ -377,13 +378,19 @@ jobs:
         if: ${{ !((github.event_name == 'workflow_dispatch' && inputs.publish_linkedin_only) || (github.event_name == 'repository_dispatch' && github.event.action == 'linkedin_refresh')) }}
         continue-on-error: true
         shell: bash
+        env:
+          INHIRE_BUILD_OUTCOME: ${{ steps.inhire-build.outcome }}
         run: |
+          if [ "$INHIRE_BUILD_OUTCOME" != "success" ]; then
+            rm -f -- jobs-dashboard/data/inhire/vagas.json jobs-dashboard/data/inhire/meta.json
+            echo "A coleta InHire falhou; staging restaurado descartado e fonte isolada."
+            exit 0
+          fi
           if [ -f jobs-dashboard/data/inhire/vagas.json ]; then
             node busca_vagas/validate_public_inhire.js
           else
             echo "A InHire será ignorada nesta execução; os outros portais continuarão."
           fi
-
       - name: Restaurar cache de páginas Sólides
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

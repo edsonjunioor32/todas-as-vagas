@@ -137,6 +137,16 @@ class PagesWorkflowTests(unittest.TestCase):
         self.assertIn("git worktree add --detach \"$index_worktree\" origin/main", step)
         self.assertNotIn("não faremos rebase silencioso", step)
 
+    def test_inhire_failed_builder_discards_restored_staging_before_catalog_pipeline(self):
+        start = PAGES.index("- name: Coletar a InHire")
+        end = PAGES.index("- name: Restaurar cache de páginas Sólides", start)
+        inhire_steps = PAGES[start:end]
+        self.assertIn("id: inhire-build", inhire_steps)
+        self.assertIn("steps.inhire-build.outcome", inhire_steps)
+        self.assertIn('"$INHIRE_BUILD_OUTCOME" != "success"', inhire_steps)
+        self.assertIn("rm -f -- jobs-dashboard/data/inhire/vagas.json jobs-dashboard/data/inhire/meta.json", inhire_steps)
+        self.assertLess(end, PAGES.index("- name: Coletar, normalizar e consolidar todos os portais"))
+
     def test_both_deploys_wait_for_the_artifact_and_retry_once(self):
         self.assertEqual(PAGES.count("- name: Aguardar o artefato do Pages na API"), 2)
         self.assertEqual(PAGES.count("id: deployment-retry"), 2)
