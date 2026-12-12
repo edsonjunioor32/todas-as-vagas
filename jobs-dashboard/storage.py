@@ -27,6 +27,16 @@ EXTENDED_PUBLICATION_DAYS = 63
 # publication-age rules.
 SOURCE_WARNING_AFTER_HOURS = snapshot_contract.SOURCE_WARNING_AFTER_HOURS
 
+# Additional history retention for a source whose catalogue scan was
+# partial/incomplete in the current cycle (e.g. SmartRecruiters): its
+# previous rows stay in the historical database this many days beyond
+# the normal publication-age cutoff, so a later complete scan can still
+# reconcile them instead of the vacancies that failed to be read being
+# deleted.  This is history retention only: the public display limit in
+# export_snapshot (publication-age cutoff and fresh-days window) is
+# unchanged, so retained-but-old rows do not reappear in the portal.
+PARTIAL_CATALOG_HISTORY_EXTRA_RETENTION_DAYS = 30
+
 # SmartRecruiters keeps DBC's public postings active while exposing their
 # original release date. This source-specific exception is shared by the
 # collector and the snapshot validator so the same active-feed rule is used
@@ -872,7 +882,7 @@ def reconcile_greenhouse_boards(conn, health):
 
 def prune(conn, keep_days=120, today=None, max_age_months=2,
           active_feed_sources=None, max_age_days=None,
-          selected_sources=None):
+          selected_sources=None, partial_catalog_sources=None):
     today = today or local_today().isoformat()
     seen_cutoff = (date.fromisoformat(today) - timedelta(days=keep_days)).isoformat()
     age_cutoff = publication_cutoff(
@@ -899,8 +909,28 @@ def prune(conn, keep_days=120, today=None, max_age_months=2,
     active_params = []
     if active:
         placeholders = ", ".join("?" for _ in active)
-        exemptions.insert(0, f"source IN ({placeholders})")
+        exemptions.append(f"source IN ({placeholders})")
         active_params.extend(active)
+    partial = sorted({
+        str(source).strip()
+        for source in (partial_catalog_sources or [])
+        if str(source).strip()
+    })
+    if partial:
+        # History-only extra retention (see the constant above): rows of
+        # a partial/incomplete catalogue survive prune until
+        # PARTIAL_CATALOG_HISTORY_EXTRA_RETENTION_DAYS past the normal
+        # publication-age cutoff.  Display eligibility is untouched.
+        partial_cutoff = (
+            date.fromisoformat(age_cutoff)
+            - timedelta(days=PARTIAL_CATALOG_HISTORY_EXTRA_RETENTION_DAYS)
+        ).isoformat()
+        placeholders = ", ".join("?" for _ in partial)
+        exemptions.append(
+            f"source IN ({placeholders}) "
+            "AND COALESCE(NULLIF(published_date, ''), first_seen_date) >= ?"
+        )
+        active_params.extend([*partial, partial_cutoff])
     publication_exemption = " OR ".join(f"({item})" for item in exemptions) or "0"
     cursor = conn.execute(f"""
         DELETE FROM jobs
