@@ -9,8 +9,10 @@ amplia a cobertura e os resultados são deduplicados por empresa.
 
 A coleta é a união da descoberta do ciclo com a seed acumulativa
 `jobs-dashboard/data/smartrecruiters_br_companies.json`: empresa fora da
-janela das keywords continua coletada, e empresa confirmada com vagas no
-Brasil entra na seed gravada pela coleta; registrar essa seed no `main`
+janela das keywords continua coletada, e empresa confirmada por varredura completa com vagas
+no Brasil entra na seed — gravada pelo pipeline somente depois de as
+vagas serem persistidas, nunca durante a coleta, então dry-run e
+validação não gravam estado; registrar essa seed no `main`
 junto dos demais índices depende de uma linha em `index_files` de
 `.github/workflows/pages.yml` (pendente: a integração do GitHub não tem
 permissão para alterar workflow nesta branch). Empresa só sai da seed com evidência, nunca por ausência
@@ -21,8 +23,11 @@ Depois da descoberta, a coleta consulta o catálogo público da empresa:
 
 GET https://api.smartrecruiters.com/v1/companies/{empresa}/postings?country=br&limit=100&offset=...
 
-A paginação avança pelo número de registros recebidos e pelo campo totalFound.
-Cada vaga é filtrada novamente para o Brasil, deduplicada por empresa e
+Não há cursor persistente por posição: a cada ciclo o catálogo de cada
+empresa é varrido por completo desde o offset 0, e páginas de dias ou
+tentativas diferentes nunca são combinadas. A paginação avança pelo
+número de registros recebidos e pelo campo totalFound. Cada vaga é
+filtrada novamente para o Brasil, deduplicada por empresa e
 identificador nativo e publicada com a URL canônica:
 
 https://jobs.smartrecruiters.com/{empresa}/{id}-{slug}
@@ -37,8 +42,33 @@ https://jobs.smartrecruiters.com/{empresa}/{id}-{slug}
   SMARTRECRUITERS_MAX_COMPANIES e SMARTRECRUITERS_MAX_REQUESTS, respeitando
   os tetos codificados.
 - Todo truncamento (teto de empresas, orçamento de requisições, keyword
-  falha) fica registrado em `LAST_TRUNCATIONS` com aviso visível. Orçamento
-  esgotado no meio de uma empresa mantém as vagas já coletadas dela.
+  falha) fica registrado em `LAST_TRUNCATIONS` com aviso visível.
+- Limitação declarada: varredura por offset não garante conjunto
+  coerente. A lista pode mudar entre requisições, inclusive com o mesmo
+  total; comparar totais e IDs repetidos detecta parte das trocas, mas
+  troca com mesmo total e sem ID repetido é indetectável. "Completa"
+  significa apenas que nenhuma inconsistência foi detectada, nunca
+  certeza absoluta.
+- Inconsistência detectável (total mudou — cresceu ou diminuiu —, ID
+  repetido, página curta antes do total anunciado) dispara revarredura
+  completa da empresa desde o offset 0, com tentativas limitadas
+  (`CATALOG_SCAN_MAX_ATTEMPTS`); se persistir, a empresa é incompleta.
+- Item inválido não bloqueia as demais páginas: as vagas válidas são
+  registradas, mas o resultado da empresa é sempre parcial quando há
+  inválido. Orçamento esgotado no meio de uma empresa, empresa não
+  iniciada por orçamento/teto e falha de requisição marcam a empresa
+  incompleta, isolada das demais, mantendo as vagas válidas já lidas.
+- Parcial/incompleta nunca é publicada como sucesso: a fonte é marcada
+  com falha carregando as vagas válidas, e as vagas anteriores das
+  empresas afetadas são preservadas conforme a política de fonte com
+  falha, com retenção histórica adicional explícita de 30 dias além do
+  corte normal de idade (`PARTIAL_CATALOG_HISTORY_EXTRA_RETENTION_DAYS`
+  em `storage.py`). O limite de exibição no portal não muda: linha
+  retida só no histórico não volta a ser publicada.
+- Nenhum estado é gravado antes de persistir as vagas: a coleta não
+  escreve a seed nem cursor algum; o pipeline grava as empresas
+  confirmadas na seed só depois de armazenar as vagas, e dry-run não
+  grava seed nem checkpoint.
 - Se descoberta e seed vierem vazias, a fonte falha sem apagar o snapshot
   anterior.
 - DBC e Bosch continuam usando seus coletores existentes e não são
