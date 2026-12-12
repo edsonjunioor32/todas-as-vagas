@@ -374,7 +374,7 @@ class CompleoTests(unittest.TestCase):
         self.assertEqual(
             [call.args[1] for call in fetch.call_args_list],
             ["grandy", "grandy.supermercadogule", "grandy.sanrafael",
-             "grandy.cba", "grandy.casanova", "grandy.gentilealves",
+             "grandy.casanova", "grandy.cba", "grandy.gentilealves",
              "grandy.roo"],
         )
 
