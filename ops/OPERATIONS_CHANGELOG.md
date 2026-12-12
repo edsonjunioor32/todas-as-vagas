@@ -1,3 +1,10 @@
+## 2026-12-12 — Oracle e Workday: cobertura de boards públicos
+
+- `jobs-dashboard/data/oracle_boards_seed.json` registra boards Oracle validados para o Brasil, com filtro `brazil_only`, identificação de hosts e tratamento explícito de boards globais ou prospectivos.
+- `jobs-dashboard/data/workday_boards_seed.json` registra os tenants Workday validados, agrupando os sites Brookfield e namespacando colisões com fontes existentes.
+- `jobs-dashboard/sources/oracle_careers.py` e `jobs-dashboard/sources/workday.py` carregam as seeds com fallback, coleta paralela, isolamento de falhas e deduplicação por identificador.
+- Rótulos do portal, do Telegram e do Web Worker foram atualizados para as novas empresas; boards sem vagas brasileiras continuam permitidos conforme a política do pipeline.
+
 ## 2026-12-12 — Recrut.AI e Compleo: cobertura de boards públicos
 
 - `jobs-dashboard/data/recrutai_boards_seed.json` registra a seed auditável dos tenants Recrut.AI enumerados e validados; `jobs-dashboard/data/compleo_boards_seed.json` registra os boards Compleo, incluindo agrupamento de sub-boards e boards permitidos sem vagas.
@@ -661,7 +668,7 @@ Se houver `dispatch_unconfirmed`, verificar manualmente o run no GitHub antes de
 
 ## Mapa dos arquivos rastreados
 
-Escopo: 263 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
+Escopo: 265 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
 
 ### Raiz e automação GitHub
 
@@ -738,6 +745,8 @@ Escopo: 263 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `jobs-dashboard/data/quickin_boards_seed.json` — seed auditável dos boards públicos Quickin usados pela coleta.
 - `jobs-dashboard/data/compleo_boards_seed.json` — seed auditável dos boards públicos Compleo usados pela coleta.
 - `jobs-dashboard/data/recrutai_boards_seed.json` — seed auditável dos tenants públicos Recrut.AI usados pela coleta.
+- `jobs-dashboard/data/oracle_boards_seed.json` — seed auditável dos boards públicos Oracle usados pela coleta.
+- `jobs-dashboard/data/workday_boards_seed.json` — seed auditável dos boards públicos Workday usados pela coleta.
 - `jobs-dashboard/data/totvs_boards_seed.json` — seed auditável dos boards públicos TOTVS usados pela coleta.
 - `jobs-dashboard/description_crawler.py` — coleta separada de descrições completas para SQLite privado.
 - `jobs-dashboard/description_quality.py` — classificação determinística de qualidade, bloqueio, remoção e atualização.

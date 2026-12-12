@@ -69,6 +69,11 @@ class CollectionTests(unittest.TestCase):
             "superhar", "wayon",
             "carreirassolareviva", "clin", "commcenter", "gcb",
             "mdcnossostalentos",
+            "genesys", "fico", "transocean-brazil", "workday-fiserv",
+            "houlihan-lokey", "spectris-pms", "trafigura", "fis", "goto",
+            "expanscience",
+            "americantowerbrazil", "ihg", "hoya", "convergint",
+            "elerarenovaveis",
         }
 
         self.assertEqual(
