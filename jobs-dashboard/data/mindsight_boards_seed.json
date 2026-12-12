@@ -1,0 +1,1150 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-11",
+  "source": "Enumeração Wayback/Common Crawl/busca web/public-data/urlscan validada ao vivo em oportunidades.mindsight.com.br/<slug> pelo método do coletor (__NEXT_DATA__) (2026-12-11); 19 boards originais (azify pausado, mantido pausado) + 150 novos validados, excluídos 3 boards de teste (demoprodutos, pilotomindsight, sankhyateste). company dos novos não é nome confirmado (company_confirmed=false; título da página é genérico). Sankhya segue fonte separada fora desta seed. Seed, não censo: tenants que nenhuma fonte indexou podem existir.",
+  "board_count": 169,
+  "excluded_test_boards": [
+    {
+      "board": "demoprodutos",
+      "reason": "slug 'demo' + vagas 'Piloto de Teco-Teco (cópia)' — board de demonstração"
+    },
+    {
+      "board": "pilotomindsight",
+      "reason": "slug piloto da vendor + vagas '[MODELO]'/'[VAGA MODELO IMPLEMENTAÇÃO] (NÃO DESPUBLICAR!)'"
+    },
+    {
+      "board": "sankhyateste",
+      "reason": "slug contém 'teste' (board de teste da Sankhya)"
+    }
+  ],
+  "boards": [
+    {
+      "board": "azify",
+      "company": "Azify",
+      "paused": true
+    },
+    {
+      "board": "pontotel",
+      "company": "Pontotel"
+    },
+    {
+      "board": "grupolev",
+      "company": "Grupo Lev"
+    },
+    {
+      "board": "fiotec",
+      "company": "Fiotec",
+      "allow_empty": true
+    },
+    {
+      "board": "pessoaepessoa",
+      "company": "Pessoa e Pessoa"
+    },
+    {
+      "board": "grupokothe",
+      "company": "Grupo Kothe"
+    },
+    {
+      "board": "jb3investimentos",
+      "company": "JB3 Investimentos"
+    },
+    {
+      "board": "osklen",
+      "company": "Osklen"
+    },
+    {
+      "board": "somosglobal",
+      "company": "Somos Global"
+    },
+    {
+      "board": "revemar",
+      "company": "Revemar"
+    },
+    {
+      "board": "insper",
+      "company": "Insper"
+    },
+    {
+      "board": "guaranamineiro",
+      "company": "Guaraná Mineiro"
+    },
+    {
+      "board": "overlabs",
+      "company": "Overlabs"
+    },
+    {
+      "board": "sicoobcocred",
+      "company": "Sicoob Cocred"
+    },
+    {
+      "board": "liquidz",
+      "company": "Liquidz"
+    },
+    {
+      "board": "btcreditos",
+      "company": "BT Créditos"
+    },
+    {
+      "board": "glcapital",
+      "company": "GL Capital"
+    },
+    {
+      "board": "grupoamigao",
+      "company": "Grupo Amigão"
+    },
+    {
+      "board": "true",
+      "company": "True"
+    },
+    {
+      "board": "1000medic",
+      "company": "1000medic",
+      "company_confirmed": false,
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "26fit",
+      "company": "26fit",
+      "company_confirmed": false,
+      "jobs_at_discovery": 98,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "agemar",
+      "company": "agemar",
+      "company_confirmed": false,
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "agidesk",
+      "company": "agidesk",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "alsglobal",
+      "company": "alsglobal",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "argosolutions",
+      "company": "argosolutions",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "asis",
+      "company": "asis",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "avantesocial",
+      "company": "avantesocial",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "avanti",
+      "company": "avanti",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "be180",
+      "company": "be180",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "belmicro",
+      "company": "belmicro",
+      "company_confirmed": false,
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "biolab",
+      "company": "biolab",
+      "company_confirmed": false,
+      "jobs_at_discovery": 36,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "boasafra",
+      "company": "boasafra",
+      "company_confirmed": false,
+      "jobs_at_discovery": 30,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "bondmann",
+      "company": "bondmann",
+      "company_confirmed": false,
+      "jobs_at_discovery": 35,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "brgaap",
+      "company": "brgaap",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "brio",
+      "company": "brio",
+      "company_confirmed": false,
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "brudovan",
+      "company": "brudovan",
+      "company_confirmed": false,
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "brunovanderleiadvogados",
+      "company": "brunovanderleiadvogados",
+      "company_confirmed": false,
+      "jobs_at_discovery": 12,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "carmensteffens",
+      "company": "carmensteffens",
+      "company_confirmed": false,
+      "jobs_at_discovery": 49,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "casateruya",
+      "company": "casateruya",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "ccn",
+      "company": "ccn",
+      "company_confirmed": false,
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "ceape",
+      "company": "ceape",
+      "company_confirmed": false,
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "certfacil",
+      "company": "certfacil",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "cieds",
+      "company": "cieds",
+      "company_confirmed": false,
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "clubecasadesign",
+      "company": "clubecasadesign",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "colinasengenharia",
+      "company": "colinasengenharia",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "confiauto",
+      "company": "confiauto",
+      "company_confirmed": false,
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "construtoracastilho",
+      "company": "construtoracastilho",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "consube",
+      "company": "consube",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "cooperflora",
+      "company": "cooperflora",
+      "company_confirmed": false,
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "corpodourado",
+      "company": "corpodourado",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "dbtec",
+      "company": "dbtec",
+      "company_confirmed": false,
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "dca",
+      "company": "dca",
+      "company_confirmed": false,
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "dnacenter",
+      "company": "dnacenter",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "doisa",
+      "company": "doisa",
+      "company_confirmed": false,
+      "jobs_at_discovery": 12,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "dsind",
+      "company": "dsind",
+      "company_confirmed": false,
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "elolog",
+      "company": "elolog",
+      "company_confirmed": false,
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "energ",
+      "company": "energ",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "esapiens",
+      "company": "esapiens",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "exitlag",
+      "company": "exitlag",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "expressonacional",
+      "company": "expressonacional",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "fagundes",
+      "company": "fagundes",
+      "company_confirmed": false,
+      "jobs_at_discovery": 12,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "fantasticoalimentos",
+      "company": "fantasticoalimentos",
+      "company_confirmed": false,
+      "jobs_at_discovery": 12,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "fas",
+      "company": "fas",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "fioforte",
+      "company": "fioforte",
+      "company_confirmed": false,
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "fitz",
+      "company": "fitz",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "flowbiz",
+      "company": "flowbiz",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "fluencypass",
+      "company": "fluencypass",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gimba",
+      "company": "gimba",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gmrconsorcios",
+      "company": "gmrconsorcios",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "graodireto",
+      "company": "graodireto",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grf",
+      "company": "grf",
+      "company_confirmed": false,
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grownt",
+      "company": "grownt",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupoabaco",
+      "company": "grupoabaco",
+      "company_confirmed": false,
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupoalltech",
+      "company": "grupoalltech",
+      "company_confirmed": false,
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupoarantes",
+      "company": "grupoarantes",
+      "company_confirmed": false,
+      "jobs_at_discovery": 12,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupobomjesus",
+      "company": "grupobomjesus",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupocomber",
+      "company": "grupocomber",
+      "company_confirmed": false,
+      "jobs_at_discovery": 59,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupofgf",
+      "company": "grupofgf",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupofundamentos",
+      "company": "grupofundamentos",
+      "company_confirmed": false,
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupogeraagro",
+      "company": "grupogeraagro",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupoglobo",
+      "company": "grupoglobo",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupoinvasive",
+      "company": "grupoinvasive",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupojgv",
+      "company": "grupojgv",
+      "company_confirmed": false,
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupokodyakmanojulio",
+      "company": "grupokodyakmanojulio",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupomajestic",
+      "company": "grupomajestic",
+      "company_confirmed": false,
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gruponacional",
+      "company": "gruponacional",
+      "company_confirmed": false,
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gruposalus",
+      "company": "gruposalus",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gruposantarosa",
+      "company": "gruposantarosa",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gruposkala",
+      "company": "gruposkala",
+      "company_confirmed": false,
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupovda",
+      "company": "grupovda",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gtrigueiro",
+      "company": "gtrigueiro",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "guidance",
+      "company": "guidance",
+      "company_confirmed": false,
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "hds",
+      "company": "hds",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "hellner",
+      "company": "hellner",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "hinove",
+      "company": "hinove",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "holambelo",
+      "company": "holambelo",
+      "company_confirmed": false,
+      "jobs_at_discovery": 18,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "iccap",
+      "company": "iccap",
+      "company_confirmed": false,
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "icrop",
+      "company": "icrop",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "idds",
+      "company": "idds",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "ilsabrasil",
+      "company": "ilsabrasil",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "itsbrasil",
+      "company": "itsbrasil",
+      "company_confirmed": false,
+      "jobs_at_discovery": 19,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "jca",
+      "company": "jca",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "jdconsultores",
+      "company": "jdconsultores",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "jumil",
+      "company": "jumil",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "karter",
+      "company": "karter",
+      "company_confirmed": false,
+      "jobs_at_discovery": 37,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "krah",
+      "company": "krah",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "kteli",
+      "company": "kteli",
+      "company_confirmed": false,
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "laboratorioplatano",
+      "company": "laboratorioplatano",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "larplasticos",
+      "company": "larplasticos",
+      "company_confirmed": false,
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "laticiniostefanello",
+      "company": "laticiniostefanello",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "lecard",
+      "company": "lecard",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "mahospitalar",
+      "company": "mahospitalar",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "manchesterinvestimentos",
+      "company": "manchesterinvestimentos",
+      "company_confirmed": false,
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "marcaambiental",
+      "company": "marcaambiental",
+      "company_confirmed": false,
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "marimex",
+      "company": "marimex",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "matuete",
+      "company": "matuete",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "mazer",
+      "company": "mazer",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "mindsight",
+      "company": "mindsight",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "modirumgespi",
+      "company": "modirumgespi",
+      "company_confirmed": false,
+      "jobs_at_discovery": 15,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "mormaii",
+      "company": "mormaii",
+      "company_confirmed": false,
+      "jobs_at_discovery": 15,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "movplan",
+      "company": "movplan",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "newline",
+      "company": "newline",
+      "company_confirmed": false,
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "nipdobrasil",
+      "company": "nipdobrasil",
+      "company_confirmed": false,
+      "jobs_at_discovery": 90,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "nortefrut",
+      "company": "nortefrut",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "ollie",
+      "company": "ollie",
+      "company_confirmed": false,
+      "jobs_at_discovery": 24,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "opea",
+      "company": "opea",
+      "company_confirmed": false,
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "optec",
+      "company": "optec",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "paranabanco",
+      "company": "paranabanco",
+      "company_confirmed": false,
+      "jobs_at_discovery": 18,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "politintas",
+      "company": "politintas",
+      "company_confirmed": false,
+      "jobs_at_discovery": 14,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "pontz",
+      "company": "pontz",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "premiumteresina",
+      "company": "premiumteresina",
+      "company_confirmed": false,
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "querostone",
+      "company": "querostone",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "recrutamentorj",
+      "company": "recrutamentorj",
+      "company_confirmed": false,
+      "jobs_at_discovery": 22,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "redcargas",
+      "company": "redcargas",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "redebahia",
+      "company": "redebahia",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "rinen",
+      "company": "rinen",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "rm2engenharia",
+      "company": "rm2engenharia",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "saborisis",
+      "company": "saborisis",
+      "company_confirmed": false,
+      "jobs_at_discovery": 40,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "satellitus",
+      "company": "satellitus",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "satis",
+      "company": "satis",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "schrader",
+      "company": "schrader",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "seallacres",
+      "company": "seallacres",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "segurosicoob",
+      "company": "segurosicoob",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "simoespires",
+      "company": "simoespires",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "siteware",
+      "company": "siteware",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "sjagro",
+      "company": "sjagro",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "sogest",
+      "company": "sogest",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "special",
+      "company": "special",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "sudoeste",
+      "company": "sudoeste",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "superusengenharia",
+      "company": "superusengenharia",
+      "company_confirmed": false,
+      "jobs_at_discovery": 20,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "taizcampbell",
+      "company": "taizcampbell",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "tecnovaenergia",
+      "company": "tecnovaenergia",
+      "company_confirmed": false,
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "tekno",
+      "company": "tekno",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "terahub",
+      "company": "terahub",
+      "company_confirmed": false,
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "terragoyana",
+      "company": "terragoyana",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "texian",
+      "company": "texian",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "tgasa",
+      "company": "tgasa",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "tial",
+      "company": "tial",
+      "company_confirmed": false,
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "tisafe",
+      "company": "tisafe",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "totalservice",
+      "company": "totalservice",
+      "company_confirmed": false,
+      "jobs_at_discovery": 14,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "tvintegracao",
+      "company": "tvintegracao",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "umi",
+      "company": "umi",
+      "company_confirmed": false,
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "universal",
+      "company": "universal",
+      "company_confirmed": false,
+      "jobs_at_discovery": 191,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "viabrasilmobility",
+      "company": "viabrasilmobility",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "videosoft",
+      "company": "videosoft",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "vixting",
+      "company": "vixting",
+      "company_confirmed": false,
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "wd",
+      "company": "wd",
+      "company_confirmed": false,
+      "jobs_at_discovery": 12,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "wegamarine",
+      "company": "wegamarine",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "xpeducacao",
+      "company": "xpeducacao",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    }
+  ]
+}
