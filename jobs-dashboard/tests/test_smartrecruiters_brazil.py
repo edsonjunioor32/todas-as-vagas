@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Contract tests for the global SmartRecruiters Brazil collector."""
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -73,7 +75,9 @@ class SmartRecruitersBrazilTests(unittest.TestCase):
         ]
         with patch.object(smartrecruiters_brazil, "SMARTRECRUITERS_PAGE_SIZE", 2), \
              patch.object(smartrecruiters_brazil, "get_json", side_effect=pages) as request:
-            rows = smartrecruiters_brazil._company_rows("RedBull")
+            scan = smartrecruiters_brazil._company_scan("RedBull")
+            rows = scan["rows"]
+        self.assertEqual(scan["status"], "complete")
 
         self.assertEqual([row["native_id"] for row in rows], ["br-1", "br-2"])
         self.assertEqual(rows[0]["country"], "BR")
@@ -87,7 +91,7 @@ class SmartRecruitersBrazilTests(unittest.TestCase):
         self.assertIn("limit=2&offset=0", request.call_args_list[0].args[0])
         self.assertIn("limit=2&offset=2", request.call_args_list[1].args[0])
 
-    def test_fetch_deduplicates_companies_and_isolates_company_failure(self):
+    def test_fetch_isolates_company_failure_and_reports_partial(self):
         good = {
             "source": "smartrecruiters_brazil",
             "native_id": "br-1",
@@ -95,22 +99,40 @@ class SmartRecruitersBrazilTests(unittest.TestCase):
             "company": "RedBull",
             "url": "https://jobs.smartrecruiters.com/RedBull/br-1-head-de-execucao",
         }
+
+        def scan(company, budget=None):
+            if company == "BrokenCompany":
+                return {
+                    "company": company, "rows": [], "status": "incomplete",
+                    "reasons": ["fetch_failed: upstream unavailable"],
+                    "invalid": 0, "attempts": 1,
+                }
+            return {
+                "company": company, "rows": [good], "status": "complete",
+                "reasons": [], "invalid": 0, "attempts": 1,
+            }
+
         with patch.object(
             smartrecruiters_brazil,
             "discover_search_companies",
             return_value=["RedBull", "BrokenCompany", "RedBull"],
         ), patch.object(
-            smartrecruiters_brazil,
-            "load_seed_companies",
-            return_value=[],
+            smartrecruiters_brazil, "load_seed_companies", return_value=[]
         ), patch.object(
-            smartrecruiters_brazil,
-            "_company_rows",
-            side_effect=[[good], RuntimeError("upstream unavailable")],
+            smartrecruiters_brazil, "_company_scan", side_effect=scan
         ):
-            rows = smartrecruiters_brazil.fetch(write_seed=False)
+            with self.assertRaises(
+                smartrecruiters_brazil.SmartRecruitersPartialError
+            ) as context:
+                smartrecruiters_brazil.fetch()
 
-        self.assertEqual(rows, [good])
+        # Valid rows of the healthy company survive; the failed company is
+        # isolated and the result is partial, never success.
+        self.assertEqual(context.exception.rows, [good])
+        health = context.exception.smartrecruiters_health
+        self.assertFalse(health["complete"])
+        self.assertEqual(health["incomplete_companies"], ["BrokenCompany"])
+        self.assertEqual(health["seed_candidates"], [["RedBull", 1]])
 
     def test_multi_keyword_discovery_unions_and_deduplicates_companies(self):
         def payload(identifier, country="br"):
@@ -155,11 +177,169 @@ class SmartRecruitersBrazilTests(unittest.TestCase):
         with patch.object(
             smartrecruiters_brazil, "get_json", return_value=page
         ):
-            rows = smartrecruiters_brazil._company_rows("Accor", budget)
-        self.assertEqual([row["native_id"] for row in rows], ["br-1"])
+            scan = smartrecruiters_brazil._company_scan("Accor", budget)
+        self.assertEqual(scan["status"], "incomplete")
+        self.assertIn("budget_exhausted", scan["reasons"])
         self.assertEqual(
-            smartrecruiters_brazil.LAST_TRUNCATIONS[-1]["kind"],
-            "catalog_budget_mid_company",
+            [row["native_id"] for row in scan["rows"]], ["br-1"]
+        )
+
+    @staticmethod
+    def _entry(native_id, title="Analista", country="br"):
+        return {
+            "id": native_id,
+            "name": title,
+            "location": {"city": "São Paulo", "country": country},
+        }
+
+    def _scan_with_pages(self, pages, page_size=2, budget=None):
+        with patch.object(
+            smartrecruiters_brazil, "SMARTRECRUITERS_PAGE_SIZE", page_size
+        ), patch.object(
+            smartrecruiters_brazil, "get_json", side_effect=pages
+        ) as request:
+            scan = smartrecruiters_brazil._company_scan("Accor", budget)
+        return scan, request
+
+    def test_frontier_growth_rescans_from_zero_without_loop_or_mixing(self):
+        pages = [
+            # Attempt 1: total grows mid-scan; pages must not be combined.
+            {"content": [self._entry("1"), self._entry("2")], "totalFound": 3},
+            {"content": [self._entry("3")], "totalFound": 4},
+            # Attempt 2: stable frontier, full rescan from offset 0.
+            {"content": [self._entry("1"), self._entry("2")], "totalFound": 4},
+            {"content": [self._entry("3"), self._entry("4")], "totalFound": 4},
+        ]
+        scan, request = self._scan_with_pages(pages)
+        self.assertEqual(scan["status"], "complete")
+        self.assertEqual(scan["attempts"], 2)
+        self.assertEqual(
+            [row["native_id"] for row in scan["rows"]],
+            ["1", "2", "3", "4"],
+        )
+        offsets = [
+            call.args[0].rsplit("offset=", 1)[1]
+            for call in request.call_args_list
+        ]
+        self.assertEqual(offsets, ["0", "2", "0", "2"])
+
+    def test_total_shrink_is_incomplete_after_bounded_rescans(self):
+        attempt = [
+            {"content": [self._entry("1"), self._entry("2")], "totalFound": 3},
+            {"content": [self._entry("3")], "totalFound": 2},
+        ]
+        scan, request = self._scan_with_pages(attempt * 2)
+        self.assertEqual(scan["status"], "incomplete")
+        self.assertEqual(
+            scan["attempts"],
+            smartrecruiters_brazil.CATALOG_SCAN_MAX_ATTEMPTS,
+        )
+        self.assertEqual(request.call_count, 4)
+        self.assertTrue(
+            any("total_changed" in reason for reason in scan["reasons"])
+        )
+
+    def test_same_total_swap_detectable_by_repeated_id(self):
+        attempt = [
+            {"content": [self._entry("1"), self._entry("2")], "totalFound": 3},
+            # Same total, but id 2 repeats: an entry was swapped out.
+            {"content": [self._entry("2")], "totalFound": 3},
+        ]
+        scan, _request = self._scan_with_pages(attempt * 2)
+        self.assertEqual(scan["status"], "incomplete")
+        self.assertTrue(
+            any("duplicate_id" in reason for reason in scan["reasons"])
+        )
+
+    def test_same_total_swap_without_repeated_id_is_declared_limitation(self):
+        # Entry 3 was swapped for 4 between requests: same total, no
+        # repeated ID, so no offset scan can detect it.  The result is
+        # "complete" only in the declared sense of SNAPSHOT_LIMITATION.
+        pages = [
+            {"content": [self._entry("1"), self._entry("2")], "totalFound": 3},
+            {"content": [self._entry("4")], "totalFound": 3},
+        ]
+        scan, _request = self._scan_with_pages(pages)
+        self.assertEqual(scan["status"], "complete")
+        self.assertIn(
+            "não garante conjunto coerente",
+            smartrecruiters_brazil.SNAPSHOT_LIMITATION,
+        )
+        self.assertIn("indetectável", smartrecruiters_brazil.SNAPSHOT_LIMITATION)
+
+    def test_invalid_entry_is_partial_and_does_not_block_pages(self):
+        pages = [
+            {
+                "content": [self._entry("1"), self._entry("2", title="")],
+                "totalFound": 3,
+            },
+            {"content": [self._entry("3")], "totalFound": 3},
+        ]
+        scan, request = self._scan_with_pages(pages)
+        self.assertEqual(scan["status"], "partial")
+        self.assertEqual(scan["invalid"], 1)
+        self.assertEqual(
+            [row["native_id"] for row in scan["rows"]], ["1", "3"]
+        )
+        # Both pages were read; no rescan for a deterministic invalid.
+        self.assertEqual(request.call_count, 2)
+        self.assertEqual(scan["attempts"], 1)
+
+    def test_fetch_failure_mid_company_keeps_rows_and_marks_incomplete(self):
+        pages = [
+            {"content": [self._entry("1"), self._entry("2")], "totalFound": 3},
+            RuntimeError("upstream unavailable"),
+        ]
+        scan, _request = self._scan_with_pages(pages)
+        self.assertEqual(scan["status"], "incomplete")
+        self.assertEqual(
+            [row["native_id"] for row in scan["rows"]], ["1", "2"]
+        )
+
+    def test_fetch_writes_no_state_and_seed_candidates_ride_in_health(self):
+        good = {
+            "source": "smartrecruiters_brazil",
+            "native_id": "br-1",
+            "title": "Analista",
+            "company": "Accor",
+            "url": "https://jobs.smartrecruiters.com/Accor/br-1-analista",
+        }
+        scan = {
+            "company": "Accor", "rows": [good], "status": "complete",
+            "reasons": [], "invalid": 0, "attempts": 1,
+        }
+        with patch.object(
+            smartrecruiters_brazil,
+            "discover_search_companies",
+            return_value=["Accor"],
+        ), patch.object(
+            smartrecruiters_brazil, "load_seed_companies", return_value=[]
+        ), patch.object(
+            smartrecruiters_brazil, "_company_scan", return_value=scan
+        ), patch.object(
+            smartrecruiters_brazil, "_persist_seed"
+        ) as persist:
+            rows = smartrecruiters_brazil.fetch()
+        # Dry-run/validation safety: fetch itself never writes the seed.
+        persist.assert_not_called()
+        self.assertEqual(rows, [good])
+        self.assertTrue(rows.smartrecruiters_health["complete"])
+        self.assertEqual(
+            rows.smartrecruiters_health["seed_candidates"], [["Accor", 1]]
+        )
+
+    def test_persist_seed_candidates_only_from_health(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            seed = Path(temporary) / "seed.json"
+            added = smartrecruiters_brazil.persist_seed_candidates(
+                {"seed_candidates": [["Accor", 3], ["BoschGroup", 9]]},
+                path=seed,
+            )
+            payload = json.loads(seed.read_text(encoding="utf-8"))
+        self.assertEqual(added, 1)
+        self.assertEqual(
+            [entry["identifier"] for entry in payload["companies"]],
+            ["Accor"],
         )
 
     def test_seed_file_has_59_companies_without_boschgroup(self):
