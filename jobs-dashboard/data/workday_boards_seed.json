@@ -1,0 +1,1234 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-12",
+  "source": "Enumeracao busca web/Common Crawl/listas publicas validada ao vivo via API CXS em 2026-12-12; 7 tenants originais + 66 novos validados com vagas BR (1.317 vagas BR). PwC ja coletada fora de workday.py (pwc.py) e nao duplicada. Brookfield tem dois sites (brookfield + bgre) agrupados numa fonte so com dedup por native_id. accenture/fiserv tem nome de fonte namespacado (workday-*) porque accenture/fiserv ja existem por outros coletores, com risco de duplicidade de vagas entre fontes a conferir na primeira coleta. company dos novos e hint de tenant/site/titulo, nao nome normalizado confirmado. Tenants com 1-2 vagas BR sao allow_empty. Seed, nao censo: identificador opaco so aparece se indexado.",
+  "board_count": 73,
+  "boards": [
+    {
+      "board": "avanade",
+      "source": "avanade",
+      "host": "accenture.wd103.myworkdayjobs.com",
+      "tenant": "accenture",
+      "site": "AvanadeCareers",
+      "company": "Avanade",
+      "company_confirmed": true,
+      "url": "https://accenture.wd103.myworkdayjobs.com/pt-BR/AvanadeCareers/"
+    },
+    {
+      "board": "santander",
+      "source": "santander",
+      "host": "santander.wd3.myworkdayjobs.com",
+      "tenant": "santander",
+      "site": "SantanderCareers",
+      "company": "Santander",
+      "company_confirmed": true,
+      "url": "https://santander.wd3.myworkdayjobs.com/pt-BR/SantanderCareers"
+    },
+    {
+      "board": "iberdrola",
+      "source": "iberdrola",
+      "host": "iberdrola.wd3.myworkdayjobs.com",
+      "tenant": "iberdrola",
+      "site": "Iberdrola",
+      "company": "Iberdrola",
+      "company_confirmed": true,
+      "url": "https://iberdrola.wd3.myworkdayjobs.com/pt-BR/Iberdrola"
+    },
+    {
+      "board": "iqvia",
+      "source": "iqvia",
+      "host": "iqvia.wd1.myworkdayjobs.com",
+      "tenant": "iqvia",
+      "site": "IQVIA",
+      "company": "IQVIA",
+      "company_confirmed": true,
+      "url": "https://iqvia.wd1.myworkdayjobs.com/pt-BR/IQVIA"
+    },
+    {
+      "board": "mdlz",
+      "source": "mdlz",
+      "host": "mdlz.wd3.myworkdayjobs.com",
+      "tenant": "mdlz",
+      "site": "External",
+      "company": "Mondelēz International",
+      "company_confirmed": true,
+      "url": "https://mdlz.wd3.myworkdayjobs.com/pt-BR/External"
+    },
+    {
+      "board": "edenred",
+      "source": "edenred",
+      "host": "wd3.myworkdaysite.com",
+      "tenant": "edenpeople",
+      "site": "Edenred_Careers",
+      "company": "Edenred",
+      "company_confirmed": true,
+      "url": "https://wd3.myworkdaysite.com/recruiting/edenpeople/Edenred_Careers/1/refreshFacet/318c8bb6f553100021d223d9780d30be",
+      "detail_base": "https://wd3.myworkdaysite.com/recruiting/edenpeople/Edenred_Careers/1/"
+    },
+    {
+      "board": "acciona",
+      "source": "acciona",
+      "host": "acciona.wd3.myworkdayjobs.com",
+      "tenant": "acciona",
+      "site": "ACCIONA_Employment_Channel",
+      "company": "ACCIONA",
+      "company_confirmed": true,
+      "url": "https://acciona.wd3.myworkdayjobs.com/en-US/ACCIONA_Employment_Channel/",
+      "detail_base": "https://acciona.wd3.myworkdayjobs.com/en-US/ACCIONA_Employment_Channel/",
+      "brazil_facet": {
+        "Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "accenture",
+      "source": "workday-accenture",
+      "host": "accenture.wd103.myworkdayjobs.com",
+      "tenant": "accenture",
+      "site": "AccentureCareers",
+      "company": "Accenture",
+      "company_confirmed": false,
+      "url": "https://accenture.wd103.myworkdayjobs.com/AccentureCareers",
+      "jobs_at_discovery": 168,
+      "jobs_total_at_discovery": 2000,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      },
+      "source_note": "nome de fonte namespacado: 'accenture' ja existe por outro coletor"
+    },
+    {
+      "board": "als-global",
+      "source": "als-global",
+      "host": "alsglobal.wd103.myworkdayjobs.com",
+      "tenant": "alsglobal",
+      "site": "External",
+      "company": "ALS Global",
+      "company_confirmed": false,
+      "url": "https://alsglobal.wd103.myworkdayjobs.com/External",
+      "jobs_at_discovery": 138,
+      "jobs_total_at_discovery": 600,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "otis",
+      "source": "otis",
+      "host": "otis.wd504.myworkdayjobs.com",
+      "tenant": "otis",
+      "site": "REC_Ext_Gateway",
+      "company": "Otis",
+      "company_confirmed": false,
+      "url": "https://otis.wd504.myworkdayjobs.com/REC_Ext_Gateway",
+      "jobs_at_discovery": 82,
+      "jobs_total_at_discovery": 1354,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "seatrium",
+      "source": "seatrium",
+      "host": "seatrium.wd3.myworkdayjobs.com",
+      "tenant": "seatrium",
+      "site": "SeatriumCareers",
+      "company": "Seatrium",
+      "company_confirmed": false,
+      "url": "https://seatrium.wd3.myworkdayjobs.com/SeatriumCareers",
+      "jobs_at_discovery": 77,
+      "jobs_total_at_discovery": 136,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Location_Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "solenis",
+      "source": "solenis",
+      "host": "solenis.wd1.myworkdayjobs.com",
+      "tenant": "solenis",
+      "site": "Solenis",
+      "company": "Solenis",
+      "company_confirmed": false,
+      "url": "https://solenis.wd1.myworkdayjobs.com/Solenis",
+      "jobs_at_discovery": 62,
+      "jobs_total_at_discovery": 623,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "jll",
+      "source": "jll",
+      "host": "jll.wd1.myworkdayjobs.com",
+      "tenant": "jll",
+      "site": "jllcareers",
+      "company": "JLL",
+      "company_confirmed": false,
+      "url": "https://jll.wd1.myworkdayjobs.com/jllcareers",
+      "jobs_at_discovery": 60,
+      "jobs_total_at_discovery": 2000,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "salesforce",
+      "source": "salesforce",
+      "host": "salesforce.wd12.myworkdayjobs.com",
+      "tenant": "salesforce",
+      "site": "External_Career_Site",
+      "company": "Salesforce",
+      "company_confirmed": false,
+      "url": "https://salesforce.wd12.myworkdayjobs.com/External_Career_Site",
+      "jobs_at_discovery": 44,
+      "jobs_total_at_discovery": 1469,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "CF_-_REC_-_LRV_-_Job_Posting_Anchor_-_Country_from_Job_Posting_Location_Extended": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "unilever",
+      "source": "unilever",
+      "host": "unilever.wd3.myworkdayjobs.com",
+      "tenant": "unilever",
+      "site": "Unilever_Experienced_Professionals",
+      "company": "Unilever",
+      "company_confirmed": false,
+      "url": "https://unilever.wd3.myworkdayjobs.com/Unilever_Experienced_Professionals",
+      "jobs_at_discovery": 44,
+      "jobs_total_at_discovery": 337,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "maersk",
+      "source": "maersk",
+      "host": "maersk.wd3.myworkdayjobs.com",
+      "tenant": "maersk",
+      "site": "Maersk_Careers",
+      "company": "Maersk",
+      "company_confirmed": false,
+      "url": "https://maersk.wd3.myworkdayjobs.com/Maersk_Careers",
+      "jobs_at_discovery": 43,
+      "jobs_total_at_discovery": 1170,
+      "validated_on": "2026-12-12",
+      "search_text": "Brazil"
+    },
+    {
+      "board": "icon",
+      "source": "icon",
+      "host": "icon.wd3.myworkdayjobs.com",
+      "tenant": "icon",
+      "site": "broadbean_external",
+      "company": "ICON",
+      "company_confirmed": false,
+      "url": "https://icon.wd3.myworkdayjobs.com/broadbean_external",
+      "jobs_at_discovery": 38,
+      "jobs_total_at_discovery": 926,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "fedex",
+      "source": "fedex",
+      "host": "fedex.wd1.myworkdayjobs.com",
+      "tenant": "fedex",
+      "site": "FXE-LAC_External_Career_Site",
+      "company": "FedEx",
+      "company_confirmed": false,
+      "url": "https://fedex.wd1.myworkdayjobs.com/FXE-LAC_External_Career_Site",
+      "jobs_at_discovery": 32,
+      "jobs_total_at_discovery": 211,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Location_Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "danaher",
+      "source": "danaher",
+      "host": "danaher.wd1.myworkdayjobs.com",
+      "tenant": "danaher",
+      "site": "DanaherJobs",
+      "company": "Danaher",
+      "company_confirmed": false,
+      "url": "https://danaher.wd1.myworkdayjobs.com/DanaherJobs",
+      "jobs_at_discovery": 28,
+      "jobs_total_at_discovery": 1524,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "thomson-reuters",
+      "source": "thomson-reuters",
+      "host": "thomsonreuters.wd5.myworkdayjobs.com",
+      "tenant": "thomsonreuters",
+      "site": "External_Career_Site",
+      "company": "Thomson Reuters",
+      "company_confirmed": false,
+      "url": "https://thomsonreuters.wd5.myworkdayjobs.com/External_Career_Site",
+      "jobs_at_discovery": 27,
+      "jobs_total_at_discovery": 601,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Location_Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "jabil",
+      "source": "jabil",
+      "host": "jabil.wd5.myworkdayjobs.com",
+      "tenant": "jabil",
+      "site": "Jabil_Careers",
+      "company": "Jabil",
+      "company_confirmed": false,
+      "url": "https://jabil.wd5.myworkdayjobs.com/Jabil_Careers",
+      "jobs_at_discovery": 25,
+      "jobs_total_at_discovery": 2000,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Location_Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "alcoa",
+      "source": "alcoa",
+      "host": "alcoa.wd5.myworkdayjobs.com",
+      "tenant": "alcoa",
+      "site": "Careers",
+      "company": "Alcoa",
+      "company_confirmed": false,
+      "url": "https://alcoa.wd5.myworkdayjobs.com/Careers",
+      "jobs_at_discovery": 24,
+      "jobs_total_at_discovery": 101,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Location_Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "prysmian",
+      "source": "prysmian",
+      "host": "prysmiangroup.wd3.myworkdayjobs.com",
+      "tenant": "prysmiangroup",
+      "site": "Careers",
+      "company": "Prysmian",
+      "company_confirmed": false,
+      "url": "https://prysmiangroup.wd3.myworkdayjobs.com/Careers",
+      "jobs_at_discovery": 23,
+      "jobs_total_at_discovery": 594,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "abb",
+      "source": "abb",
+      "host": "abb.wd3.myworkdayjobs.com",
+      "tenant": "abb",
+      "site": "external_career_page",
+      "company": "ABB",
+      "company_confirmed": false,
+      "url": "https://abb.wd3.myworkdayjobs.com/external_career_page",
+      "jobs_at_discovery": 21,
+      "jobs_total_at_discovery": 2000,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "worldwide-clinical-trials",
+      "source": "worldwide-clinical-trials",
+      "host": "worldwide.wd1.myworkdayjobs.com",
+      "tenant": "worldwide",
+      "site": "External",
+      "company": "Worldwide Clinical Trials",
+      "company_confirmed": false,
+      "url": "https://worldwide.wd1.myworkdayjobs.com/External",
+      "jobs_at_discovery": 21,
+      "jobs_total_at_discovery": 247,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "general-motors",
+      "source": "general-motors",
+      "host": "generalmotors.wd5.myworkdayjobs.com",
+      "tenant": "generalmotors",
+      "site": "Careers_GM",
+      "company": "General Motors",
+      "company_confirmed": false,
+      "url": "https://generalmotors.wd5.myworkdayjobs.com/Careers_GM",
+      "jobs_at_discovery": 20,
+      "jobs_total_at_discovery": 590,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Location_Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "bridgestone",
+      "source": "bridgestone",
+      "host": "bridgestone.wd5.myworkdayjobs.com",
+      "tenant": "bridgestone",
+      "site": "LATAMExternalCareers",
+      "company": "Bridgestone",
+      "company_confirmed": false,
+      "url": "https://bridgestone.wd5.myworkdayjobs.com/LATAMExternalCareers",
+      "jobs_at_discovery": 17,
+      "jobs_total_at_discovery": 38,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "visa",
+      "source": "visa",
+      "host": "visa.wd5.myworkdayjobs.com",
+      "tenant": "visa",
+      "site": "visa",
+      "company": "Visa",
+      "company_confirmed": false,
+      "url": "https://visa.wd5.myworkdayjobs.com/visa",
+      "jobs_at_discovery": 16,
+      "jobs_total_at_discovery": 988,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "kion-group",
+      "source": "kion-group",
+      "host": "kiongroup.wd3.myworkdayjobs.com",
+      "tenant": "kiongroup",
+      "site": "KIONGroup",
+      "company": "KION Group",
+      "company_confirmed": false,
+      "url": "https://kiongroup.wd3.myworkdayjobs.com/KIONGroup",
+      "jobs_at_discovery": 15,
+      "jobs_total_at_discovery": 931,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "beigene",
+      "source": "beigene",
+      "host": "beigene.wd5.myworkdayjobs.com",
+      "tenant": "beigene",
+      "site": "BeiGene",
+      "company": "BeOne/BeiGene",
+      "company_confirmed": false,
+      "url": "https://beigene.wd5.myworkdayjobs.com/BeiGene",
+      "jobs_at_discovery": 13,
+      "jobs_total_at_discovery": 260,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "air-liquide",
+      "source": "air-liquide",
+      "host": "airliquidehr.wd3.myworkdayjobs.com",
+      "tenant": "airliquidehr",
+      "site": "AirLiquideExternalCareer",
+      "company": "Air Liquide",
+      "company_confirmed": false,
+      "url": "https://airliquidehr.wd3.myworkdayjobs.com/AirLiquideExternalCareer",
+      "jobs_at_discovery": 13,
+      "jobs_total_at_discovery": 1202,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "parexel",
+      "source": "parexel",
+      "host": "wd1.myworkdaysite.com",
+      "tenant": "parexel",
+      "site": "Parexel_External_Careers",
+      "company": "Parexel",
+      "company_confirmed": false,
+      "url": "https://wd1.myworkdaysite.com/recruiting/parexel/Parexel_External_Careers",
+      "jobs_at_discovery": 13,
+      "jobs_total_at_discovery": 320,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "hp",
+      "source": "hp",
+      "host": "hp.wd5.myworkdayjobs.com",
+      "tenant": "hp",
+      "site": "ExternalCareerSite",
+      "company": "HP",
+      "company_confirmed": false,
+      "url": "https://hp.wd5.myworkdayjobs.com/ExternalCareerSite",
+      "jobs_at_discovery": 13,
+      "jobs_total_at_discovery": 890,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Location_Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "bd-brazil",
+      "source": "bd-brazil",
+      "host": "bdx.wd1.myworkdayjobs.com",
+      "tenant": "bdx",
+      "site": "EXTERNAL_CAREER_SITE_BRAZIL",
+      "company": "BD (Becton Dickinson)",
+      "company_confirmed": false,
+      "url": "https://bdx.wd1.myworkdayjobs.com/EXTERNAL_CAREER_SITE_BRAZIL",
+      "jobs_at_discovery": 13,
+      "jobs_total_at_discovery": 13,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "averis-rge",
+      "source": "averis-rge",
+      "host": "averis.wd3.myworkdayjobs.com",
+      "tenant": "averis",
+      "site": "RGE",
+      "company": "Averis/RGE",
+      "company_confirmed": false,
+      "url": "https://averis.wd3.myworkdayjobs.com/RGE",
+      "jobs_at_discovery": 11,
+      "jobs_total_at_discovery": 155,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "veralto-videojet",
+      "source": "veralto-videojet",
+      "host": "veralto.wd1.myworkdayjobs.com",
+      "tenant": "veralto",
+      "site": "VideojetJobs",
+      "company": "Veralto/Videojet",
+      "company_confirmed": false,
+      "url": "https://veralto.wd1.myworkdayjobs.com/VideojetJobs",
+      "jobs_at_discovery": 11,
+      "jobs_total_at_discovery": 95,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "evonik",
+      "source": "evonik",
+      "host": "evonik.wd3.myworkdayjobs.com",
+      "tenant": "evonik",
+      "site": "external_careers",
+      "company": "Evonik",
+      "company_confirmed": false,
+      "url": "https://evonik.wd3.myworkdayjobs.com/external_careers",
+      "jobs_at_discovery": 11,
+      "jobs_total_at_discovery": 326,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "td-synnex",
+      "source": "td-synnex",
+      "host": "synnex.wd5.myworkdayjobs.com",
+      "tenant": "synnex",
+      "site": "tdsynnexcareers",
+      "company": "TD SYNNEX",
+      "company_confirmed": false,
+      "url": "https://synnex.wd5.myworkdayjobs.com/tdsynnexcareers",
+      "jobs_at_discovery": 11,
+      "jobs_total_at_discovery": 674,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "aveva",
+      "source": "aveva",
+      "host": "aveva.wd3.myworkdayjobs.com",
+      "tenant": "aveva",
+      "site": "AVEVA_careers",
+      "company": "AVEVA",
+      "company_confirmed": false,
+      "url": "https://aveva.wd3.myworkdayjobs.com/AVEVA_careers",
+      "jobs_at_discovery": 10,
+      "jobs_total_at_discovery": 190,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "pierre-fabre",
+      "source": "pierre-fabre",
+      "host": "pierrefabre.wd3.myworkdayjobs.com",
+      "tenant": "pierrefabre",
+      "site": "External_Career_Site",
+      "company": "Pierre Fabre",
+      "company_confirmed": false,
+      "url": "https://pierrefabre.wd3.myworkdayjobs.com/External_Career_Site",
+      "jobs_at_discovery": 10,
+      "jobs_total_at_discovery": 294,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "ingredion",
+      "source": "ingredion",
+      "host": "ingredion.wd1.myworkdayjobs.com",
+      "tenant": "ingredion",
+      "site": "IngredionCareers",
+      "company": "Ingredion",
+      "company_confirmed": false,
+      "url": "https://ingredion.wd1.myworkdayjobs.com/IngredionCareers",
+      "jobs_at_discovery": 10,
+      "jobs_total_at_discovery": 203,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "kimberly-clark",
+      "source": "kimberly-clark",
+      "host": "kimberlyclark.wd1.myworkdayjobs.com",
+      "tenant": "kimberlyclark",
+      "site": "global",
+      "company": "Kimberly-Clark",
+      "company_confirmed": false,
+      "url": "https://kimberlyclark.wd1.myworkdayjobs.com/global",
+      "jobs_at_discovery": 10,
+      "jobs_total_at_discovery": 140,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Location_Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "dje-holdings-edelman",
+      "source": "dje-holdings-edelman",
+      "host": "djeholdings.wd5.myworkdayjobs.com",
+      "tenant": "djeholdings",
+      "site": "edelman-careers-E200",
+      "company": "DJE Holdings/Edelman",
+      "company_confirmed": false,
+      "url": "https://djeholdings.wd5.myworkdayjobs.com/edelman-careers-E200",
+      "jobs_at_discovery": 9,
+      "jobs_total_at_discovery": 154,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "nextpower-nextracker",
+      "source": "nextpower-nextracker",
+      "host": "nextracker.wd5.myworkdayjobs.com",
+      "tenant": "nextracker",
+      "site": "nextpower_careers",
+      "company": "Nextpower/Nextracker",
+      "company_confirmed": false,
+      "url": "https://nextracker.wd5.myworkdayjobs.com/nextpower_careers",
+      "jobs_at_discovery": 9,
+      "jobs_total_at_discovery": 281,
+      "validated_on": "2026-12-12",
+      "search_text": "Brazil"
+    },
+    {
+      "board": "havas-betc",
+      "source": "havas-betc",
+      "host": "wd3.myworkdaysite.com",
+      "tenant": "havas",
+      "site": "BETCHavas",
+      "company": "Havas/BETC",
+      "company_confirmed": false,
+      "url": "https://wd3.myworkdaysite.com/recruiting/havas/BETCHavas",
+      "jobs_at_discovery": 9,
+      "jobs_total_at_discovery": 9,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "citi",
+      "source": "citi",
+      "host": "citi.wd5.myworkdayjobs.com",
+      "tenant": "citi",
+      "site": "2",
+      "company": "Citi",
+      "company_confirmed": false,
+      "url": "https://citi.wd5.myworkdayjobs.com/2",
+      "jobs_at_discovery": 8,
+      "jobs_total_at_discovery": 2000,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Country_and_Jurisdiction": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "bp",
+      "source": "bp",
+      "host": "bpinternational.wd3.myworkdayjobs.com",
+      "tenant": "bpinternational",
+      "site": "bpcareers",
+      "company": "BP",
+      "company_confirmed": false,
+      "url": "https://bpinternational.wd3.myworkdayjobs.com/bpcareers",
+      "jobs_at_discovery": 8,
+      "jobs_total_at_discovery": 168,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "caterpillar",
+      "source": "caterpillar",
+      "host": "cat.wd5.myworkdayjobs.com",
+      "tenant": "cat",
+      "site": "CaterpillarCareers",
+      "company": "Caterpillar",
+      "company_confirmed": false,
+      "url": "https://cat.wd5.myworkdayjobs.com/CaterpillarCareers",
+      "jobs_at_discovery": 8,
+      "jobs_total_at_discovery": 835,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "crowdstrike",
+      "source": "crowdstrike",
+      "host": "crowdstrike.wd5.myworkdayjobs.com",
+      "tenant": "crowdstrike",
+      "site": "crowdstrikecareers",
+      "company": "CrowdStrike",
+      "company_confirmed": false,
+      "url": "https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers",
+      "jobs_at_discovery": 8,
+      "jobs_total_at_discovery": 464,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "deutsche-bank",
+      "source": "deutsche-bank",
+      "host": "db.wd3.myworkdayjobs.com",
+      "tenant": "db",
+      "site": "dbwebsite",
+      "company": "Deutsche Bank",
+      "company_confirmed": false,
+      "url": "https://db.wd3.myworkdayjobs.com/dbwebsite",
+      "jobs_at_discovery": 7,
+      "jobs_total_at_discovery": 1177,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "gsk",
+      "source": "gsk",
+      "host": "gsk.wd5.myworkdayjobs.com",
+      "tenant": "gsk",
+      "site": "GSKCareers",
+      "company": "GSK",
+      "company_confirmed": false,
+      "url": "https://gsk.wd5.myworkdayjobs.com/GSKCareers",
+      "jobs_at_discovery": 7,
+      "jobs_total_at_discovery": 769,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Location_Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "johnson-controls",
+      "source": "johnson-controls",
+      "host": "jci.wd5.myworkdayjobs.com",
+      "tenant": "jci",
+      "site": "JCI",
+      "company": "Johnson Controls (JCI)",
+      "company_confirmed": false,
+      "url": "https://jci.wd5.myworkdayjobs.com/JCI",
+      "jobs_at_discovery": 7,
+      "jobs_total_at_discovery": 2930,
+      "validated_on": "2026-12-12",
+      "search_text": "Brazil"
+    },
+    {
+      "board": "wex",
+      "source": "wex",
+      "host": "wexinc.wd5.myworkdayjobs.com",
+      "tenant": "wexinc",
+      "site": "WEXInc",
+      "company": "WEX",
+      "company_confirmed": false,
+      "url": "https://wexinc.wd5.myworkdayjobs.com/WEXInc",
+      "jobs_at_discovery": 6,
+      "jobs_total_at_discovery": 87,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "LocationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "relx-risk-solutions",
+      "source": "relx-risk-solutions",
+      "host": "relx.wd3.myworkdayjobs.com",
+      "tenant": "relx",
+      "site": "RiskSolutions",
+      "company": "RELX Risk Solutions",
+      "company_confirmed": false,
+      "url": "https://relx.wd3.myworkdayjobs.com/RiskSolutions",
+      "jobs_at_discovery": 5,
+      "jobs_total_at_discovery": 179,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Country___Territory": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "biogen",
+      "source": "biogen",
+      "host": "biibhr.wd3.myworkdayjobs.com",
+      "tenant": "biibhr",
+      "site": "external",
+      "company": "Biogen (biibhr)",
+      "company_confirmed": false,
+      "url": "https://biibhr.wd3.myworkdayjobs.com/external",
+      "jobs_at_discovery": 5,
+      "jobs_total_at_discovery": 245,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "brookfield",
+      "source": "brookfield",
+      "host": "brookfield.wd5.myworkdayjobs.com",
+      "tenant": "brookfield",
+      "site": "brookfield",
+      "company": "Brookfield (site brookfield)",
+      "company_confirmed": false,
+      "url": "https://brookfield.wd5.myworkdayjobs.com/brookfield",
+      "jobs_at_discovery": 5,
+      "jobs_total_at_discovery": 125,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "unisys",
+      "source": "unisys",
+      "host": "unisys.wd5.myworkdayjobs.com",
+      "tenant": "unisys",
+      "site": "External",
+      "company": "Unisys",
+      "company_confirmed": false,
+      "url": "https://unisys.wd5.myworkdayjobs.com/External",
+      "jobs_at_discovery": 5,
+      "jobs_total_at_discovery": 382,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "bristow",
+      "source": "bristow",
+      "host": "bristow.wd1.myworkdayjobs.com",
+      "tenant": "bristow",
+      "site": "Careers",
+      "company": "Bristow",
+      "company_confirmed": false,
+      "url": "https://bristow.wd1.myworkdayjobs.com/Careers",
+      "jobs_at_discovery": 4,
+      "jobs_total_at_discovery": 33,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "trimble",
+      "source": "trimble",
+      "host": "trimble.wd1.myworkdayjobs.com",
+      "tenant": "trimble",
+      "site": "TrimbleCareers",
+      "company": "Trimble",
+      "company_confirmed": false,
+      "url": "https://trimble.wd1.myworkdayjobs.com/TrimbleCareers",
+      "jobs_at_discovery": 4,
+      "jobs_total_at_discovery": 173,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "hellmann",
+      "source": "hellmann",
+      "host": "hellmann.wd103.myworkdayjobs.com",
+      "tenant": "hellmann",
+      "site": "hellmannexternaljobs",
+      "company": "Hellmann",
+      "company_confirmed": false,
+      "url": "https://hellmann.wd103.myworkdayjobs.com/hellmannexternaljobs",
+      "jobs_at_discovery": 4,
+      "jobs_total_at_discovery": 381,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "sandvik-dormer-pramet",
+      "source": "sandvik-dormer-pramet",
+      "host": "sandvik.wd3.myworkdayjobs.com",
+      "tenant": "sandvik",
+      "site": "dormerpramet-jobs",
+      "company": "Sandvik/Dormer Pramet",
+      "company_confirmed": false,
+      "url": "https://sandvik.wd3.myworkdayjobs.com/dormerpramet-jobs",
+      "jobs_at_discovery": 4,
+      "jobs_total_at_discovery": 13,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "viatris",
+      "source": "viatris",
+      "host": "viatris.wd5.myworkdayjobs.com",
+      "tenant": "viatris",
+      "site": "external",
+      "company": "Viatris",
+      "company_confirmed": false,
+      "url": "https://viatris.wd5.myworkdayjobs.com/external",
+      "jobs_at_discovery": 4,
+      "jobs_total_at_discovery": 304,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "Country": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "brookfield-bgre",
+      "source": "brookfield",
+      "host": "brookfield.wd5.myworkdayjobs.com",
+      "tenant": "brookfield",
+      "site": "bgre",
+      "company": "Brookfield",
+      "company_confirmed": false,
+      "url": "https://brookfield.wd5.myworkdayjobs.com/bgre",
+      "jobs_at_discovery": 3,
+      "jobs_total_at_discovery": 29,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      }
+    },
+    {
+      "board": "genesys",
+      "source": "genesys",
+      "host": "genesys.wd1.myworkdayjobs.com",
+      "tenant": "genesys",
+      "site": "Genesys",
+      "company": "Genesys",
+      "company_confirmed": false,
+      "url": "https://genesys.wd1.myworkdayjobs.com/Genesys",
+      "jobs_at_discovery": 2,
+      "jobs_total_at_discovery": 188,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      },
+      "allow_empty": true
+    },
+    {
+      "board": "fico",
+      "source": "fico",
+      "host": "fico.wd1.myworkdayjobs.com",
+      "tenant": "fico",
+      "site": "External",
+      "company": "FICO",
+      "company_confirmed": false,
+      "url": "https://fico.wd1.myworkdayjobs.com/External",
+      "jobs_at_discovery": 2,
+      "jobs_total_at_discovery": 78,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "transocean-brazil",
+      "source": "transocean-brazil",
+      "host": "deepwater.wd1.myworkdayjobs.com",
+      "tenant": "deepwater",
+      "site": "BrazilExternalCareerSite",
+      "company": "Transocean (deepwater)",
+      "company_confirmed": false,
+      "url": "https://deepwater.wd1.myworkdayjobs.com/BrazilExternalCareerSite",
+      "jobs_at_discovery": 2,
+      "jobs_total_at_discovery": 2,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "fiserv",
+      "source": "workday-fiserv",
+      "host": "fiserv.wd5.myworkdayjobs.com",
+      "tenant": "fiserv",
+      "site": "EXT",
+      "company": "Fiserv",
+      "company_confirmed": false,
+      "url": "https://fiserv.wd5.myworkdayjobs.com/EXT",
+      "jobs_at_discovery": 2,
+      "jobs_total_at_discovery": 469,
+      "validated_on": "2026-12-12",
+      "allow_empty": true,
+      "search_text": "Brazil",
+      "source_note": "nome de fonte namespacado: 'fiserv' ja existe por outro coletor"
+    },
+    {
+      "board": "houlihan-lokey",
+      "source": "houlihan-lokey",
+      "host": "hl.wd1.myworkdayjobs.com",
+      "tenant": "hl",
+      "site": "Corporate",
+      "company": "Houlihan Lokey",
+      "company_confirmed": false,
+      "url": "https://hl.wd1.myworkdayjobs.com/Corporate",
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 18,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "spectris-pms",
+      "source": "spectris-pms",
+      "host": "spectris.wd3.myworkdayjobs.com",
+      "tenant": "spectris",
+      "site": "PMS_Careers",
+      "company": "Spectris/PMS",
+      "company_confirmed": false,
+      "url": "https://spectris.wd3.myworkdayjobs.com/PMS_Careers",
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 30,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      },
+      "allow_empty": true
+    },
+    {
+      "board": "trafigura",
+      "source": "trafigura",
+      "host": "trafigura.wd3.myworkdayjobs.com",
+      "tenant": "trafigura",
+      "site": "TrafiguraCareerSite",
+      "company": "Trafigura",
+      "company_confirmed": false,
+      "url": "https://trafigura.wd3.myworkdayjobs.com/TrafiguraCareerSite",
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 78,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      },
+      "allow_empty": true
+    },
+    {
+      "board": "fis",
+      "source": "fis",
+      "host": "fis.wd5.myworkdayjobs.com",
+      "tenant": "fis",
+      "site": "searchjobs",
+      "company": "FIS",
+      "company_confirmed": false,
+      "url": "https://fis.wd5.myworkdayjobs.com/searchjobs",
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 487,
+      "validated_on": "2026-12-12",
+      "allow_empty": true,
+      "search_text": "Brazil",
+      "location_tokens": [
+        "BRA SAOP"
+      ]
+    },
+    {
+      "board": "goto",
+      "source": "goto",
+      "host": "goto.wd5.myworkdayjobs.com",
+      "tenant": "goto",
+      "site": "GoToCareers",
+      "company": "GoTo",
+      "company_confirmed": false,
+      "url": "https://goto.wd5.myworkdayjobs.com/GoToCareers",
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 15,
+      "validated_on": "2026-12-12",
+      "brazil_facet": {
+        "locationCountry": [
+          "1a29bb1357b240ab99a2fa755cc87c0e"
+        ]
+      },
+      "allow_empty": true
+    },
+    {
+      "board": "expanscience",
+      "source": "expanscience",
+      "host": "expanscience.wd3.myworkdayjobs.com",
+      "tenant": "expanscience",
+      "site": "Expanscience_Careers",
+      "company": "Expanscience",
+      "company_confirmed": false,
+      "url": "https://expanscience.wd3.myworkdayjobs.com/Expanscience_Careers",
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 35,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    }
+  ],
+  "excluded_already_collected": [
+    {
+      "board": "pwc",
+      "reason": "ja coletada em sources/pwc.py (pwc.wd3/Global_Experienced_Careers)"
+    }
+  ]
+}

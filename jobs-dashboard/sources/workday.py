@@ -1,18 +1,26 @@
 # -*- coding: utf-8 -*-
 """Quadros públicos Workday (myworkdayjobs/myworkdaysite) via API CXS.
 
-Cada empresa é uma entrada em ``TENANTS``; ``TARGETS`` gera as fontes do
-registro a partir dela.  Para incluir uma empresa nova, acrescente o tenant
-(``host``, ``tenant``, ``site``, ``company``, ``url`` e, quando necessário,
-``detail_base`` e ``brazil_facet``) — o nome da chave é o nome da fonte.
+Cada empresa é um board na seed externa
+``jobs-dashboard/data/workday_boards_seed.json`` (7 originais + 66 novos
+validados na enumeração de 2026-12-12); ``TENANTS`` agrupa os boards por
+nome de fonte — os dois sites Brookfield viram uma fonte só, deduplicada
+por ``native_id`` — e ``TARGETS`` gera as fontes do registro. Para incluir
+uma empresa nova, acrescente um board na seed (``board``, ``source``,
+``host``, ``tenant``, ``site``, ``company``, ``url`` e, quando necessário,
+``detail_base``, ``brazil_facet``, ``allow_empty`` e ``search_text``).
+``FALLBACK_TENANTS`` guarda os 7 originais para o caso de a seed sumir.
 
 Migrado de ``requested_portals_27082026`` em 15/11/2026 sem mudança de
 comportamento; aquele módulo mantém apelidos para compatibilidade.
 """
+import json
 import os
 import re
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 from urllib.parse import urljoin
 
 from ._common import BRAZIL_WORDS, is_brazil_location, iso_date, job, strip_html, work_model_label
@@ -40,7 +48,11 @@ def _cluster_lock(host):
         return lock
 
 
-TENANTS = {
+SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "workday_boards_seed.json"
+CATALOG_MAX_WORKERS = max(1, min(16, int(os.environ.get("WORKDAY_CATALOG_WORKERS", "5"))))
+
+# Fallback usado só se a seed externa estiver ausente/inválida/vazia.
+FALLBACK_TENANTS = {
     "avanade": {
         "host": "accenture.wd103.myworkdayjobs.com",
         "tenant": "accenture",
@@ -97,23 +109,87 @@ TENANTS = {
     },
 }
 
+def _load_tenants():
+    """Load boards from the external seed, grouped by source name.
+
+    Extra seed fields (jobs_at_discovery, validated_on, source_note) are
+    audit metadata from discovery and are ignored here. Boards sharing a
+    ``source`` (the two Brookfield sites) become one tenant whose sites
+    are collected together and deduplicated by native_id.
+    """
+    try:
+        with open(SEED_PATH, encoding="utf-8") as handle:
+            entries = json.load(handle).get("boards") or []
+        tenants = {}
+        seen_boards = set()
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            board = str(entry.get("board") or "").strip()
+            source = str(entry.get("source") or board).strip()
+            host = str(entry.get("host") or "").strip()
+            tenant = str(entry.get("tenant") or "").strip()
+            site = str(entry.get("site") or "").strip()
+            company = str(entry.get("company") or "").strip()
+            url = str(entry.get("url") or "").strip()
+            if not board or board in seen_boards:
+                continue
+            if not source or not host or not tenant or not site or not company or not url:
+                continue
+            seen_boards.add(board)
+            site_config = {"host": host, "tenant": tenant, "site": site, "url": url}
+            for field in ("detail_base", "brazil_facet", "search_text", "location_tokens"):
+                if entry.get(field):
+                    site_config[field] = entry[field]
+            config = tenants.setdefault(
+                source, {"company": company, "sites": [], "allow_empty": False}
+            )
+            config["sites"].append(site_config)
+            if entry.get("allow_empty"):
+                config["allow_empty"] = True
+        if not tenants:
+            raise ValueError("empty seed")
+        # Single-site tenants keep the flat shape older callers expect
+        # (host/tenant/site/url at the top level, beside ``sites``).
+        for config in tenants.values():
+            if len(config["sites"]) == 1:
+                config.update(config["sites"][0])
+        return tenants
+    except (OSError, ValueError, TypeError, AttributeError):
+        tenants = {}
+        for name, config in FALLBACK_TENANTS.items():
+            flat = dict(config)
+            flat["sites"] = [{
+                field: config[field]
+                for field in ("host", "tenant", "site", "url", "detail_base", "brazil_facet")
+                if config.get(field)
+            }]
+            flat["allow_empty"] = False
+            tenants[name] = flat
+        return tenants
+
+
+TENANTS = _load_tenants()
+
+# Per-tenant failures/stats from the most recent fetch_all_tenants().
+LAST_CATALOG_FAILURES = []
+LAST_CATALOG_STATS = {}
+
 API = "https://{host}/wday/cxs/{tenant}/{site}/jobs"
 
 
-def fetch_tenant(name):
-    """Collect the Brazilian postings of one configured Workday tenant."""
-    config = TENANTS[name]
-    rows, seen = [], set()
+def _fetch_site(name, config, site_config, rows, seen):
+    """Collect one Workday site into ``rows``, deduping by native_id."""
     offset, limit = 0, 20
-    with _cluster_lock(config["host"]):
+    with _cluster_lock(site_config["host"]):
         while offset < 5000:
             payload = post_json(
-                API.format(**config),
+                API.format(**site_config),
                 {
-                    "appliedFacets": config.get("brazil_facet", {}),
+                    "appliedFacets": site_config.get("brazil_facet", {}),
                     "limit": limit,
                     "offset": offset,
-                    "searchText": "",
+                    "searchText": site_config.get("search_text", ""),
                 },
                 headers={"Accept": "application/json", "Content-Type": "application/json"},
                 timeout=60,
@@ -130,18 +206,20 @@ def fetch_tenant(name):
                 native_id = str(item.get("bulletFields", [None])[0] or item.get("jobReqId") or external).strip()
                 if not title or not external or not native_id or native_id in seen:
                     continue
+                tokens = site_config.get("location_tokens") or []
                 if (
-                    not config.get("brazil_facet")
+                    not site_config.get("brazil_facet")
                     and not BRAZIL_WORDS.search(location)
                     and not is_brazil_location(location)
+                    and not any(token.casefold() in location.casefold() for token in tokens)
                 ):
                     continue
                 seen.add(native_id)
-                detail_base = str(config.get("detail_base") or "").strip()
+                detail_base = str(site_config.get("detail_base") or "").strip()
                 detail_url = (
                     urljoin(detail_base.rstrip("/") + "/", external.lstrip("/"))
                     if detail_base
-                    else urljoin(config["url"], external.lstrip("/"))
+                    else urljoin(site_config["url"], external.lstrip("/"))
                 )
                 rows.append(job(
                     name, native_id, title=title, company=config["company"],
@@ -159,8 +237,61 @@ def fetch_tenant(name):
                 break
             if WORKDAY_PAGE_DELAY > 0:
                 time.sleep(WORKDAY_PAGE_DELAY)
-    if not rows:
+
+
+def fetch_tenant(name):
+    """Collect the Brazilian postings of one configured Workday tenant.
+
+    A tenant may group several sites (Brookfield); they are collected
+    together and deduplicated by native_id. Tenants validated with only
+    1-2 Brazilian vacancies are ``allow_empty`` in the seed: returning
+    no Brazilian vacancy clears the source instead of failing it.
+    """
+    config = TENANTS[name]
+    rows, seen = [], set()
+    for site_config in config.get("sites") or [config]:
+        _fetch_site(name, config, site_config, rows, seen)
+    if not rows and not config.get("allow_empty"):
         raise RuntimeError(f"Workday/{name} returned no Brazilian vacancies")
+    return rows
+
+
+def fetch_all_tenants(tenants=None):
+    """Collect every tenant in parallel; isolate and record failures.
+
+    The pipeline already collects one source per tenant in parallel;
+    this aggregator collects the whole seed at once (bounded workers,
+    per-cluster locks still serialize tenants sharing a Workday shard)
+    without one dead tenant dropping the others.
+    """
+    global LAST_CATALOG_FAILURES, LAST_CATALOG_STATS
+    names = list((tenants or TENANTS).keys())
+    rows, failures, empty = [], [], 0
+    with ThreadPoolExecutor(max_workers=CATALOG_MAX_WORKERS) as pool:
+        futures = {pool.submit(fetch_tenant, name): name for name in names}
+        for future in as_completed(futures):
+            name = futures[future]
+            try:
+                found = future.result()
+            except Exception as error:  # noqa: BLE001 - isolate per tenant
+                failures.append({"board": name, "error": str(error)[:300]})
+                print(f"[workday:{name}] FAILED {str(error)[:180]}")
+                continue
+            if not found:
+                empty += 1
+            rows.extend(found)
+    failures.sort(key=lambda item: item["board"])
+    LAST_CATALOG_FAILURES = failures
+    LAST_CATALOG_STATS = {
+        "boards_total": len(names),
+        "boards_failed": len(failures),
+        "boards_empty": empty,
+        "boards_ok": len(names) - len(failures) - empty,
+    }
+    print(
+        f"[workday] tenants: {LAST_CATALOG_STATS['boards_ok']} ok, "
+        f"{len(failures)} failed, {empty} empty (of {len(names)} tenants)"
+    )
     return rows
 
 
