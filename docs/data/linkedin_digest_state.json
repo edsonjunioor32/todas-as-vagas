@@ -1,6 +1,6 @@
 {
   "last_daily_posted_date": "2026-12-11",
-  "last_weekly_posted_date": "2026-11-27",
+  "last_weekly_posted_date": "2026-12-11",
   "history": [
     {
       "date": "2026-11-12",
@@ -353,6 +353,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-11T20:03:35.965793-03:00",
       "urn": "urn:li:share:7537291020594774016"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "weekly_executive",
+      "jobs_count": 12,
+      "timestamp": "2026-12-11T22:50:55.797311-03:00",
+      "urn": "urn:li:share:7537333130752364544"
     }
   ],
   "last_morning_posted_date": "2026-12-11",
@@ -1048,7 +1055,19 @@
     "https://stefanini.gupy.io/job/eyjqb2jjzci6mtmwmje4mjusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://gaudium.gupy.io/job/eyjqb2jjzci6mtmwmje2otusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://dtidigital.inhire.app/vagas/4eda5b66-7923-4cb0-9622-b3e81341e842/cientista-de-dados-senior-projeto-internacional",
-    "https://zallpy.inhire.app/vagas/e04f1487-6ce0-4c16-bc2f-f1501f7e4acc/fullstack-software-engineer-latin-america-brazil-colombia-or-peru"
+    "https://zallpy.inhire.app/vagas/e04f1487-6ce0-4c16-bc2f-f1501f7e4acc/fullstack-software-engineer-latin-america-brazil-colombia-or-peru",
+    "https://aircompany.gupy.io/job/eyjqb2jjzci6mtmwmjq1mzqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/cadmus/jobs/6b1c570e967e2f0012e67628",
+    "https://globalhitss.gupy.io/job/eyjqb2jjzci6mti5njc0otcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://v4company.inhire.app/vagas/bb43ddc9-f2a3-40bf-af08-a98b681dee96/account-manager-pleno-v4-souza-santos-e-co",
+    "https://keepsimple.gupy.io/job/eyjqb2jjzci6mtmwmje4mjysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://db.gupy.io/job/eyjqb2jjzci6mtmwmjewnzgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://nuvemshop-tiendanube.inhire.app/vagas/e497127c-d192-4524-a83b-6ffb3e9b2dbe/growth-e-gtm-manager-social-seller",
+    "https://mjv.inhire.app/vagas/9a80f9d7-8884-4303-a7fc-3be4b6a2ce87/product-manager-de-ia",
+    "https://radix.inhire.app/vagas/099da5da-4871-4bee-8acb-e7d510b88d0e/arquiteto-de-solucoes-seeq-trendminer",
+    "https://vertigo.inhire.app/vagas/f9267240-157c-47a3-9643-e30c0b54992d/head-de-produto",
+    "https://kstack.inhire.app/vagas/536e2d16-e765-423a-8f2a-c29288f7d49d/tech-lead-mobile-app",
+    "https://www.infojobs.com.br/vaga-de-consultor-negocios-em-__12302122.aspx"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1729,6 +1748,18 @@
     "stefanini group:analista sistemas sr mainframe",
     "gaudium:analista de suporte",
     "dti digital:cientista de dados sênior  pro",
-    "zallpy digital:fullstack software engineer  l"
+    "zallpy digital:fullstack software engineer  l",
+    "air company:especialista em pesquisa opera",
+    "cadmus:analista funcional sap mm sêni",
+    "hitss brasil:especialista em cloud e infrae",
+    "v4 company:account manager  pleno  v4 sou",
+    "keep simple:business development manager 4",
+    "db:arquiteto de integraçõeskafka ",
+    "nuvemshop:growth  gtm manager  social se",
+    "mjv innovation:product manager de ia",
+    "radix:arquiteto de soluçoes seeqtren",
+    "vertigo tecnologia:head de produto",
+    "kstack:tech lead  mobile  app",
+    "empresa confidencial:consultor de negócios"
   ]
 }
