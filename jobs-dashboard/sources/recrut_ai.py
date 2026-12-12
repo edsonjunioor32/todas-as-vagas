@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """Public vacancy feeds hosted by Recrut.AI."""
 import html
+import json
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from . import _detail_cache as detail_cache
@@ -17,8 +19,20 @@ HREF_RE = re.compile(r"""href\s*=\s*["']([^"']+)["']""", re.I)
 DEFAULT_MAX_PAGES = 100
 DEFAULT_DETAIL_WORKERS = 8
 DEFAULT_BOARD_WORKERS = 3
+# Board catalogs are fetched in parallel with a bounded pool when collecting
+# every tenant at once: with 65 tenants, fetching them one by one would hold
+# up every board behind a single slow one. The pipeline registry keeps one
+# source per tenant, so per-source isolation/preservation there is unchanged.
+CATALOG_MAX_WORKERS = max(1, min(16, int(
+    os.environ.get("RECRUT_AI_CATALOG_WORKERS") or DEFAULT_BOARD_WORKERS
+)))
+SEED_PATH = (
+    Path(__file__).resolve().parent.parent / "data" / "recrutai_boards_seed.json"
+)
 
-TENANTS = (
+# Fallback used only if the external seed is missing or invalid: the 15
+# tenants known before the 2026-12-11 enumeration.
+FALLBACK_TENANTS = (
     {"source": "petlove", "company": "Petlove",
      "urls": ("https://petlove.jobs.recrut.ai/",)},
     {"source": "economart", "company": "Economart",
@@ -53,6 +67,56 @@ TENANTS = (
     {"source": "datum", "company": "Datum",
      "urls": ("https://datum.jobs.recrut.ai/",)},
 )
+
+
+def _load_tenants():
+    """Load tenants from the external seed, falling back to the original 15.
+
+    Seed format (jobs-dashboard/data/recrutai_boards_seed.json), mirroring
+    totvs_boards_seed.json: {"schema_version": 1, "boards": [{"board": slug,
+    "source": registry name, "company": name, "urls": [listing urls],
+    "allow_empty": true only for boards validated live with no vacancies},
+    ...]}. Extra seed fields (board_title, jobs_at_discovery, validated_on,
+    company_confirmed) are audit metadata and are ignored here; company of
+    the new tenants is an unconfirmed board title. Adding a tenant is now a
+    one-place edit (the seed): TENANTS/TARGETS derive from it.
+    """
+    try:
+        with open(SEED_PATH, encoding="utf-8") as handle:
+            entries = json.load(handle).get("boards") or []
+        tenants, seen_sources, seen_boards = [], set(), set()
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            board = str(entry.get("board") or "").strip()
+            source = str(entry.get("source") or board).strip()
+            company = str(entry.get("company") or "").strip() or board
+            urls = tuple(
+                str(url).strip() for url in (entry.get("urls") or [])
+                if str(url).strip()
+            ) or (f"https://{board}.jobs.recrut.ai/",)
+            if not board or board in seen_boards or source in seen_sources:
+                continue
+            config = {"source": source, "company": company, "urls": urls}
+            if entry.get("allow_empty"):
+                config["allow_empty"] = True
+            tenants.append(config)
+            seen_boards.add(board)
+            seen_sources.add(source)
+        if tenants:
+            return tuple(tenants)
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    return FALLBACK_TENANTS
+
+
+TENANTS = _load_tenants()
+
+# Per-board failures/stats from the most recent fetch_all_tenants(), for
+# inspection by the pipeline/tests. A failed board is isolated (it does not
+# drop the others) but is always recorded here and printed.
+LAST_CATALOG_FAILURES = []
+LAST_CATALOG_STATS = {}
 
 
 def _canonical_url(href, base_url=""):
@@ -243,6 +307,8 @@ def _fetch_tenant(config):
             if canonical:
                 links.setdefault(canonical, label)
     if not links:
+        if config.get("allow_empty"):
+            return []
         raise RuntimeError(f"{config['company']} não expôs links públicos de vagas")
 
     workers = min(max(1, int(
@@ -264,72 +330,72 @@ def _fetch_tenant(config):
 
     unique = {row["native_id"]: row for row in rows}
     if not unique:
+        if config.get("allow_empty"):
+            return []
         raise RuntimeError(f"{config['company']} não retornou vagas reconhecíveis")
     return list(unique.values())
 
 
-def fetch_petlove():
-    return _fetch_tenant(TENANTS[0])
+def fetch_all_tenants(tenants=None):
+    """Collect every tenant in parallel, isolating per-board failures.
+
+    The registry keeps one source per tenant (pipeline isolation and
+    last-valid-snapshot preservation per source are unchanged); this
+    aggregator is the bounded-parallel path for collecting the whole seed
+    at once. An allow-empty board returning no rows is recorded as empty,
+    not as a failure. Row format/source names are identical to the
+    per-tenant fetchers.
+    """
+    global LAST_CATALOG_FAILURES, LAST_CATALOG_STATS
+    configs = TENANTS if tenants is None else tenants
+    rows, failures, boards_ok, boards_empty = [], [], 0, 0
+    with ThreadPoolExecutor(max_workers=CATALOG_MAX_WORKERS) as pool:
+        futures = {pool.submit(_fetch_tenant, config): config for config in configs}
+        for future in as_completed(futures):
+            config = futures[future]
+            try:
+                board_rows = future.result()
+            except Exception as error:  # noqa: BLE001 - isolated per board, recorded below
+                failures.append({
+                    "board": config["source"],
+                    "error": f"{type(error).__name__}: {error}"[:200],
+                })
+                continue
+            boards_ok += 1
+            if not board_rows:
+                boards_empty += 1
+            rows.extend(board_rows)
+    failures.sort(key=lambda failure: failure["board"])
+    LAST_CATALOG_FAILURES = failures
+    LAST_CATALOG_STATS = {
+        "boards_total": len(configs),
+        "boards_ok": boards_ok,
+        "boards_failed": len(failures),
+        "boards_empty": boards_empty,
+        "catalog_jobs": len(rows),
+    }
+    print(
+        f"    [recrut_ai] catalogs: {boards_ok} ok, {len(failures)} failed, "
+        f"{boards_empty} empty (of {len(configs)} boards)"
+    )
+    for failure in failures:
+        print(f"    [recrut_ai:{failure['board']}] FAILED {failure['error'][:120]}")
+    return rows
 
 
-def fetch_economart():
-    return _fetch_tenant(TENANTS[1])
+
+def _make_tenant_fetcher(config):
+    def _fetch():
+        return _fetch_tenant(config)
+
+    safe_name = re.sub(r"[^a-z0-9_]+", "_", config["source"].lower()).strip("_")
+    _fetch.__name__ = f"fetch_{safe_name}"
+    _fetch.__qualname__ = _fetch.__name__
+    return _fetch
 
 
-def fetch_savegnago():
-    return _fetch_tenant(TENANTS[2])
+FETCHERS = {config["source"]: _make_tenant_fetcher(config) for config in TENANTS}
+for _source, _fetcher in FETCHERS.items():
+    globals()[_fetcher.__name__] = _fetcher
 
-
-def fetch_grupoluck():
-    return _fetch_tenant(TENANTS[3])
-
-
-def fetch_grupokoch():
-    return _fetch_tenant(TENANTS[4])
-
-
-def fetch_atakarejo():
-    return _fetch_tenant(TENANTS[5])
-
-
-def fetch_bravante():
-    return _fetch_tenant(TENANTS[6])
-
-
-def fetch_supermercadosvianense():
-    return _fetch_tenant(TENANTS[7])
-
-
-def fetch_recibom():
-    return _fetch_tenant(TENANTS[8])
-
-
-def fetch_vagasdiaadia():
-    return _fetch_tenant(TENANTS[9])
-
-
-def fetch_grupovanguarda():
-    return _fetch_tenant(TENANTS[10])
-
-
-def fetch_tirol():
-    return _fetch_tenant(TENANTS[11])
-
-
-def fetch_novomateus():
-    return _fetch_tenant(TENANTS[12])
-
-
-def fetch_insi():
-    return _fetch_tenant(TENANTS[13])
-
-
-def fetch_datum():
-    return _fetch_tenant(TENANTS[14])
-
-
-TARGETS = tuple(
-    (config["source"], globals()[f"fetch_{config['source']}"])
-    for config in TENANTS
-)
-
+TARGETS = tuple((config["source"], FETCHERS[config["source"]]) for config in TENANTS)
