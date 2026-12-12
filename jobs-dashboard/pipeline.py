@@ -75,6 +75,9 @@ ALLOW_EMPTY_SOURCES = frozenset({
     # 2026-12-12 (allow_empty na seed oracle_boards_seed.json, filtro
     # brazil_only): zero Brazilian vacancies is a legitimate state.
     "americantowerbrazil", "ihg", "hoya", "convergint",
+    # Elera Renovaveis: unico item e banco de curriculos de 2021,
+    # rende 0 apos o corte de idade; fonte prospectiva allow_empty.
+    "elerarenovaveis",
 })
 NONEMPTY_SOURCES = frozenset(
     {name for name, _fetch in REGISTRY if name not in ALLOW_EMPTY_SOURCES}

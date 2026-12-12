@@ -66,6 +66,8 @@ SOURCE_LABELS = {
     "ihg": "IHG",
     "hoya": "Hoya",
     "convergint": "Convergint",
+    "bancobmg": "Banco Bmg / help! (CB Fácil)",
+    "elerarenovaveis": "Elera Renováveis",
     "themuse": "The Muse",
     "remotive": "Remotive",
     "jobicy": "Jobicy",

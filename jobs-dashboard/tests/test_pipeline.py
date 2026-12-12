@@ -73,6 +73,7 @@ class CollectionTests(unittest.TestCase):
             "houlihan-lokey", "spectris-pms", "trafigura", "fis", "goto",
             "expanscience",
             "americantowerbrazil", "ihg", "hoya", "convergint",
+            "elerarenovaveis",
         }
 
         self.assertEqual(

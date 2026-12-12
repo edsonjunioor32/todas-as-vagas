@@ -128,13 +128,15 @@ class PlatformTargetTests(unittest.TestCase):
         self.assertTrue(workday.TENANTS["workday-accenture"]["brazil_facet"])
         self.assertTrue(workday.TENANTS["genesys"]["allow_empty"])
         self.assertTrue(workday.TENANTS["expanscience"]["allow_empty"])
-        # Oracle: seed externa com os 10 originais + 10 novos nomeados
+        # Oracle: seed externa com os 10 originais + 12 novos nomeados
         # validados da enumeração de 2026-12-12; globais só com
         # brazil_only, hosts não identificados fora da coleta.
-        self.assertEqual(len(oracle_careers.SITES), 20)
+        self.assertEqual(len(oracle_careers.SITES), 22)
         self.assertEqual(len(oracle_careers.FALLBACK_SITES), 10)
-        self.assertEqual(len(oracle_careers.TARGETS), 20)
+        self.assertEqual(len(oracle_careers.TARGETS), 22)
         self.assertIn("magalu", oracle_careers.SITES)
+        self.assertIn("bancobmg", oracle_careers.SITES)
+        self.assertTrue(oracle_careers.SITES["elerarenovaveis"]["allow_empty"])
         # Segundo site Braskem (CX_1001) agrupado na mesma fonte:
         # sobreposição medida em 2026-12-12, 54 Ids comuns e 3
         # exclusivos BR, deduplicados por Id na coleta.
@@ -144,7 +146,7 @@ class PlatformTargetTests(unittest.TestCase):
         self.assertTrue(oracle_careers.SITES["ihg"]["brazil_only"])
         self.assertTrue(oracle_careers.SITES["ihg"]["allow_empty"])
         self.assertFalse(oracle_careers.SITES["magalu"].get("brazil_only"))
-        for pending in ("iabfwd-vagas", "hdck-cx1", "vem-pra-globo", "manserv"):
+        for pending in ("vem-pra-globo", "manserv"):
             self.assertNotIn(pending, oracle_careers.SITES)
         self.assertIs(
             oracle_careers.fetch_picpay, oracle_careers.FETCHERS["picpay"]
@@ -325,7 +327,7 @@ class PlatformTargetTests(unittest.TestCase):
     def test_registry_keeps_every_source_name_once_and_uses_platform_fetchers(self):
         names = [name for name, _ in REGISTRY]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(REGISTRY), 824)
+        self.assertEqual(len(REGISTRY), 826)
         registry = dict(REGISTRY)
         expectations = (
             (WORKDAY_SOURCES, workday.FETCHERS),

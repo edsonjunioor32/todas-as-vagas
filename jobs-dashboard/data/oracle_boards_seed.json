@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "generated_at": "2026-12-12",
-  "source": "Enumeracao busca web/Wayback/Common Crawl validada ao vivo via recruitingCEJobRequisitions em 2026-12-12; 10 sites originais + novos nomeados validados com vagas BR. Boards globais entram somente com brazil_only (filtro country==BR, como autozone). Hosts nao identificados e vivos com 0 vagas ficam em pending_identification, fora da coleta. company dos novos e titulo limpo, nao nome normalizado confirmado. Corte de idade JOBS_MAX_AGE_MONTHS (padrao 2 meses) continua aplicado na coleta, entao Magalu (2.592 vagas BR na validacao) pode publicar menos. Seed, nao censo: host opaco so aparece se indexado.",
-  "board_count": 21,
+  "source": "Enumeracao busca web/Wayback/Common Crawl validada ao vivo via recruitingCEJobRequisitions em 2026-12-12; 10 sites originais + 12 novos nomeados (incl. hosts genericos identificados pela API do tenant: iabfwd=Banco Bmg/help!/CB Facil, hdck=Elera Renovaveis/Brookfield Energia Renovavel) validados com vagas BR. Boards globais entram somente com brazil_only (filtro country==BR, como autozone). Hosts nao identificados e vivos com 0 vagas ficam em pending_identification, fora da coleta. company dos novos e titulo limpo, nao nome normalizado confirmado. Corte de idade JOBS_MAX_AGE_MONTHS (padrao 2 meses) continua aplicado na coleta, entao Magalu (2.592 vagas BR na validacao) pode publicar menos. Seed, nao censo: host opaco so aparece se indexado.",
+  "board_count": 23,
   "boards": [
     {
       "board": "picpay",
@@ -258,25 +258,38 @@
       "validated_on": "2026-12-12",
       "brazil_only": true,
       "allow_empty": true
-    }
-  ],
-  "pending_identification": [
+    },
     {
-      "board": "iabfwd-vagas",
+      "board": "bancobmg",
+      "source": "bancobmg",
       "host": "iabfwd.fa.ocs.oraclecloud.com",
       "site_number": "CX_1",
       "site_slug": "VAGAS",
-      "jobs_br_at_discovery": 34,
-      "reason": "empresa nao identificada com evidencia (titulo generico; CSS .bmg-negrito e vagas de vendas/ouvidoria em BH sugerem, sem provar, Banco BMG); nao incluir sem nome confirmado"
+      "locale": "pt-BR",
+      "company": "Banco Bmg / help! (CB Fácil)",
+      "company_confirmed": false,
+      "jobs_at_discovery": 34,
+      "jobs_total_at_discovery": 34,
+      "validated_on": "2026-12-12",
+      "note": "identificado pela API do tenant: organizationsFacet CBFACIL INTERMEDIACAO DE NEGOCIOS LTDA (20) e BANCO BMG SA (4), CSS .bmg-negrito; titulo da pagina generico"
     },
     {
-      "board": "hdck-cx1",
+      "board": "elerarenovaveis",
+      "source": "elerarenovaveis",
       "host": "hdck.fa.la1.oraclecloud.com",
       "site_number": "CX_1",
       "site_slug": "CX_1",
-      "jobs_br_at_discovery": 1,
-      "reason": "empresa nao identificada; unica vaga e banco de curriculos"
-    },
+      "locale": "pt-BR",
+      "company": "Elera Renováveis (Brookfield Energia Renovável)",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 1,
+      "validated_on": "2026-12-12",
+      "allow_empty": true,
+      "note": "identificado pela API do tenant: organizationsFacet BROOKFIELD ENERGIA RENOVAVEL S.A.; unica vaga e banco de curriculos de 2021, rende 0 apos corte de idade; valor prospectivo"
+    }
+  ],
+  "pending_identification": [
     {
       "board": "vem-pra-globo",
       "host": "elny.fa.la1.oraclecloud.com",
