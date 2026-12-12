@@ -66,7 +66,7 @@ REGISTRY = [
     ("empregare", empregare.fetch),
     ("experian", experian.fetch),
     ("ey", ey.fetch),
-    ("vale", eightfold.fetch_vale),
+    *eightfold.TARGETS,
     ("spassu", spassu.fetch),
     ("levva", levva.fetch),
     ("infovagas", quickin.fetch),

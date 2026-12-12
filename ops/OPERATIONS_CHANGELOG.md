@@ -1,3 +1,9 @@
+## 2026-12-12 — Eightfold: cobertura de boards públicos
+
+- `jobs-dashboard/data/eightfold_boards_seed.json` registra a seed auditável dos tenants Eightfold (Vale + 22 novos coletáveis validados, 585 vagas BR), com tenant, domínio da empresa e API de cada tenant (`apply`/`pcsx`), `allow_empty` nos tenants de 1–2 vagas BR e excluídos/pendentes registrados para revalidação semanal; `mercadolibre` e `citi` ficam fora por já serem coletados (o `citi` pelo Workday, com as mesmas 8 vagas BR conferidas ao vivo — coletar os dois lados duplicaria, porque a deduplicação trata cada fonte separadamente).
+- `jobs-dashboard/sources/eightfold.py` carrega a seed com fallback para a Vale, coleta as duas APIs normalizadas para o mesmo formato com filtro Brasil no servidor e conferência do texto de localização sem descarte silencioso (formato de localização não reconhecido é mantido e contado em `LAST_LOCATION_STATS`; só localização explicitamente estrangeira é descartada, também contada e impressa), paginação completa deduplicada por id, paralelismo limitado, backoff em HTTP 429, fallback de API registrado em caso de 403 e falha isolada por tenant; `jobs-dashboard/pipeline.py` inclui os tenants `allow_empty` em `ALLOW_EMPTY_SOURCES`.
+- `jobs-dashboard/tests/test_eightfold.py`, `jobs-dashboard/tests/test_platform_targets.py` e `jobs-dashboard/tests/test_pipeline.py` cobrem contagens (23 tenants Eightfold, registro global 868), APIs por tenant, exclusões, paginação/dedup, fallback de API, allow-empty, localização não reconhecida mantida/contada e falha isolada sem rede. O mapa de arquivos rastreados ganha a seed nova e sua contagem sobe para 266.
+
 ## 2026-12-12 — Compleo legado mesclado ao Compleo atual
 
 - `jobs-dashboard/data/compleo_boards_seed.json` passa a registrar também os tenants legados `{tenant}.compleo.com.br` (`pattern: legacy`, 20 tenants/1.366 vagas na listagem da enumeração de 2026-12-11) na mesma seed dos boards atuais (`pattern: jobs`); `lince`/`stautrh` legados ficam registrados como excluídos por duplicidade com os boards atuais homônimos, os boards de teste legados como excluídos e `ntconsult` como já coletado fora da seed, sem duplicar.
@@ -674,7 +680,7 @@ Se houver `dispatch_unconfirmed`, verificar manualmente o run no GitHub antes de
 
 ## Mapa dos arquivos rastreados
 
-Escopo: 265 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
+Escopo: 266 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
 
 ### Raiz e automação GitHub
 
@@ -750,6 +756,7 @@ Escopo: 265 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `jobs-dashboard/data/mindsight_boards_seed.json` — seed auditável dos boards públicos Mindsight usados pela coleta.
 - `jobs-dashboard/data/quickin_boards_seed.json` — seed auditável dos boards públicos Quickin usados pela coleta.
 - `jobs-dashboard/data/compleo_boards_seed.json` — seed auditável dos boards públicos Compleo (atuais `jobs.compleo.app` e legados `{tenant}.compleo.com.br`) usados pela coleta.
+- `jobs-dashboard/data/eightfold_boards_seed.json` — seed auditável dos tenants públicos Eightfold usados pela coleta, com a API (`apply`/`pcsx`) de cada tenant.
 - `jobs-dashboard/data/recrutai_boards_seed.json` — seed auditável dos tenants públicos Recrut.AI usados pela coleta.
 - `jobs-dashboard/data/oracle_boards_seed.json` — seed auditável dos boards públicos Oracle usados pela coleta.
 - `jobs-dashboard/data/workday_boards_seed.json` — seed auditável dos boards públicos Workday usados pela coleta.
@@ -801,7 +808,7 @@ O registro de adaptadores fica em `jobs-dashboard/sources/__init__.py`. Cada mó
 - `jobs-dashboard/sources/compleo.py` — empresas na plataforma Compleo nos padrões atual e legado (incluindo `EXTRA_BOARDS` e `BOARD_FETCHERS` declarativos para `providerit`, `beq` e `emphasys`).
 - `jobs-dashboard/sources/convagas.py` — fontes da plataforma Convagas.
 - `jobs-dashboard/sources/digisystem.py` — vagas Digisystem.
-- `jobs-dashboard/sources/eightfold.py` — fonte Vale na plataforma Eightfold.
+- `jobs-dashboard/sources/eightfold.py` — tenants da plataforma Eightfold declarados na seed externa, coletados pelas APIs `apply`/`pcsx` com filtro Brasil.
 - `jobs-dashboard/sources/empregare.py` — vagas Empregare via servidor MCP oficial (`/api/mcp`).
 - `jobs-dashboard/sources/experian.py` — vagas Experian.
 - `jobs-dashboard/sources/ey.py` — vagas EY.

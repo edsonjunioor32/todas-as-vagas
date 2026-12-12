@@ -1,0 +1,845 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-12",
+  "source": "Enumeracao busca web/Wayback/Common Crawl validada ao vivo com location=Brazil em 2026-12-12; Vale original + 22 novos coletaveis validados (585 vagas BR: 4 tenants na API apply/v2 com 341 vagas BR e 18 na API pcsx/search com 244). Cada board registra tenant, dominio da empresa e api (apply/pcsx); 403 na API da seed tenta a outra uma vez e registra a troca. Tenants com 1-2 vagas BR sao allow_empty. mercadolibre e citi ficam fora por ja serem coletados (mercadolivre.py e Workday); as 8 vagas BR do citi no Eightfold sao as mesmas do Workday, mesmos atsJobId/titulos conferidos ao vivo em 2026-12-12, e inclui-lo duplicaria vagas porque a deduplicacao trata cada fonte separadamente. Tenants vivos com 0 vagas BR, pendentes 403/429 e sem dominio descoberto ficam registrados para revalidacao semanal, fora da coleta diaria. company dos novos e titulo/tenant, nao nome normalizado confirmado. Seed, nao censo: tenant sem URL com brazil/brasil/pt indexada nao aparece.",
+  "board_count": 23,
+  "boards": [
+    {
+      "board": "vale",
+      "source": "vale",
+      "tenant": "vale",
+      "domain": "vale.com",
+      "api": "apply",
+      "company": "Vale",
+      "company_confirmed": true,
+      "jobs_at_discovery": 42,
+      "jobs_total_at_discovery": 92,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "coca-colafemsa",
+      "source": "coca-colafemsa",
+      "tenant": "coca-colafemsa",
+      "domain": "coca-colafemsa.com",
+      "api": "apply",
+      "company": "Coca-Cola FEMSA",
+      "company_confirmed": false,
+      "jobs_at_discovery": 326,
+      "jobs_total_at_discovery": 724,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "arcadis",
+      "source": "arcadis",
+      "tenant": "arcadis",
+      "domain": "arcadis.com",
+      "api": "pcsx",
+      "company": "Arcadis",
+      "company_confirmed": false,
+      "jobs_at_discovery": 97,
+      "jobs_total_at_discovery": 1230,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "softtek",
+      "source": "softtek",
+      "tenant": "softtek",
+      "domain": "softtek.com",
+      "api": "pcsx",
+      "company": "Softtek",
+      "company_confirmed": false,
+      "jobs_at_discovery": 39,
+      "jobs_total_at_discovery": 203,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "johndeere",
+      "source": "johndeere",
+      "tenant": "johndeere",
+      "domain": "johndeere.com",
+      "api": "pcsx",
+      "company": "John Deere",
+      "company_confirmed": false,
+      "jobs_at_discovery": 35,
+      "jobs_total_at_discovery": 278,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "fortive",
+      "source": "fortive",
+      "tenant": "fortive",
+      "domain": "fortive.com",
+      "api": "pcsx",
+      "company": "Fortive",
+      "company_confirmed": false,
+      "jobs_at_discovery": 14,
+      "jobs_total_at_discovery": 304,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "astrazeneca",
+      "source": "astrazeneca",
+      "tenant": "astrazeneca",
+      "domain": "astrazeneca.com",
+      "api": "pcsx",
+      "company": "AstraZeneca",
+      "company_confirmed": false,
+      "jobs_at_discovery": 13,
+      "jobs_total_at_discovery": 837,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "eaton",
+      "source": "eaton",
+      "tenant": "eaton",
+      "domain": "eaton.com",
+      "api": "pcsx",
+      "company": "Eaton",
+      "company_confirmed": false,
+      "jobs_at_discovery": 9,
+      "jobs_total_at_discovery": 2344,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "corteva",
+      "source": "corteva",
+      "tenant": "corteva",
+      "domain": "corteva.com",
+      "api": "pcsx",
+      "company": "Corteva Agriscience",
+      "company_confirmed": false,
+      "jobs_at_discovery": 7,
+      "jobs_total_at_discovery": 35,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "lgcns",
+      "source": "lgcns",
+      "tenant": "lgcns",
+      "domain": "lgcns.com",
+      "api": "apply",
+      "company": "LG CNS",
+      "company_confirmed": false,
+      "jobs_at_discovery": 7,
+      "jobs_total_at_discovery": 134,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "dsm",
+      "source": "dsm",
+      "tenant": "dsm",
+      "domain": "dsm.com",
+      "api": "pcsx",
+      "company": "DSM",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "jobs_total_at_discovery": 324,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "microsoft",
+      "source": "microsoft",
+      "tenant": "microsoft",
+      "domain": "microsoft.com",
+      "api": "pcsx",
+      "company": "Microsoft",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "jobs_total_at_discovery": 2137,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "autodesk",
+      "source": "autodesk",
+      "tenant": "autodesk",
+      "domain": "autodesk.com",
+      "api": "pcsx",
+      "company": "Autodesk",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "jobs_total_at_discovery": 534,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "bcg",
+      "source": "bcg",
+      "tenant": "bcg",
+      "domain": "bcg.com",
+      "api": "apply",
+      "company": "BCG",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "jobs_total_at_discovery": 164,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "faurecia",
+      "source": "faurecia",
+      "tenant": "faurecia",
+      "domain": "faurecia.com",
+      "api": "apply",
+      "company": "Faurecia",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "jobs_total_at_discovery": 261,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "bostonscientific",
+      "source": "bostonscientific",
+      "tenant": "bostonscientific",
+      "domain": "bostonscientific.com",
+      "api": "pcsx",
+      "company": "Boston Scientific",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "jobs_total_at_discovery": 514,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "ericsson",
+      "source": "ericsson",
+      "tenant": "ericsson",
+      "domain": "ericsson.com",
+      "api": "pcsx",
+      "company": "Ericsson",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "jobs_total_at_discovery": 475,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "morganstanley",
+      "source": "morganstanley",
+      "tenant": "morganstanley",
+      "domain": "morganstanley.com",
+      "api": "pcsx",
+      "company": "Morgan Stanley",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "jobs_total_at_discovery": 1059,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "paypal",
+      "source": "paypal",
+      "tenant": "paypal",
+      "domain": "paypal.com",
+      "api": "pcsx",
+      "company": "PayPal",
+      "company_confirmed": false,
+      "jobs_at_discovery": 2,
+      "jobs_total_at_discovery": 443,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "amdocs",
+      "source": "amdocs",
+      "tenant": "amdocs",
+      "domain": "amdocs.com",
+      "api": "pcsx",
+      "company": "Amdocs",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 51,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "britishcouncil",
+      "source": "britishcouncil",
+      "tenant": "britishcouncil",
+      "domain": "britishcouncil.org",
+      "api": "pcsx",
+      "company": "British Council",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 119,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "infineon",
+      "source": "infineon",
+      "tenant": "infineon",
+      "domain": "infineon.com",
+      "api": "pcsx",
+      "company": "Infineon",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 1313,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "nvidia",
+      "source": "nvidia",
+      "tenant": "nvidia",
+      "domain": "nvidia.com",
+      "api": "pcsx",
+      "company": "NVIDIA",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 2659,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    }
+  ],
+  "already_collected_boards": [
+    {
+      "board": "mercadolibre",
+      "tenant": "mercadolibre",
+      "domain": "mercadolibre.com",
+      "jobs_at_discovery": 299,
+      "reason": "Empresa ja coletada por jobs-dashboard/sources/mercadolivre.py (careers-meli); incluir via Eightfold duplicaria vagas."
+    },
+    {
+      "board": "citi",
+      "tenant": "citi",
+      "domain": "citi.com",
+      "api": "pcsx",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-12",
+      "reason": "Empresa ja coletada pela fonte Workday citi (citi.wd5.myworkdayjobs.com); as 8 vagas BR do Eightfold conferidas ao vivo em 2026-12-12 sao as mesmas do Workday (mesmos atsJobId/titulos) e a deduplicacao trata cada fonte separadamente, entao coletar os dois lados duplicaria as vagas. Mantida a fonte Workday existente."
+    }
+  ],
+  "zero_brazil_boards": [
+    {
+      "board": "albemarle",
+      "tenant": "albemarle",
+      "domain": "albemarle.com",
+      "api": "apply",
+      "jobs_total_at_discovery": 60,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "appliedmaterials",
+      "tenant": "appliedmaterials",
+      "domain": "appliedmaterials.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 2175,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "ascendion",
+      "tenant": "ascendion",
+      "domain": "ascendion.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 217,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "atb",
+      "tenant": "atb",
+      "domain": "atb.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 44,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "bayer",
+      "tenant": "bayer",
+      "domain": "bayer.com",
+      "api": "apply",
+      "jobs_total_at_discovery": 0,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "bms",
+      "tenant": "bms",
+      "domain": "bms.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 688,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "anywhere",
+      "tenant": "anywhere",
+      "domain": "volkscience.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 34,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "dexcom",
+      "tenant": "dexcom",
+      "domain": "dexcom.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 270,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "kroger",
+      "tenant": "kroger",
+      "domain": "volkscience.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 34,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "libertymutual",
+      "tenant": "libertymutual",
+      "domain": "libertymutual.com",
+      "api": "apply",
+      "jobs_total_at_discovery": 213,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "micron",
+      "tenant": "micron",
+      "domain": "micron.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 3005,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "mlp",
+      "tenant": "mlp",
+      "domain": "mlp.com",
+      "api": "apply",
+      "jobs_total_at_discovery": 274,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "mm-group",
+      "tenant": "mm-group",
+      "domain": "mm-group.com",
+      "api": "apply",
+      "jobs_total_at_discovery": 62,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "netapp",
+      "tenant": "netapp",
+      "domain": "netapp.com",
+      "api": "apply",
+      "jobs_total_at_discovery": 263,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "netflix",
+      "tenant": "netflix",
+      "domain": "netflix.com",
+      "api": "apply",
+      "jobs_total_at_discovery": 452,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "starbucks",
+      "tenant": "starbucks",
+      "domain": "starbucks.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 20162,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "stmicroelectronics",
+      "tenant": "stmicroelectronics",
+      "domain": "stmicroelectronics.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 663,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "zebra",
+      "tenant": "zebra",
+      "domain": "zebra.com",
+      "api": "apply",
+      "jobs_total_at_discovery": 0,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "climate",
+      "tenant": "climate",
+      "domain": "climate.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 0,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "costar",
+      "tenant": "costar",
+      "domain": "costar.com",
+      "api": "apply",
+      "jobs_total_at_discovery": 409,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "symetra",
+      "tenant": "symetra",
+      "domain": "symetra.com",
+      "api": "apply",
+      "jobs_total_at_discovery": 63,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "ftr",
+      "tenant": "ftr",
+      "domain": "ftr.com",
+      "api": "apply",
+      "jobs_total_at_discovery": 17,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "ngc",
+      "tenant": "ngc",
+      "domain": "ngc.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 3481,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    },
+    {
+      "board": "premierhealth",
+      "tenant": "premierhealth",
+      "domain": "premierhealth.com",
+      "api": "pcsx",
+      "jobs_total_at_discovery": 599,
+      "validated_on": "2026-12-12",
+      "reason": "Vivo com 0 vagas BR na validacao; fora da coleta diaria, revalidar semanalmente."
+    }
+  ],
+  "pending_boards": [
+    {
+      "board": "qualcomm",
+      "tenant": "qualcomm",
+      "domain": "qualcomm.com",
+      "api": "pcsx",
+      "reason": "HTTP 429 nas tentativas de validacao; nao prova 0 vagas BR. Revalidar semanalmente."
+    },
+    {
+      "board": "amgen",
+      "tenant": "amgen",
+      "reason": "HTTP 403 nas duas APIs na validacao; nao prova ausencia de vagas BR. Revalidar semanalmente."
+    },
+    {
+      "board": "capitalone",
+      "tenant": "capitalone",
+      "reason": "HTTP 403 nas duas APIs na validacao; nao prova ausencia de vagas BR. Revalidar semanalmente."
+    },
+    {
+      "board": "prudential",
+      "tenant": "prudential",
+      "reason": "HTTP 403 nas duas APIs na validacao; nao prova ausencia de vagas BR. Revalidar semanalmente."
+    },
+    {
+      "board": "activision",
+      "tenant": "activision",
+      "reason": "HTTP 403 nas duas APIs na validacao; nao prova ausencia de vagas BR. Revalidar semanalmente."
+    }
+  ],
+  "unresolved_boards": [
+    {
+      "board": "10xgenomics",
+      "tenant": "10xgenomics",
+      "reason": "sem resposta valida nas duas APIs; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "aarp",
+      "tenant": "aarp",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "activision",
+      "tenant": "activision",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "aexp",
+      "tenant": "aexp",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "akamai",
+      "tenant": "akamai",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "alnylam",
+      "tenant": "alnylam",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "baruch",
+      "tenant": "baruch",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "al-ghurair",
+      "tenant": "al-ghurair",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "bcbsa",
+      "tenant": "bcbsa",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "bnymellon",
+      "tenant": "bnymellon",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "amgen",
+      "tenant": "amgen",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "box",
+      "tenant": "box",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "capitalone",
+      "tenant": "capitalone",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "chevron",
+      "tenant": "chevron",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "conagra",
+      "tenant": "conagra",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "hasbro",
+      "tenant": "hasbro",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "medtronic",
+      "tenant": "medtronic",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "modernatx",
+      "tenant": "modernatx",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "noom",
+      "tenant": "noom",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "nttdata",
+      "tenant": "nttdata",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "prudential",
+      "tenant": "prudential",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "ptc",
+      "tenant": "ptc",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "telekom-deu",
+      "tenant": "telekom-deu",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "nutanix",
+      "tenant": "nutanix",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "teladochealth",
+      "tenant": "teladochealth",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "cornell",
+      "tenant": "cornell",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "csus",
+      "tenant": "csus",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "desjardins",
+      "tenant": "desjardins",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "fcx",
+      "tenant": "fcx",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "fisherinvestments",
+      "tenant": "fisherinvestments",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "ford",
+      "tenant": "ford",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "gotinder",
+      "tenant": "gotinder",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "houstonisd",
+      "tenant": "houstonisd",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "jba",
+      "tenant": "jba",
+      "reason": "sem resposta valida nas duas APIs; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "labor",
+      "tenant": "labor",
+      "reason": "sem resposta valida nas duas APIs; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "livongo",
+      "tenant": "livongo",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "airasia",
+      "tenant": "airasia",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "creditsesame",
+      "tenant": "creditsesame",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "bluecrabconsulting",
+      "tenant": "bluecrabconsulting",
+      "reason": "sem resposta valida nas duas APIs; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "nationwide",
+      "tenant": "nationwide",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "mtb",
+      "tenant": "mtb",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    },
+    {
+      "board": "wpengine",
+      "tenant": "wpengine",
+      "reason": "domain not discovered; fora da coleta diaria ate dominio/resposta serem confirmados."
+    }
+  ],
+  "excluded_test_boards": [
+    {
+      "board": "app",
+      "tenant": "app",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "apidocs",
+      "tenant": "apidocs",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "aexp-sandbox",
+      "tenant": "aexp-sandbox",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "cultivate",
+      "tenant": "cultivate",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "cultivateeurope",
+      "tenant": "cultivateeurope",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "community",
+      "tenant": "community",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "content",
+      "tenant": "content",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "virtualcareercenter",
+      "tenant": "virtualcareercenter",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "aijobcms",
+      "tenant": "aijobcms",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "api",
+      "tenant": "api",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "apiv2",
+      "tenant": "apiv2",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "www",
+      "tenant": "www",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "employee",
+      "tenant": "employee",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "britishcouncil-sandbox",
+      "tenant": "britishcouncil-sandbox",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    },
+    {
+      "board": "citigroup-qa-sandbox",
+      "tenant": "citigroup-qa-sandbox",
+      "reason": "Tenant de teste/infra Eightfold, nao e empresa coletavel."
+    }
+  ]
+}
