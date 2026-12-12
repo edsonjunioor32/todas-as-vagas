@@ -1,3 +1,9 @@
+## 2026-12-11 — TOTVS: cobertura de boards públicos
+
+- A seed externa `jobs-dashboard/data/totvs_boards_seed.json` registra 641 boards públicos (22 originais + 619 boards ativos validados), com metadados de descoberta separados da configuração de coleta.
+- `jobs-dashboard/sources/totvs.py` carrega a seed com fallback para os 22 boards originais, executa catálogos em paralelo e isola falhas de boards não obrigatórios; o board `vempratotvs` continua sendo obrigatório.
+- A validação de CI deve cobrir a seed, o carregamento, o isolamento de falhas e a paridade deste mapa de arquivos.
+
 ## 2026-12-08 — Fase 4: Web Worker no frontend, contratos compartilhados, consolidação de fontes, observabilidade VPS e higiene
 
 - **Offloading de frontend via Web Worker (Épico 4.1):**
@@ -642,7 +648,7 @@ Se houver `dispatch_unconfirmed`, verificar manualmente o run no GitHub antes de
 
 ## Mapa dos arquivos rastreados
 
-Escopo: 258 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
+Escopo: 259 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
 
 ### Raiz e automação GitHub
 
@@ -715,6 +721,7 @@ Escopo: 258 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `jobs-dashboard/data/greenhouse_br_companies.json` — empresas brasileiras descobertas no Greenhouse.
 - `jobs-dashboard/data/greenhouse_watchlist.json` — empresas Greenhouse sob acompanhamento.
 - `jobs-dashboard/data/revolut_br_seed.json` — semente de vagas brasileiras da Revolut.
+- `jobs-dashboard/data/totvs_boards_seed.json` — seed auditável dos boards públicos TOTVS usados pela coleta.
 - `jobs-dashboard/description_crawler.py` — coleta separada de descrições completas para SQLite privado.
 - `jobs-dashboard/description_quality.py` — classificação determinística de qualidade, bloqueio, remoção e atualização.
 - `jobs-dashboard/description_report.py` — relatório somente leitura em streaming por portal e categoria.

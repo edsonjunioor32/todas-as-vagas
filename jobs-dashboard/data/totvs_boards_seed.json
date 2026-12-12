@@ -1,0 +1,4452 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-11",
+  "source": "Enumeração Wayback/Common Crawl/busca web validada em /<slug>/extended (2026-12-11); 22 boards originais + 619 novos válidos, excluídos 5 boards aparentemente de teste. company dos novos é o título do board limpo (segmento após separador, sem prefixos genéricos), não nome normalizado confirmado; board_title preserva o título original truncado em 200 caracteres.",
+  "board_count": 641,
+  "boards": [
+    {
+      "board": "vempratotvs",
+      "company": "TOTVS",
+      "catalog": "extended",
+      "required": true
+    },
+    {
+      "board": "universoecommerce",
+      "company": "Universo E-commerce",
+      "catalog": "extended"
+    },
+    {
+      "board": "vidya",
+      "company": "Vidya",
+      "catalog": "extended"
+    },
+    {
+      "board": "grupobridger",
+      "company": "Grupo Bridger",
+      "catalog": "extended"
+    },
+    {
+      "board": "vagasolor",
+      "company": "Solor Tecnologia",
+      "catalog": "extended"
+    },
+    {
+      "board": "cesed",
+      "company": "CESED",
+      "catalog": "extended"
+    },
+    {
+      "board": "oncomed",
+      "company": "Oncomed",
+      "catalog": "extended"
+    },
+    {
+      "board": "bramoffshore",
+      "company": "Bram Offshore",
+      "catalog": "extended"
+    },
+    {
+      "board": "vagashtri",
+      "company": "HTRI",
+      "catalog": "extended"
+    },
+    {
+      "board": "trabalhenagnatus",
+      "company": "Gnatus",
+      "catalog": "extended"
+    },
+    {
+      "board": "einscricao",
+      "company": "eInscrição",
+      "catalog": "extended"
+    },
+    {
+      "board": "afin",
+      "company": "AFIN Assessoria Fiscal e Contábil",
+      "catalog": "extended"
+    },
+    {
+      "board": "vempratechfin",
+      "company": "Techfin",
+      "catalog": "extended"
+    },
+    {
+      "board": "estuda",
+      "company": "Estuda",
+      "catalog": "extended"
+    },
+    {
+      "board": "om30",
+      "company": "OM30",
+      "catalog": "extended"
+    },
+    {
+      "board": "vagaconfidencialbrasil",
+      "company": "Empresa confidencial",
+      "catalog": "extended"
+    },
+    {
+      "board": "facapartedogrupoconsulth",
+      "company": "Grupo Consulth",
+      "catalog": "extended"
+    },
+    {
+      "board": "concremat",
+      "company": "Concremat",
+      "catalog": "extended"
+    },
+    {
+      "board": "vagasavaeducacao",
+      "company": "AVA Educação",
+      "catalog": "extended"
+    },
+    {
+      "board": "selbetti",
+      "company": "Selbetti",
+      "catalog": "extended"
+    },
+    {
+      "board": "netratecnologia",
+      "company": "Netra Tecnologia",
+      "catalog": "extended"
+    },
+    {
+      "board": "vagasecomex",
+      "company": "eCOMEX",
+      "catalog": "extended"
+    },
+    {
+      "board": "300franchising",
+      "company": "300 Franchising",
+      "catalog": "extended",
+      "board_title": "Ecossistema 300 Franchising - 300 Franchising",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "abstrato",
+      "company": "Transforme seu Fututo com a Abstrato! Abstrato",
+      "catalog": "extended",
+      "board_title": "Transforme seu Fututo com a Abstrato! Abstrato",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "academiadesdrwsi",
+      "company": "Capacitação na WSI Marketing e Vendas",
+      "catalog": "extended",
+      "board_title": "Especialista em CRM - Capacitação na WSI Marketing e Vendas",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "acoverdedobrasil",
+      "company": "Aço Verde do Brasil",
+      "catalog": "extended",
+      "board_title": "Aço Verde do Brasil - Aço Verde do Brasil",
+      "jobs_at_discovery": 25
+    },
+    {
+      "board": "acovisa",
+      "company": "Açovisa",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Açovisa",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "acpvagas",
+      "company": "ACP Bioenergia",
+      "catalog": "extended",
+      "board_title": "ACP Bioenergia - Trabalhe Conosco - ACP Bioenergia",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "acsp",
+      "company": "Associação Comercial de São Paulo",
+      "catalog": "extended",
+      "board_title": "Venha trabalhar conosco - Associação Comercial de São Paulo",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "action360vagas",
+      "company": "Emprego na Action 360º: Junte-se à Nossa Equipe Agora!",
+      "catalog": "extended",
+      "board_title": "Emprego na Action 360º: Junte-se à Nossa Equipe Agora!",
+      "jobs_at_discovery": 20
+    },
+    {
+      "board": "addiante",
+      "company": "Addiante",
+      "catalog": "extended",
+      "board_title": "Página de Carreira Addiante - Addiante",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "adn",
+      "company": "adn.tech",
+      "catalog": "extended",
+      "board_title": "ADN - Vagas - adn.tech",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "advanti",
+      "company": "advanti",
+      "catalog": "extended",
+      "board_title": "Vaga Imperdível na Advanti Informática: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "agabriella",
+      "company": "Vaga na AGABRIELLA: Junte-se à Nossa Equipe de Talentos!",
+      "catalog": "extended",
+      "board_title": "Vaga na AGABRIELLA: Junte-se à Nossa Equipe de Talentos!",
+      "jobs_at_discovery": 11
+    },
+    {
+      "board": "agroconsult",
+      "company": "Agroconsult",
+      "catalog": "extended",
+      "board_title": "Agroconsult - Agroconsult",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "agromerica",
+      "company": "Agromérica",
+      "catalog": "extended",
+      "board_title": "Página de carreiras - Agromérica - Agromérica",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "alliancegroup",
+      "company": "Alliance Group",
+      "catalog": "extended",
+      "board_title": "Recrutamento e Seleção - Alliance Group",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "allresort",
+      "company": "All Resort",
+      "catalog": "extended",
+      "board_title": "All Resort - All Resort",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "allwert",
+      "company": "allwert",
+      "catalog": "extended",
+      "board_title": "Oportunidade em AllWert: Acreditamos que grandes projetos são construídos por pessoas diversas, talentos complementares e visão de futuro. Buscamos profissionais que desejam crescer, gerar impacto e a",
+      "jobs_at_discovery": 11
+    },
+    {
+      "board": "almaivagas",
+      "company": "Neurodesenvolvimento Infantil",
+      "catalog": "extended",
+      "board_title": "ALMAI - Oportunidades em Neurodesenvolvimento Infantil - VAGAS.",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "alphavillenatal",
+      "company": "de Carreira na Alphaville Natal",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na Alphaville Natal - Junte-se a Nós!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "amazoniapetroleo",
+      "company": "Amazonia Petróleo",
+      "catalog": "extended",
+      "board_title": "Carreiras na Amazonia Petróleo | Vagas, Oportunidades e Trabalhe Conosco",
+      "jobs_at_discovery": 39
+    },
+    {
+      "board": "amenco",
+      "company": "Amenco",
+      "catalog": "extended",
+      "board_title": "Página de carreira - Amenco - Amenco",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "amfpromotora",
+      "company": "AMF Promotora",
+      "catalog": "extended",
+      "board_title": "Atração de Talentos - Time AMF - AMF Promotora",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "aminoquimica",
+      "company": "AMINO QUIMICA",
+      "catalog": "extended",
+      "board_title": "TRABALHE CONOSCO - AMINO QUIMICA",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "aprosojamt",
+      "company": "Junte-se à Aprosoja MT & IAGRO: Transforme o Futuro do Agro!",
+      "catalog": "extended",
+      "board_title": "Junte-se à Aprosoja MT & IAGRO: Transforme o Futuro do Agro!",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "aqiaquimicainovativa",
+      "company": "Faça parte do nosso time! AQIA Química Inovativa",
+      "catalog": "extended",
+      "board_title": "Faça parte do nosso time! AQIA Química Inovativa",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "aspil",
+      "company": "aspil",
+      "catalog": "extended",
+      "board_title": "Venha trabalhar conosco! Aspil Aspiração e Serviços Industriais LTDA",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "asscont",
+      "company": "Asscont",
+      "catalog": "extended",
+      "board_title": "Vagas Asscont - Asscont",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "aswbrasil",
+      "company": "ASW BRASIL",
+      "catalog": "extended",
+      "board_title": "CARREIRAS ASW BRASIL - ASW BRASIL",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "atenas",
+      "company": "Atenas Seguros",
+      "catalog": "extended",
+      "board_title": "Atenas Seguros - Atenas Seguros",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "atracaodetalentoslarcacapital",
+      "company": "Candidate-se Já!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na Larca Capital - Candidate-se Já!",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "atracaodetalentosmb",
+      "company": "Faça Parte do Dream Team! Maple Bear Marília",
+      "catalog": "extended",
+      "board_title": "Faça Parte do Dream Team! Maple Bear Marília",
+      "jobs_at_discovery": 11
+    },
+    {
+      "board": "atracaodetalentostardiolilima",
+      "company": "Atração de Talentos Tardioli Lima Advogados",
+      "catalog": "extended",
+      "board_title": "Atração de Talentos Tardioli Lima Advogados - Tardioli Lima Advogados",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "atracaoeselecaobrugnara",
+      "company": "Grupo Brugnara",
+      "catalog": "extended",
+      "board_title": "Atração e seleção - Grupo Brugnara - Grupo Brugnara",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "atsinterno",
+      "company": "ATS Interno",
+      "catalog": "extended",
+      "board_title": "ATS Interno - ATS Interno",
+      "jobs_at_discovery": 16
+    },
+    {
+      "board": "atsinternowppv2",
+      "company": "ATS Interno",
+      "catalog": "extended",
+      "board_title": "Candidatura Simplificada via WhatsApp v2 - ATS Interno",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "atualclube",
+      "company": "Atual Clube",
+      "catalog": "extended",
+      "board_title": "Atração de Talentos - Atual Clube - Atual Clube",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "aurabrasil",
+      "company": "Destaque na AuraBrasil",
+      "catalog": "extended",
+      "board_title": "Vagas em Destaque na AuraBrasil - Junte-se a Nós!",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "avepbrasil",
+      "company": "AVEP Brasil",
+      "catalog": "extended",
+      "board_title": "AVEP Brasil | Trabalhe Conosco | Vagas de Emprego e Carreiras",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "avionexpressbrasilcarreiras",
+      "company": "de Carreira na Avion Express Brasil",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na Avion Express Brasil",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "axoncarreiras",
+      "company": "Logística na Axon: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Vagas em Logística na Axon: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "bancodetalentosavantto",
+      "company": "Avantto",
+      "catalog": "extended",
+      "board_title": "Pagina de Carreiras Avantto - Avantto",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "base3",
+      "company": "Base3 Comunicação",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Base3 Comunicação",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "bcpcarreira",
+      "company": "BCP",
+      "catalog": "extended",
+      "board_title": "Vagas BCP - BCP",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "bdg",
+      "company": "Junte-se à BDG!",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas no Brasil Dealer Group - Junte-se à BDG!",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "bemfacil",
+      "company": "bemfácil digital",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - bemfácil digital",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "bemviver",
+      "company": "BEM CRIAR",
+      "catalog": "extended",
+      "board_title": "GRUPO BEM CRIAR - BEM CRIAR",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "betternowcarreira",
+      "company": "Oportunidade Imperdível!",
+      "catalog": "extended",
+      "board_title": "Junte-se à Better Now Tecnologia - Oportunidade Imperdível!",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "bfabbriani",
+      "company": "B•Fabbriani Incorporadora",
+      "catalog": "extended",
+      "board_title": "B•Fabbriani Incorporadora - B•Fabbriani Incorporadora",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "bianchinivagas",
+      "company": "Bianchini",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Bianchini SA - Bianchini",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "bigbomvagas",
+      "company": "Candidate-se!",
+      "catalog": "extended",
+      "board_title": "Oportunidade de Emprego no Supermercado Big Bom - Candidate-se!",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "blendus",
+      "company": "de Emprego na Blendus",
+      "catalog": "extended",
+      "board_title": "Vagas de Emprego na Blendus – Trabalhe Conosco",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "bluemed",
+      "company": "BLUE MED",
+      "catalog": "extended",
+      "board_title": "BLUE MED - BLUE MED",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "bomixvagas",
+      "company": "Bomix",
+      "catalog": "extended",
+      "board_title": "Bomix - Bomix",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "bonuscred",
+      "company": "BônusCred",
+      "catalog": "extended",
+      "board_title": "BônusCred - BônusCred",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "boutiquedassi",
+      "company": "Boutique Dassi",
+      "catalog": "extended",
+      "board_title": "Boutique Dassi - Boutique Dassi",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "br24",
+      "company": "Br24",
+      "catalog": "extended",
+      "board_title": "Oportunidades na Br24 - Br24",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "bralmaxcarreiras",
+      "company": "Descubra Oportunidades na Bral-Max Soluções em Tampas",
+      "catalog": "extended",
+      "board_title": "Descubra Oportunidades na Bral-Max Soluções em Tampas",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "brasilport",
+      "company": "B-Port. Seja #TimeB-Port",
+      "catalog": "extended",
+      "board_title": "Oportunidades de emprego na B-Port. Seja #TimeB-Port",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "braslemecentromedicodemonstracao",
+      "company": "braslemecentromedicodemonstracao",
+      "catalog": "extended",
+      "board_title": "Oportunidade em Saúde: Profissionais para Bras Leme Centro Médico",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "bravantevagas",
+      "company": "Grupo Bravante",
+      "catalog": "extended",
+      "board_title": "Faça parte do #timebvt - Grupo Bravante",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "bravocaminhoes",
+      "company": "de Carreira na Bravo Caminhões e Ônibus",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na Bravo Caminhões e Ônibus",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "brightbee",
+      "company": "Bright Bee / Bright School",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Bright Bee / Bright School",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "brocco",
+      "company": "Oportunidade na Agência Brocco: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Oportunidade na Agência Brocco: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "canel",
+      "company": "Canel",
+      "catalog": "extended",
+      "board_title": "Talentos - Canel - Central Agrícola Nova Era LTDA - Canel",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "cardealdistribuidoravagas",
+      "company": "Cardeal Distribuidora",
+      "catalog": "extended",
+      "board_title": "Cardeal Distribuidora | Vagas - Cardeal Distribuidora",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "careersnuuvem",
+      "company": "Nuuvem",
+      "catalog": "extended",
+      "board_title": "Carreira na Nuuvem - Venha fazer parte da nossa party! Nuuvem",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "careirrasgrupofrigosol",
+      "company": "e Oportunidades",
+      "catalog": "extended",
+      "board_title": "Carreiras Grupo Frigosol | Vagas e Oportunidades",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "carpediem",
+      "company": "Carpediem Consultoria",
+      "catalog": "extended",
+      "board_title": "Carpediem Consultoria - Vagas - Carpediem Consultoria",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "carreirabarracred",
+      "company": "Barracred",
+      "catalog": "extended",
+      "board_title": "Carreira Barracred - Barracred",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "carreiracbfarma",
+      "company": "e Oportunidades",
+      "catalog": "extended",
+      "board_title": "Carreiras | CBfarma – Vagas e Oportunidades",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "carreiracobrabrasil",
+      "company": "Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira no Grupo Cobra Brasil - Junte-se a Nós!",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "carreiradeps",
+      "company": "DEPS Tecnologia",
+      "catalog": "extended",
+      "board_title": "Carreiras DEPS: Construa sua trajetória na DEPS - DEPS Tecnologia",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "carreirafidati",
+      "company": "Fidati",
+      "catalog": "extended",
+      "board_title": "Página de Carreira - Fidati",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "carreirafortgreen",
+      "company": "Junte-se ao nosso time!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na Fortgreen - Junte-se ao nosso time!",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "carreiranappc",
+      "company": "de Carreira na PP&C",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na PP&C - Candidate-se Agora!",
+      "jobs_at_discovery": 15
+    },
+    {
+      "board": "carreiranibi",
+      "company": "Venha criar conexões que importam! NIbi",
+      "catalog": "extended",
+      "board_title": "Venha criar conexões que importam! NIbi",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "carreirapmz",
+      "company": "Grupo PMZ",
+      "catalog": "extended",
+      "board_title": "Cresça com a gente! Vagas internas PMZ - Grupo PMZ",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "carreiras",
+      "company": "Halsten Incorporadora",
+      "catalog": "extended",
+      "board_title": "Halsten Incorporadora - Halsten Incorporadora",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "carreirasagger",
+      "company": "Agger",
+      "catalog": "extended",
+      "board_title": "Carreiras - Agger",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "carreirasamapaminerals",
+      "company": "Amapá Minerals",
+      "catalog": "extended",
+      "board_title": "Vagas na Amapá Minerals | Trabalhe Conosco",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "carreirasboiverde",
+      "company": "Oportunidade na Fazenda Boi Verde: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Oportunidade na Fazenda Boi Verde: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "carreirasbrsamor",
+      "company": "de Carreira na BR Samor Logística Express",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na BR Samor Logística Express",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "carreirascrduarte",
+      "company": "de Carreira na CR Duarte Engenharia",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na CR Duarte Engenharia",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "carreirascsc",
+      "company": "Empresa do Ramo Hospitalar",
+      "catalog": "extended",
+      "board_title": "Trabalhe conosco - Empresa do Ramo Hospitalar",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "carreirasfccsa",
+      "company": "FCCSA",
+      "catalog": "extended",
+      "board_title": "Atração de Talentos - FCCSA",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "carreirasff",
+      "company": "Fort Fruit",
+      "catalog": "extended",
+      "board_title": "Página de Carreiras - Fort Fruit",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "carreirasgr",
+      "company": "Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Grupo Riwa: Oportunidade de Carreira - Junte-se a Nós!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "carreirasgranarolobrasil",
+      "company": "de Carreira em Granarolo Brasil",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira em Granarolo Brasil - Junte-se a Nós!",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "carreirasiba",
+      "company": "Oportunidade de Carreira na Igreja Batista Atitude",
+      "catalog": "extended",
+      "board_title": "Oportunidade de Carreira na Igreja Batista Atitude",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "carreirasitaminas",
+      "company": "Itaminas",
+      "catalog": "extended",
+      "board_title": "Carreiras Itaminas - Itaminas",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "carreiraskensys",
+      "company": "Kensys",
+      "catalog": "extended",
+      "board_title": "Carreiras Kensys - Kensys",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "carreiraslopesgoncales",
+      "company": "Lopes Gonçales e Petito Sociedade de Advogados",
+      "catalog": "extended",
+      "board_title": "Carreiras LG&P - Lopes Gonçales e Petito Sociedade de Advogados",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "carreirasmagma",
+      "company": "MAGMA",
+      "catalog": "extended",
+      "board_title": "CARREIRAS MAGMA - MAGMA - Fundição",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "carreirasprimeenergy",
+      "company": "Junte-se à Prime Energy e transforme o futuro da energia!",
+      "catalog": "extended",
+      "board_title": "Junte-se à Prime Energy e transforme o futuro da energia!",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "carreiraspromax",
+      "company": "Promax: Seja parte do Squad que move o mundo!",
+      "catalog": "extended",
+      "board_title": "Carreiras Promax: Seja parte do Squad que move o mundo!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "carreirasredesabrina",
+      "company": "Rede Sabrina Drugstore",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco | Rede Sabrina Drugstore",
+      "jobs_at_discovery": 11
+    },
+    {
+      "board": "carreirasrenapsi",
+      "company": "DEMÀ",
+      "catalog": "extended",
+      "board_title": "Construa seu futuro com a DEMÀ - DEMÀ",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "carreirassocian",
+      "company": "Oportunidade de Carreira na Socian",
+      "catalog": "extended",
+      "board_title": "Oportunidade de Carreira na Socian - Junte-se a Nós!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "carreirastarea",
+      "company": "Tarea",
+      "catalog": "extended",
+      "board_title": "Carreiras Tarea - Tarea",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "carreirastbmtextil",
+      "company": "TBM Têxtil",
+      "catalog": "extended",
+      "board_title": "Carreiras TBM Têxtil - TBM Têxtil",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "carreirasunionagro",
+      "company": "Descubra Carreiras na Union Agro: Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Descubra Carreiras na Union Agro: Junte-se a Nós!",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "carreirasunir",
+      "company": "Clube Unir",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Clube Unir",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "carreirasweai",
+      "company": "WEAI",
+      "catalog": "extended",
+      "board_title": "Vagas na WEAI | Carreiras em NOC, Command Center e IA",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "carreiratotvslinx",
+      "company": "Linx",
+      "catalog": "extended",
+      "board_title": "Carreiras TOTVS Linx - Linx",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "casiobr",
+      "company": "VENHA TRABALHAR CONOSCO! CASIO BRASIL",
+      "catalog": "extended",
+      "board_title": "VENHA TRABALHAR CONOSCO! CASIO BRASIL",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "cbf",
+      "company": "CBF Indústria de Gusa",
+      "catalog": "extended",
+      "board_title": "CBF Indústria de Gusa S/A - CBF Indústria de Gusa",
+      "jobs_at_discovery": 25
+    },
+    {
+      "board": "cbffazendas",
+      "company": "CBF Indústria de Gusa",
+      "catalog": "extended",
+      "board_title": "Fazendas CBF Indústria de Gusa S/A - CBF Indústria de Gusa",
+      "jobs_at_discovery": 58
+    },
+    {
+      "board": "cenegedvagas",
+      "company": "Ceneged",
+      "catalog": "extended",
+      "board_title": "CENEGED TRABALHE CONOSCO - Ceneged",
+      "jobs_at_discovery": 102
+    },
+    {
+      "board": "centraldorecrutadorhfoa",
+      "company": "Oportunidade de Emprego no Hospital H.FOA Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Oportunidade de Emprego no Hospital H.FOA Junte-se a Nós!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "centraldorecrutadorunifoa",
+      "company": "UniFOA: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas na UniFOA: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "cerradaovagas",
+      "company": "Cerradão",
+      "catalog": "extended",
+      "board_title": "Vagas Cerradão - Cerradão",
+      "jobs_at_discovery": 54
+    },
+    {
+      "board": "ceumatrabalheconosco",
+      "company": "GRUPO CEUMA",
+      "catalog": "extended",
+      "board_title": "GRUPOCEUMA TRABALHE CONOSCO - GRUPO CEUMA",
+      "jobs_at_discovery": 22
+    },
+    {
+      "board": "chamfervagas",
+      "company": "Chamfer Embalagens Plásticas",
+      "catalog": "extended",
+      "board_title": "Vagas de Emprego | Chamfer Embalagens Plásticas",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "chinagate",
+      "company": "CHINA GATE",
+      "catalog": "extended",
+      "board_title": "CHINA GATE - CHINA GATE",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "ciclocosmeticos",
+      "company": "Ciclo Cosméticos",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Ciclo Cosméticos",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "cinnovation",
+      "company": "Oportunidade de emprego na C-Innovation. Seja #TimeC-I",
+      "catalog": "extended",
+      "board_title": "Oportunidade de emprego na C-Innovation. Seja #TimeC-I",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "clfinc",
+      "company": "CFL Inc. CFL Inc.",
+      "catalog": "extended",
+      "board_title": "CFL Inc. CFL Inc.",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "cobmaisvagas",
+      "company": "Oportunidade na Cobmais: Faça parte do nosso time!",
+      "catalog": "extended",
+      "board_title": "Oportunidade na Cobmais: Faça parte do nosso time!",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "cofidencialempresa",
+      "company": "Empresa Confidencial",
+      "catalog": "extended",
+      "board_title": "Empresa Confidencial - Empresa Confidencial",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "colegiopentagono",
+      "company": "Colégio Pentágono: Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas no Colégio Pentágono: Junte-se a Nós!",
+      "jobs_at_discovery": 20
+    },
+    {
+      "board": "colegiosantaursulavagas",
+      "company": "Ribeirão Preto",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco | Colégio Santa Úrsula – Vagas em Ribeirão Preto",
+      "jobs_at_discovery": 17
+    },
+    {
+      "board": "comercial2001",
+      "company": "Oportunidade na Comercial 2001: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Oportunidade na Comercial 2001: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "compliancelogisticacarreira",
+      "company": "Compliance Logística",
+      "catalog": "extended",
+      "board_title": "Compliance Logística - Compliance Logística",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "comprasmixatacarejo",
+      "company": "Oportunidade em Compras Mix Atacarejo e Indústria Panimix",
+      "catalog": "extended",
+      "board_title": "Oportunidade em Compras Mix Atacarejo e Indústria Panimix",
+      "jobs_at_discovery": 19
+    },
+    {
+      "board": "conam",
+      "company": "Conam",
+      "catalog": "extended",
+      "board_title": "Conheça a Conam - Conam – Consultoria em Administração Municipal",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "conectandotalentoshb",
+      "company": "Hartbau",
+      "catalog": "extended",
+      "board_title": "Conectando Talentos - Hartbau",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "conectharscscorp",
+      "company": "CSCORP",
+      "catalog": "extended",
+      "board_title": "CSCORP - Centro de Serviços Compartilhados - CSCORP",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "conectharssegimob",
+      "company": "Seg Imob",
+      "catalog": "extended",
+      "board_title": "Seg Imob - Plataforma de Seguros Imobiliários - Seg Imob",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "confidencialeducacional",
+      "company": "Empresa Confidencial",
+      "catalog": "extended",
+      "board_title": "Empresa Confidencial - Empresa Confidencial",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "confidencialempresa",
+      "company": "Hunting HR",
+      "catalog": "extended",
+      "board_title": "Empresa Confidencial - Hunting HR",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "constanzo",
+      "company": "Constanzo",
+      "catalog": "extended",
+      "board_title": "Trabalhe na Constanzo - Constanzo",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "contabilidadeconsultiva",
+      "company": "Instituto de Contabilidade Consultiva",
+      "catalog": "extended",
+      "board_title": "Página de Carreiras Instituto de Contabilidade Consultiva - Instituto de Contabilidade Consultiva",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "contabilidademendonca",
+      "company": "Mendonça Contabilidade",
+      "catalog": "extended",
+      "board_title": "Vagas e Carreiras | Mendonça Contabilidade",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "cordierinvestimentos",
+      "company": "Cordier Investimentos",
+      "catalog": "extended",
+      "board_title": "Cordier - Cordier Investimentos",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "credishop",
+      "company": "Credi Shop",
+      "catalog": "extended",
+      "board_title": "VENHA SER UM CREDILOVER - Credi Shop",
+      "jobs_at_discovery": 42
+    },
+    {
+      "board": "crescendonodt",
+      "company": "Dream Team",
+      "catalog": "extended",
+      "board_title": "Crescendo no Dream Team - Dream Team",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "csc",
+      "company": "Oportunidade em CSC GROUP: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Oportunidade em CSC GROUP: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "csintegravagas",
+      "company": "Tecnologia e Soluções Tributárias",
+      "catalog": "extended",
+      "board_title": "Trabalhe na CS-Integra | Oportunidades em Tecnologia e Soluções Tributárias",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "csw",
+      "company": "CSW Express Transportes Ltda",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - CSW - CSW Express Transportes Ltda",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "datacentricscarreira",
+      "company": "Datacentrics",
+      "catalog": "extended",
+      "board_title": "Carreiras Datacentrics - Datacentrics",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "daveigalimaadvogados",
+      "company": "Junte-se à Da Veiga Lima Advogados",
+      "catalog": "extended",
+      "board_title": "Junte-se à Da Veiga Lima Advogados - Vaga Abertas!",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "decorluxcarreira",
+      "company": "Decorlux Materiais Eletricos",
+      "catalog": "extended",
+      "board_title": "Trabalhe conosco - Decorlux Materiais Eletricos",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "deltadecisao",
+      "company": "Delta Decisão",
+      "catalog": "extended",
+      "board_title": "Delta vagas - Delta Decisão",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "destilariaveredas",
+      "company": "Veredas Agroindustrial",
+      "catalog": "extended",
+      "board_title": "Veredas Agroindustrial - Veredas Agroindustrial",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "devivocastrocarreiras",
+      "company": "Vaga na De Vivo, Castro Advogados: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Vaga na De Vivo, Castro Advogados: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "diaadiasuperatacarejo",
+      "company": "Dia a Dia! Dia a Dia Super Atacarejo",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Dia a Dia! Dia a Dia Super Atacarejo",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "donizetevagas",
+      "company": "DONIZETE DISTRIBUIDORA S/A",
+      "catalog": "extended",
+      "board_title": "Recrutamento Donizete - DONIZETE DISTRIBUIDORA S/A",
+      "jobs_at_discovery": 31
+    },
+    {
+      "board": "dorelbrasil",
+      "company": "Dorel Brasil",
+      "catalog": "extended",
+      "board_title": "Dorel Brasil - Companhia Dorel Brasil",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "dreamteam",
+      "company": "DREAM TEAM",
+      "catalog": "extended",
+      "board_title": "DREAM TEAM - Empresa Fictícia - Dream Team - Empresa Fictícia",
+      "jobs_at_discovery": 22
+    },
+    {
+      "board": "dynatrabalheconosco",
+      "company": "Construa sua carreira com a Dyna. Dyna",
+      "catalog": "extended",
+      "board_title": "Construa sua carreira com a Dyna. Dyna",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "echodatajobs",
+      "company": "Junte-se à Echodata: Oportunidade em Atração de Talentos",
+      "catalog": "extended",
+      "board_title": "Junte-se à Echodata: Oportunidade em Atração de Talentos",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "ecomaster",
+      "company": "Ecomaster",
+      "catalog": "extended",
+      "board_title": "Vagas Ecomaster",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "edan",
+      "company": "Edan",
+      "catalog": "extended",
+      "board_title": "Venha fazer parte da nossa equipe de campeões | Edan - Edan",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "elborah",
+      "company": "Grupo Elborah",
+      "catalog": "extended",
+      "board_title": "Venha trabalhar conosco - Grupo Elborah",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "eldoradocarreiras",
+      "company": "Pagina do candidato _ Grupo Eldorado Veículos",
+      "catalog": "extended",
+      "board_title": "Grupo Eldorado Vagas - Pagina do candidato _ Grupo Eldorado Veículos",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "elengengenharia",
+      "company": "Eleng Engenharia",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco | Eleng Engenharia | Vagas de Trabalho",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "elotech",
+      "company": "Elotech",
+      "catalog": "extended",
+      "board_title": "Trabalhe na Elotech | Carreiras em Tecnologia e Inovação",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "emam",
+      "company": "Emam Asfaltos",
+      "catalog": "extended",
+      "board_title": "Emam Asfaltos - Emam Asfaltos",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "embramacovagas",
+      "company": "Embramaco Vagas",
+      "catalog": "extended",
+      "board_title": "Embramaco Vagas - Embramaco",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "emefarma",
+      "company": "Venha conhecer as nossas oportunidades!!",
+      "catalog": "extended",
+      "board_title": "Venha conhecer as nossas oportunidades!!",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "empresasigilosa",
+      "company": "Empresa Sigilosa",
+      "catalog": "extended",
+      "board_title": "Empresa Sigilosa - Empresa Sigilosa",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "enfil",
+      "company": "Enfil SA Controle Ambiental",
+      "catalog": "extended",
+      "board_title": "Enfil SA Controle Ambiental - Juntos somos vida!",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "engagevagas",
+      "company": "de Carreira na Engage Eletro Comércio",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na Engage Eletro Comércio",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "engecampocarreiras",
+      "company": "Página de",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco | Página de Carreiras",
+      "jobs_at_discovery": 19
+    },
+    {
+      "board": "eprtrabalheconosco",
+      "company": "Grupo EPR",
+      "catalog": "extended",
+      "board_title": "Grupo EPR - Trabalhe Conosco - Grupo EPR",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "erscontabilidadevagas",
+      "company": "ERS Contabilidade",
+      "catalog": "extended",
+      "board_title": "ERS Contabilidade - Vagas - ERS Contabilidade",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "escolaamericanavagas",
+      "company": "Escola Americana de Vitória",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Escola Americana de Vitória Carreiras - Escola Americana de Vitória",
+      "jobs_at_discovery": 22
+    },
+    {
+      "board": "escoladevendas",
+      "company": "Escola de Vendas ECOMASTER",
+      "catalog": "extended",
+      "board_title": "Escola de Vendas ECOMASTER - ECOMASTER QUÍMICA",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "essencialbr",
+      "company": "Essencial Brasil",
+      "catalog": "extended",
+      "board_title": "Faça parte do time #EssencialBrasil 🚀 - Essencial Brasil",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "estacaogourmetcmx",
+      "company": "Estação Gourmet CMX",
+      "catalog": "extended",
+      "board_title": "Estação Gourmet CMX - Estação Gourmet - CMX",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "estagiotvtem",
+      "company": "TV TEM",
+      "catalog": "extended",
+      "board_title": "GERAÇÃO TEM - TV TEM",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "eureciclo",
+      "company": "eureciclo",
+      "catalog": "extended",
+      "board_title": "Trabalhe na eureciclo | Carreira com Propósito e Impacto Socioambiental",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "evcomx",
+      "company": "EvcomX",
+      "catalog": "extended",
+      "board_title": "EvcomX - Carreiras - EvcomX",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "f5estrategiabusinesspartner",
+      "company": "f5 Estratégia",
+      "catalog": "extended",
+      "board_title": "f5 Estrategia - f5 Estratégia",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "facapartedojah",
+      "company": "e Oportunidades de",
+      "catalog": "extended",
+      "board_title": "Trabalhe no JAH | Vagas e Oportunidades de Carreira",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "facapartedonossotime",
+      "company": "3R Indústria",
+      "catalog": "extended",
+      "board_title": "Faça Parte do Nosso Time - 3R Indústria",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "facilresultadovagas",
+      "company": "Confira nossas vagas!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na Facil Resultado - Confira nossas vagas!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "farmausagroup",
+      "company": "Junte-se a FarmaUSA! FarmaUSA Pharmaceutical",
+      "catalog": "extended",
+      "board_title": "Junte-se a FarmaUSA! FarmaUSA Pharmaceutical",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "fastmovnsuacarreira",
+      "company": "Oportunidade: Faça Parte da Equipe Fast Movn!",
+      "catalog": "extended",
+      "board_title": "Oportunidade: Faça Parte da Equipe Fast Movn!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "fazcarreiras",
+      "company": "Faz Capital",
+      "catalog": "extended",
+      "board_title": "Faz Carreiras - Faz Capital",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "fazendasavb",
+      "company": "Fazendas AVB",
+      "catalog": "extended",
+      "board_title": "Fazendas Aço verde do Brasil - AVB - Fazendas AVB",
+      "jobs_at_discovery": 21
+    },
+    {
+      "board": "fazendasevm",
+      "company": "Grupo Ferroeste",
+      "catalog": "extended",
+      "board_title": "Fazendas - Energia Viva de Minas - Grupo Ferroeste",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "fazendasferroesteindustrial",
+      "company": "Fazendas Ferroeste Industrial LTDA",
+      "catalog": "extended",
+      "board_title": "Fazendas Ferroeste Industrial LTDA - Grupo Ferroeste",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "fazendavagas",
+      "company": "Fazenda São Paulo",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco Fazenda São Paulo - Fazenda São Paulo",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "ferroeste",
+      "company": "Grupo Ferroeste",
+      "catalog": "extended",
+      "board_title": "Grupo Ferroeste - Grupo Ferroeste",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "ferronorteindustrial",
+      "company": "Ferronorte Industrial",
+      "catalog": "extended",
+      "board_title": "Vagas Ferronorte Industrial",
+      "jobs_at_discovery": 22
+    },
+    {
+      "board": "fertminasvagas",
+      "company": "FertMinas",
+      "catalog": "extended",
+      "board_title": "Venha Fazer Parte do Time FertMinas - FertMinas",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "ffsolutions",
+      "company": "FF Solutions A Symetri Company",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - FF Solutions A Symetri Company",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "fits",
+      "company": "FitS",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco FitS - FitS",
+      "jobs_at_discovery": 24
+    },
+    {
+      "board": "flashnetriopreto",
+      "company": "Flash Net Rio Preto",
+      "catalog": "extended",
+      "board_title": "Vagas Flash Net Rio Preto - FLASH NET RIO PRETO",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "flexenergyvagas",
+      "company": "Candidate-se Já!",
+      "catalog": "extended",
+      "board_title": "Vagas em Energia Sustentável na Flex Energy - Candidate-se Já!",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "flyconectavagas",
+      "company": "Fly Conecta vagas",
+      "catalog": "extended",
+      "board_title": "Fly Conecta vagas - Fly Conecta",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "flynow",
+      "company": "FLYNOW ACADEMIA",
+      "catalog": "extended",
+      "board_title": "Carreira Grupo Pelikan - GRUPO PELIKAN - FLYNOW ACADEMIA",
+      "jobs_at_discovery": 28
+    },
+    {
+      "board": "fmdbanco",
+      "company": "FMD Soluções Financeiras",
+      "catalog": "extended",
+      "board_title": "FMD Soluções Financeiras - FMD Soluções Financeiras",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "foodtosave",
+      "company": "Vem ser um superfoodsaver! Food To Save",
+      "catalog": "extended",
+      "board_title": "Vem ser um superfoodsaver! Food To Save",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "foodtosaveinterna",
+      "company": "Food To Save",
+      "catalog": "extended",
+      "board_title": "Superfoodsavers - Programa de Talentos Internos - Food To Save",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "foregon",
+      "company": "foregon",
+      "catalog": "extended",
+      "board_title": "Em um mundo em constante mudança, nós acreditamos que a sua reputação merece estar protegida. Foregon",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "forshipvagas",
+      "company": "Forship",
+      "catalog": "extended",
+      "board_title": "Forship - Trabalhe Conosco - Forship",
+      "jobs_at_discovery": 33
+    },
+    {
+      "board": "foxbitcarreira",
+      "company": "Foxbit",
+      "catalog": "extended",
+      "board_title": "Foxbit Carreira - Foxbit",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "freebrandstrabalheconosco",
+      "company": "Freebrands",
+      "catalog": "extended",
+      "board_title": "Freebrands - Freebrands",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "fribal",
+      "company": "FRIBAL",
+      "catalog": "extended",
+      "board_title": "FRIBAL Trabalhe Conosco - Fribal - Especialistas em Carne",
+      "jobs_at_discovery": 49
+    },
+    {
+      "board": "fucapecarreiras",
+      "company": "fucapecarreiras",
+      "catalog": "extended",
+      "board_title": "Faça parte da Fucape Business School e fortaleça o nosso time!",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "funbiovagas",
+      "company": "Candidate-se!",
+      "catalog": "extended",
+      "board_title": "Empregos no Fundo Brasileiro para Biodiversidade - Candidate-se!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "fundacaopedroamerico",
+      "company": "Fundação Pedro Américo",
+      "catalog": "extended",
+      "board_title": "Faça parte da Fundação Pedro Américo - Fundação Pedro Américo",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "funprespjud",
+      "company": "Funpresp-Jud",
+      "catalog": "extended",
+      "board_title": "Funpresp-Jud - Funpresp-Jud",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "furacao",
+      "company": "Furacao",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Furacao",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "furlancarreiras",
+      "company": "furlancarreiras",
+      "catalog": "extended",
+      "board_title": "Junte-se à Maquinas Furlan: Oportunidades de Carreira em 2026",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "futurazyvagas",
+      "company": "Futurazy: Venha Construir o Futuro!",
+      "catalog": "extended",
+      "board_title": "Oportunidades na Futurazy: Venha Construir o Futuro!",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "gasparinibarbosaefreireadvogadosvagas",
+      "company": "gasparinibarbosaefreireadvogadosvagas",
+      "catalog": "extended",
+      "board_title": "Advogado ou Advogada Especialista para advogar em Gasparini, Barbosa e Freire Advogados",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "gattocarreiras",
+      "company": "logística",
+      "catalog": "extended",
+      "board_title": "Carreiras Gattolog | Oportunidades em logística",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "gdvagas",
+      "company": "GD",
+      "catalog": "extended",
+      "board_title": "Recrutamento GD - GD",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "gelcocarreiras",
+      "company": "Gelco Gelatinas do Brasil",
+      "catalog": "extended",
+      "board_title": "Gelco - Carreiras - Gelco Gelatinas do Brasil",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "genesis",
+      "company": "Come to Genesis! Genesis",
+      "catalog": "extended",
+      "board_title": "Come to Genesis! Genesis",
+      "jobs_at_discovery": 17
+    },
+    {
+      "board": "gis",
+      "company": "Oportunidade de emprego na GIS Brasil. Seja #TimeGIS",
+      "catalog": "extended",
+      "board_title": "Oportunidade de emprego na GIS Brasil. Seja #TimeGIS",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "gooxytalentos",
+      "company": "Vem ser Gooxxer! Gooxxy",
+      "catalog": "extended",
+      "board_title": "Vem ser Gooxxer! Gooxxy",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "grauna",
+      "company": "Mineração Graúna",
+      "catalog": "extended",
+      "board_title": "Talentos - Mineração Graúna - Mineração Graúna",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "gridco",
+      "company": "Grid Co. Grid Co.",
+      "catalog": "extended",
+      "board_title": "Grid Co. Grid Co.",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "growthtalentos",
+      "company": "Growth Supplements: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Vagas em Growth Supplements: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "grupoagromave",
+      "company": "Agromave",
+      "catalog": "extended",
+      "board_title": "Grupo Agromave - Agromave",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "grupoallshowrc",
+      "company": "Grupo All",
+      "catalog": "extended",
+      "board_title": "Participe do Show de Roberto Carlos - Grupo All",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "grupoclassicvagas",
+      "company": "Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira no Grupo Classic - Junte-se a Nós!",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "grupodallas",
+      "company": "Grupo Dallas",
+      "catalog": "extended",
+      "board_title": "Recrutamento & Seleção - Grupo Dallas - Grupo Dallas",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "grupodasartvagas",
+      "company": "Grupo Dasart Vagas",
+      "catalog": "extended",
+      "board_title": "Grupo Dasart Vagas - Grupo Dasart",
+      "jobs_at_discovery": 11
+    },
+    {
+      "board": "grupodisal",
+      "company": "Grupo Disal",
+      "catalog": "extended",
+      "board_title": "Gente & Carreira na Disal | Vagas no Grupo Disal",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "grupoepr",
+      "company": "Grupo EPR",
+      "catalog": "extended",
+      "board_title": "Grupo EPR Trabalhe Conosco - Grupo EPR",
+      "jobs_at_discovery": 124
+    },
+    {
+      "board": "grupoeverblue",
+      "company": "Grupo Everblue",
+      "catalog": "extended",
+      "board_title": "Grupo Everblue - Grupo Everblue",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "grupogeopar",
+      "company": "Grupo GEOPAR",
+      "catalog": "extended",
+      "board_title": "Vagas Grupo GEOPAR - Grupo GEOPAR",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "grupogestus",
+      "company": "Gestus",
+      "catalog": "extended",
+      "board_title": "Junte-se ao nosso time - Gestus",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "grupoginsengvagas",
+      "company": "Oportunidade no Grupo Ginseng: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Oportunidade no Grupo Ginseng: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 43
+    },
+    {
+      "board": "grupoluizmendonca",
+      "company": "de Carreira no Grupo Luiz Mendonça",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira no Grupo Luiz Mendonça",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "gruponexcom",
+      "company": "Agência Fato Relevante",
+      "catalog": "extended",
+      "board_title": "Página de carreiras Agência Fato Relevante - Agência Fato Relevante",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "gruponunes",
+      "company": "Oportunidade no Grupo Nunes: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Oportunidade no Grupo Nunes: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "grupooad",
+      "company": "Grupo OAD",
+      "catalog": "extended",
+      "board_title": "Recrutamento & Seleção - Grupo OAD",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "grupoonixvagas",
+      "company": "Candidate-se Agora!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Emprego no Grupo Onix - Candidate-se Agora!",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "grupoorizonti",
+      "company": "Venha fazer parte do nosso time.",
+      "catalog": "extended",
+      "board_title": "Venha fazer parte do nosso time.",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "grupopulsacarreiras",
+      "company": "Oportunidade de Carreira no Grupo Pulsa",
+      "catalog": "extended",
+      "board_title": "Oportunidade de Carreira no Grupo Pulsa - Venha Fazer Parte!",
+      "jobs_at_discovery": 23
+    },
+    {
+      "board": "gruporeit",
+      "company": "de Carreira no Grupo Reit: Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira no Grupo Reit: Junte-se a Nós!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "gruporomabc",
+      "company": "Grupo Romabc",
+      "catalog": "extended",
+      "board_title": "Venha trabalhar conosco - Grupo Romabc",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "grupotake",
+      "company": "Grupo Takê",
+      "catalog": "extended",
+      "board_title": "Vagas Grupo Takê - Grupo Takê",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "grupovibe",
+      "company": "Vibe Tecnologia",
+      "catalog": "extended",
+      "board_title": "Vibe Tecnologia Vagas - Vibe Tecnologia",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "grupovow",
+      "company": "Grupo Vow",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Grupo Vow",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "grupoweiku",
+      "company": "Grupo Weiku",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco | Cresça e Evolua no Grupo Weiku - Grupo Weiku",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "hipcomcarreiras",
+      "company": "Candidate-se!",
+      "catalog": "extended",
+      "board_title": "Oportunidades em Carreiras na Hipcom ERP - Candidate-se!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "hiperidealvagas",
+      "company": "Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na Hiperideal - Junte-se a Nós!",
+      "jobs_at_discovery": 21
+    },
+    {
+      "board": "homecarecentervagas",
+      "company": "Home Care Center: Empregos com Empatia e Cuidado Humano",
+      "catalog": "extended",
+      "board_title": "Vagas Home Care Center: Empregos com Empatia e Cuidado Humano",
+      "jobs_at_discovery": 33
+    },
+    {
+      "board": "hookvagas",
+      "company": "Hook: Oportunidade de Carreira Atraente",
+      "catalog": "extended",
+      "board_title": "Trabalhe na Hook: Oportunidade de Carreira Atraente",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "hospitaldrmarioperrone",
+      "company": "Hospital Dr. Mário Perrone",
+      "catalog": "extended",
+      "board_title": "Vagas e Trabalhe Conosco | Hospital Dr. Mário Perrone",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "hospitalhelp",
+      "company": "Hospital HELP",
+      "catalog": "extended",
+      "board_title": "Faça parte do Hospital HELP - Hospital HELP",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "hsystem",
+      "company": "Oportunidade de Carreira na HSystem",
+      "catalog": "extended",
+      "board_title": "Oportunidade de Carreira na HSystem - Venha Crescer Conosco!",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "hubnexxo",
+      "company": "Hubnexxo",
+      "catalog": "extended",
+      "board_title": "Vagas - Hubnexxo - Hubnexxo Soluções Empresariais",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "hvisao",
+      "company": "Hospital da Visão de Campina Grande",
+      "catalog": "extended",
+      "board_title": "Faça parte do HVisão Campina Grande - Hospital da Visão de Campina Grande",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "hypercarreiras",
+      "company": "Hyperflow",
+      "catalog": "extended",
+      "board_title": "Hyper Carreiras - Hyperflow",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "ibenvagas",
+      "company": "iBen Engenharia",
+      "catalog": "extended",
+      "board_title": "iBen Engenharia Carreira - iBen Engenharia",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "ibramed",
+      "company": "Ibramed",
+      "catalog": "extended",
+      "board_title": "Vagas Ibramed - IBRAMED",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "ihmstefanini",
+      "company": "Stefanini Manufacturing",
+      "catalog": "extended",
+      "board_title": "Stefanini Manufacturing - Trabalhe Conosco - Stefanini Manufacturing",
+      "jobs_at_discovery": 20
+    },
+    {
+      "board": "impactalawtech",
+      "company": "Impacta LawTech",
+      "catalog": "extended",
+      "board_title": "Página de Carreira Impacta Lawtech - Impacta LawTech",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "impacthubfln",
+      "company": "VEM TRABALHAR COM A GENTE! IMPACT HUB",
+      "catalog": "extended",
+      "board_title": "VEM TRABALHAR COM A GENTE! IMPACT HUB",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "implantait",
+      "company": "Implanta It Solutions",
+      "catalog": "extended",
+      "board_title": "Seja Implanter - Implanta It Solutions",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "incandescente",
+      "company": "Incandescente",
+      "catalog": "extended",
+      "board_title": "Vagas na Incandescente | Agência de Marketing Digital no ABC",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "infinitibank",
+      "company": "Infiniti Bank",
+      "catalog": "extended",
+      "board_title": "Banco de Talentos Infiniti Bank - Infiniti Bank",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "intecomcarreiras",
+      "company": "Intecom Inteligência Logística",
+      "catalog": "extended",
+      "board_title": "Página de Carreiras - Intecom Inteligência Logística",
+      "jobs_at_discovery": 22
+    },
+    {
+      "board": "integracao",
+      "company": "Pagina Integração",
+      "catalog": "extended",
+      "board_title": "Pagina Integração - Pagina Integração RM",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "ipgscarreiras",
+      "company": "Faculdade IPGS",
+      "catalog": "extended",
+      "board_title": "Carreira IPGS - Faculdade IPGS",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "iscjobopenings",
+      "company": "Apply now!",
+      "catalog": "extended",
+      "board_title": "Job Positions at the International School of Curitiba - Apply now!",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "isqbrasilcarreiras",
+      "company": "Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na ISQ Brasil - Junte-se a Nós!",
+      "jobs_at_discovery": 29
+    },
+    {
+      "board": "jahdoacai",
+      "company": "e Carreiras no Jah Açaí",
+      "catalog": "extended",
+      "board_title": "Vagas e Carreiras no Jah Açaí | Venha Fazer Parte do Nosso Time",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "jeitocaseiro",
+      "company": "Jeito Caseiro",
+      "catalog": "extended",
+      "board_title": "Vagas de Emprego - Trabalhe Conosco Jeito Caseiro",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "joaninvagas",
+      "company": "Candidate-se Agora!",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas em Supermercados Joanin - Candidate-se Agora!",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "jornada",
+      "company": "A Jornada do Recrutador",
+      "catalog": "extended",
+      "board_title": "A Jornada do Recrutador - TOTVS RH Atração de Talentos",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "jotanunescarreiras",
+      "company": "JOTANUNES CONSTRUTORA LTDA",
+      "catalog": "extended",
+      "board_title": "Jotanunes Carreiras - JOTANUNES CONSTRUTORA LTDA",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "jrvagas",
+      "company": "JR Contabilidade",
+      "catalog": "extended",
+      "board_title": "JR Carreiras - JR Contabilidade",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "juritisusa",
+      "company": "JURITIS USA",
+      "catalog": "extended",
+      "board_title": "ATRAÇÃO DE TALENTOS USA - JURITIS USA",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "kaufferpilates",
+      "company": "EQUIPAMENTOS DE PILATES",
+      "catalog": "extended",
+      "board_title": "VENHA FAZER PARTE - KAUFFER - EQUIPAMENTOS DE PILATES",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "kerokerocontrata",
+      "company": "Kero Kero Paes Embalados Ltda",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco | Kero Kero Paes Embalados Ltda",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "kfgdistribuidora",
+      "company": "KFG distribuidora",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - KFG distribuidora",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "lab2dev",
+      "company": "Apaixonado em Tecnologia: Junte-se à Lab2dev!",
+      "catalog": "extended",
+      "board_title": "Apaixonado em Tecnologia: Junte-se à Lab2dev!",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "labcmicarreira",
+      "company": "Liga Álvaro Bahia",
+      "catalog": "extended",
+      "board_title": "Liga Álvaro Bahia",
+      "jobs_at_discovery": 62
+    },
+    {
+      "board": "lavoro",
+      "company": "Agropecuária Lavoro",
+      "catalog": "extended",
+      "board_title": "Talentos - Agropecuária Lavoro LTDA - Agropecuária Lavoro",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "lemitcarreiras",
+      "company": "Lemit Brasil",
+      "catalog": "extended",
+      "board_title": "Carreiras Lemit - Lemit Brasil",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "lerotetrabalheconosco",
+      "company": "Colégio Lerote",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco Lerote - Colégio Lerote",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "letsship",
+      "company": "Shipmasters International Freight",
+      "catalog": "extended",
+      "board_title": "Faça parte do Time SHIP - Shipmasters International Freight",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "linealogistics",
+      "company": "Línea Logistics",
+      "catalog": "extended",
+      "board_title": "Línea Logistics - Línea Logistics",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "linkedin",
+      "company": "Linkedin",
+      "catalog": "extended",
+      "board_title": "Linkedin - Amino",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "linkedtechvagas",
+      "company": "Linked Tech",
+      "catalog": "extended",
+      "board_title": "Linked Vagas - Linked Tech",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "logica",
+      "company": "Lógica Assessoria Contábil",
+      "catalog": "extended",
+      "board_title": "Trabalhe na Lógica Assessoria Contábil | Carreiras e Vagas Abertas.",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "macheto",
+      "company": "Macheto, onde o talento encontra propósito. MACHETO",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Macheto, onde o talento encontra propósito. MACHETO",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "maclogistic",
+      "company": "Mac Consultoria e Logística",
+      "catalog": "extended",
+      "board_title": "Portal de Vagas - Oportunidades em Mac Consultoria e Logística",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "makerhero",
+      "company": "MakerHero",
+      "catalog": "extended",
+      "board_title": "Página de Carreiras MakerHero - MakerHero",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "manufatteam",
+      "company": "Manufat Team",
+      "catalog": "extended",
+      "board_title": "Manufat Team - Manufat Team",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "maplink",
+      "company": "Maplink Cloud",
+      "catalog": "extended",
+      "board_title": "Página de Carreiras - Maplink Cloud",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "maquinasolocarreiras",
+      "company": "Máquina Solo!",
+      "catalog": "extended",
+      "board_title": "Vagas abertas na Máquina Solo!",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "marimexvagas",
+      "company": "Marimex",
+      "catalog": "extended",
+      "board_title": "Página de Carreira - Marimex",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "mc2vagas",
+      "company": "MC2 LIVE MARKETING",
+      "catalog": "extended",
+      "board_title": "MC2 - MC2 LIVE MARKETING",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "meetz",
+      "company": "Meetz",
+      "catalog": "extended",
+      "board_title": "We are Meetz - Meetz",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "megaimagemvagas",
+      "company": "de Carreira na Mega Imagem: Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na Mega Imagem: Junte-se a Nós!",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "mercadaodosmedicamentos",
+      "company": "Venha trabalhar conosco! MERCADÃO DOS MEDICAMENTOS",
+      "catalog": "extended",
+      "board_title": "Venha trabalhar conosco! MERCADÃO DOS MEDICAMENTOS",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "milplan",
+      "company": "de Carreira na MILPLAN Engenharia",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na MILPLAN Engenharia - Junte-se a Nós!",
+      "jobs_at_discovery": 11
+    },
+    {
+      "board": "mindgroupvagas",
+      "company": "Descubra Oportunidades na Mind Group: Página de",
+      "catalog": "extended",
+      "board_title": "Descubra Oportunidades na Mind Group: Página de Carreiras",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "mittu",
+      "company": "Mittu",
+      "catalog": "extended",
+      "board_title": "Mittu - Mittu",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "mlavagas",
+      "company": "Candidate-se!",
+      "catalog": "extended",
+      "board_title": "Vaga na empresa Marilia Lira Advogadas - Candidate-se!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "multivix",
+      "company": "Descubra Vagas em Multivix: Oportunidades de Emprego",
+      "catalog": "extended",
+      "board_title": "Descubra Vagas em Multivix: Oportunidades de Emprego",
+      "jobs_at_discovery": 16
+    },
+    {
+      "board": "mundoleilao",
+      "company": "MUNDO LEILÃO",
+      "catalog": "extended",
+      "board_title": "SEU PRÓXIMO DESAFIO COMEÇA AQUI - MUNDO LEILÃO",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "musashidaamazoniavagas",
+      "company": "MUSASHI DA AMAZÔNIA",
+      "catalog": "extended",
+      "board_title": "MUSASHI DA AMAZÔNIA - MUSASHI DA AMAZÔNIA",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "musashidobrasil",
+      "company": "musashidobrasil",
+      "catalog": "extended",
+      "board_title": "Oportunidade na MUSASHI DO BRASIL LTDA: Faça Parte da Nossa Equipe!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "mutualengenharia",
+      "company": "Mutual Engenharia",
+      "catalog": "extended",
+      "board_title": "Mutual Engenharia - Mutual Engenharia",
+      "jobs_at_discovery": 26
+    },
+    {
+      "board": "nacionalcomunicacao",
+      "company": "Vaga em Comunicação na Nacional: Candidate-se Agora!",
+      "catalog": "extended",
+      "board_title": "Vaga em Comunicação na Nacional: Candidate-se Agora!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "navvikcarrers",
+      "company": "Navvik Offshore",
+      "catalog": "extended",
+      "board_title": "Navvik - Navvik Offshore",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "neozvagas",
+      "company": "Vaga na Neo-Z Arames: Junte-se à Nossa Equipe de Inovação!",
+      "catalog": "extended",
+      "board_title": "Vaga na Neo-Z Arames: Junte-se à Nossa Equipe de Inovação!",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "nmc",
+      "company": "NMC Projetos e Consultoria",
+      "catalog": "extended",
+      "board_title": "VENHA TRABALHAR CONOSCO - NMC Projetos e Consultoria",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "norcoast",
+      "company": "Norcoast",
+      "catalog": "extended",
+      "board_title": "Norcoast - Trabalhe Conosco - Norcoast Logística",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "nordeste",
+      "company": "Vem pra TOTVS! TOTVS NORDESTE",
+      "catalog": "extended",
+      "board_title": "Vem pra TOTVS! TOTVS NORDESTE",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "nortene",
+      "company": "nortene",
+      "catalog": "extended",
+      "board_title": "Nortène Plásticos: Oportunidade em Soluções Técnicas Inovadoras",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "nossoatacarejovagas",
+      "company": "Nosso Atacarejo",
+      "catalog": "extended",
+      "board_title": "Nosso Atacarejo - Trabalhe conosco - Nosso Atacarejo",
+      "jobs_at_discovery": 81
+    },
+    {
+      "board": "novostalentos",
+      "company": "Novos Talentos",
+      "catalog": "extended",
+      "board_title": "Novos Talentos - Resolve Energia Solar - Resolve Energia Solar",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "nsacontabilidade",
+      "company": "NSA Contabilidade",
+      "catalog": "extended",
+      "board_title": "NSA Contabilidade e Assessoria Tributária - NSA Contabilidade",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "nsagenteegestao",
+      "company": "NSA Gente e Gestão",
+      "catalog": "extended",
+      "board_title": "NSA Gente e Gestão - NSA Gente e Gestão",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "nsk3vagas",
+      "company": "Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Descubra Oportunidades na NSK3 - Junte-se a Nós!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "nutrilivagas",
+      "company": "Nutrili Alimentos",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco Nutrili Alimentos - Nutrili Alimentos",
+      "jobs_at_discovery": 18
+    },
+    {
+      "board": "nutriportvagas",
+      "company": "Nutriport Comercial LTDA",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco Nutriport - Nutriport Comercial LTDA",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "oleak",
+      "company": "Oleak",
+      "catalog": "extended",
+      "board_title": "Vagas | Oleak",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "onistt",
+      "company": "Onistt Engenharia",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas na Onistt Engenharia - Candidate-se Hoje!",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "onmidia",
+      "company": "ONMÍDIA",
+      "catalog": "extended",
+      "board_title": "ONMÍDIA - Onmídia",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "oportunidadeconfidencial",
+      "company": "Conheça a empresa! Empresa Confidencial",
+      "catalog": "extended",
+      "board_title": "Conheça a empresa! Empresa Confidencial",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "oportunidadejuridicaconfidencial",
+      "company": "Confidencial",
+      "catalog": "extended",
+      "board_title": "Confidencial - Confidencial",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "oportunidadesapac",
+      "company": "Grupo APAC",
+      "catalog": "extended",
+      "board_title": "Oportunidades Grupo APAC",
+      "jobs_at_discovery": 16
+    },
+    {
+      "board": "oportunidadesatomic",
+      "company": "Atomic Group",
+      "catalog": "extended",
+      "board_title": "Oportunidades Atomic Group - Atomic Group",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "oportunidadesbullla",
+      "company": "Bullla",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas no Bullla | Junte-se à Nossa Equipe Hoje!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "oportunidadesconfidenciaisindalimentos",
+      "company": "Indústria de Alimentos",
+      "catalog": "extended",
+      "board_title": "Oportunidades em Indústria de Alimentos | Confidencial - Grupo em Expansão | Indústria de Alimentos",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "oportunidadeslautocargo",
+      "company": "L'auto Cargo",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas na L'auto Cargo - Venha fazer parte da nossa família!",
+      "jobs_at_discovery": 84
+    },
+    {
+      "board": "oportunidadesunica",
+      "company": "Única",
+      "catalog": "extended",
+      "board_title": "Oportunidades Única - Tecnologia Única",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "orangedoorcarreiras",
+      "company": "OrangeDoor",
+      "catalog": "extended",
+      "board_title": "OrangeDoor Carreiras - OrangeDoor",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "organizacaosilveiradecontabilidade",
+      "company": "Organização Silveira de Contabilidade",
+      "catalog": "extended",
+      "board_title": "Organização Silveira de Contabilidade - Organização Silveira de Contabilidade",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "orletti",
+      "company": "Orletti/Orvel Talentos",
+      "catalog": "extended",
+      "board_title": "Orletti/Orvel Talentos",
+      "jobs_at_discovery": 63
+    },
+    {
+      "board": "outmarketingbrasil",
+      "company": "OUTMarketing Brasil",
+      "catalog": "extended",
+      "board_title": "Venha ser um OUTMinder 🧡🚀 - OUTMarketing Brasil",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "paginadecarreiras",
+      "company": "grupo alves tiradentes",
+      "catalog": "extended",
+      "board_title": "grupo alves tiradentes",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "paginadecarreirasengetel",
+      "company": "Página de Carreiras Engetel",
+      "catalog": "extended",
+      "board_title": "Página de Carreiras Engetel - Engetel Automação e Segurança",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "palladiumtalentosbrasil",
+      "company": "Grand Palladium Imbassai",
+      "catalog": "extended",
+      "board_title": "Grand Palladium Imbassai - Grand Palladium Imbassai",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "panrox2",
+      "company": "PanRox",
+      "catalog": "extended",
+      "board_title": "PanRox - PanRox",
+      "jobs_at_discovery": 20
+    },
+    {
+      "board": "partners",
+      "company": "Partners",
+      "catalog": "extended",
+      "board_title": "Partners - Partners Contadores e Associados",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "pedritacarreiras",
+      "company": "Pedrita Planejamento e Construção LTDA",
+      "catalog": "extended",
+      "board_title": "Pagina de carreiras - Pedrita Planejamento e Construção LTDA",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "pensabio",
+      "company": "Pensabio",
+      "catalog": "extended",
+      "board_title": "PAGINA DE CARREIRAS PENSABIO - Pensabio",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "pensalab",
+      "company": "Pensalab",
+      "catalog": "extended",
+      "board_title": "Página de carreiras Pensalab - Pensalab",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "pensaredu",
+      "company": "Grupo Pensar Educação",
+      "catalog": "extended",
+      "board_title": "Carreiras - Grupo Pensar Educação",
+      "jobs_at_discovery": 27
+    },
+    {
+      "board": "performait",
+      "company": "PERFORMA_IT",
+      "catalog": "extended",
+      "board_title": "Página de Carreiras - PERFORMA_IT",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "petdetodos",
+      "company": "Pet de Todos",
+      "catalog": "extended",
+      "board_title": "Pet de Todos - Pet de Todos",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "pharmedicetrabalheconosco",
+      "company": "Pharmédice: Oportunidade de Carreira Empolgante!",
+      "catalog": "extended",
+      "board_title": "Trabalhe na Pharmédice: Oportunidade de Carreira Empolgante!",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "phelcom",
+      "company": "Phelcom Technologies",
+      "catalog": "extended",
+      "board_title": "Página de Carreira - Phelcom Technologies",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "pioneer",
+      "company": "Vaga na Pioneer do Brasil: Junte-se à Inovação!",
+      "catalog": "extended",
+      "board_title": "Vaga na Pioneer do Brasil: Junte-se à Inovação!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "polatosementesvagas",
+      "company": "Agronegócio na Polato Sementes: Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Vagas em Agronegócio na Polato Sementes: Junte-se a Nós!",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "pollovagas",
+      "company": "Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Descubra Oportunidades na POLLO - Junte-se a Nós!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "portaldecarreirasgrupovenus",
+      "company": "Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira no Grupo Vênus - Junte-se a Nós!",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "portaldevagasfortics",
+      "company": "Oportunidade de Carreira: Vagas em Tecnologia na Fortics",
+      "catalog": "extended",
+      "board_title": "Oportunidade de Carreira: Vagas em Tecnologia na Fortics",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "praesum",
+      "company": "praesum",
+      "catalog": "extended",
+      "board_title": "Venha fazer parte do nosso time, veja nossa página de carreiras, se candidate!",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "provizi",
+      "company": "Provizi",
+      "catalog": "extended",
+      "board_title": "Provizi - PROVIZI CONTABILIDADE GLOBAL",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "proximodegrau",
+      "company": "Próximo Degrau",
+      "catalog": "extended",
+      "board_title": "Atração de Talentos Próximo Degrau - Próximo Degrau",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "psa",
+      "company": "PSA",
+      "catalog": "extended",
+      "board_title": "PSA - P",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "qercarreiras",
+      "company": "Q&R Intermediação de Pagamentos",
+      "catalog": "extended",
+      "board_title": "Q&R Intermediação de Pagamentos - Q&R Intermediação de Pagamentos",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "qualistalentos",
+      "company": "Qualis Nutrição Animal",
+      "catalog": "extended",
+      "board_title": "Oportunidades Qualis - Qualis Nutrição Animal",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "raxbrasil",
+      "company": "Grupo RAX",
+      "catalog": "extended",
+      "board_title": "Grupo RAX - Grupo RAX",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "rcontrolvagas",
+      "company": "R-Control Contabilidade e Assessoria",
+      "catalog": "extended",
+      "board_title": "R-Control - R-Control Contabilidade e Assessoria",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "recrutamento",
+      "company": "GLOVIS BRASIL LOGÍSTICA",
+      "catalog": "extended",
+      "board_title": "TRABALHE CONOSCO - GLOVIS BRASIL LOGÍSTICA",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "recrutamentobhcl",
+      "company": "Beneficência Hospitalar de Cesário Lange",
+      "catalog": "extended",
+      "board_title": "BHCL - Recrutamento - Beneficência Hospitalar de Cesário Lange",
+      "jobs_at_discovery": 32
+    },
+    {
+      "board": "recrutamentoconfidencial01",
+      "company": "Empresa Confidencial",
+      "catalog": "extended",
+      "board_title": "Empresa Confidencial - Empresa Confidencial",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "recrutamentocylk",
+      "company": "CYLK Technologing",
+      "catalog": "extended",
+      "board_title": "Recrutamento e Seleção CYLK - CYLK Technologing",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "recrutamentodocentes",
+      "company": "UNIVILLE",
+      "catalog": "extended",
+      "board_title": "Seleção Interna de Docentes - UNIVILLE",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "recrutamentoeselecao",
+      "company": "Vaga para Comprador área de suprimentos.",
+      "catalog": "extended",
+      "board_title": "Vaga para Comprador área de suprimentos.",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "recrutamentointernogenesis",
+      "company": "Genesis",
+      "catalog": "extended",
+      "board_title": "Recrutamento Interno - Genesis - Genesis",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "recrutamentointernousina",
+      "company": "Usina Cerradão",
+      "catalog": "extended",
+      "board_title": "Recrutamento Convaço - Usina Cerradão",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "redemenorpreco",
+      "company": "redemenorpreco",
+      "catalog": "extended",
+      "board_title": "Venha trabalhar com a gente!! Rede Menor Preço de Supermercados",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "redeparcerias",
+      "company": "Rede Parcerias",
+      "catalog": "extended",
+      "board_title": "Rede Parcerias - Rede Parcerias",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "redeverbitacarreiras",
+      "company": "Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na Rede Verbita Educação - Junte-se a Nós!",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "resultadoglobal",
+      "company": "Venha ser Resultado! Resultado Comunicação e Marketing",
+      "catalog": "extended",
+      "board_title": "Venha ser Resultado! Resultado Comunicação e Marketing",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "rgcontadores",
+      "company": "RG Contadores Associados",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - RG Contadores Associados",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "rimac",
+      "company": "Vem trabalhar com a RIMAC",
+      "catalog": "extended",
+      "board_title": "Vem trabalhar com a RIMAC - Rimac Importação, Exportação e Representações Ltda",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "riremodovagas",
+      "company": "RIR e MODO",
+      "catalog": "extended",
+      "board_title": "RIR e MODO - RIR e MODO",
+      "jobs_at_discovery": 22
+    },
+    {
+      "board": "rischioto",
+      "company": "Faça parte do nosso time! Rischioto",
+      "catalog": "extended",
+      "board_title": "Faça parte do nosso time! Rischioto",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "rota88vagas",
+      "company": "Rota 88",
+      "catalog": "extended",
+      "board_title": "Rota 88 - Rota 88",
+      "jobs_at_discovery": 11
+    },
+    {
+      "board": "safelab",
+      "company": "SafeLab Transportes Ltda",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - SafeLab Transportes Ltda",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "safrastalentos",
+      "company": "Safras & Mercado",
+      "catalog": "extended",
+      "board_title": "Safra & Mercado - Safras & Mercado",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "salinor",
+      "company": "SALINOR",
+      "catalog": "extended",
+      "board_title": "SALINOR Trabalhe Conosco - Salinor",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "sancetmedicinadiagnostica",
+      "company": "Sancet Medicina Diagnóstica",
+      "catalog": "extended",
+      "board_title": "Trabalhe conosco - Sancet Medicina Diagnóstica",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "sangatiberga",
+      "company": "Oportunidade em Sangati Berga: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Oportunidade em Sangati Berga: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 11
+    },
+    {
+      "board": "sanmarinovagas",
+      "company": "SAN MARINO URBANISMO",
+      "catalog": "extended",
+      "board_title": "SAN MARINO URBANISMO - SAN MARINO URBANISMO",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "santacatarina",
+      "company": "TOTVS Santa Catarina",
+      "catalog": "extended",
+      "board_title": "TOTVS Santa Catarina - TOTVS Santa Catarina",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "santograo",
+      "company": "Junte-se ao Santo Grão: Oportunidades de Carreira Abertas!",
+      "catalog": "extended",
+      "board_title": "Junte-se ao Santo Grão: Oportunidades de Carreira Abertas!",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "santosfc",
+      "company": "Santos Futebol Clube",
+      "catalog": "extended",
+      "board_title": "Santos Futebol Clube - Santos Futebol Clube",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "sbc",
+      "company": "Sociedade Brasileira de Cardiologia",
+      "catalog": "extended",
+      "board_title": "Venha fazer parte do time do coração 💙 - Sociedade Brasileira de Cardiologia",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "scarpress",
+      "company": "Scarpress",
+      "catalog": "extended",
+      "board_title": "Scarpress — Logística Middle Mile com Segurança e Escala",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "schutzvasitex",
+      "company": "Oportunidade na SCHÜTZ VASITEX: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Oportunidade na SCHÜTZ VASITEX: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "scorb",
+      "company": "Junte-se à SCORB: Oportunidades incríveis para a sua",
+      "catalog": "extended",
+      "board_title": "Junte-se à SCORB: Oportunidades incríveis para a sua Carreira",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "sdinformatica",
+      "company": "SD Informática",
+      "catalog": "extended",
+      "board_title": "SD Informática - SD INFORMÁTICA",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "sejabrejeiro",
+      "company": "brejeiro",
+      "catalog": "extended",
+      "board_title": "Vagas na Brejeiro: Junte-se ao Nosso Time! Trabalhe conosco Seja Brejeiro",
+      "jobs_at_discovery": 15
+    },
+    {
+      "board": "selecaodepessoal",
+      "company": "Seleção de Pessoal",
+      "catalog": "extended",
+      "board_title": "Seleção de Pessoal - FUNDAÇÃO PARAIBANA DE GESTAO EM SAÚDE",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "seniorvagas",
+      "company": "Sênior Serviços Facilities e Security",
+      "catalog": "extended",
+      "board_title": "Sênior Oportunidades - Sênior Serviços Facilities e Security",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "sescooprs",
+      "company": "Sescoop/RS",
+      "catalog": "extended",
+      "board_title": "Sescoop/RS - Sescoop RS",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "sgsgeosol",
+      "company": "Junte-se à SGS Geosol Laboratórios",
+      "catalog": "extended",
+      "board_title": "Junte-se à SGS Geosol Laboratórios - Vagas Abertas!",
+      "jobs_at_discovery": 25
+    },
+    {
+      "board": "shipuwldobrasil",
+      "company": "Seu talento pode ir ALÉM com a gente! UWL do Brasil",
+      "catalog": "extended",
+      "board_title": "Seu talento pode ir ALÉM com a gente! UWL do Brasil",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "sicoobunicidades",
+      "company": "Sicoob Unicidades",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Emprego - Sicoob Unicidades",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "singularcarreiras",
+      "company": "Singular Telecom",
+      "catalog": "extended",
+      "board_title": "Página de Carreiras - Singular Telecom",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "singularmedicamentosvagas",
+      "company": "Singular Medicamentos Especiais",
+      "catalog": "extended",
+      "board_title": "Vagas - Singular Medicamentos - Singular Medicamentos Especiais",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "sintexvagas",
+      "company": "Conosco",
+      "catalog": "extended",
+      "board_title": "Sintex - Trabalhe Conosco",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "sirtecvagas",
+      "company": "Sirtec Sistemas Elétricos",
+      "catalog": "extended",
+      "board_title": "Vagas Sirtec - Sirtec Sistemas Elétricos",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "sitranvagas",
+      "company": "sitranvagas",
+      "catalog": "extended",
+      "board_title": "Otimize Sua Carreira com Sitran: Vagas em Sinalização de Trânsito",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "smarapdvagas",
+      "company": "SMARAPD VAGAS",
+      "catalog": "extended",
+      "board_title": "SMARAPD VAGAS",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "socarraovagas",
+      "company": "Junte-se ao SóCarrão Hoje!",
+      "catalog": "extended",
+      "board_title": "Vagas para quem ama carro - Junte-se ao SóCarrão Hoje!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "sorveteloslos",
+      "company": "Venha Saborear Oportunidades na Sorvetes Los Los!",
+      "catalog": "extended",
+      "board_title": "Venha Saborear Oportunidades na Sorvetes Los Los!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "soucarreiras",
+      "company": "SOU",
+      "catalog": "extended",
+      "board_title": "SOU | Carreira - SOU",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "spotlar",
+      "company": "Spotlar",
+      "catalog": "extended",
+      "board_title": "Spotlar - Spotlar",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "sstmais",
+      "company": "SST +",
+      "catalog": "extended",
+      "board_title": "Vagas - SST+ - SST +",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "stanleys",
+      "company": "Stanley's",
+      "catalog": "extended",
+      "board_title": "Stanley's - Stanley's",
+      "jobs_at_discovery": 11
+    },
+    {
+      "board": "starbem",
+      "company": "Tecnologia na Starbem",
+      "catalog": "extended",
+      "board_title": "Vagas em Tecnologia na Starbem | Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "stinpharma",
+      "company": "Venha trabalhar conosco! Stin Pharma Excelência em Saúde",
+      "catalog": "extended",
+      "board_title": "Venha trabalhar conosco! Stin Pharma Excelência em Saúde",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "strati",
+      "company": "Strati",
+      "catalog": "extended",
+      "board_title": "Strati - Vagas - Strati - Full Service Provider",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "suljett",
+      "company": "Oportunidade de Carreira na Suljett do Brasil",
+      "catalog": "extended",
+      "board_title": "Oportunidade de Carreira na Suljett do Brasil - Junte-se a Nós!",
+      "jobs_at_discovery": 22
+    },
+    {
+      "board": "svcarreiras",
+      "company": "Sucesso em Vendas",
+      "catalog": "extended",
+      "board_title": "Carreiras Sucesso em Vendas - Sucesso em Vendas",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "swcarreiras",
+      "company": "SW Tech para Serviços de Alimentação",
+      "catalog": "extended",
+      "board_title": "Vagas em Tecnologia - SW Tech para Serviços de Alimentação",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "talentointernogrupoep",
+      "company": "Talento Interno Grupo EP",
+      "catalog": "extended",
+      "board_title": "Talento Interno Grupo EP - Grupo EP",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "talentosgrupoep",
+      "company": "Grupo EP",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco Grupo EP - Grupo EP",
+      "jobs_at_discovery": 27
+    },
+    {
+      "board": "talentosincomfral",
+      "company": "Incomfral",
+      "catalog": "extended",
+      "board_title": "Incomfral - Trabalhe Conosco - Incomfral - Industria E Comercio De Fraldas",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "talentosmhm",
+      "company": "MHM",
+      "catalog": "extended",
+      "board_title": "Vagas na MHM - Faça parte do Grupo MHM!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "talentosvelds",
+      "company": "para Talentos na Velds",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas para Talentos na Velds - Candidate-se Já!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "tamaviacaoexecutiva",
+      "company": "TAM Aviação Executiva",
+      "catalog": "extended",
+      "board_title": "TAM Aviação Executiva - Trabalhe Conosco - TAM Aviação Executiva",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "tbc",
+      "company": "TOTVS Brasil Central",
+      "catalog": "extended",
+      "board_title": "TOTVS Brasil Central- Trabalhe Conosco - TOTVS Brasil Central",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "tegruscarreira",
+      "company": "Tegrus",
+      "catalog": "extended",
+      "board_title": "Página de carreira - Tegrus - Tegrus",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "telecellvagas",
+      "company": "Aprenda e Cresça na Telecell: Oportunidade Imperdível!",
+      "catalog": "extended",
+      "board_title": "Aprenda e Cresça na Telecell: Oportunidade Imperdível!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "tematransportesvagas",
+      "company": "Candidate-se Já!",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas na TEMA TRANSPORTES - Candidate-se Já!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "texvnsolutions",
+      "company": "TEXVN Solutions",
+      "catalog": "extended",
+      "board_title": "Carreiras na TEXVN Solutions - Junte-se a Nós!",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "thermasdesaopedro",
+      "company": "Oportunidade: Faça Parte da Equipe do Thermas de São Pedro!",
+      "catalog": "extended",
+      "board_title": "Oportunidade: Faça Parte da Equipe do Thermas de São Pedro!",
+      "jobs_at_discovery": 25
+    },
+    {
+      "board": "timeamericanpancainco",
+      "company": "Time American Pan Cainco",
+      "catalog": "extended",
+      "board_title": "Atração de Talentos - Time American Pan Cainco - American Pan Cainco",
+      "jobs_at_discovery": 11
+    },
+    {
+      "board": "timeexcellent",
+      "company": "Excellent Revestimentos Técnicos",
+      "catalog": "extended",
+      "board_title": "Atração de Talentos - Excellent Revestimentos Técnicos - Excellent Revestimentos Técnicos",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "timemotomco",
+      "company": "Faço o Agro Acontecer",
+      "catalog": "extended",
+      "board_title": "Carreiras na Motomco | Faço o Agro Acontecer",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "totvscuritiba",
+      "company": "TOTVS Curitiba",
+      "catalog": "extended",
+      "board_title": "Vem pra TOTVS Curitiba - TOTVS Curitiba",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "totvsleste",
+      "company": "TOTVS Leste",
+      "catalog": "extended",
+      "board_title": "TOTVS Leste - TOTVS Leste",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "totvsoeste",
+      "company": "TOTVS Oeste",
+      "catalog": "extended",
+      "board_title": "Trabalhe na TOTVS Oeste - TOTVS Oeste",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "trabalheaquiembratop",
+      "company": "EMBRATOP GEO TECNOLOGIAS LTDA",
+      "catalog": "extended",
+      "board_title": "VAGAS EMBRATOP - EMBRATOP GEO TECNOLOGIAS LTDA",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "trabalheconosco",
+      "company": "Fiação Itabaiana",
+      "catalog": "extended",
+      "board_title": "Nossas Oportunidades - Fiação Itabaiana",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "trabalheconosco2",
+      "company": "ESG Tech Consulting",
+      "catalog": "extended",
+      "board_title": "Time de excelência - ESG Tech - ESG Tech Consulting",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "trabalheconosco3",
+      "company": "Novarbor",
+      "catalog": "extended",
+      "board_title": "Time de Excelência Novarbor - Novarbor",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "trabalheconoscoandrews",
+      "company": "Andrews",
+      "catalog": "extended",
+      "board_title": "Carreiras Andrews - Colégio Andrews",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "trabalheconoscobinartech",
+      "company": "Binär Tech",
+      "catalog": "extended",
+      "board_title": "Trabalhe na Binär Tech | Vagas e Oportunidades",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "trabalheconoscocontabilita",
+      "company": "Contabilità.sig",
+      "catalog": "extended",
+      "board_title": "Vagas Contabilità.sig - Contabilità.sig",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "trabalheconoscoentregaja",
+      "company": "Emprego Entrega Já: Candidate-se Hoje!",
+      "catalog": "extended",
+      "board_title": "Vagas Emprego Entrega Já: Candidate-se Hoje!",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "trabalheconoscofarben",
+      "company": "Tintas Farben",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco | Tintas Farben | Vagas e Oportunidades de Carreira",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "trabalheconoscofundacaomt",
+      "company": "Fundação MT: Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas na Fundação MT: Junte-se a Nós!",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "trabalheconoscogrupobraga",
+      "company": "Grupo Braga",
+      "catalog": "extended",
+      "board_title": "Grupo Braga - Trabalhe Conosco - Grupo Braga",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "trabalheconoscogrupocanopus",
+      "company": "GRUPO CANOPUS",
+      "catalog": "extended",
+      "board_title": "GRUPO CANOPUS TRABALHE CONOSCO - Grupo Canopus",
+      "jobs_at_discovery": 106
+    },
+    {
+      "board": "trabalheconoscogrupovicunha",
+      "company": "Grupo Vicunha",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco Grupo Vicunha - Grupo Vicunha",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "trabalheconoscointegrada",
+      "company": "Junte-se à Cooperativa Integrada: Oportunidades Abertas!",
+      "catalog": "extended",
+      "board_title": "Junte-se à Cooperativa Integrada: Oportunidades Abertas!",
+      "jobs_at_discovery": 26
+    },
+    {
+      "board": "trabalheconoscojahacai",
+      "company": "JAH Açaí e Sorvetes",
+      "catalog": "extended",
+      "board_title": "JAH Açaí e Sorvetes | Trabalhe Conosco",
+      "jobs_at_discovery": 33
+    },
+    {
+      "board": "trabalheconoscomaino",
+      "company": "Mainô",
+      "catalog": "extended",
+      "board_title": "Trabalhe conosco - Mainô - Mainô",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "trabalheconoscome2rentals",
+      "company": "Me2 Rentals Experience",
+      "catalog": "extended",
+      "board_title": "Trabalhe conosco - Me2 Rentals Experience - Me2 Rentals Experience",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "trabalheconoscomelhoramentos",
+      "company": "Melhoramentos: Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas na Melhoramentos: Junte-se a Nós!",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "trabalheconoscomenzoil",
+      "company": "Vaga Atraente na Menzoil: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Vaga Atraente na Menzoil: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "trabalheconosconacionalcred",
+      "company": "NACIONAL CRED",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - NACIONAL CRED",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "trabalheconoscooakmontgroup",
+      "company": "Oportunidade de Carreira na Oakmont Group Candidate-se Já!",
+      "catalog": "extended",
+      "board_title": "Oportunidade de Carreira na Oakmont Group Candidate-se Já!",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "trabalheconoscoobjetobrasil",
+      "company": "Objeto Brasil",
+      "catalog": "extended",
+      "board_title": "Objeto Brasil | Trabalhe Conosco - Objeto Brasil",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "trabalheconoscosantacasa",
+      "company": "Santa Casa de Ruy Barbosa",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco | Santa Casa de Ruy Barbosa – Oportunidades na área de Saúde",
+      "jobs_at_discovery": 56
+    },
+    {
+      "board": "trabalhenacoopermota",
+      "company": "Vaga na Coopermota: Faça parte do time Coopermota",
+      "catalog": "extended",
+      "board_title": "Vaga na Coopermota: Faça parte do time Coopermota",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "trabalhenadanbru",
+      "company": "DANBRU",
+      "catalog": "extended",
+      "board_title": "DANBRU - TRABALHE CONOSCO - DANBRU",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "trabalhenaempresax",
+      "company": "empresax",
+      "catalog": "extended",
+      "board_title": "Junte-se à Equipe da Empresa X: Oportunidades Internas Abertas",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "trabalhenafeso",
+      "company": "Junte-se à Fundação Educacional Serra dos Órgãos",
+      "catalog": "extended",
+      "board_title": "Junte-se à Fundação Educacional Serra dos Órgãos",
+      "jobs_at_discovery": 22
+    },
+    {
+      "board": "trabalhenafuvs",
+      "company": "FUVS",
+      "catalog": "extended",
+      "board_title": "FUVS - Trabalhe Conosco - FUVS",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "trabalhenageap",
+      "company": "geap",
+      "catalog": "extended",
+      "board_title": "Venha trabalhar conosco. Junte-se à Geap Autogestão em Saúde!",
+      "jobs_at_discovery": 17
+    },
+    {
+      "board": "trabalhenalcm",
+      "company": "Construa o Futuro com a Gente",
+      "catalog": "extended",
+      "board_title": "Trabalhe na LCM - Construa o Futuro com a Gente",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "trabalhenaltm",
+      "company": "LTM",
+      "catalog": "extended",
+      "board_title": "LTM - TRABALHE CONOSCO - LTM",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "trabalhenaopy",
+      "company": "Opy",
+      "catalog": "extended",
+      "board_title": "Opy Carreiras - Trabalhe na Opy",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "trabalhenaopyhealth",
+      "company": "Opy Health",
+      "catalog": "extended",
+      "board_title": "Opy Health > Carreiras - Opy Health",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "trabalhenaribeiro",
+      "company": "Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Oportunidade de Carreira do Grupo USBR - Junte-se a Nós!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "trabalhenasimeros",
+      "company": "SIMEROS TECHNOLOGIES",
+      "catalog": "extended",
+      "board_title": "Carreiras - SIMEROS TECHNOLOGIES",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "trabalhenasistemilk",
+      "company": "de Trabalho Sistemilk",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Trabalho Sistemilk - Sistemik Ferragens e Equipamentos",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "trabalhenatotvsagro",
+      "company": "TOTVS Brasil Central Unidade Agro",
+      "catalog": "extended",
+      "board_title": "TOTVS BRASIL CENTRAL UNIDADE AGRO - TOTVS Brasil Central Unidade Agro",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "trabalhenauniville",
+      "company": "Univille: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas na Univille: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "trabalhenavitrio",
+      "company": "Vitrio",
+      "catalog": "extended",
+      "board_title": "Venha fazer parte do nosso time! 💜 - Vitrio",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "trabalhenoglh",
+      "company": "Grupo Luiz Höhl",
+      "catalog": "extended",
+      "board_title": "Trabalhe conosco - Grupo Luiz Höhl",
+      "jobs_at_discovery": 21
+    },
+    {
+      "board": "tramontinavieiracia",
+      "company": "Tramontina Vieira & CIA",
+      "catalog": "extended",
+      "board_title": "Trabalhe conosco - Tramontina Vieira & CIA",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "transmartins",
+      "company": "Transmartins",
+      "catalog": "extended",
+      "board_title": "Transmartins Trabalhe Conosco | Vagas em Logística e Transporte",
+      "jobs_at_discovery": 15
+    },
+    {
+      "board": "triunfologistica114719",
+      "company": "TRIUNFO LOGISTICA",
+      "catalog": "extended",
+      "board_title": "TRABALHE CONOSCO - TRIUNFO LOGISTICA",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "tvtem",
+      "company": "TV TEM",
+      "catalog": "extended",
+      "board_title": "VEM SER TV TEM - TV TEM",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "ultradentdobrasil",
+      "company": "Ultradent do Brasil",
+      "catalog": "extended",
+      "board_title": "Ultradent do Brasil - Ultradent do Brasil",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "ultragvagas",
+      "company": "Oportunidade na Ultra Academia: Junte-se ao Grupo Ginseng!",
+      "catalog": "extended",
+      "board_title": "Oportunidade na Ultra Academia: Junte-se ao Grupo Ginseng!",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "unimarka",
+      "company": "Unimarka",
+      "catalog": "extended",
+      "board_title": "Unimarka | Trabalhe Conosco - Unimarka Distribuidora",
+      "jobs_at_discovery": 27
+    },
+    {
+      "board": "unistart",
+      "company": "UniStart",
+      "catalog": "extended",
+      "board_title": "UniStart - UniStart | Unimarka",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "v8carreira",
+      "company": "V8.Tech",
+      "catalog": "extended",
+      "board_title": "V8.Tech - V8.Tech",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "vagaconfidencial",
+      "company": "Confidenciais",
+      "catalog": "extended",
+      "board_title": "Carreira | Vagas Confidenciais - Carreira | Vagas Confidenciais",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasabertaspagsmilebr",
+      "company": "Pagsmile",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas - Pagsmile",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "vagasalvorada",
+      "company": "Vaga na Alvorada Distribuidora: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Vaga na Alvorada Distribuidora: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "vagasamapa",
+      "company": "Grupo Amapá",
+      "catalog": "extended",
+      "board_title": "CONHEÇA O GRUPO AMAPÁ - Grupo Amapá",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "vagasanbeauty",
+      "company": "ANbeauty",
+      "catalog": "extended",
+      "board_title": "Vagas - ANbeauty",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "vagasanhanguera",
+      "company": "Candidate-se Já!",
+      "catalog": "extended",
+      "board_title": "Vagas de Emprego na Foxconn - Candidate-se Já!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasavoy",
+      "company": "Savoy",
+      "catalog": "extended",
+      "board_title": "Savoy - Savoy",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "vagasbandeirantes",
+      "company": "Candidate-se Já!",
+      "catalog": "extended",
+      "board_title": "Vagas de Emprego na Foxconn - Candidate-se Já!",
+      "jobs_at_discovery": 17
+    },
+    {
+      "board": "vagasbap",
+      "company": "BAP",
+      "catalog": "extended",
+      "board_title": "Vagas de Emprego BAP - BAP",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "vagasbarbicontabil",
+      "company": "de emprego na Organização Contábil Barbi",
+      "catalog": "extended",
+      "board_title": "Vagas de emprego na Organização Contábil Barbi",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "vagasbomlixo",
+      "company": "Seja bem-vindo a BOMLIXO! BOMLIXO",
+      "catalog": "extended",
+      "board_title": "Seja bem-vindo a BOMLIXO! BOMLIXO",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "vagasbrasilmar",
+      "company": "Brasilmar Pescados",
+      "catalog": "extended",
+      "board_title": "Brasilmar Pescados - Brasilmar Pescados",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "vagasbsgi",
+      "company": "BSGI",
+      "catalog": "extended",
+      "board_title": "Carreiras na BSGI | Educação, Cultura, Sustentabilidade e Desenvolvimento Humano",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagascaiquecastro",
+      "company": "Caique Castro",
+      "catalog": "extended",
+      "board_title": "Caique Castro Sociedade de Advocacia - Caique Castro",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "vagascityfarma",
+      "company": "Cityfarma",
+      "catalog": "extended",
+      "board_title": "Vagas - Cityfarma",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "vagascolegioparaiso",
+      "company": "Colégio Paraíso",
+      "catalog": "extended",
+      "board_title": "Colégio Paraíso - Colégio Paraíso",
+      "jobs_at_discovery": 16
+    },
+    {
+      "board": "vagascolley",
+      "company": "Colley",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Colley",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "vagasconfidenciais",
+      "company": "Abertas! Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas! Junte-se a Nós!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasconfidenciais1",
+      "company": "confidenciais",
+      "catalog": "extended",
+      "board_title": "VAGAS CONFIDENCIAIS - Vagas confidenciais",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasconnect",
+      "company": "Oportunidade de Carreira no Grupo Connect Contabilidade",
+      "catalog": "extended",
+      "board_title": "Oportunidade de Carreira no Grupo Connect Contabilidade - Junte-se a Nós!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "vagasconversion",
+      "company": "Conversion",
+      "catalog": "extended",
+      "board_title": "Somos a maior e melhor agência de SEO 💙 - Conversion",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagascriteriaenergia",
+      "company": "CRITÉRIA ENERGIA SOLAR",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - CRITÉRIA ENERGIA SOLAR",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "vagascrmmuchiutt",
+      "company": "CRM MUCHIUTT",
+      "catalog": "extended",
+      "board_title": "CRM MUCHIUTT - VAGAS - CRM MUCHIUTT",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "vagasctaengenharia",
+      "company": "CTA Engenharia",
+      "catalog": "extended",
+      "board_title": "Vagas CTA Engenharia - CTA Engenharia Ambiental Ltda",
+      "jobs_at_discovery": 53
+    },
+    {
+      "board": "vagasdancor",
+      "company": "Dancor Bombas e Filtros",
+      "catalog": "extended",
+      "board_title": "Dancor Bombas e Filtros - Dancor Indústria Mecânica",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "vagasdelta",
+      "company": "Delta Sucroenergia",
+      "catalog": "extended",
+      "board_title": "Vagas Delta Sucroenergia - Delta Sucroenergia",
+      "jobs_at_discovery": 65
+    },
+    {
+      "board": "vagasdeltapr",
+      "company": "vagasdeltapr",
+      "catalog": "extended",
+      "board_title": "vagasdeltapr - Delta Telecom - PR",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "vagasdemonvizoarcondicionadoclimatizacaoevendas",
+      "company": "Candidate-se!",
+      "catalog": "extended",
+      "board_title": "Vagas Monvizo - Candidate-se!",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "vagasdipecarr",
+      "company": "dipecarr",
+      "catalog": "extended",
+      "board_title": "Empregos na Dipecarr: Oportunidades na Distribuição de Peças.",
+      "jobs_at_discovery": 40
+    },
+    {
+      "board": "vagasecoplan",
+      "company": "Ecoplan",
+      "catalog": "extended",
+      "board_title": "Vagas Ecoplan - Ecoplan Engenharia",
+      "jobs_at_discovery": 26
+    },
+    {
+      "board": "vagasedifica",
+      "company": "Vem crescer com a gente! Edifica Tecnologia S/A",
+      "catalog": "extended",
+      "board_title": "Vem crescer com a gente! Edifica Tecnologia S/A",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "vagaseduzz",
+      "company": "Eduzz",
+      "catalog": "extended",
+      "board_title": "Trabalhe com a Eduzz - Eduzz",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasemporioalex",
+      "company": "Empório Alex",
+      "catalog": "extended",
+      "board_title": "Vagas Empório - Empório Alex",
+      "jobs_at_discovery": 98
+    },
+    {
+      "board": "vagasescolabeityaacov",
+      "company": "Junte-se à Escola Beit Yaacov!",
+      "catalog": "extended",
+      "board_title": "Junte-se à Escola Beit Yaacov!",
+      "jobs_at_discovery": 29
+    },
+    {
+      "board": "vagasestaleiromaua",
+      "company": "Oportunidade no Estaleiro Mauá: Junte-se ao nosso time!",
+      "catalog": "extended",
+      "board_title": "Oportunidade no Estaleiro Mauá: Junte-se ao nosso time!",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "vagasfenix",
+      "company": "Fênix Eletrônica",
+      "catalog": "extended",
+      "board_title": "Fênix Eletrônica",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "vagasfgexpress",
+      "company": "Transportadora FG Express",
+      "catalog": "extended",
+      "board_title": "Vagas na Transportadora FG Express - Candidate-se!",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "vagasgac",
+      "company": "Grupo Alves da Cunha",
+      "catalog": "extended",
+      "board_title": "Carreiras - Grupo Alves da Cunha - Grupo Alves da Cunha",
+      "jobs_at_discovery": 27
+    },
+    {
+      "board": "vagasgeinffo",
+      "company": "Geinffo Vagas",
+      "catalog": "extended",
+      "board_title": "Geinffo Vagas - Geinffo Tecnologia de Informação",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasgge",
+      "company": "Colégio GGE: Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas no Colégio GGE: Junte-se a Nós!",
+      "jobs_at_discovery": 69
+    },
+    {
+      "board": "vagasgmtrack",
+      "company": "GMTRACK",
+      "catalog": "extended",
+      "board_title": "Trabalhe na GMTRACK | Vagas em Rastreamento Veicular e Tecnologia",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "vagasgrupo3nf",
+      "company": "Grupo3NF",
+      "catalog": "extended",
+      "board_title": "Conheça a Empresa Grupo3NF - Grupo3NF",
+      "jobs_at_discovery": 20
+    },
+    {
+      "board": "vagasgrupoaclf",
+      "company": "Grupo ACLF",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Vagas Abertas no Grupo ACLF",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "vagasgrupobig",
+      "company": "Grupo Big Trading: Oportunidade de",
+      "catalog": "extended",
+      "board_title": "Grupo Big Trading: Oportunidade de Carreira - Junte-se a Nós!",
+      "jobs_at_discovery": 11
+    },
+    {
+      "board": "vagasgrupoepo",
+      "company": "Grupo EPO: Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Oportunidades no Grupo EPO: Junte-se a Nós!",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "vagasgrupogallo",
+      "company": "Grupo Gallo Transportes",
+      "catalog": "extended",
+      "board_title": "Carreiras no Grupo Gallo Transportes - Venha Fazer Parte!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasgrupogcf",
+      "company": "Grupo GCF",
+      "catalog": "extended",
+      "board_title": "Grupo GCF - Carreiras - Grupo GCF",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "vagasgrupopmz",
+      "company": "Empregos no Grupo PMZ: Junte-se a Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Empregos no Grupo PMZ: Junte-se a Nossa Equipe!",
+      "jobs_at_discovery": 79
+    },
+    {
+      "board": "vagasgrupotacom",
+      "company": "de Carreira no Grupo TACOM Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira no Grupo TACOM Junte-se a Nós!",
+      "jobs_at_discovery": 10
+    },
+    {
+      "board": "vagasgrupotribuna",
+      "company": "Grupo Tribuna",
+      "catalog": "extended",
+      "board_title": "Grupo Tribuna | Vem pro grupo! Grupo Tribuna",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "vagasgsinima",
+      "company": "GS Inima Brasil",
+      "catalog": "extended",
+      "board_title": "Gestão de Talentos - GS Inima Brasil",
+      "jobs_at_discovery": 54
+    },
+    {
+      "board": "vagasguaraves",
+      "company": "Guaraves",
+      "catalog": "extended",
+      "board_title": "Guaraves - Trabalhe Conosco - Grupo Guaraves",
+      "jobs_at_discovery": 45
+    },
+    {
+      "board": "vagashineraydobrasil",
+      "company": "Shineray do Brasil",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Shineray do Brasil - Shineray do Brasil",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "vagasigilosa",
+      "company": "Vaga Confidencial",
+      "catalog": "extended",
+      "board_title": "Confidencial - Vaga Confidencial",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasintermarine",
+      "company": "Intermarine",
+      "catalog": "extended",
+      "board_title": "Vagas Intermarine | Trabalhe na Maior Fabricante de Yachts do Brasil",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "vagasklavi",
+      "company": "Klavi: Junte-se a nós!",
+      "catalog": "extended",
+      "board_title": "Carreiras na Klavi: Junte-se a nós!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagaskovr",
+      "company": "Kev! Kev",
+      "catalog": "extended",
+      "board_title": "Vagas Kev! Kev",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "vagaslabsoft",
+      "company": "Confience",
+      "catalog": "extended",
+      "board_title": "Oportunidades Confience - Confience",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "vagaslojasferronorte",
+      "company": "Ferronorte",
+      "catalog": "extended",
+      "board_title": "FERRONORTE - VAGAS - Ferronorte",
+      "jobs_at_discovery": 76
+    },
+    {
+      "board": "vagasluz",
+      "company": "Candidate-se Agora!",
+      "catalog": "extended",
+      "board_title": "Vagas na LUZ Soluções Financeiras - Candidate-se Agora!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "vagasmaconeglian",
+      "company": "MA Coneglian",
+      "catalog": "extended",
+      "board_title": "Recrutamento e Seleção | MA Coneglian - MA Coneglian Engenharia e Instalações Elétricas",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "vagasmondiana",
+      "company": "Oportunidade na Mondiana: Cresça Sua Carreira Conosco!",
+      "catalog": "extended",
+      "board_title": "Oportunidade na Mondiana: Cresça Sua Carreira Conosco!",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "vagasmonfredini",
+      "company": "Monfredini Transportes",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco | Monfredini Transportes",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "vagasmor",
+      "company": "Metalúrgica Mor",
+      "catalog": "extended",
+      "board_title": "Vagas Mor - Metalúrgica Mor",
+      "jobs_at_discovery": 47
+    },
+    {
+      "board": "vagasmudro",
+      "company": "Mudrovitsch Advogados",
+      "catalog": "extended",
+      "board_title": "Mudrovitsch Advogados - Escritório de Advocacia",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasnetfive",
+      "company": "Netfive",
+      "catalog": "extended",
+      "board_title": "Página de Carreiras Netfive - Netfive",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "vagasnicoag",
+      "company": "e Carreiras Nico.ag",
+      "catalog": "extended",
+      "board_title": "Vagas e Carreiras Nico.ag",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasnovaopcaoecap",
+      "company": "novaopcaoecap",
+      "catalog": "extended",
+      "board_title": "Portal de Vagas Nova Opção Comércio Atacadista & Centro de Armazenagem Preciosa - Nova Opção Comércio Atacadista & Centro de Armazenagem Preciosa",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "vagasnovarejope",
+      "company": "Candidate-se!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Emprego no Varejo em Pernambuco - Candidate-se!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasogea",
+      "company": "Ógea Serviços",
+      "catalog": "extended",
+      "board_title": "Carreira em movimento - Ógea Serviços",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasokra",
+      "company": "Faça parte do nosso time Okra! Okra",
+      "catalog": "extended",
+      "board_title": "Faça parte do nosso time Okra! Okra",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasorlario",
+      "company": "Orla Rio",
+      "catalog": "extended",
+      "board_title": "Carreiras Orla Rio - Orla Rio",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "vagaspainco",
+      "company": "PAINCO",
+      "catalog": "extended",
+      "board_title": "PAINCO TRABALHE CONOSCO - Painco",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "vagaspatzlaff",
+      "company": "de Emprego na Patzlaff Seguros",
+      "catalog": "extended",
+      "board_title": "Vagas de Emprego na Patzlaff Seguros | Envie seu Currículo",
+      "jobs_at_discovery": 5
+    },
+    {
+      "board": "vagaspblopes",
+      "company": "P. B. Lopes: Candidate-se Hoje!",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas na P. B. Lopes: Candidate-se Hoje!",
+      "jobs_at_discovery": 21
+    },
+    {
+      "board": "vagaspecicero",
+      "company": "Auto Peças Padre Cicero",
+      "catalog": "extended",
+      "board_title": "Vagas - Auto Peças Padre Cicero - Auto Peças Padre Cicero",
+      "jobs_at_discovery": 58
+    },
+    {
+      "board": "vagaspopper",
+      "company": "Conosco",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco | Faça Parte do #TimePopper",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasppa",
+      "company": "PPA",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco PPA - PPA",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "vagasprojetoaluminio",
+      "company": "Junte-se à equipe da ProjetoAlumínio",
+      "catalog": "extended",
+      "board_title": "Junte-se à equipe da ProjetoAlumínio - Vaga Atraente!",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "vagasprolind",
+      "company": "Venha trabalhar na Prolind Alumínio!",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas | Venha trabalhar na Prolind Alumínio!",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "vagasrealdistibuidora",
+      "company": "Real Distribuidora e Logística Ltda",
+      "catalog": "extended",
+      "board_title": "Vagas de Emprego Real Distribuidora - Real Distribuidora e Logística Ltda",
+      "jobs_at_discovery": 20
+    },
+    {
+      "board": "vagasredereis",
+      "company": "Rede Reis de Supermercados",
+      "catalog": "extended",
+      "board_title": "Supermercados Reis - Rede Reis de Supermercados",
+      "jobs_at_discovery": 139
+    },
+    {
+      "board": "vagasrfm",
+      "company": "RFM",
+      "catalog": "extended",
+      "board_title": "Vagas - RFM - RFM",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "vagasrh",
+      "company": "Consultoria RH",
+      "catalog": "extended",
+      "board_title": "Consultoria RH - Consultoria RH",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagassgviagens",
+      "company": "SG Viagens e Turismo",
+      "catalog": "extended",
+      "board_title": "Vagas SG Viagens e Turismo - SG VIAGENS E TURISMO",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagassigilosas",
+      "company": "sigilosas",
+      "catalog": "extended",
+      "board_title": "Esta é uma página de processos seletivos confidenciais. Estamos conduzindo, em nome de uma empresa de grande porte do setor de comunicação, a busca por profissionais para posições estratégicas. A iden",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasspm",
+      "company": "SPM Lubrificantes",
+      "catalog": "extended",
+      "board_title": "Vagas de Emprego SPM - SPM Lubrificantes",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "vagastalmudtoraketeryossef",
+      "company": "Junte-se à Talmud Torá Keter Yossef",
+      "catalog": "extended",
+      "board_title": "Junte-se à Talmud Torá Keter Yossef",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "vagastodos",
+      "company": "TODOS Empreendimentos",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - TODOS Empreendimentos",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "vagastoolsengenharia",
+      "company": "Descubra Oportunidades na Tools Engenharia",
+      "catalog": "extended",
+      "board_title": "Descubra Oportunidades na Tools Engenharia - Junte-se a Nós!",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "vagastranspedrosa",
+      "company": "Vem fazer parte do nosso time! Transpedrosa S/A",
+      "catalog": "extended",
+      "board_title": "Vem fazer parte do nosso time! Transpedrosa S/A",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "vagastransporteguaianazes",
+      "company": "Guaianazes Transportes",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco - Guaianazes Transportes",
+      "jobs_at_discovery": 19
+    },
+    {
+      "board": "vagasunimed",
+      "company": "de Carreira na Unimed Avaré Candidate-se Já!",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na Unimed Avaré Candidate-se Já!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "vagasunit",
+      "company": "Faça a Diferença!",
+      "catalog": "extended",
+      "board_title": "Junte-se à Universidade Tiradentes - Faça a Diferença!",
+      "jobs_at_discovery": 26
+    },
+    {
+      "board": "vagasunouninternet",
+      "company": "de Carreira na Unoun Internet",
+      "catalog": "extended",
+      "board_title": "Oportunidades de Carreira na Unoun Internet | Junte-se a Nós!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "vagasusafer",
+      "company": "Oportunidade em USAFER METAIS: Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Oportunidade em USAFER METAIS: Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vagasvdvgroup",
+      "company": "PRONIX",
+      "catalog": "extended",
+      "board_title": "Venha ser um RAIO PRONIX! ⚡ - PRONIX",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "vagasvittude",
+      "company": "Vittude",
+      "catalog": "extended",
+      "board_title": "Oportunidades Vittude - Vittude",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "vagasvmis",
+      "company": "Lagoa Santa, BH e Região",
+      "catalog": "extended",
+      "board_title": "Vagas em Tecnologia, Desenvolvimento de Sistemas e Operacional na VMI Security – Lagoa Santa, BH e Região",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "vagaswifeed",
+      "company": "WiFeed",
+      "catalog": "extended",
+      "board_title": "Carreiras WiFeed | Trabalhe em uma empresa referência em Wi-Fi seguro e inteligente",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "vagaswsidm",
+      "company": "Junte-se à Nossa Equipe!",
+      "catalog": "extended",
+      "board_title": "Vagas em Marketing Digital na WSI | Junte-se à Nossa Equipe!",
+      "jobs_at_discovery": 8
+    },
+    {
+      "board": "vagaswyda",
+      "company": "Seja bem-vindo a nossa Wyda! Wyda",
+      "catalog": "extended",
+      "board_title": "Seja bem-vindo a nossa Wyda! Wyda",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "valuer",
+      "company": "Valuer: Oportunidade de Carreira na Eusébio Participações",
+      "catalog": "extended",
+      "board_title": "Valuer: Oportunidade de Carreira na Eusébio Participações",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vemparadeltapoint",
+      "company": "Deltapoint",
+      "catalog": "extended",
+      "board_title": "Deltapoint - Deltapoint",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vempradsbeline",
+      "company": "DS Beline Assessoria",
+      "catalog": "extended",
+      "board_title": "Vagas Abertas na DS Beline Assessoria - Candidate-se Já!",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vempraoficina",
+      "company": "Vem pra Oficina",
+      "catalog": "extended",
+      "board_title": "Vem pra Oficina - Oficina Consultoria",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "vemprasdc",
+      "company": "SDC Technology",
+      "catalog": "extended",
+      "board_title": "SDC Technology - SDC Technology",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vempravittia",
+      "company": "Junte-se à Vittia: Oportunidade de Carreira Imperdível!",
+      "catalog": "extended",
+      "board_title": "Junte-se à Vittia: Oportunidade de Carreira Imperdível!",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "vemseradaptive",
+      "company": "Adaptive",
+      "catalog": "extended",
+      "board_title": "Gestão de Talentos Adaptive - Adaptive",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "vemseratlantica",
+      "company": "Atlântica Agroindustrial",
+      "catalog": "extended",
+      "board_title": "Atlântica Agroindustrial - Atlântica Agroindustrial",
+      "jobs_at_discovery": 38
+    },
+    {
+      "board": "vemserbairru",
+      "company": "BairrU",
+      "catalog": "extended",
+      "board_title": "Vagas na BairrU | Carreiras e Programa de Estágio",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "vemsercibus",
+      "company": "Cibus",
+      "catalog": "extended",
+      "board_title": "Gestão de Talentos Cibus - Cibus",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "vemsereasy",
+      "company": "EasyChef",
+      "catalog": "extended",
+      "board_title": "EasyChef - EasyChef Foods",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "vemsergoop",
+      "company": "Goop",
+      "catalog": "extended",
+      "board_title": "Futuro Goop - Goop",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "vemserintegral",
+      "company": "Integral Agroindustrial",
+      "catalog": "extended",
+      "board_title": "Integral Agroindustrial - Integral Agroindustrial",
+      "jobs_at_discovery": 13
+    },
+    {
+      "board": "vemserintegraltransportes",
+      "company": "Integral Transportes",
+      "catalog": "extended",
+      "board_title": "Integral Transportes - Integral Transportes",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "vemsernewglass",
+      "company": "Vem ser New Glass",
+      "catalog": "extended",
+      "board_title": "Vem ser New Glass - New Glass Importadora",
+      "jobs_at_discovery": 15
+    },
+    {
+      "board": "vemsernix",
+      "company": "Nix Salon",
+      "catalog": "extended",
+      "board_title": "Vem ser Nix - Nix Salon",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "vemserpolevalente",
+      "company": "Pole Alimentos",
+      "catalog": "extended",
+      "board_title": "Pole Alimentos - Pole Alimentos",
+      "jobs_at_discovery": 26
+    },
+    {
+      "board": "vemsertimedana",
+      "company": "Dana Cosméticos",
+      "catalog": "extended",
+      "board_title": "Dana Cosméticos - Dana Cosméticos",
+      "jobs_at_discovery": 12
+    },
+    {
+      "board": "vexia",
+      "company": "Vexia",
+      "catalog": "extended",
+      "board_title": "Faça parte do nosso time - Vexia",
+      "jobs_at_discovery": 9
+    },
+    {
+      "board": "vipvagas",
+      "company": "Quer fazer parte do nosso time?",
+      "catalog": "extended",
+      "board_title": "Quer fazer parte do nosso time?",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "vivercofari",
+      "company": "Vem Viver Cofari!",
+      "catalog": "extended",
+      "board_title": "Vem Viver Cofari!",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "viverevagas",
+      "company": "Vivere Entretenimento",
+      "catalog": "extended",
+      "board_title": "VIVERE CARREIRAS - Vivere Entretenimento",
+      "jobs_at_discovery": 4
+    },
+    {
+      "board": "vixbrasilvagas",
+      "company": "Junte-se a Nós!",
+      "catalog": "extended",
+      "board_title": "Vagas de emprego na ViX Paula Hermanny - Junte-se a Nós!",
+      "jobs_at_discovery": 57
+    },
+    {
+      "board": "vmzviagenscarreiras",
+      "company": "VMZ",
+      "catalog": "extended",
+      "board_title": "Carreiras na VMZ | Realizar sonhos trabalhando com viagens é o nosso destino, e pode ser o seu também.",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "voraenergia",
+      "company": "VORA Energia S.A. VORA Energia S.A.",
+      "catalog": "extended",
+      "board_title": "VORA Energia S.A. VORA Energia S.A.",
+      "jobs_at_discovery": 3
+    },
+    {
+      "board": "vsoperadorlogistico",
+      "company": "VS Operador Logístico",
+      "catalog": "extended",
+      "board_title": "Trabalhe na VS Operador Logístico | Vagas de Emprego em Transporte e Logística",
+      "jobs_at_discovery": 7
+    },
+    {
+      "board": "wasdmidia",
+      "company": "WASD Mídia",
+      "catalog": "extended",
+      "board_title": "Vagas em Mídia Digital | Trabalhe na WASD Mídia",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "watchbrasilcarreira",
+      "company": "Watch Brasil",
+      "catalog": "extended",
+      "board_title": "Trabalhe na Watch Brasil | Vagas e Carreiras",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "webfones",
+      "company": "Webfones",
+      "catalog": "extended",
+      "board_title": "Webfones - Vagas - WEBFONES",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "wiler",
+      "company": "Wiler",
+      "catalog": "extended",
+      "board_title": "Venha fazer parte da equipe da MAIOR loja de Decoração do Brasil! | Wiler - Wiler | Decorar & Revestir",
+      "jobs_at_discovery": 1
+    },
+    {
+      "board": "wkholding",
+      "company": "wkholding",
+      "catalog": "extended",
+      "board_title": "A WK Hold é a base estratégica e administrativa que sustenta três marcas com atuação nacional no setor de decoração e financeiro: Wiler, Edan e WK Capital. Nosso papel é garantir uma gestão moderna, e",
+      "jobs_at_discovery": 2
+    },
+    {
+      "board": "wrengenharia",
+      "company": "WR Engenharia",
+      "catalog": "extended",
+      "board_title": "Trabalhe Conosco WR - WR Engenharia",
+      "jobs_at_discovery": 6
+    },
+    {
+      "board": "xmobotscarreiras",
+      "company": "Xmobots",
+      "catalog": "extended",
+      "board_title": "Carreiras - Xmobots",
+      "jobs_at_discovery": 14
+    },
+    {
+      "board": "yosencarreiras",
+      "company": "Yosen: Oportunidades de Carreira Empolgantes Aguardam Você!",
+      "catalog": "extended",
+      "board_title": "Yosen: Oportunidades de Carreira Empolgantes Aguardam Você!",
+      "jobs_at_discovery": 3
+    }
+  ]
+}
