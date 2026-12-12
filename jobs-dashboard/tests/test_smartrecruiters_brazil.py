@@ -373,11 +373,29 @@ class SmartRecruitersBrazilTests(unittest.TestCase):
                 smartrecruiters_brazil.fetch()
         health = context.exception.smartrecruiters_health
         self.assertEqual(context.exception.rows, [good])
-        self.assertEqual(health["incomplete_companies"], ["Eurofins"])
+        self.assertEqual(len(health["incomplete_companies"]), 1)
+        pending = health["incomplete_companies"][0]
         self.assertEqual(
-            health["companies"]["Eurofins"]["reasons"],
+            health["companies"][pending]["reasons"],
             ["not_started_budget"],
         )
+
+    def test_rotation_advances_without_persistent_offset(self):
+        from datetime import datetime, timedelta, timezone
+        now = datetime(2026, 12, 12, tzinfo=timezone.utc)
+        companies = ["C", "A", "B"]
+        starts = [smartrecruiters_brazil.rotate_companies(
+            companies, now + timedelta(days=i))[0] for i in range(3)]
+        self.assertEqual(set(starts), set(companies))
+        self.assertEqual(companies, ["C", "A", "B"])
+
+    def test_invalid_keyword_payload_is_recorded_as_failure(self):
+        smartrecruiters_brazil.LAST_TRUNCATIONS.clear()
+        with patch.object(smartrecruiters_brazil, "get_json", return_value={}):
+            with self.assertRaises(RuntimeError):
+                smartrecruiters_brazil.discover_search_companies(["brasil"])
+        self.assertEqual(smartrecruiters_brazil.LAST_TRUNCATIONS[0]["kind"],
+                         "discovery_keyword_failed")
 
     def test_discovery_keyword_failure_makes_result_partial(self):
         good = {
@@ -421,6 +439,40 @@ class SmartRecruitersBrazilTests(unittest.TestCase):
             ],
             [],
         )
+
+    def test_invalid_discovery_items_mark_fetch_partial_and_keep_valid_company(self):
+        good = self._entry("1")
+        payload = {"content": [
+            {"location": {"country": "br"}, "company": {"identifier": "Accor"}},
+            {"location": {"country": "de"}, "company": {"identifier": "Foreign"}},
+            None,
+            {"company": {"identifier": "MissingLocation"}},
+            {"location": {"country": "br"}, "company": {}},
+        ]}
+        discover = smartrecruiters_brazil.discover_search_companies
+        with patch.object(smartrecruiters_brazil, "get_json", return_value=payload), \
+             patch.object(smartrecruiters_brazil, "load_seed_companies", return_value=[]), \
+             patch.object(smartrecruiters_brazil, "_company_scan", return_value={
+                 "company": "Accor", "rows": [smartrecruiters_brazil._row("Accor", good)],
+                 "status": "complete", "reasons": [], "invalid": 0, "attempts": 1,
+             }) as scan:
+            with self.assertRaises(smartrecruiters_brazil.SmartRecruitersPartialError) as ctx:
+                # Default keyword arguments are bound at definition time.
+                with patch.object(smartrecruiters_brazil, "discover_search_companies",
+                    side_effect=lambda: discover(("brazil",))):
+                    smartrecruiters_brazil.fetch()
+        self.assertEqual(len(ctx.exception.rows), 1)
+        self.assertFalse(ctx.exception.smartrecruiters_health["complete"])
+        scan.assert_called_once()
+        self.assertEqual(scan.call_args.args[0], "Accor")
+
+    def test_foreign_discovery_item_is_filtered_without_partial_warning(self):
+        smartrecruiters_brazil.LAST_TRUNCATIONS.clear()
+        payload = {"content": [{"location": {"country": "de"},
+                                 "company": {"identifier": "Foreign"}}]}
+        with patch.object(smartrecruiters_brazil, "get_json", return_value=payload):
+            self.assertEqual(smartrecruiters_brazil.discover_search_companies(("vaga",)), [])
+        self.assertEqual(smartrecruiters_brazil.LAST_TRUNCATIONS, [])
 
     def test_page_cap_is_incomplete_not_silent_truncation(self):
         pages = [

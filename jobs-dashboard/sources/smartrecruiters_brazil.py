@@ -428,6 +428,10 @@ def _company_scan(company, budget=None):
         scan["attempts"] = attempt
         if scan["status"] != "inconsistent":
             return scan
+        if budget[0] >= MAX_CATALOG_REQUESTS:
+            scan["status"] = "incomplete"
+            scan["reasons"].append("budget_exhausted")
+            return scan
         if attempt < CATALOG_SCAN_MAX_ATTEMPTS:
             print(
                 f"[smartrecruiters_brazil] {company}: inconsistência "
@@ -470,18 +474,34 @@ def discover_search_companies(keywords=DISCOVERY_KEYWORDS):
             )
             continue
         entries = payload.get("content") if isinstance(payload, dict) else None
-        for entry in entries or []:
+        if not isinstance(entries, list):
+            failures += 1
+            _record_truncation("discovery_keyword_failed", f"{keyword!r}: invalid payload")
+            continue
+        invalid = 0
+        for entry in entries:
             if not isinstance(entry, dict):
+                invalid += 1
                 continue
-            if not _is_brazil_location(entry.get("location") or {}):
+            location = entry.get("location")
+            if not isinstance(location, dict) or not _country_code(location):
+                invalid += 1
+                continue
+            if not _is_brazil_location(location):
                 continue
             company = entry.get("company") or {}
-            identifier = str(
-                company.get("identifier") if isinstance(company, dict) else ""
-            ).strip()
+            identifier = company.get("identifier") if isinstance(company, dict) else None
+            if not isinstance(identifier, str) or not identifier.strip():
+                invalid += 1
+                continue
+            identifier = identifier.strip()
             if identifier and identifier.casefold() not in seen:
                 seen.add(identifier.casefold())
                 companies.append(identifier)
+        if invalid:
+            _record_truncation(
+                "discovery_keyword_failed", f"{keyword!r}: {invalid} invalid items"
+            )
     if keywords and failures == len(keywords):
         raise RuntimeError(
             "SmartRecruiters: todas as keywords de descoberta falharam"
@@ -592,6 +612,16 @@ def persist_seed_candidates(health, path=None):
     return _persist_seed(candidates, path=path)
 
 
+def rotate_companies(companies, now=None):
+    """Spread the request budget across companies without storing offsets."""
+    companies = sorted(companies, key=str.casefold)
+    if not companies:
+        return []
+    now = now or datetime.now(timezone.utc)
+    start = now.date().toordinal() % len(companies)
+    return companies[start:] + companies[:start]
+
+
 def fetch():
     """Collect seed union multi-keyword discovery, each Brazil catalogue.
 
@@ -642,6 +672,9 @@ def fetch():
                 "snapshot_limitation": SNAPSHOT_LIMITATION,
             },
         )
+    # Rotate daily in UTC, including when collections run at fixed hours.
+    # Every selected company still starts at offset zero on every scan.
+    companies = rotate_companies(companies)
     not_started = []
     if len(companies) > MAX_COMPANIES:
         _record_truncation(

@@ -12,10 +12,13 @@ A coleta é a união da descoberta do ciclo com a seed acumulativa
 janela das keywords continua coletada, e empresa confirmada por varredura completa com vagas
 no Brasil entra na seed — gravada pelo pipeline somente depois de as
 vagas serem persistidas, nunca durante a coleta, então dry-run e
-validação não gravam estado; registrar essa seed no `main`
-junto dos demais índices depende de uma linha em `index_files` de
-`.github/workflows/pages.yml` (pendente: a integração do GitHub não tem
-permissão para alterar workflow nesta branch). Empresa só sai da seed com evidência, nunca por ausência
+validação não gravam estado. O workflow inclui essa seed em `index_files` e
+tenta registrá-la no `main` junto dos demais índices. Essa tentativa depende
+do `publication_guard`, de permissões e de um push bem-sucedido: uma mudança
+concorrente, rejeição do guard ou falha de push pode impedir a persistência;
+o workflow pode continuar mesmo assim. Confira os avisos e a seed no `main`
+após a execução; inclusão em `index_files` não garante publicação. Empresa só
+sai da seed com evidência, nunca por ausência
 numa janela. `BoschGroup` fica fora desta fonte por ter coletor próprio
 (`fetch_boschgroup`), para não duplicar vagas.
 
@@ -25,7 +28,9 @@ GET https://api.smartrecruiters.com/v1/companies/{empresa}/postings?country=br&l
 
 Não há cursor persistente por posição: a cada ciclo o catálogo de cada
 empresa é varrido por completo desde o offset 0, e páginas de dias ou
-tentativas diferentes nunca são combinadas. A paginação avança pelo
+tentativas diferentes nunca são combinadas. A ordem de início das empresas
+gira a cada dia UTC para distribuir o orçamento sem cursor persistente.
+A paginação avança pelo
 número de registros recebidos e pelo campo totalFound. Cada vaga é
 filtrada novamente para o Brasil, deduplicada por empresa e
 identificador nativo e publicada com a URL canônica:
@@ -36,7 +41,9 @@ https://jobs.smartrecruiters.com/{empresa}/{id}-{slug}
 
 - Timeout de 45 segundos e até três tentativas por requisição da API.
 - Uma empresa com erro é registrada no log e não impede as demais; keyword
-  de descoberta que falha também é registrada e as demais seguem.
+  de descoberta que falha também é registrada e as demais seguem. Itens
+  inválidos em `content` tornam a descoberta parcial, mantendo empresas válidas;
+  vagas com país estrangeiro identificável são apenas filtradas.
 - Por segurança, a execução considera no máximo 500 empresas e 500
   requisições de catálogo por ciclo, ajustáveis no ambiente com
   SMARTRECRUITERS_MAX_COMPANIES e SMARTRECRUITERS_MAX_REQUESTS, respeitando
@@ -65,10 +72,11 @@ https://jobs.smartrecruiters.com/{empresa}/{id}-{slug}
   corte normal de idade (`PARTIAL_CATALOG_HISTORY_EXTRA_RETENTION_DAYS`
   em `storage.py`). O limite de exibição no portal não muda: linha
   retida só no histórico não volta a ser publicada.
-- Nenhum estado é gravado antes de persistir as vagas: a coleta não
-  escreve a seed nem cursor algum; o pipeline grava as empresas
-  confirmadas na seed só depois de armazenar as vagas, e dry-run não
-  grava seed nem checkpoint.
+- A coleta não escreve a seed nem cursor algum; checkpoints de fontes
+  concluídas podem ser gravados antes da persistência das vagas para retomada.
+  Resultados parciais não geram checkpoint de sucesso; o pipeline grava as
+  empresas confirmadas na seed somente após armazenar as vagas. Dry-run
+  não grava seed nem checkpoint.
 - Se descoberta e seed vierem vazias, a fonte falha sem apagar o snapshot
   anterior.
 - DBC e Bosch continuam usando seus coletores existentes e não são

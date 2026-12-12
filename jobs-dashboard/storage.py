@@ -932,9 +932,19 @@ def prune(conn, keep_days=120, today=None, max_age_months=2,
         )
         active_params.extend([*partial, partial_cutoff])
     publication_exemption = " OR ".join(f"({item})" for item in exemptions) or "0"
+    partial_seen_cutoff = (
+        date.fromisoformat(seen_cutoff)
+        - timedelta(days=PARTIAL_CATALOG_HISTORY_EXTRA_RETENTION_DAYS)
+    ).isoformat()
+    partial_seen_exemption = "0"
+    seen_params = []
+    if partial:
+        placeholders = ", ".join("?" for _ in partial)
+        partial_seen_exemption = f"source IN ({placeholders}) AND last_seen_date >= ?"
+        seen_params = [*partial, partial_seen_cutoff]
     cursor = conn.execute(f"""
         DELETE FROM jobs
-        WHERE last_seen_date < ?
+        WHERE (last_seen_date < ? AND NOT ({partial_seen_exemption}))
            OR (
                COALESCE(NULLIF(published_date, ''), first_seen_date) < ?
                AND NOT ({publication_exemption})
@@ -948,7 +958,7 @@ def prune(conn, keep_days=120, today=None, max_age_months=2,
                )
            )
            OR (source = 'greenhouse' AND COALESCE(market, '') <> 'BR')
-    """, (seen_cutoff, age_cutoff, *active_params, gupy_cutoff, today))
+    """, (seen_cutoff, *seen_params, age_cutoff, *active_params, gupy_cutoff, today))
     conn.commit()
     return cursor.rowcount
 

@@ -58,6 +58,18 @@ class GreenhouseDiscoveryTests(unittest.TestCase):
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["error_class"], "timeout")
 
+    def test_invalid_payload_preserves_previous_seed(self):
+        for payload in (None, {}, {"jobs": None}, {"jobs": [None]},
+                        {"jobs": [{"location": None}]}):
+            with self.subTest(payload=payload), patch.object(
+                discovery, "http_get_json", return_value=payload
+            ):
+                result = discovery.validate_board("capco", 12)
+                self.assertEqual(result["status"], "failed")
+                companies, _ = discovery.merge_seed(
+                    {"capco": {"board": "capco"}}, [result])
+                self.assertEqual([c["board"] for c in companies], ["capco"])
+
     def test_validate_board_found_and_no_brazil(self):
         payload = {"jobs": [
             {"company_name": "Capco",

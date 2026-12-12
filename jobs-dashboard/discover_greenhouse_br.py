@@ -118,7 +118,14 @@ def validate_board(board, timeout):
             "error_class": classify_error(error),
             "error": str(error)[:200],
         }
-    jobs = payload.get("jobs") or [] if isinstance(payload, dict) else []
+    jobs = payload.get("jobs") if isinstance(payload, dict) else None
+    if not isinstance(jobs, list) or any(
+        not isinstance(item, dict) or not isinstance(item.get("location"), dict)
+        or not isinstance(item["location"].get("name"), str)
+        for item in jobs
+    ):
+        return {"board": board, "status": "failed", "error_class": "invalid_payload",
+                "error": "invalid jobs or location in Greenhouse response"}
     brazil_jobs = [item for item in jobs if is_brazilian(item)]
     if not brazil_jobs:
         return {"board": board, "status": "no_brazil"}

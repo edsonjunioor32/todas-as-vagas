@@ -311,6 +311,69 @@ class CollectionTests(unittest.TestCase):
             )
             conn.close()
 
+    def test_partial_retention_extends_last_seen_cutoff_only_thirty_days(self):
+        with tempfile.TemporaryDirectory() as directory:
+            conn = storage.connect(str(Path(directory) / "jobs.db"))
+            self.addCleanup(conn.close)
+            storage.upsert(conn, [sample_job("smartrecruiters_brazil", "x")],
+                           today="2026-08-01")
+            # Publication remains within the ordinary age window; last_seen
+            # alone crosses the 120-day limit and then the 30-day extension.
+            conn.execute("UPDATE jobs SET published_date = ?", ("2026-11-30",))
+            conn.commit()
+            self.assertEqual(storage.prune(conn, today="2026-12-10",
+                partial_catalog_sources={"smartrecruiters_brazil"}), 0)
+            self.assertEqual(storage.prune(conn, today="2026-12-30",
+                partial_catalog_sources={"smartrecruiters_brazil"}), 1)
+            conn.close()
+
+    def test_partial_smartrecruiters_is_not_checkpointed(self):
+        health = {"complete": False, "seed_candidates": [["NewCo", 1]]}
+        def partial():
+            raise smartrecruiters_brazil.SmartRecruitersPartialError(
+                "partial", rows=[sample_job("smartrecruiters_brazil", "1")],
+                health=health)
+        with tempfile.TemporaryDirectory() as directory:
+            rows, failed, metrics = pipeline.collect(
+                [("smartrecruiters_brazil", partial)], checkpoint_dir=directory)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(failed, ["smartrecruiters_brazil"])
+            self.assertEqual(metrics[0]["health"], health)
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_smartrecruiters_checkpoint_resume_preserves_rows_and_seed_candidates(self):
+        health = {"complete": True, "seed_candidates": [["NewCo", 1]]}
+        original = sample_job("smartrecruiters_brazil", "new-1")
+        original["description"] = "private description"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoints = root / "checkpoints"
+            seed = root / "seed.json"
+            fetch = unittest.mock.Mock(return_value=smartrecruiters_brazil.SmartRecruitersRows(
+                [original], health))
+            registry = [("smartrecruiters_brazil", fetch)]
+            first_rows, first_failed, _ = pipeline.collect(registry, checkpoint_dir=checkpoints)
+            self.assertEqual(first_failed, [])
+            self.assertFalse(seed.exists())
+            self.assertEqual(first_rows[0]["description"], "private description")
+
+            rows, failed, metrics = pipeline.collect(registry, checkpoint_dir=checkpoints)
+            self.assertEqual(fetch.call_count, 1)
+            self.assertEqual(failed, [])
+            self.assertTrue(metrics[0]["resumed"])
+            self.assertEqual(metrics[0]["health"], health)
+            self.assertNotIn("description", rows[0])
+            conn = storage.connect(str(root / "jobs.db"))
+            try:
+                storage.upsert(conn, rows, today="2026-12-12")
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0], 1)
+                with patch.object(smartrecruiters_brazil, "SEED_PATH", seed):
+                    self.assertEqual(pipeline.persist_smartrecruiters_seed(metrics), 1)
+                payload = json.loads(seed.read_text(encoding="utf-8"))
+                self.assertEqual(payload["companies"][0]["identifier"], "NewCo")
+            finally:
+                conn.close()
+
     def test_failed_gupy_is_not_added_to_sources_to_preserve(self):
         self.assertNotIn("gupy", pipeline.sources_to_preserve(["gupy"]))
         self.assertIn("greenhouse", pipeline.sources_to_preserve(["greenhouse"]))

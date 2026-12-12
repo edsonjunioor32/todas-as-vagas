@@ -1,3 +1,9 @@
+## 2026-12-12 — PR 276: proteção de descoberta e continuidade
+
+- Greenhouse preserva a seed diante de payload inválido; SmartRecruiters registra falhas de keyword, gira diariamente a ordem de empresas sem cursor persistente e preserva vagas já lidas quando o orçamento impede uma nova tentativa.
+- `pages.yml` inclui a seed SmartRecruiters entre os índices para tentativa de registro no `main`, sujeita ao guard, permissões e push; a execução pode prosseguir se o registro falhar. Fontes parciais recebem até 30 dias extras nos cortes de idade e última observação, sem ampliar a exibição. Checkpoints de sucesso permanecem retomáveis; resultados parciais não são gravados como sucesso.
+- Impacto esperado: catálogo público e consumidores site, Telegram, botwhats e agente podem receber maior cobertura; sem alteração nos publicadores ou redundância. Após implantação, conferir logs de truncamento, seed publicada, contagens por fonte e snapshot; reverter o commit que introduzir estas mudanças se houver regressão.
+
 ## 2026-12-12 — Greenhouse e SmartRecruiters: descoberta sem perda silenciosa
 
 - `jobs-dashboard/discover_greenhouse_br.py` classifica cada candidato (encontrado/sem vaga BR/404/falha por classe), valida com retry/backoff e headers do coletor em ordem embaralhada, faz união com a seed anterior (board conhecido que só falhou na rede permanece; só sai com 404 confirmado ou 200 sem vaga BR) e tem guarda anti-truncamento: falhas não-404 acima de 2% dos candidatos ou queda da seed acima de 10% recusam a sobrescrita e falham visivelmente. Catálogo externo sem atualização há mais de 30 dias gera aviso visível e fica registrado na seed. A seed `jobs-dashboard/data/greenhouse_br_companies.json` foi reconstruída por união validada ao vivo: 166 empresas (67 da seed viva + 99 recuperadas), 1.342 vagas BR.
