@@ -342,6 +342,86 @@ class SmartRecruitersBrazilTests(unittest.TestCase):
             ["Accor"],
         )
 
+    def test_company_not_started_by_budget_is_incomplete_not_dropped(self):
+        good = {
+            "source": "smartrecruiters_brazil",
+            "native_id": "br-1",
+            "title": "Analista",
+            "company": "Accor",
+            "url": "https://jobs.smartrecruiters.com/Accor/br-1-analista",
+        }
+
+        def scan(company, budget):
+            budget[0] = smartrecruiters_brazil.MAX_CATALOG_REQUESTS
+            return {
+                "company": company, "rows": [good], "status": "complete",
+                "reasons": [], "invalid": 0, "attempts": 1,
+            }
+
+        with patch.object(
+            smartrecruiters_brazil,
+            "discover_search_companies",
+            return_value=["Accor", "Eurofins"],
+        ), patch.object(
+            smartrecruiters_brazil, "load_seed_companies", return_value=[]
+        ), patch.object(
+            smartrecruiters_brazil, "_company_scan", side_effect=scan
+        ):
+            with self.assertRaises(
+                smartrecruiters_brazil.SmartRecruitersPartialError
+            ) as context:
+                smartrecruiters_brazil.fetch()
+        health = context.exception.smartrecruiters_health
+        self.assertEqual(context.exception.rows, [good])
+        self.assertEqual(health["incomplete_companies"], ["Eurofins"])
+        self.assertEqual(
+            health["companies"]["Eurofins"]["reasons"],
+            ["not_started_budget"],
+        )
+
+    def test_discovery_keyword_failure_makes_result_partial(self):
+        good = {
+            "source": "smartrecruiters_brazil",
+            "native_id": "br-1",
+            "title": "Analista",
+            "company": "Accor",
+            "url": "https://jobs.smartrecruiters.com/Accor/br-1-analista",
+        }
+        scan = {
+            "company": "Accor", "rows": [good], "status": "complete",
+            "reasons": [], "invalid": 0, "attempts": 1,
+        }
+
+        def discover():
+            smartrecruiters_brazil._record_truncation(
+                "discovery_keyword_failed", "'vaga': timeout"
+            )
+            return ["Accor"]
+
+        with patch.object(
+            smartrecruiters_brazil,
+            "discover_search_companies",
+            side_effect=discover,
+        ), patch.object(
+            smartrecruiters_brazil, "load_seed_companies", return_value=[]
+        ), patch.object(
+            smartrecruiters_brazil, "_company_scan", return_value=scan
+        ):
+            with self.assertRaises(
+                smartrecruiters_brazil.SmartRecruitersPartialError
+            ) as context:
+                smartrecruiters_brazil.fetch()
+        self.assertEqual(context.exception.rows, [good])
+        self.assertFalse(
+            context.exception.smartrecruiters_health["complete"]
+        )
+        self.assertEqual(
+            context.exception.smartrecruiters_health[
+                "incomplete_companies"
+            ],
+            [],
+        )
+
     def test_seed_file_has_59_companies_without_boschgroup(self):
         companies = smartrecruiters_brazil.load_seed_companies()
         self.assertEqual(len(companies), 59)
