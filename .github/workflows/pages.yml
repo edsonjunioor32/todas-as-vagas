@@ -1,7 +1,7 @@
 name: Atualizar vagas multiportal e publicar GitHub Pages
 # O evento linkedin_refresh consolida apenas o snapshot do LinkedIn já coletado.
 run-name: >-
-  ${{ github.event_name == 'repository_dispatch' && github.event.action == 'linkedin_refresh' && 'Publicação após coleta do LinkedIn' || github.event_name == 'repository_dispatch' && github.event.action == 'catalog_recovery' && 'Recuperação automática do catálogo' || github.event_name == 'workflow_dispatch' && format('Execução manual do catálogo {0}', inputs.resume_key) || 'Atualização programada do catálogo' }}
+  ${{ github.event_name == 'repository_dispatch' && github.event.action == 'linkedin_refresh' && 'Publicação após coleta do LinkedIn' || github.event_name == 'repository_dispatch' && github.event.action == 'catalog_recovery' && 'Recuperação automática do catálogo' || github.event_name == 'workflow_dispatch' && inputs.publish_linkedin_only && 'Publicação após coleta do LinkedIn' || github.event_name == 'workflow_dispatch' && format('Execução manual do catálogo {0}', inputs.resume_key) || 'Atualização programada do catálogo' }}
 
 on:
   push:
@@ -12,6 +12,7 @@ on:
       - "busca_vagas/**"
       - "tools/**"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
     inputs:
@@ -205,6 +206,10 @@ jobs:
           if [ -z "$resume_key" ]; then
             resume_key="run-${GITHUB_RUN_ID}"
           fi
+          if [[ ! "$resume_key" =~ ^[A-Za-z0-9._:+-]{1,120}$ ]]; then
+            echo "::error::resume_key deve ter 1 a 120 caracteres alfanuméricos ou . _ : + -."
+            exit 1
+          fi
           mkdir -p jobs-dashboard/data/collection_checkpoints
           echo "resume_key=$resume_key" >> "$GITHUB_OUTPUT"
           echo "JOBS_COLLECTION_RESUME_KEY=$resume_key" >> "$GITHUB_ENV"
@@ -353,7 +358,7 @@ jobs:
         run: node busca_vagas/harvest_inhire_public.js
 
       - name: Restaurar cache de detalhes InHire
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: jobs-dashboard/data/inhire
           key: inhire-details-v1-${{ github.run_id }}
@@ -361,6 +366,7 @@ jobs:
             inhire-details-v1-
 
       - name: Coletar a InHire
+        id: inhire-build
         if: ${{ !((github.event_name == 'workflow_dispatch' && inputs.publish_linkedin_only) || (github.event_name == 'repository_dispatch' && github.event.action == 'linkedin_refresh')) }}
         continue-on-error: true
         env:
@@ -372,13 +378,32 @@ jobs:
         if: ${{ !((github.event_name == 'workflow_dispatch' && inputs.publish_linkedin_only) || (github.event_name == 'repository_dispatch' && github.event.action == 'linkedin_refresh')) }}
         continue-on-error: true
         shell: bash
+        env:
+          INHIRE_BUILD_OUTCOME: ${{ steps.inhire-build.outcome }}
+        id: inhire-validation
         run: |
+          if [ "$INHIRE_BUILD_OUTCOME" != "success" ]; then
+            rm -f -- jobs-dashboard/data/inhire/vagas.json jobs-dashboard/data/inhire/meta.json
+            echo "A coleta InHire falhou; staging restaurado descartado e fonte isolada."
+            exit 0
+          fi
           if [ -f jobs-dashboard/data/inhire/vagas.json ]; then
             node busca_vagas/validate_public_inhire.js
           else
             echo "A InHire será ignorada nesta execução; os outros portais continuarão."
           fi
-
+      - name: Descartar staging InHire se validador falhou
+        if: ${{ always() && steps.inhire-validation.outcome == 'failure' }}
+        shell: bash
+        run: |
+          rm -f -- jobs-dashboard/data/inhire/vagas.json jobs-dashboard/data/inhire/meta.json
+          echo "Validação InHire falhou; staging descartado e fonte isolada."
+      - name: Salvar cache de detalhes InHire
+        if: ${{ steps.inhire-build.outcome == 'success' && steps.inhire-validation.outcome == 'success' && hashFiles('jobs-dashboard/data/inhire/vagas.json') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: jobs-dashboard/data/inhire
+          key: inhire-details-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Restaurar cache de páginas Sólides
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

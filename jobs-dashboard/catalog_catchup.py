@@ -6,6 +6,7 @@ from __future__ import annotations
 from datetime import datetime, time, timedelta, timezone
 import json
 import os
+import re
 import sys
 from time import sleep
 import urllib.error
@@ -16,6 +17,7 @@ UTC = timezone.utc
 COLLECTION_HOURS_UTC = (11, 14, 18, 23)
 DEFAULT_GRACE_MINUTES = 30
 DEFAULT_DISPATCH_COOLDOWN_MINUTES = 10
+DEFAULT_MAX_RECOVERY_ATTEMPTS = 2
 DEFAULT_QUEUE_ALERT_MINUTES = 20
 DEFAULT_ACTIVE_ALERT_MINUTES = 120
 DELAY_ISSUE_TITLE = "Alerta: atualização do catálogo atrasada"
@@ -71,8 +73,10 @@ def _is_linkedin_refresh_run(run: dict) -> bool:
 
 def is_collection_run(run: dict) -> bool:
     event = str(run.get("event") or "")
-    if event in {"schedule", "workflow_dispatch"}:
+    if event == "schedule":
         return True
+    if event == "workflow_dispatch":
+        return not _is_linkedin_refresh_run(run)
     if event == "repository_dispatch":
         return not _is_linkedin_refresh_run(run)
     if event == "push":
@@ -82,7 +86,10 @@ def is_collection_run(run: dict) -> bool:
 
 
 def _recent_dispatch(run, current, cooldown_minutes):
-    if str(run.get("event") or "") != "workflow_dispatch":
+    event = str(run.get("event") or "")
+    if event not in {"workflow_dispatch", "repository_dispatch"}:
+        return False
+    if event == "repository_dispatch" and _is_linkedin_refresh_run(run):
         return False
     created = _run_time(run)
     if created is None:
@@ -90,17 +97,33 @@ def _recent_dispatch(run, current, cooldown_minutes):
     return created >= current - timedelta(minutes=max(0, int(cooldown_minutes)))
 
 
+def _manual_resume_key(run):
+    """Recover an explicit checkpoint key from a manual run's display name."""
+    for field in ("display_title", "name"):
+        title = str(run.get(field) or "").strip()
+        prefix = "Execução manual do catálogo "
+        if title.startswith(prefix):
+            key = title[len(prefix):].strip()
+            if re.fullmatch(r"[A-Za-z0-9._:+-]{1,120}", key):
+                return key
+    return ""
+
+
 def resume_key_for_slot(runs: list[dict], slot: datetime) -> str:
-    """Keep retries of a failed slot attached to its original checkpoints."""
+    """Keep retries of a failed slot attached to the original checkpoints."""
     candidates = [
         run for run in runs
         if (created := _run_activity_time(run)) is not None
         and created >= slot
         and is_collection_run(run)
+        and str(run.get("event") or "") != "repository_dispatch"
         and str(run.get("id") or "").strip()
     ]
     if candidates:
         latest = max(candidates, key=lambda run: _run_activity_time(run) or slot)
+        explicit_key = _manual_resume_key(latest)
+        if explicit_key:
+            return explicit_key
         return f"run-{latest['id']}"
     return f"slot-{slot.isoformat()}"
 
@@ -112,6 +135,7 @@ def decide(
     dispatch_cooldown_minutes: int = DEFAULT_DISPATCH_COOLDOWN_MINUTES,
     queue_alert_minutes: int = DEFAULT_QUEUE_ALERT_MINUTES,
     active_alert_minutes: int = DEFAULT_ACTIVE_ALERT_MINUTES,
+    max_recovery_attempts: int = DEFAULT_MAX_RECOVERY_ATTEMPTS,
 ) -> dict[str, str | datetime]:
     """Decide whether to wait, alert or safely recover the latest slot."""
     current = _as_utc(now)
@@ -149,27 +173,32 @@ def decide(
     ):
         return {"action": "skip", "reason": "slot_succeeded", "slot": slot}
 
-    # A recovery is limited to one attempt per scheduled slot. A failed
-    # recovery raises an alert instead of recursively starting another
-    # 30-minute workflow every time workflow_run fires.
+    # Duas tentativas no máximo por horário, com cooldown para não criar
+    # recuperações repetidas enquanto o resultado anterior ainda se propaga.
     recoveries = [
         run for run in slot_runs
         if str(run.get("event") or "") == "repository_dispatch"
+        and not _is_linkedin_refresh_run(run)
     ]
     if recoveries:
         latest_recovery = max(
             recoveries,
             key=lambda run: _run_activity_time(run) or slot,
         )
-        if (
+        failed = (
             str(latest_recovery.get("status") or "") == "completed"
             and str(latest_recovery.get("conclusion") or "") != "success"
-        ):
+        )
+        if failed and len(recoveries) >= max(1, int(max_recovery_attempts)):
             return {
                 "action": "alert",
-                "reason": "recovery_attempt_failed",
+                "reason": "recovery_attempts_exhausted",
                 "slot": slot,
             }
+        if failed:
+            if _recent_dispatch(latest_recovery, current, dispatch_cooldown_minutes):
+                return {"action": "skip", "reason": "recovery_retry_cooldown", "slot": slot}
+            return {"action": "dispatch", "reason": "recovery_retry", "slot": slot}
         return {"action": "skip", "reason": "recovery_attempt_used", "slot": slot}
 
     if any(

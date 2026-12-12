@@ -77,8 +77,7 @@ class CatalogCatchupTests(unittest.TestCase):
         self.assertEqual(result["action"], "dispatch")
         self.assertEqual(result["reason"], "slot_missing")
 
-    def test_failed_automatic_recovery_is_alerted_without_a_dispatch_loop(self):
-        now = datetime(2026, 9, 24, 11, 45, tzinfo=timezone.utc)
+    def test_first_failed_automatic_recovery_retries_after_cooldown(self):
         runs = [
             {
                 "id": 789,
@@ -96,10 +95,89 @@ class CatalogCatchupTests(unittest.TestCase):
             },
         ]
 
+        cooling = catalog_catchup.decide(
+            datetime(2026, 9, 24, 11, 40, tzinfo=timezone.utc), runs
+        )
+        self.assertEqual(cooling["action"], "skip")
+        self.assertEqual(cooling["reason"], "recovery_retry_cooldown")
+
+        retry = catalog_catchup.decide(
+            datetime(2026, 9, 24, 11, 46, tzinfo=timezone.utc), runs
+        )
+        self.assertEqual(retry["action"], "dispatch")
+        self.assertEqual(retry["reason"], "recovery_retry")
+
+    def test_alerts_after_two_failed_automatic_recoveries(self):
+        now = datetime(2026, 9, 24, 11, 47, tzinfo=timezone.utc)
+        runs = [
+            {
+                "id": 789,
+                "event": "schedule",
+                "status": "completed",
+                "conclusion": "failure",
+                "created_at": "2026-09-24T11:07:00Z",
+            },
+            {
+                "id": 790,
+                "event": "repository_dispatch",
+                "status": "completed",
+                "conclusion": "failure",
+                "created_at": "2026-09-24T11:35:00Z",
+            },
+            {
+                "id": 791,
+                "event": "repository_dispatch",
+                "status": "completed",
+                "conclusion": "failure",
+                "created_at": "2026-09-24T11:46:00Z",
+            },
+        ]
+
         result = catalog_catchup.decide(now, runs)
 
         self.assertEqual(result["action"], "alert")
-        self.assertEqual(result["reason"], "recovery_attempt_failed")
+        self.assertEqual(result["reason"], "recovery_attempts_exhausted")
+
+    def test_resume_key_uses_original_run_not_recovery_dispatch(self):
+        slot = datetime(2026, 9, 24, 11, 0, tzinfo=timezone.utc)
+        runs = [
+            {
+                "id": 789,
+                "event": "workflow_dispatch",
+                "name": "Execução manual do catálogo slot-2026-09-24T11:00:00+00:00",
+                "status": "completed",
+                "conclusion": "failure",
+                "created_at": "2026-09-24T11:05:00Z",
+            },
+            {
+                "id": 790,
+                "event": "repository_dispatch",
+                "name": "Recuperação automática do catálogo",
+                "status": "completed",
+                "conclusion": "failure",
+                "created_at": "2026-09-24T11:35:00Z",
+            },
+        ]
+        self.assertEqual(
+            catalog_catchup.resume_key_for_slot(runs, slot),
+            "slot-2026-09-24T11:00:00+00:00",
+        )
+
+    def test_resume_key_uses_original_scheduled_run_id(self):
+        slot = datetime(2026, 9, 24, 11, 0, tzinfo=timezone.utc)
+        runs = [
+            {"id": 789, "event": "schedule", "status": "completed",
+             "conclusion": "failure", "created_at": "2026-09-24T11:05:00Z"},
+            {"id": 790, "event": "repository_dispatch", "status": "completed",
+             "conclusion": "failure", "created_at": "2026-09-24T11:35:00Z"},
+        ]
+        self.assertEqual(catalog_catchup.resume_key_for_slot(runs, slot), "run-789")
+
+    def test_linkedin_only_manual_dispatch_is_not_a_catalog_run(self):
+        self.assertFalse(catalog_catchup.is_collection_run({
+            "event": "workflow_dispatch",
+            "name": "Publicação após coleta do LinkedIn",
+        }))
 
     def test_automatic_recovery_event_counts_as_a_catalog_run(self):
         self.assertTrue(catalog_catchup.is_collection_run({

@@ -19,11 +19,9 @@ PAGES = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8
 class BlockingPathsTests(unittest.TestCase):
     def test_automatic_data_and_documentation_do_not_block(self):
         changed = [
-            "docs/data/linkedin_vagas.json",
             "docs/data/linkedin_digest_state.json",
-            "jobs-dashboard/data/greenhouse_br_companies.json",
-            "busca_vagas/inhire_tenants_seed.json",
             "ops/OPERATIONS_CHANGELOG.md",
+            "README.md",
             "",
         ]
         self.assertEqual(guard.blocking_paths(changed), [])
@@ -38,11 +36,21 @@ class BlockingPathsTests(unittest.TestCase):
         self.assertEqual(
             guard.blocking_paths(changed),
             [".github/workflows/pages.yml", "docs/data/fit-taxonomy.json",
-             "jobs-dashboard/sources/gupy.py"],
+             "docs/data/linkedin_vagas.json", "jobs-dashboard/sources/gupy.py"],
         )
 
+    def test_collection_seeds_and_snapshots_are_inputs_not_exemptions(self):
+        changed = [
+            "jobs-dashboard/data/greenhouse_br_companies.json",
+            "jobs-dashboard/data/smartrecruiters_br_companies.json",
+            "jobs-dashboard/data/greenhouse_watchlist.json",
+            "busca_vagas/inhire_tenants_seed.json",
+            "docs/data/greenhouse-watchlist.json",
+        ]
+        self.assertEqual(guard.blocking_paths(changed), sorted(changed))
+
     def test_forbidden_data_file_blocks(self):
-        changed = ["jobs-dashboard/data/greenhouse_br_companies.json"]
+        changed = ["docs/data/linkedin_digest_state.json"]
         self.assertEqual(
             guard.blocking_paths(changed, forbid=changed), changed
         )
@@ -64,9 +72,9 @@ class GuardCommandTests(unittest.TestCase):
         cls._git("config", "tag.gpgsign", "false")
         cls._git("config", "core.hooksPath", os.devnull)
         cls._write("jobs-dashboard/pipeline.py", "print('v1')\n")
-        cls._write("docs/data/linkedin_vagas.json", "[]\n")
+        cls._write("docs/data/linkedin_digest_state.json", "{}\n")
         cls.base = cls._commit("base")
-        cls._write("docs/data/linkedin_vagas.json", "[1]\n")
+        cls._write("docs/data/linkedin_digest_state.json", "{\"last\":1}\n")
         cls._write("README.md", "doc\n")
         cls.data_only = cls._commit("dados")
         cls._write("jobs-dashboard/pipeline.py", "print('v2')\n")
@@ -108,7 +116,7 @@ class GuardCommandTests(unittest.TestCase):
     def test_forbid_blocks_when_that_data_file_changed(self):
         self.assertEqual(
             guard.main(["--base", self.base, "--head", self.data_only,
-                        "--forbid", "docs/data/linkedin_vagas.json"]), 1)
+                        "--forbid", "docs/data/linkedin_digest_state.json"]), 1)
 
     def test_unknown_reference_is_an_error(self):
         self.assertEqual(guard.main(["--base", self.base, "--head", "nao-existe"]), 2)
@@ -128,6 +136,30 @@ class PagesWorkflowTests(unittest.TestCase):
         self.assertIn('--forbid "${index_files[@]}"', step)
         self.assertIn("git worktree add --detach \"$index_worktree\" origin/main", step)
         self.assertNotIn("não faremos rebase silencioso", step)
+
+    def test_inhire_failed_builder_discards_restored_staging_before_catalog_pipeline(self):
+        restore_start = PAGES.index("- name: Restaurar cache de detalhes InHire")
+        start = PAGES.index("- name: Coletar a InHire", restore_start)
+        end = PAGES.index("- name: Restaurar cache de páginas Sólides", start)
+        inhire_steps = PAGES[restore_start:end]
+        self.assertIn("uses: actions/cache/restore@", inhire_steps)
+        self.assertNotIn("uses: actions/cache@", inhire_steps)
+        self.assertIn("id: inhire-build", inhire_steps)
+        self.assertIn("steps.inhire-build.outcome", inhire_steps)
+        self.assertIn('"$INHIRE_BUILD_OUTCOME" != "success"', inhire_steps)
+        cleanup_command = "rm -f -- jobs-dashboard/data/inhire/vagas.json jobs-dashboard/data/inhire/meta.json"
+        self.assertIn(cleanup_command, inhire_steps)
+        self.assertIn("id: inhire-validation", inhire_steps)
+        self.assertIn("always() && steps.inhire-validation.outcome == 'failure'", inhire_steps)
+        self.assertEqual(inhire_steps.count(cleanup_command), 2)
+        save_start = inhire_steps.index("- name: Salvar cache de detalhes InHire")
+        save_step = inhire_steps[save_start:]
+        self.assertIn("uses: actions/cache/save@", save_step)
+        self.assertIn("steps.inhire-build.outcome == 'success'", save_step)
+        self.assertIn("steps.inhire-validation.outcome == 'success'", save_step)
+        self.assertIn("hashFiles('jobs-dashboard/data/inhire/vagas.json') != ''", save_step)
+        self.assertIn("${{ github.run_attempt }}", save_step)
+        self.assertLess(end, PAGES.index("- name: Coletar, normalizar e consolidar todos os portais"))
 
     def test_both_deploys_wait_for_the_artifact_and_retry_once(self):
         self.assertEqual(PAGES.count("- name: Aguardar o artefato do Pages na API"), 2)
