@@ -256,12 +256,17 @@ class LinkedInPublicationConcurrencyTests(unittest.TestCase):
         self.assertIn("actions/download-artifact@", publish_job)
         self.assertIn("git push origin HEAD:main", publish_job)
         self.assertIn('"event_type":"linkedin_refresh"', publish_job)
-        baseline_step = (
-            "- name: Sincronizar base incremental com snapshot publicado\\n"
-            "        run: |\\n"
-            "          git fetch --depth=1 --no-tags origin main\\n"
-            "          git show origin/main:docs/data/linkedin_vagas.json > docs/data/linkedin_vagas.json"
+        baseline_marker = "- name: Sincronizar snapshot-base da main"
+        self.assertIn(baseline_marker, collect_job)
+        baseline_start = collect_job.index(baseline_marker)
+        collection_start = collect_job.index("- name: Executar coleta pública do LinkedIn")
+        baseline_step = collect_job[baseline_start:collection_start]
+        self.assertIn("git fetch --depth=1 --no-tags origin main", baseline_step)
+        self.assertIn(
+            "git show origin/main:docs/data/linkedin_vagas.json > docs/data/linkedin_vagas.json",
+            baseline_step,
         )
+        self.assertLess(baseline_start, collection_start)
         self.assertIn(baseline_step, collect_job)
         self.assertLess(
             collect_job.index(baseline_step),
