@@ -308,6 +308,12 @@ def months_ago(value, months):
     return date(year, month, day)
 
 
+def active_feed_cutoff(today):
+    """Oldest publication allowed for eligible active public feeds."""
+    value = date.fromisoformat(today) if isinstance(today, str) else today
+    return months_ago(value, 6).isoformat()
+
+
 def local_today():
     return datetime.now(LOCAL_TIMEZONE).date()
 
@@ -994,7 +1000,8 @@ def _canonicalize_snapshot_rows(rows):
 def export_snapshot(conn, out_path, fresh_days=3, today=None, max_jobs=None,
                     max_age_months=2,
                     max_raw_mb=64, source_counts=None, failed_sources=None,
-                    max_age_days=None, selected_sources=None, glassdoor_cache=None):
+                    max_age_days=None, selected_sources=None, glassdoor_cache=None,
+                    active_feed_sources=None):
     """Export jobs seen in a recent successful collection window.
 
     A three-day tolerance prevents a temporary portal outage from instantly
@@ -1041,22 +1048,27 @@ def export_snapshot(conn, out_path, fresh_days=3, today=None, max_jobs=None,
         failed_params = preserve_failed
     gupy_failed_clause = " AND source <> 'gupy'" if "gupy" in failed else ""
     source_counts = source_counts or {}
-    # Public company boards can expose active postings with an original opening date while
-    # retaining their original 2021 release date. Include that source only
+    # Public company boards can expose active postings with an older opening date. Include that source only
     # when the current collection actually returned rows; a failed/absent
     # source never receives this exception. In partial runs, unattempted feed sources
     # retain their eligibility so their valid rows in jobs.db are not dropped.
     active_feed_sources = [
         source for source in sorted(ACTIVE_PUBLIC_FEED_SOURCES)
-        if (source_counts.get(source, 0) and source not in failed)
+        if ((source_counts.get(source, 0) if active_feed_sources is None
+             else source in active_feed_sources) and source not in failed)
         or (selected_set is not None and source not in selected_set)
     ]
     active_feed_clause = ""
     active_feed_params = []
     if active_feed_sources:
         placeholders = ", ".join("?" for _ in active_feed_sources)
-        active_feed_clause = f" OR source IN ({placeholders})"
-        active_feed_params = active_feed_sources
+        active_feed_clause = (
+            f" OR (source IN ({placeholders}) "
+            "AND COALESCE(NULLIF(published_date, ''), first_seen_date) >= ?)"
+        )
+        active_feed_params = [*active_feed_sources, active_feed_cutoff(today)]
+    feed_sources = sorted(ACTIVE_PUBLIC_FEED_SOURCES)
+    feed_placeholders = ", ".join("?" for _ in feed_sources)
 
     # Gupy cutoff: in a full run or when Gupy was selected, require collection on this date.
     # In a partial run where Gupy was not selected, preserve recent verified Gupy rows (>= cutoff).
@@ -1070,6 +1082,7 @@ def export_snapshot(conn, out_path, fresh_days=3, today=None, max_jobs=None,
     limit_clause = ""
     query_params = (
         cutoff, *failed_params, today, age_cutoff, *active_feed_params,
+        *feed_sources, active_feed_cutoff(today),
         gupy_seen_cutoff, gupy_cutoff,
     )
     if max_jobs is not None:
@@ -1091,6 +1104,8 @@ def export_snapshot(conn, out_path, fresh_days=3, today=None, max_jobs=None,
               COALESCE(NULLIF(published_date, ''), first_seen_date) >= ?
               {active_feed_clause}
           )
+          AND (source NOT IN ({feed_placeholders})
+               OR COALESCE(NULLIF(published_date, ''), first_seen_date) >= ?)
           AND (
               source <> 'gupy'
               OR (

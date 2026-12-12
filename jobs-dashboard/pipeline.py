@@ -563,6 +563,16 @@ def discard_unknown_market(rows):
     ]
     return kept, len(rows) - len(kept)
 
+def active_feed_sources_for_prune(rows, failed, selected_sources=None):
+    """Retain the existing history policy using rows before the age filter."""
+    returned = {row.get("source") for row in rows}
+    return {
+        source for source in storage.ACTIVE_PUBLIC_FEED_SOURCES
+        if (source in returned and source not in failed)
+        or (selected_sources is not None and source not in selected_sources)
+    }
+
+
 def discard_old_publications(rows, cutoff, today=None, max_age_months=2):
     """Drop rows whose normalized publication date is older than the cutoff.
 
@@ -577,6 +587,7 @@ def discard_old_publications(rows, cutoff, today=None, max_age_months=2):
     gupy_cutoff = storage.months_ago(
         date.fromisoformat(today), max(0, max_age_months)
     ).isoformat()
+    feed_cutoff = storage.active_feed_cutoff(today)
     kept, dropped = [], 0
     for row in rows:
         published = str(row.get("published_date") or "")[:10]
@@ -589,13 +600,23 @@ def discard_old_publications(rows, cutoff, today=None, max_age_months=2):
             continue
         if (
             published
-            and published < cutoff
-            and row.get("source") not in storage.ACTIVE_PUBLIC_FEED_SOURCES
+            and published < (feed_cutoff if row.get("source") in storage.ACTIVE_PUBLIC_FEED_SOURCES else cutoff)
         ):
             dropped += 1
         else:
             kept.append(row)
     return kept, dropped
+
+
+def partition_publication_rows(rows, cutoff, today=None, max_age_months=2):
+    """Retain collected feed rows for history while filtering public eligibility."""
+    eligible, dropped = discard_old_publications(rows, cutoff, today, max_age_months)
+    eligible_ids = {id(row) for row in eligible}
+    persisted = [
+        row for row in rows
+        if id(row) in eligible_ids or row.get("source") in storage.ACTIVE_PUBLIC_FEED_SOURCES
+    ]
+    return persisted, eligible, dropped
 
 
 def _detail_reuse_text(detail_stats):
@@ -725,6 +746,9 @@ def main(before_persist=None):
     stage_started = time.perf_counter()
     rows = normalize_market(rows)
     rows = dedupe_native(rows)
+    active_feed_sources = active_feed_sources_for_prune(
+        rows, failed, selected_sources if args.sources else None
+    )
     collection_today = storage.local_today().isoformat()
     future_publications = sanitize_future_publication_dates(
         rows, today=collection_today
@@ -743,13 +767,13 @@ def main(before_persist=None):
         max_age_months=max(0, args.max_age_months),
         max_age_days=max_age_days,
     )
-    rows, old_dropped = discard_old_publications(
+    rows, eligible_rows, old_dropped = partition_publication_rows(
         rows,
         publication_cutoff,
         today=collection_today,
         max_age_months=max(0, args.max_age_months),
     )
-    counts = Counter(row["source"] for row in rows)
+    counts = Counter(row["source"] for row in eligible_rows)
     print("-" * 72)
     print(f"  coletadas: {len(rows)} vagas · fontes: {len(registry)-len(failed)}/{len(registry)}")
     window = (
@@ -760,7 +784,7 @@ def main(before_persist=None):
     print(
         f"  corte: publicadas desde {publication_cutoff} · janela: {window} · "
         f"Gupy: corte estrito de {max(0, args.max_age_months)} meses · "
-        f"{old_dropped} antigas/inverificáveis descartadas"
+        f"{old_dropped} antigas/inverificáveis excluídas do catálogo"
     )
     print(f"  por portal: {dict(sorted(counts.items()))}")
     if failed:
@@ -779,6 +803,8 @@ def main(before_persist=None):
     for row in rows:
         classify.classify(row)
     rows, unknown_market_dropped = discard_unknown_market(rows)
+    eligible_ids = {id(row) for row in eligible_rows}
+    eligible_rows = [row for row in rows if id(row) in eligible_ids]
     phases["Normalização e classificação"] = time.perf_counter() - stage_started
     print(
         f"  mercado não informado: {unknown_market_dropped} vagas descartadas · "
@@ -800,7 +826,7 @@ def main(before_persist=None):
 
     stage_started = time.perf_counter()
     if before_persist:
-        before_persist(rows)
+        before_persist(eligible_rows)
     conn = storage.connect(str(DB_PATH))
     before = conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
     linkedin_work_models_reset = 0
@@ -916,11 +942,6 @@ def main(before_persist=None):
             ],
         )
     is_partial = bool(args.sources)
-    active_feed_sources = {
-        source for source in storage.ACTIVE_PUBLIC_FEED_SOURCES
-        if (counts.get(source, 0) and source not in failed)
-        or (is_partial and source not in selected_sources)
-    }
     pruned = storage.prune(
         conn,
         keep_days=120,
@@ -947,6 +968,7 @@ def main(before_persist=None):
         max_age_months=max(0, args.max_age_months),
         max_age_days=max_age_days,
         source_counts=dict(sorted(counts.items())),
+        active_feed_sources=active_feed_sources,
         failed_sources=snapshot_failed_sources,
         glassdoor_cache=load_glassdoor_cache(),
         selected_sources=selected_sources if is_partial else None,

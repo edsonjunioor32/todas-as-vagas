@@ -39,6 +39,34 @@ def sample(source, native_id, *, published="2026-08-25", description=""):
 
 
 class PartialCatalogTests(unittest.TestCase):
+    def test_old_only_feed_updates_history_without_hiding_cached_valid_job(self):
+        rows = [sample("dbccompany", "old", published="2025-01-01")]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            db_path, json_path, fit_path = root / "jobs.db", root / "vagas.json", root / "fit.json"
+            conn = storage.connect(str(db_path))
+            storage.upsert(conn, rows, today="2026-04-01")
+            storage.upsert(conn, [sample("dbccompany", "cached", published="2026-04-25")], today="2026-08-25")
+            conn.close()
+            json_path.write_text(json.dumps({"count": 1, "failed_sources": [], "collected_source_counts": {}}), encoding="utf-8")
+            with patch.object(merge, "TARGETS", (("dbccompany", lambda: []),)), patch.object(
+                merge, "TARGET_NAMES", {"dbccompany"}
+            ), patch.object(merge, "OPTIONAL_EMPTY_SOURCES", set()), patch.object(
+                storage, "local_today", return_value=date(2026, 8, 25)
+            ), patch.object(pipeline, "collect", return_value=(rows, [], [])):
+                collected, counts, failed = merge.collect_rows()
+                self.assertEqual(counts, {"dbccompany": 1})
+                self.assertEqual(failed, [])
+                result = merge.merge_catalog(collected, counts, db_path=db_path, json_path=json_path, fit_path=fit_path)
+            conn = storage.connect(str(db_path))
+            observed = conn.execute("SELECT last_seen_date FROM jobs WHERE job_uid = ?", ("dbccompany:old",)).fetchone()
+            conn.close()
+            payload = json.loads(json_path.read_text(encoding="utf-8"))
+            self.assertEqual(observed[0], "2026-08-25")
+            self.assertEqual(result["public_count"], 1)
+            self.assertEqual(payload["jobs"]["title"], ["Vaga de teste"])
+            self.assertEqual(payload["jobs"]["url"], ["https://example.com/dbccompany/cached"])
+
     def test_collect_rows_returns_healthy_rows_and_marks_empty_or_failed_sources(self):
         rows = [
             sample("experian", "fresh"),
@@ -184,14 +212,14 @@ class PartialCatalogTests(unittest.TestCase):
         self.assertEqual(payload["failed_sources"], ["digisystem"])
         self.assertEqual(result["removed"], {"experian": 1})
 
-    def test_dbc_active_feed_is_not_discarded_for_old_release_date(self):
+    def test_dbc_active_feed_discards_release_date_over_six_months_old(self):
         rows, dropped = pipeline.discard_old_publications(
             [sample("dbccompany", "old", published="2021-01-07")],
             "2026-06-25",
             today="2026-08-25",
         )
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(dropped, 0)
+        self.assertEqual(len(rows), 0)
+        self.assertEqual(dropped, 1)
 
     def test_mindsight_active_feeds_keep_old_publication_dates(self):
         rows, dropped = pipeline.discard_old_publications(
@@ -236,7 +264,7 @@ class PartialCatalogTests(unittest.TestCase):
     def test_snapshot_export_keeps_old_dbc_when_current_feed_succeeds(self):
         with tempfile.TemporaryDirectory() as temporary:
             conn = storage.connect(str(Path(temporary) / "jobs.db"))
-            storage.upsert(conn, [sample("dbccompany", "old", published="2021-01-07")], today="2026-08-25")
+            storage.upsert(conn, [sample("dbccompany", "old", published="2026-02-25")], today="2026-08-25")
             output = Path(temporary) / "vagas.json"
             count, _ = storage.export_snapshot(
                 conn, str(output), today="2026-08-25", source_counts={"dbccompany": 2}
@@ -258,7 +286,7 @@ class PartialCatalogTests(unittest.TestCase):
             conn = storage.connect(str(Path(temporary) / "jobs.db"))
             storage.upsert(
                 conn,
-                [sample("dbccompany", "old", published="2021-01-07")],
+                [sample("dbccompany", "old", published="2026-02-25")],
                 today="2026-08-25",
             )
             removed = storage.prune(

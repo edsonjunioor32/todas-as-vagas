@@ -243,13 +243,20 @@ def main():
     if data.get("publication_cutoff") != expected_cutoff:
         fail("data de corte de publicação ausente ou inconsistente")
     source_names = dictionaries["source"]
+    feed_cutoff = storage.active_feed_cutoff(generated_date)
     old_indexes = [
         index for index, value in enumerate(columns["pub"])
-        if value and value < expected_cutoff
-        and source_names[columns["src"][index]] not in storage.ACTIVE_PUBLIC_FEED_SOURCES
+        if value and value < (
+            feed_cutoff
+            if source_names[columns["src"][index]] in storage.ACTIVE_PUBLIC_FEED_SOURCES
+            else expected_cutoff
+        )
     ]
     if old_indexes:
-        fail(f"há {len(old_indexes)} vagas publicadas antes do corte {expected_cutoff}")
+        fail(
+            f"há {len(old_indexes)} vagas publicadas antes do corte aplicável "
+            f"(geral: {expected_cutoff}; fontes excepcionais: {feed_cutoff})"
+        )
     gupy_cutoff = storage.months_ago(
         date.fromisoformat(generated_date), max(0, max_age_months)
     ).isoformat()
@@ -289,7 +296,8 @@ def main():
         fail("título contém marcação de script")
     print(
         f"OK: {count} vagas, {len(dictionaries['source'])} portais, "
-        f"publicadas desde {expected_cutoff}, sem descrições completas"
+        f"corte geral {expected_cutoff}; fontes excepcionais {feed_cutoff}; "
+        "sem descrições completas"
     )
 
 

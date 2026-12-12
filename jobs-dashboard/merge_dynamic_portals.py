@@ -75,7 +75,7 @@ def collect_rows():
     cutoff = storage.publication_cutoff(
         today=today, max_age_months=2, max_age_days=max_age_days
     )
-    rows, dropped_old = pipeline.discard_old_publications(
+    rows, _eligible_rows, dropped_old = pipeline.partition_publication_rows(
         rows, cutoff, today=today
     )
     pipeline.infer_work_models(rows)
@@ -89,7 +89,7 @@ def collect_rows():
         failed.update(missing)
     failed = sorted(failed)
     print(
-        f"  lote isolado: {len(rows)} vagas · {dropped_old} antigas descartadas · "
+        f"  lote isolado: {len(rows)} vagas · {dropped_old} antigas excluídas do catálogo · "
         f"{dropped_unknown} sem mercado descartadas"
     )
     print(f"  por portal: {dict(sorted(counts.items()))}")
@@ -227,6 +227,10 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
         )
         removed = {}
         for source in sorted(healthy_sources):
+            if source in storage.ACTIVE_PUBLIC_FEED_SOURCES:
+                # Keep the same history retention as the main collection.
+                removed[source] = 0
+                continue
             removed[source] = storage.purge_source_rows_not_in_uids(
                 conn, source, _source_uids(rows, source)
             )

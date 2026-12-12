@@ -78,6 +78,32 @@ def snapshot_with_source_metadata(source, health_at):
 
 
 class PreservedSnapshotTests(unittest.TestCase):
+    def test_snapshot_enforces_source_specific_age_limits(self):
+        for source, published, accepted in [
+            ("dbccompany", "2026-03-26", True),
+            ("dbccompany", "2026-03-25", False),
+            ("example", "2026-07-25", True),
+            ("example", "2026-07-24", False),
+        ]:
+            with self.subTest(source=source, published=published), tempfile.TemporaryDirectory() as directory:
+                snapshot = snapshot_with_preserved_jobs(count=1)
+                snapshot["dict"]["source"] = [source]
+                snapshot["jobs"]["pub"] = [published]
+                path = Path(directory) / "vagas.json"
+                path.write_text(json.dumps(snapshot), encoding="utf-8")
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with patch.object(validate_snapshot, "SNAPSHOT", path), patch.dict(
+                    os.environ, {"MIN_PUBLIC_JOBS": "1", "PREVIOUS_SNAPSHOT_PATH": ""}, clear=False
+                ), contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                    if accepted:
+                        validate_snapshot.main()
+                    else:
+                        with self.assertRaises(SystemExit):
+                            validate_snapshot.main()
+                message = stdout.getvalue() if accepted else stderr.getvalue()
+                self.assertIn("2026-07-25", message)
+                self.assertIn("2026-03-26", message)
+
     def test_source_present_before_cannot_disappear_without_confirmation(self):
         previous = snapshot_with_source_metadata(
             "gupy", "2026-09-25T12:00:00+00:00"
