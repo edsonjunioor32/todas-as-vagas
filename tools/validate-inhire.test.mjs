@@ -92,7 +92,8 @@ test('validate_public_inhire isola PII por vaga e não imprime o conteúdo detec
   const cases = [
     { id: 'tenant:job-2', title: 'Dev Python enviar CV para rh@empresa.com.br' },
     { id: 'tenant:job-3', location: 'Contato WhatsApp (11) 98765-4321' },
-    { id: 'tenant:job-4', alerts: ['Fale com pessoa@dominio.com'] }
+    { id: 'tenant:job-4', alerts: ['Fale com pessoa@dominio.com'] },
+    { id: 'tenant:job-5', location: 'Telefone local 3234-5678' }
   ];
   for (const unsafe of cases) {
     const dir = makeFixture([validJob(), validJob(unsafe)]);
@@ -101,7 +102,7 @@ test('validate_public_inhire isola PII por vaga e não imprime o conteúdo detec
       assert.equal(result.status, 0, result.stderr);
       const jobs = JSON.parse(fs.readFileSync(path.join(dir, 'vagas.json'), 'utf8'));
       assert.equal(jobs.length, 1);
-      assert.doesNotMatch(result.stdout + result.stderr, /rh@empresa\.com\.br|98765-4321|pessoa@dominio\.com/i);
+      assert.doesNotMatch(result.stdout + result.stderr, /rh@empresa\.com\.br|98765-4321|pessoa@dominio\.com|3234-5678/i);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

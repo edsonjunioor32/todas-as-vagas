@@ -11,6 +11,7 @@ const {
   cachedJobsForFailedTenants,
   deduplicateTenants,
   fetchTenantListing,
+  hasValidTenantListing,
   resolvedTenantIdentity
 } = require('./inhire_tenant_resolver');
 
@@ -260,8 +261,8 @@ async function fetchTenant(slug) {
       status: (data && data.__status) || 0
     };
   }
-  if (Array.isArray(data) || data.tenantName === undefined) {
-    return { slug, tenantId, __failed: true, error: 'Resposta inválida ou tenant sem nome', status: 0 };
+  if (!hasValidTenantListing(data)) {
+    return { slug, tenantId, __failed: true, error: 'Resposta inválida ou sem jobsPage válida', status: 0 };
   }
   // Detecção defensiva de paginação (hoje inexistente na API): se um dia a
   // resposta trouxer marcadores, eles são registrados em meta em vez de as

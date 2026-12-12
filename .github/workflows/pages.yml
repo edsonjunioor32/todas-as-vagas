@@ -358,7 +358,7 @@ jobs:
         run: node busca_vagas/harvest_inhire_public.js
 
       - name: Restaurar cache de detalhes InHire
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: jobs-dashboard/data/inhire
           key: inhire-details-v1-${{ github.run_id }}
@@ -398,6 +398,12 @@ jobs:
         run: |
           rm -f -- jobs-dashboard/data/inhire/vagas.json jobs-dashboard/data/inhire/meta.json
           echo "Validação InHire falhou; staging descartado e fonte isolada."
+      - name: Salvar cache de detalhes InHire
+        if: ${{ steps.inhire-build.outcome == 'success' && steps.inhire-validation.outcome == 'success' && hashFiles('jobs-dashboard/data/inhire/vagas.json') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: jobs-dashboard/data/inhire
+          key: inhire-details-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Restaurar cache de páginas Sólides
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

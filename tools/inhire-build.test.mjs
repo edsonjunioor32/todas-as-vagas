@@ -23,8 +23,15 @@ const {
   cachedJobsForFailedTenants,
   deduplicateTenants,
   fetchTenantListing,
+  hasValidTenantListing,
   resolvedTenantIdentity
 } = require('../busca_vagas/inhire_tenant_resolver.js');
+
+test('tenant com jobsPage vazio é válido, mas resposta sem jobsPage é falha estrutural', () => {
+  assert.equal(hasValidTenantListing({ tenantName: 'Empresa', jobsPage: [] }), true);
+  assert.equal(hasValidTenantListing({ tenantName: 'Empresa' }), false);
+  assert.equal(hasValidTenantListing({ tenantName: 'Empresa', jobsPage: null }), false);
+});
 
 test('resolver público extrai tenant canônico ativo da configuração do subdomínio', () => {
   assert.deepEqual(

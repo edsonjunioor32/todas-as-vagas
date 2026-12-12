@@ -4,6 +4,11 @@ function asObject(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
 
+function hasValidTenantListing(value) {
+  const data = asObject(value);
+  return typeof data.tenantName === 'string' && Boolean(data.tenantName.trim()) && Array.isArray(data.jobsPage);
+}
+
 function resolvedTenantIdentity(payload) {
   const root = asObject(payload);
   if (root.__error) return { tenantId: '', status: '', active: false };
@@ -112,5 +117,6 @@ module.exports = {
   cachedJobsForFailedTenants,
   deduplicateTenants,
   fetchTenantListing,
+  hasValidTenantListing,
   resolvedTenantIdentity
 };

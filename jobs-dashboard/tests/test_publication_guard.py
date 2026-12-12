@@ -138,9 +138,12 @@ class PagesWorkflowTests(unittest.TestCase):
         self.assertNotIn("não faremos rebase silencioso", step)
 
     def test_inhire_failed_builder_discards_restored_staging_before_catalog_pipeline(self):
-        start = PAGES.index("- name: Coletar a InHire")
+        restore_start = PAGES.index("- name: Restaurar cache de detalhes InHire")
+        start = PAGES.index("- name: Coletar a InHire", restore_start)
         end = PAGES.index("- name: Restaurar cache de páginas Sólides", start)
-        inhire_steps = PAGES[start:end]
+        inhire_steps = PAGES[restore_start:end]
+        self.assertIn("uses: actions/cache/restore@", inhire_steps)
+        self.assertNotIn("uses: actions/cache@", inhire_steps)
         self.assertIn("id: inhire-build", inhire_steps)
         self.assertIn("steps.inhire-build.outcome", inhire_steps)
         self.assertIn('"$INHIRE_BUILD_OUTCOME" != "success"', inhire_steps)
@@ -149,6 +152,13 @@ class PagesWorkflowTests(unittest.TestCase):
         self.assertIn("id: inhire-validation", inhire_steps)
         self.assertIn("always() && steps.inhire-validation.outcome == 'failure'", inhire_steps)
         self.assertEqual(inhire_steps.count(cleanup_command), 2)
+        save_start = inhire_steps.index("- name: Salvar cache de detalhes InHire")
+        save_step = inhire_steps[save_start:]
+        self.assertIn("uses: actions/cache/save@", save_step)
+        self.assertIn("steps.inhire-build.outcome == 'success'", save_step)
+        self.assertIn("steps.inhire-validation.outcome == 'success'", save_step)
+        self.assertIn("hashFiles('jobs-dashboard/data/inhire/vagas.json') != ''", save_step)
+        self.assertIn("${{ github.run_attempt }}", save_step)
         self.assertLess(end, PAGES.index("- name: Coletar, normalizar e consolidar todos os portais"))
 
     def test_both_deploys_wait_for_the_artifact_and_retry_once(self):
