@@ -36,7 +36,17 @@ DEFAULT_TIMEOUT_SECONDS = 15
 DEFAULT_RETRIES = 2
 DEFAULT_BACKOFF_SECONDS = 2.0
 DEFAULT_PROFILE_DELAY_SECONDS = 1.0
-DEFAULT_CATALOG_BATCH_SIZE = 100
+DEFAULT_CATALOG_BATCH_SIZE = 400
+# Orçamento de tempo do lote do catálogo: mesmo com lote maior, a execução
+# para de selecionar empresas novas antes de estourar o timeout do workflow
+# (45 min) e perder a publicação do dia; o restante fica na fila.
+DEFAULT_CATALOG_TIME_BUDGET_SECONDS = 25 * 60
+# Nota já capturada é reconsultada após este prazo, para não congelar.
+RATED_REFRESH_TTL_DAYS = 30
+# Entrada de empresa fora do snapshot é podada após este prazo de ausência.
+CACHE_PRUNE_ABSENT_DAYS = 90
+# Nota sem nenhuma avaliação publicada não é aceita (perfil vazio/homônimo).
+MIN_REVIEW_COUNT = 1
 DEFAULT_CATALOG_PROFILE_DELAY_SECONDS = 0.25
 MAX_CATALOG_BATCH_SIZE = 1000
 MAX_CATALOG_OFFSET = 100_000
