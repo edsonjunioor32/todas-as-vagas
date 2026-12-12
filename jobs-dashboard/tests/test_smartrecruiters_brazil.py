@@ -422,6 +422,18 @@ class SmartRecruitersBrazilTests(unittest.TestCase):
             [],
         )
 
+    def test_page_cap_is_incomplete_not_silent_truncation(self):
+        pages = [
+            {"content": [self._entry("1"), self._entry("2")], "totalFound": 3},
+        ]
+        with patch.object(
+            smartrecruiters_brazil, "MAX_PAGES_PER_COMPANY", 1
+        ):
+            scan, request = self._scan_with_pages(pages)
+        self.assertEqual(scan["status"], "incomplete")
+        self.assertIn("page_cap_exceeded", scan["reasons"])
+        self.assertEqual(request.call_count, 1)
+
     def test_seed_file_has_59_companies_without_boschgroup(self):
         companies = smartrecruiters_brazil.load_seed_companies()
         self.assertEqual(len(companies), 59)
