@@ -35,13 +35,39 @@ class PlatformTargetTests(unittest.TestCase):
                          [source for source, _sub, _company in abler.BOARDS])
         self.assertEqual([name for name, _ in ats_boards.LEVER_BOARD_TARGETS],
                          [source for source, _board, _company in ats_boards.LEVER_BOARDS])
-        self.assertEqual([name for name, _ in quickin.COMPANY_TARGETS], list(quickin.QUICKIN_TENANTS))
-        self.assertEqual(len(quickin.COMPANY_TARGETS), 155)
+        # Quickin: seed externa com os 155 originais + 210 novos válidos da
+        # enumeração de 2026-12-11 (219 confirmados - 9 aliases
+        # deduplicados; 2 boards de teste ficam fora). assefaz/stone têm
+        # nome de fonte namespacado por colisão com fonte existente/pausada.
+        self.assertEqual(len(quickin.QUICKIN_BOARDS), 365)
+        self.assertEqual(len(quickin.FALLBACK_TENANTS), 155)
+        self.assertEqual(len(quickin.COMPANY_TARGETS), 365)
+        self.assertEqual(
+            [name for name, _ in quickin.COMPANY_TARGETS],
+            [config["source"] for config in quickin.QUICKIN_BOARDS.values()],
+        )
+        for test_slug in ("demo2", "demonstracao1", "wetalentgestaodepessoas",
+                          "dunorte", "aknor-rh", "aknor-services", "lexdus"):
+            self.assertNotIn(test_slug, quickin.QUICKIN_BOARDS)
+        self.assertEqual(quickin.QUICKIN_BOARDS["assefaz"]["source"], "quickin-assefaz")
+        self.assertEqual(quickin.QUICKIN_BOARDS["stone"]["source"], "quickin-stone")
+        # Mindsight: seed externa com os 19 originais + 150 novos validados
+        # da enumeração de 2026-12-11 (3 boards de teste ficam fora);
+        # azify continua pausado e fora dos alvos ativos.
         self.assertEqual(
             [name for name, _ in sankhya_senior.MINDSIGHT_TARGETS],
             [slug for slug, _company in sankhya_senior.MINDSIGHT_BOARDS],
         )
-        self.assertEqual(len(sankhya_senior.MINDSIGHT_BOARDS), 19)
+        self.assertEqual(len(sankhya_senior.MINDSIGHT_BOARDS), 169)
+        self.assertEqual(len(sankhya_senior.FALLBACK_BOARDS), 19)
+        self.assertEqual(len(sankhya_senior.MINDSIGHT_ACTIVE_TARGETS), 168)
+        self.assertNotIn(
+            "azify", [name for name, _ in sankhya_senior.MINDSIGHT_ACTIVE_TARGETS]
+        )
+        self.assertTrue(sankhya_senior.MINDSIGHT_BOARD_CONFIGS["azify"]["paused"])
+        self.assertTrue(sankhya_senior.MINDSIGHT_BOARD_CONFIGS["fiotec"]["allow_empty"])
+        for test_slug in ("demoprodutos", "pilotomindsight", "sankhyateste"):
+            self.assertNotIn(test_slug, sankhya_senior.MINDSIGHT_BOARD_CONFIGS)
         # TOTVS: seed externa com os 22 originais + 619 válidos da enumeração
         # de 2026-12-11 (5 boards aparentemente de teste ficam fora).
         self.assertEqual(len(totvs.BOARDS), 641)
@@ -75,10 +101,57 @@ class PlatformTargetTests(unittest.TestCase):
         self.assertEqual(totvs.LAST_CATALOG_STATS["boards_failed"], 1)
         self.assertEqual(totvs.LAST_CATALOG_STATS["boards_total"], 3)
 
+    def test_quickin_catalogs_are_parallel_and_failures_are_isolated(self):
+        boards = {
+            "okboard": {"company": "OK", "source": "okboard"},
+            "badboard": {"company": "Bad", "source": "badboard"},
+        }
+
+        def fake_fetch_company(board, source=None, company=""):
+            if board == "badboard":
+                raise RuntimeError("boom")
+            return [{"source": source, "company": company, "native_id": "okboard:1"}]
+
+        with patch.object(quickin, "fetch_company", side_effect=fake_fetch_company):
+            rows = quickin.fetch_all_company_boards(boards)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual([f["board"] for f in quickin.LAST_CATALOG_FAILURES], ["badboard"])
+        self.assertEqual(quickin.LAST_CATALOG_STATS["boards_failed"], 1)
+        self.assertEqual(quickin.LAST_CATALOG_STATS["boards_total"], 2)
+
+    def test_mindsight_catalogs_are_parallel_and_failures_are_isolated(self):
+        boards = {
+            "okboard": {"company": "OK"},
+            "badboard": {"company": "Bad"},
+            "azify": {"company": "Azify", "paused": True},
+            "fiotec": {"company": "Fiotec", "allow_empty": True},
+        }
+
+        def fake_fetch_board(slug, company):
+            if slug == "badboard":
+                raise RuntimeError("boom")
+            if slug == "fiotec":
+                raise RuntimeError("Fiotec public feed returned no active vacancy cards")
+            if slug == "azify":
+                raise AssertionError("paused board must not be fetched")
+            return [{"source": slug, "company": company, "native_id": "okboard:1"}]
+
+        with patch.object(
+            sankhya_senior, "_fetch_mindsight_board", side_effect=fake_fetch_board
+        ):
+            rows = sankhya_senior.fetch_all_mindsight_boards(boards)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(
+            [f["board"] for f in sankhya_senior.LAST_CATALOG_FAILURES], ["badboard"]
+        )
+        self.assertEqual(sankhya_senior.LAST_CATALOG_STATS["boards_failed"], 1)
+        self.assertEqual(sankhya_senior.LAST_CATALOG_STATS["boards_empty"], 1)
+        self.assertEqual(sankhya_senior.LAST_CATALOG_STATS["boards_total"], 3)
+
     def test_registry_keeps_every_source_name_once_and_uses_platform_fetchers(self):
         names = [name for name, _ in REGISTRY]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(REGISTRY), 319)
+        self.assertEqual(len(REGISTRY), 679)
         registry = dict(REGISTRY)
         expectations = (
             (WORKDAY_SOURCES, workday.FETCHERS),
@@ -125,13 +198,15 @@ class PlatformTargetTests(unittest.TestCase):
              "saleco", "elis", "flash", "neon", "zippi", "bv", "santander",
              "iberdrola", "iqvia", "mdlz", "edenred"],
         )
+        # Mindsight deriva da seed (um só lugar de cadastro): esig + boards
+        # ativos da seed + finayatech/yellowipe/tivit, sem o azify pausado.
         self.assertEqual(
             [name for name, _ in requested_portals_29082026.TARGETS],
-            ["esig", "pontotel", "grupolev", "fiotec", "pessoaepessoa", "grupokothe",
-             "jb3investimentos", "osklen", "finayatech", "yellowipe", "somosglobal",
-             "revemar", "insper", "guaranamineiro", "tivit", "overlabs", "sicoobcocred",
-             "liquidz", "btcreditos", "glcapital", "grupoamigao", "true"],
+            ["esig"]
+            + [name for name, _ in sankhya_senior.MINDSIGHT_ACTIVE_TARGETS]
+            + ["finayatech", "yellowipe", "tivit"],
         )
+        self.assertEqual(len(requested_portals_29082026.TARGETS), 172)
 
     def test_fetchers_have_descriptive_names(self):
         self.assertEqual(workday.FETCHERS["mdlz"].__name__, "fetch_mdlz")
