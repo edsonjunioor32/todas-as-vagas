@@ -1,0 +1,417 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-11",
+  "source": "Enumeração sitemap jobs.compleo.app/Wayback/Common Crawl/busca web validada ao vivo pelo método do coletor (__NEXT_DATA__.jobViewData) (2026-12-11); 20 boards originais + 34 novos validados vivos (32 com vagas Brasil, +351 vagas líquidas únicas; agroconsult/atenajobs vivos sem vagas no sitemap, marcados allow_empty). Sub-boards compartilham a fonte do board pai (source) e são deduplicados por native_id. company dos novos não é nome confirmado (company_confirmed=false). Compleo legado ({tenant}.compleo.com.br) NÃO está nesta seed. Seed, não censo: boards que nenhuma fonte indexou podem existir.",
+  "board_count": 54,
+  "excluded_test_boards": [],
+  "boards": [
+    {
+      "board": "mootit",
+      "source": "mootit",
+      "company": "Moot It Consulting"
+    },
+    {
+      "board": "slmandic",
+      "source": "slmandic",
+      "company": "São Leopoldo Mandic"
+    },
+    {
+      "board": "frigelar",
+      "source": "frigelar",
+      "company": "Frigelar"
+    },
+    {
+      "board": "grupokyly",
+      "source": "grupokyly",
+      "company": "Grupo Kyly"
+    },
+    {
+      "board": "ctdoagro",
+      "source": "ctdoagro",
+      "company": "Consultoria Talentos do Agro"
+    },
+    {
+      "board": "grupolagoa",
+      "source": "grupolagoa",
+      "company": "Grupo Lagoa"
+    },
+    {
+      "board": "lncarreira",
+      "source": "lncarreira",
+      "company": "L&N Carreira"
+    },
+    {
+      "board": "rhvital",
+      "source": "rhvital",
+      "company": "RH Vital"
+    },
+    {
+      "board": "grupobembarato",
+      "source": "grupobembarato",
+      "company": "Grupo Bem Barato"
+    },
+    {
+      "board": "faisrh",
+      "source": "faisrh",
+      "company": "Fais RH"
+    },
+    {
+      "board": "excelenciarh",
+      "source": "excelenciarh",
+      "company": "Excelência RH"
+    },
+    {
+      "board": "grandy",
+      "source": "grandy",
+      "company": "Grandy"
+    },
+    {
+      "board": "agiliza",
+      "source": "agiliza",
+      "company": "Agiliza Soluções Empresariais"
+    },
+    {
+      "board": "slmandic.slmandichospitais",
+      "source": "slmandic.slmandichospitais",
+      "company": "São Leopoldo Mandic Hospitais"
+    },
+    {
+      "board": "harpiait",
+      "source": "harpiait",
+      "company": "Harpia IT"
+    },
+    {
+      "board": "grandy.supermercadogule",
+      "source": "grandy",
+      "company": "Grandy"
+    },
+    {
+      "board": "grandy.sanrafael",
+      "source": "grandy",
+      "company": "Grandy"
+    },
+    {
+      "board": "providerit",
+      "source": "providerit",
+      "company": "Provider IT"
+    },
+    {
+      "board": "BEQ",
+      "source": "beq",
+      "company": "B&Q Energia"
+    },
+    {
+      "board": "emphasys",
+      "source": "emphasys",
+      "company": "Emphasys IT Services"
+    },
+    {
+      "board": "adaptworks",
+      "source": "adaptworks",
+      "company": "Adaptworks (plano ats-agencies-plus-v1)",
+      "company_confirmed": false,
+      "board_title": "Carreiras Adaptworks (plano ats-agencies-plus-v1)",
+      "jobs_at_discovery": 55,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "adaptworks.enelceara",
+      "source": "adaptworks",
+      "company": "Adaptworks (plano ats-agencies-plus-v1)",
+      "company_confirmed": false,
+      "board_title": "Carreiras Adaptworks (plano ats-agencies-plus-v1)",
+      "jobs_at_discovery": 55,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "adaptworks.interno",
+      "source": "adaptworks",
+      "company": "Adaptworks (plano ats-agencies-plus-v1)",
+      "company_confirmed": false,
+      "board_title": "Carreiras Adaptworks (plano ats-agencies-plus-v1)",
+      "jobs_at_discovery": 55,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "adaptworks.trademap",
+      "source": "adaptworks",
+      "company": "Adaptworks (plano ats-agencies-plus-v1)",
+      "company_confirmed": false,
+      "board_title": "Carreiras Adaptworks (plano ats-agencies-plus-v1)",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "adere",
+      "source": "adere",
+      "company": "ADERE CONSULTORIA E CARREIRA",
+      "company_confirmed": false,
+      "board_title": "Carreiras ADERE CONSULTORIA E CARREIRA",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "agroconsult",
+      "source": "agroconsult",
+      "company": "Agroconsult Participações Ltda",
+      "company_confirmed": false,
+      "board_title": "Carreiras Agroconsult Participações Ltda",
+      "jobs_at_discovery": 0,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "atenajobs",
+      "source": "atenajobs",
+      "company": "Atena jobs",
+      "company_confirmed": false,
+      "board_title": "Carreiras Atena jobs",
+      "jobs_at_discovery": 0,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "exedconsulting",
+      "source": "exedconsulting",
+      "company": "Exed Consulting",
+      "company_confirmed": false,
+      "board_title": "Carreiras Exed Consulting",
+      "jobs_at_discovery": 14,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "faisrh.tecmobile",
+      "source": "faisrh",
+      "company": "Fais Consultoria em RH",
+      "company_confirmed": false,
+      "board_title": "Carreiras Fais Consultoria em RH",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "finchsolucoes",
+      "source": "finchsolucoes",
+      "company": "Finch Soluções",
+      "company_confirmed": false,
+      "board_title": "Carreiras Finch Soluções",
+      "jobs_at_discovery": 14,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "finchsolucoes.mandaliti",
+      "source": "finchsolucoes",
+      "company": "Finch Soluções",
+      "company_confirmed": false,
+      "board_title": "Carreiras Finch Soluções",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grandy.casanova",
+      "source": "grandy",
+      "company": "Grandy",
+      "company_confirmed": false,
+      "board_title": "Carreiras Grandy",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grandy.cba",
+      "source": "grandy",
+      "company": "Grandy",
+      "company_confirmed": false,
+      "board_title": "Carreiras Grandy",
+      "jobs_at_discovery": 36,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grandy.gentilealves",
+      "source": "grandy",
+      "company": "Grandy",
+      "company_confirmed": false,
+      "board_title": "Carreiras Grandy",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grandy.roo",
+      "source": "grandy",
+      "company": "Grandy",
+      "company_confirmed": false,
+      "board_title": "Carreiras Grandy",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gruposynoro",
+      "source": "gruposynoro",
+      "company": "Synoro Negócios Inovadores",
+      "company_confirmed": false,
+      "board_title": "Carreiras Synoro Negócios Inovadores",
+      "jobs_at_discovery": 12,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gruposynoro.tdwbi",
+      "source": "gruposynoro",
+      "company": "Synoro Negócios Inovadores",
+      "company_confirmed": false,
+      "board_title": "Carreiras Synoro Negócios Inovadores",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "huntrh",
+      "source": "huntrh",
+      "company": "Hunt RH",
+      "company_confirmed": false,
+      "board_title": "Carreiras Hunt RH",
+      "jobs_at_discovery": 78,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "huntrh.huntit",
+      "source": "huntrh",
+      "company": "Hunt RH",
+      "company_confirmed": false,
+      "board_title": "Carreiras Hunt RH",
+      "jobs_at_discovery": 78,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "ibptech",
+      "source": "ibptech",
+      "company": "IBPTECH",
+      "company_confirmed": false,
+      "board_title": "Carreiras IBPTECH",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "incluperecursoshumanos",
+      "source": "incluperecursoshumanos",
+      "company": "Inclupe Recursos Humanos",
+      "company_confirmed": false,
+      "board_title": "Carreiras Inclupe Recursos Humanos",
+      "jobs_at_discovery": 16,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "lince",
+      "source": "lince",
+      "company": "LINCE",
+      "company_confirmed": false,
+      "board_title": "Carreiras LINCE",
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "lince.psicoespaco",
+      "source": "lince",
+      "company": "LINCE",
+      "company_confirmed": false,
+      "board_title": "Carreiras Psicoespaço",
+      "jobs_at_discovery": 16,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "lince.suncoke",
+      "source": "lince",
+      "company": "LINCE",
+      "company_confirmed": false,
+      "board_title": "Carreiras LINCE",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "llcrewing",
+      "source": "llcrewing",
+      "company": "L&L Crewing",
+      "company_confirmed": false,
+      "board_title": "Carreiras L&amp;L Crewing",
+      "jobs_at_discovery": 18,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "lp2consultoria",
+      "source": "lp2consultoria",
+      "company": "LP2 Consultoria",
+      "company_confirmed": false,
+      "board_title": "Carreiras LP2 Consultoria",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "macedoerocha.hospital",
+      "source": "macedoerocha",
+      "company": "Macedo e Rocha",
+      "company_confirmed": false,
+      "board_title": "Carreiras Macedo e Rocha",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "mperfetto",
+      "source": "mperfetto",
+      "company": "Mperfetto",
+      "company_confirmed": false,
+      "board_title": "Carreiras Mperfetto",
+      "jobs_at_discovery": 24,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "projeart",
+      "source": "projeart",
+      "company": "Projeart",
+      "company_confirmed": false,
+      "board_title": "Carreiras Projeart",
+      "jobs_at_discovery": 33,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "rumosolucoes",
+      "source": "rumosolucoes",
+      "company": "Rumo Soluções",
+      "company_confirmed": false,
+      "board_title": "Carreiras Rumo Soluções",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "stautrh",
+      "source": "stautrh",
+      "company": "Staut RH",
+      "company_confirmed": false,
+      "board_title": "Carreiras Staut RH",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "stautrh.especialista",
+      "source": "stautrh",
+      "company": "Staut RH",
+      "company_confirmed": false,
+      "board_title": "Carreiras Staut RH",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "superhar",
+      "source": "superhar",
+      "company": "SUPERHAR",
+      "company_confirmed": false,
+      "board_title": "Carreiras SUPERHAR",
+      "jobs_at_discovery": 15,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "wayon",
+      "source": "wayon",
+      "company": "WAYON IT SOLUTIONS LTDA",
+      "company_confirmed": false,
+      "board_title": "Carreiras WAYON IT SOLUTIONS LTDA",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    }
+  ]
+}

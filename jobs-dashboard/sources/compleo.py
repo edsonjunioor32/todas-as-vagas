@@ -3,9 +3,11 @@
 import concurrent.futures
 import html
 import json
+import os
 import re
 import threading
 from functools import partial
+from pathlib import Path
 
 from urllib.parse import urlsplit
 
@@ -15,6 +17,16 @@ from ._http import get_text
 
 
 SITEMAP_URL = "https://jobs.compleo.app/sitemap.xml"
+# Board catalogs are fetched in parallel with a bounded pool when collecting
+# every board at once. The pipeline registry keeps one source per company
+# (sub-boards grouped under their parent source), so per-source
+# isolation/preservation there is unchanged.
+CATALOG_MAX_WORKERS = max(1, min(16, int(
+    os.environ.get("COMPLEO_CATALOG_WORKERS", "5")
+)))
+SEED_PATH = (
+    Path(__file__).resolve().parent.parent / "data" / "compleo_boards_seed.json"
+)
 _SITEMAP_URLS = None
 _SITEMAP_LOCK = threading.Lock()
 BRAZIL_WORDS = re.compile(
@@ -187,6 +199,10 @@ def fetch_board(source, board, company):
     # A legitimate board with no public postings is an empty feed. Any detail
     # outage marks this source unhealthy while carrying successful rows so the
     # catalog can publish partial work and preserve its last healthy snapshot.
+    unique = {}
+    for row in rows:
+        unique.setdefault(row.get("native_id") or row.get("url"), row)
+    rows = list(unique.values())
     if failures:
         error = RuntimeError(
             f"Compleo/{board}: {len(failures)} of {len(urls)} detail requests failed"
@@ -196,6 +212,10 @@ def fetch_board(source, board, company):
     return rows
 
 
+
+# Fallback used only if the external seed is missing or invalid: the boards
+# known before the 2026-12-11 enumeration (15 COMPANIES, Grandy's two extra
+# sub-boards and the three EXTRA_BOARDS registered elsewhere).
 COMPANIES = (
     ("mootit", "Moot It Consulting"),
     ("slmandic", "São Leopoldo Mandic"),
@@ -214,16 +234,108 @@ COMPANIES = (
     ("harpiait", "Harpia IT"),
 )
 
+EXTRA_BOARDS = (
+    ("providerit", "providerit", "Provider IT"),
+    ("beq", "BEQ", "B&Q Energia"),
+    ("emphasys", "emphasys", "Emphasys IT Services"),
+)
 
-def fetch_grandy():
-    """Combine Grandy's branded sub-boards and collapse repeated vacancy IDs."""
-    rows = []
-    failures = []
-    seen = set()
-    for board in ("grandy", "grandy.supermercadogule", "grandy.sanrafael"):
+# Sources registered outside compleo.TARGETS (requested_portals modules);
+# they are in the seed so the board list is complete in one place, but must
+# not be registered twice.
+EXTERNAL_SOURCES = frozenset(source for source, _board, _company in EXTRA_BOARDS)
+
+
+def _fallback_boards():
+    boards = {}
+    for board, company in COMPANIES:
+        boards[board] = {"company": company, "source": board}
+    for board in ("grandy.supermercadogule", "grandy.sanrafael"):
+        boards[board] = {"company": "Grandy", "source": "grandy"}
+    for source, board, company in EXTRA_BOARDS:
+        boards[board] = {"company": company, "source": source}
+    return boards
+
+
+FALLBACK_BOARDS = _fallback_boards()
+
+
+def _load_boards():
+    """Load boards from the external seed, falling back to the original 20.
+
+    Seed format (jobs-dashboard/data/compleo_boards_seed.json), mirroring
+    totvs_boards_seed.json: {"schema_version": 1, "boards": [{"board": slug,
+    "source": registry name, "company": name, "allow_empty": true only for
+    boards validated live with no vacancies}, ...]}. Sub-boards carry their
+    parent board's source and are deduplicated by native_id when collected.
+    Extra seed fields (board_title, jobs_at_discovery, validated_on,
+    company_confirmed) are audit metadata and are ignored here; company of
+    the new boards is an unconfirmed board title. Adding a board is now a
+    one-place edit (the seed). The legacy Compleo pattern
+    ({tenant}.compleo.com.br) is not part of this seed/collector.
+    """
+    try:
+        with open(SEED_PATH, encoding="utf-8") as handle:
+            entries = json.load(handle).get("boards") or []
+        boards = {}
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            board = str(entry.get("board") or "").strip()
+            source = str(entry.get("source") or board).strip()
+            company = str(entry.get("company") or "").strip() or board
+            if not board or board in boards:
+                continue
+            config = {"company": company, "source": source}
+            if entry.get("allow_empty"):
+                config["allow_empty"] = True
+            boards[board] = config
+        if boards:
+            return boards
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    return dict(FALLBACK_BOARDS)
+
+
+BOARDS = _load_boards()
+
+
+def _board_groups(boards=None):
+    """Group board slugs by registry source, preserving seed order."""
+    configs = BOARDS if boards is None else boards
+    groups = {}
+    for board, config in configs.items():
+        source = config.get("source") or board
+        group = groups.setdefault(
+            source, {"company": config["company"], "boards": []}
+        )
+        group["boards"].append(board)
+    return groups
+
+
+BOARD_GROUPS = _board_groups()
+
+# Per-board failures/stats from the most recent fetch_all_compleo_boards(),
+# for inspection by the pipeline/tests. A failed board is isolated (it does
+# not drop the others) but is always recorded here and printed.
+LAST_CATALOG_FAILURES = []
+LAST_CATALOG_STATS = {}
+
+
+def _fetch_source_group(source, group):
+    """Collect one source's boards, collapsing repeated vacancy IDs.
+
+    Sub-boards are subsets/duplicates of their parent board, so rows are
+    deduplicated by native_id across the whole group. A board with no
+    public postings is an empty feed, not a failure; a board whose detail
+    requests failed marks the source unhealthy while carrying the rows
+    that did succeed.
+    """
+    rows, failures, seen = [], [], set()
+    for board in group["boards"]:
         try:
-            board_rows = fetch_board("grandy", board, "Grandy")
-        except Exception as error:
+            board_rows = fetch_board(source, board, group["company"])
+        except Exception as error:  # noqa: BLE001 - isolated per board, recorded below
             failures.append(str(error))
             board_rows = getattr(error, "rows", []) or []
         for row in board_rows:
@@ -232,38 +344,103 @@ def fetch_grandy():
                 seen.add(key)
                 rows.append(row)
     if failures:
-        error = RuntimeError("Compleo/Grandy sub-board failure: " + "; ".join(failures)[:140])
+        error = RuntimeError(
+            f"Compleo/{source} sub-board failure: " + "; ".join(failures)[:140]
+        )
         error.rows = rows
         raise error
     return rows
 
 
-EXTRA_BOARDS = (
-    ("providerit", "providerit", "Provider IT"),
-    ("beq", "BEQ", "B&Q Energia"),
-    ("emphasys", "emphasys", "Emphasys IT Services"),
-)
+def fetch_grandy():
+    """Combine Grandy's branded sub-boards and collapse repeated vacancy IDs."""
+    return _fetch_source_group("grandy", BOARD_GROUPS["grandy"])
 
 
-def _make_board_fetcher(source, board, company):
-    def _fetch():
-        return fetch_board(source, board, company)
+def _make_board_fetcher(source, board=None, company=None):
+    if board is None:
+        group = BOARD_GROUPS[source]
+
+        def _fetch():
+            return _fetch_source_group(source, group)
+
+    else:
+
+        def _fetch():
+            return fetch_board(source, board, company)
 
     _fetch.__name__ = f"fetch_{source.replace('.', '_')}"
     _fetch.__qualname__ = _fetch.__name__
     return _fetch
 
 
-BOARD_FETCHERS = {
-    source: _make_board_fetcher(source, board, company)
-    for source, board, company in EXTRA_BOARDS
-}
-for _board, _company in COMPANIES:
-    if _board != "grandy":
-        BOARD_FETCHERS[_board] = _make_board_fetcher(_board, _board, _company)
+BOARD_FETCHERS = {source: _make_board_fetcher(source) for source in BOARD_GROUPS}
 BOARD_FETCHERS["grandy"] = fetch_grandy
 
 TARGETS = tuple(
-    (board, partial(fetch_board, board, board, company))
-    for board, company in COMPANIES if board != "grandy"
-) + (("grandy", fetch_grandy),)
+    (source, BOARD_FETCHERS[source])
+    for source in BOARD_GROUPS
+    if source not in EXTERNAL_SOURCES
+)
+
+
+def fetch_all_compleo_boards(boards=None):
+    """Collect every source group in parallel, isolating per-board failures.
+
+    The registry keeps one source per company group (pipeline isolation and
+    last-valid-snapshot preservation per source are unchanged); this
+    aggregator is the bounded-parallel path for collecting the whole seed
+    at once. Rows are deduplicated by (source, native_id), so sub-boards
+    duplicating their parent do not inflate the catalog. A group returning
+    no rows is recorded as empty, not as a failure.
+    """
+    global LAST_CATALOG_FAILURES, LAST_CATALOG_STATS
+    groups = _board_groups(boards)
+    rows, failures, boards_ok, boards_empty = [], [], 0, 0
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=CATALOG_MAX_WORKERS
+    ) as pool:
+        futures = {
+            pool.submit(_fetch_source_group, source, group): source
+            for source, group in groups.items()
+        }
+        for future in concurrent.futures.as_completed(futures):
+            source = futures[future]
+            try:
+                group_rows = future.result()
+            except Exception as error:  # noqa: BLE001 - isolated per board, recorded below
+                failures.append({
+                    "board": source,
+                    "error": f"{type(error).__name__}: {error}"[:200],
+                })
+                group_rows = getattr(error, "rows", []) or []
+                if not group_rows:
+                    continue
+            else:
+                boards_ok += 1
+                if not group_rows:
+                    boards_empty += 1
+            seen = {(row.get("source"), row.get("native_id")) for row in rows}
+            for row in group_rows:
+                key = (row.get("source"), row.get("native_id") or row.get("url"))
+                if key not in seen:
+                    seen.add(key)
+                    rows.append(row)
+    failures.sort(key=lambda failure: failure["board"])
+    LAST_CATALOG_FAILURES = failures
+    LAST_CATALOG_STATS = {
+        "boards_total": sum(len(group["boards"]) for group in groups.values()),
+        "sources_total": len(groups),
+        "boards_ok": boards_ok,
+        "boards_failed": len(failures),
+        "boards_empty": boards_empty,
+        "catalog_jobs": len(rows),
+    }
+    print(
+        f"    [compleo] catalogs: {boards_ok} ok, {len(failures)} failed, "
+        f"{boards_empty} empty (of {len(groups)} sources, "
+        f"{LAST_CATALOG_STATS['boards_total']} boards)"
+    )
+    for failure in failures:
+        print(f"    [compleo:{failure['board']}] FAILED {failure['error'][:120]}")
+    return rows
