@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11T23:32:13.395518+00:00",
+  "generated_at": "2026-12-12T11:31:46.729506+00:00",
   "candidate_count": 8331,
-  "company_count": 51,
+  "company_count": 50,
   "companies": [
     {
       "board": "abinbev",
@@ -130,83 +130,103 @@
       "brazil_jobs": 45
     },
     {
-      "board": "blip-global",
-      "company": "Blip Global",
-      "brazil_jobs": 5
+      "board": "encora10",
+      "company": "Encora",
+      "brazil_jobs": 15
     },
     {
-      "board": "boldmetrics",
-      "company": "Bold Metrics",
-      "brazil_jobs": 2
+      "board": "enforce",
+      "company": "Enforce",
+      "brazil_jobs": 13
     },
     {
-      "board": "braze",
-      "company": "Braze",
-      "brazil_jobs": 16
+      "board": "ensono",
+      "company": "Ensono",
+      "brazil_jobs": 3
     },
     {
-      "board": "brex",
-      "company": "Brex",
-      "brazil_jobs": 12
-    },
-    {
-      "board": "broadsign",
-      "company": "Broadsign Careers",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "bryantparkconsulting",
-      "company": "Bryant Park Consulting",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "bursonglobalcareers",
-      "company": "Burson",
+      "board": "epicgames",
+      "company": "Epic Games",
       "brazil_jobs": 6
     },
     {
-      "board": "bvnk",
-      "company": "BVNK",
+      "board": "factored",
+      "company": "Factored",
       "brazil_jobs": 1
     },
     {
-      "board": "c6bank",
-      "company": "C6 Bank",
-      "brazil_jobs": 167
+      "board": "fanaticscollectibles",
+      "company": "Fanatics Collectibles",
+      "brazil_jobs": 1
     },
     {
-      "board": "candidaturasdirecionadasxpinc",
-      "company": "Candidaturas Direcionadas",
+      "board": "feedzai",
+      "company": "Feedzai",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "feverup",
+      "company": "FeverUp",
       "brazil_jobs": 12
     },
     {
-      "board": "capco",
-      "company": "Capco",
-      "brazil_jobs": 162
+      "board": "figma",
+      "company": "Figma",
+      "brazil_jobs": 5
     },
     {
-      "board": "caronsale",
-      "company": "CarOnSale",
-      "brazil_jobs": 2
+      "board": "figureai",
+      "company": "Figure",
+      "brazil_jobs": 8
     },
     {
-      "board": "catonetworks",
-      "company": "Cato Networks",
+      "board": "firstglobalmanagementservicesinc",
+      "company": "First Global Management Services, Inc.",
       "brazil_jobs": 1
     },
     {
-      "board": "caylent",
-      "company": "Caylent",
-      "brazil_jobs": 9
+      "board": "flamingo",
+      "company": "Flamingo",
+      "brazil_jobs": 1
     },
     {
-      "board": "chainguard",
-      "company": "Chainguard",
-      "brazil_jobs": 4
+      "board": "flexport",
+      "company": "Flexport",
+      "brazil_jobs": 3
     },
     {
-      "board": "charterup",
-      "company": "CharterUP",
+      "board": "flipp",
+      "company": "Flipp",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "globalizationpartners",
+      "company": "G-P",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "gacampus",
+      "company": "General Atlantic - Campus",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "gitlab",
+      "company": "GitLab",
+      "brazil_jobs": 7
+    },
+    {
+      "board": "globalaccelerator",
+      "company": "Global Accelerator",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "globalli",
+      "company": "Globalli",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "harrys",
+      "company": "Harry's",
       "brazil_jobs": 1
     },
     {
@@ -225,34 +245,9 @@
       "brazil_jobs": 8
     },
     {
-      "board": "schonfeld",
-      "company": "Schonfeld",
-      "brazil_jobs": 4
-    },
-    {
-      "board": "sertradingsa",
-      "company": "Sertrading",
-      "brazil_jobs": 8
-    },
-    {
-      "board": "sezzle",
-      "company": "Sezzle",
-      "brazil_jobs": 20
-    },
-    {
-      "board": "shifttechnology",
-      "company": "Shift Technology",
-      "brazil_jobs": 1
-    },
-    {
-      "board": "smartlyio",
-      "company": "Smartly",
-      "brazil_jobs": 2
-    },
-    {
-      "board": "sohohouseco",
-      "company": "Soho House & Co.",
-      "brazil_jobs": 9
+      "board": "gympass",
+      "company": "Wellhub",
+      "brazil_jobs": 31
     },
     {
       "board": "agencywithin",
