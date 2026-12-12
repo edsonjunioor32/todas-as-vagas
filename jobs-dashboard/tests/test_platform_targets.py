@@ -13,6 +13,7 @@ from sources import (  # noqa: E402
     abler,
     ats_boards,
     compleo,
+    eightfold,
     oracle_careers,
     quickin,
     recrut_ai,
@@ -180,6 +181,36 @@ class PlatformTargetTests(unittest.TestCase):
         self.assertIs(
             oracle_careers.fetch_picpay, oracle_careers.FETCHERS["picpay"]
         )
+        # Eightfold: seed externa com a Vale original + 23 novos
+        # validados da enumeração de 2026-12-12 (593 vagas BR), cada
+        # tenant com a API que responde (5 apply, 19 pcsx); tenants de
+        # 1-2 vagas BR são allow_empty, mercadolibre fica fora por já
+        # ser coletado e citi é namespacado por colisão com a fonte
+        # Workday homônima.
+        self.assertEqual(len(eightfold.TENANTS), 24)
+        self.assertEqual(len(eightfold.FALLBACK_TENANTS), 1)
+        self.assertEqual(len(eightfold.TARGETS), 24)
+        self.assertEqual(
+            [name for name, _ in eightfold.TARGETS], list(eightfold.TENANTS)
+        )
+        self.assertEqual(
+            sum(1 for c in eightfold.TENANTS.values() if c["api"] == "apply"), 5
+        )
+        self.assertEqual(
+            sum(1 for c in eightfold.TENANTS.values() if c["api"] == "pcsx"), 19
+        )
+        self.assertEqual(eightfold.TENANTS["vale"]["api"], "apply")
+        self.assertEqual(eightfold.TENANTS["coca-colafemsa"]["api"], "apply")
+        self.assertEqual(eightfold.TENANTS["arcadis"]["api"], "pcsx")
+        self.assertIn("eightfold-citi", eightfold.TENANTS)
+        self.assertNotIn("citi", eightfold.TENANTS)
+        self.assertNotIn("mercadolibre", eightfold.TENANTS)
+        self.assertEqual(
+            {name for name, c in eightfold.TENANTS.items() if c["allow_empty"]},
+            {"ericsson", "morganstanley", "paypal", "amdocs",
+             "britishcouncil", "infineon", "nvidia"},
+        )
+        self.assertIs(eightfold.fetch_vale, eightfold.FETCHERS["vale"])
 
     def test_totvs_catalogs_are_parallel_and_failures_are_isolated(self):
         boards = {
@@ -442,7 +473,7 @@ class PlatformTargetTests(unittest.TestCase):
     def test_registry_keeps_every_source_name_once_and_uses_platform_fetchers(self):
         names = [name for name, _ in REGISTRY]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(REGISTRY), 846)
+        self.assertEqual(len(REGISTRY), 869)
         registry = dict(REGISTRY)
         expectations = (
             (WORKDAY_SOURCES, workday.FETCHERS),
@@ -450,6 +481,7 @@ class PlatformTargetTests(unittest.TestCase):
             (LEVER_SOURCES, ats_boards.LEVER_BOARD_FETCHERS),
             (["providerit", "beq", "emphasys"], compleo.BOARD_FETCHERS),
             (["pontotel", "grupolev", "true"], sankhya_senior.MINDSIGHT_FETCHERS),
+            (["vale", "coca-colafemsa", "eightfold-citi"], eightfold.FETCHERS),
         )
         for sources, fetchers in expectations:
             for name in sources:

@@ -81,6 +81,8 @@ class CollectionTests(unittest.TestCase):
             "expanscience",
             "americantowerbrazil", "ihg", "hoya", "convergint",
             "elerarenovaveis",
+            "ericsson", "morganstanley", "paypal", "amdocs",
+            "britishcouncil", "infineon", "nvidia",
         }
 
         self.assertEqual(
