@@ -36,6 +36,7 @@ from glassdoor_common import (
     GlassdoorError,
     GlassdoorFetchError,
     MAX_RESPONSE_BYTES,
+    MIN_REVIEW_COUNT,
     ProfileDataUnavailable,
 )
 
@@ -153,15 +154,47 @@ def parse_omkar_company_ratings(payload: bytes | str | dict, profile: dict) -> d
     if not returned_name or company_key(returned_name) not in allowed_names:
         raise ProfileDataUnavailable("scraper Glassdoor retornou empresa diferente do perfil aprovado")
 
+    # Trava anti-homônimo reforçada: quando a fonte expõe país, ID do perfil
+    # ou URL, qualquer divergência rejeita a nota em vez de publicar a nota
+    # de outra empresa com o mesmo nome. Ausência do campo não rejeita.
+    company = company if isinstance(company, dict) else {}
+    country = company.get("country") or company.get("country_code") or company.get("countryCode")
+    if country and company_key(country) not in {"br", "brazil", "brasil"}:
+        raise ProfileDataUnavailable("scraper Glassdoor retornou empresa de outro país")
+    returned_id = company.get("id")
+    expected_id = profile.get("glassdoor_id")
+    if expected_id is None and profile.get("url"):
+        match = re.search(r"(?:EI_IE|E)(\d+)\.htm", str(profile["url"]), re.IGNORECASE)
+        expected_id = int(match.group(1)) if match else None
+    if (
+        isinstance(returned_id, int)
+        and isinstance(expected_id, int)
+        and returned_id != expected_id
+    ):
+        raise ProfileDataUnavailable("scraper Glassdoor retornou perfil com ID diferente do aprovado")
+    returned_url = company.get("url") or payload.get("url")
+    if returned_url:
+        try:
+            canonical_company_profile_url(returned_url)
+        except (GlassdoorConfigurationError, TypeError, ValueError) as error:
+            raise ProfileDataUnavailable(
+                "scraper Glassdoor retornou URL fora do perfil empresarial aprovado"
+            ) from error
     ratings = payload.get("ratings")
     rating = _rating(ratings.get("overall") if isinstance(ratings, dict) else None)
     if rating is None:
         raise ProfileDataUnavailable("scraper Glassdoor não retornou ratings.overall válido")
-    return {
+    review_count = _review_count(payload.get("reviews_count"))
+    if review_count is not None and review_count < MIN_REVIEW_COUNT:
+        raise ProfileDataUnavailable("scraper Glassdoor retornou nota sem avaliações publicadas")
+    result = {
         "rating": rating,
-        "review_count": _review_count(payload.get("reviews_count")),
+        "review_count": review_count,
         "source": "omkar",
     }
+    if isinstance(returned_id, int):
+        result["glassdoor_id"] = returned_id
+    return result
 
 
 def _read_url(
@@ -625,6 +658,16 @@ def omkar_enabled() -> bool:
     )
 
 
+def _is_transient_fetch_error(error: Exception) -> bool:
+    """Erro que vale retry/fallback: rede, timeout, 429 ou 5xx da via principal."""
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code == 429 or error.code >= 500
+    return isinstance(
+        error,
+        (GlassdoorConfigurationError, OSError, TimeoutError, urllib.error.URLError),
+    )
+
+
 def fetch_profile(
     profile: dict,
     *,
@@ -634,27 +677,62 @@ def fetch_profile(
     sleeper=time.sleep,
     opener=urllib.request.urlopen,
 ) -> dict:
-    """Fetch primary data and use Browserless only for curated profiles on failure."""
+    """Fetch primary data with bounded retry and real fallbacks.
+
+    A via Omkar tem retry limitado com backoff somente em erro transitório
+    (rede/timeout/429/5xx); ausência de perfil ou nome divergente não é
+    repetida. Se a via principal não sobe ou falha e o perfil tem URL
+    canônica aprovada, cai para a leitura direta da página pública em vez de
+    perder o dia. Browserless continua sendo fallback opt-in explícito.
+    """
     use_fallback = profile.get("browserless_fallback") is True and browserless_enabled()
-    try:
-        if omkar_enabled():
-            return fetch_omkar_profile(profile, timeout=timeout, opener=opener)
-        return _fetch_direct_profile(
-            profile,
-            timeout=timeout,
-            retries=retries,
-            backoff=backoff,
-            sleeper=sleeper,
-            opener=opener,
-        )
-    except Exception as primary_error:
-        if not use_fallback:
-            raise
+    primary_error: Exception | None = None
+    if omkar_enabled():
+        attempts = max(1, int(retries))
+        for attempt in range(1, attempts + 1):
+            try:
+                return fetch_omkar_profile(profile, timeout=timeout, opener=opener)
+            except Exception as error:  # classificado abaixo; nunca engolido
+                primary_error = error
+                if not _is_transient_fetch_error(error) or attempt >= attempts:
+                    break
+                sleeper(max(0.0, float(backoff)) * attempt)
+    else:
         try:
-            return fetch_browserless_profile(profile, timeout=timeout, opener=opener)
-        except Exception as fallback_error:
-            combined_error = GlassdoorFetchError(
-                f"fonte primária falhou ({primary_error}); fallback Browserless falhou ({fallback_error})"
+            return _fetch_direct_profile(
+                profile,
+                timeout=timeout,
+                retries=retries,
+                backoff=backoff,
+                sleeper=sleeper,
+                opener=opener,
             )
-            combined_error.fallback_attempted = True
-            raise combined_error from fallback_error
+        except Exception as error:
+            primary_error = error
+    # Fallback real para perfis canônicos: container fora do ar ou via
+    # principal falhando não pode custar a atualização do dia.
+    if omkar_enabled() and profile.get("url") and primary_error is not None:
+        try:
+            return _fetch_direct_profile(
+                profile,
+                timeout=timeout,
+                retries=retries,
+                backoff=backoff,
+                sleeper=sleeper,
+                opener=opener,
+            )
+        except Exception as direct_error:
+            primary_error = GlassdoorFetchError(
+                f"via principal falhou ({primary_error}); "
+                f"leitura direta falhou ({direct_error})"
+            )
+    if not use_fallback:
+        raise primary_error  # type: ignore[misc]
+    try:
+        return fetch_browserless_profile(profile, timeout=timeout, opener=opener)
+    except Exception as fallback_error:
+        combined_error = GlassdoorFetchError(
+            f"fonte primária falhou ({primary_error}); fallback Browserless falhou ({fallback_error})"
+        )
+        combined_error.fallback_attempted = True
+        raise combined_error from fallback_error
