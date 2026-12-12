@@ -13,6 +13,7 @@ from sources import (  # noqa: E402
     abler,
     ats_boards,
     compleo,
+    oracle_careers,
     quickin,
     recrut_ai,
     requested_portals_03092026,
@@ -108,6 +109,46 @@ class PlatformTargetTests(unittest.TestCase):
         for external in ("providerit", "beq", "emphasys"):
             self.assertNotIn(external, [name for name, _ in compleo.TARGETS])
             self.assertIn(external, compleo.BOARD_FETCHERS)
+
+        # Workday: seed externa com os 7 originais + 66 novos validados
+        # da enumeração de 2026-12-12 (1.317 vagas BR); os dois sites
+        # Brookfield agrupam numa fonte só (72 fontes, 73 boards) e
+        # accenture/fiserv são namespacados por colisão com fontes
+        # existentes de outros coletores. PwC não é duplicada.
+        self.assertEqual(len(workday.TENANTS), 72)
+        self.assertEqual(len(workday.FALLBACK_TENANTS), 7)
+        self.assertEqual(len(workday.TARGETS), 72)
+        self.assertEqual(
+            sum(len(c["sites"]) for c in workday.TENANTS.values()), 73
+        )
+        self.assertEqual(len(workday.TENANTS["brookfield"]["sites"]), 2)
+        self.assertIn("workday-accenture", workday.TENANTS)
+        self.assertIn("workday-fiserv", workday.TENANTS)
+        self.assertNotIn("pwc", workday.TENANTS)
+        self.assertTrue(workday.TENANTS["workday-accenture"]["brazil_facet"])
+        self.assertTrue(workday.TENANTS["genesys"]["allow_empty"])
+        self.assertTrue(workday.TENANTS["expanscience"]["allow_empty"])
+        # Oracle: seed externa com os 10 originais + 10 novos nomeados
+        # validados da enumeração de 2026-12-12; globais só com
+        # brazil_only, hosts não identificados fora da coleta.
+        self.assertEqual(len(oracle_careers.SITES), 20)
+        self.assertEqual(len(oracle_careers.FALLBACK_SITES), 10)
+        self.assertEqual(len(oracle_careers.TARGETS), 20)
+        self.assertIn("magalu", oracle_careers.SITES)
+        # Segundo site Braskem (CX_1001) agrupado na mesma fonte:
+        # sobreposição medida em 2026-12-12, 54 Ids comuns e 3
+        # exclusivos BR, deduplicados por Id na coleta.
+        self.assertEqual(len(oracle_careers.SITES["braskem"]["sites"]), 2)
+        self.assertTrue(oracle_careers.SITES["autozone"]["brazil_only"])
+        self.assertTrue(oracle_careers.SITES["sherwinwilliams"]["brazil_only"])
+        self.assertTrue(oracle_careers.SITES["ihg"]["brazil_only"])
+        self.assertTrue(oracle_careers.SITES["ihg"]["allow_empty"])
+        self.assertFalse(oracle_careers.SITES["magalu"].get("brazil_only"))
+        for pending in ("iabfwd-vagas", "hdck-cx1", "vem-pra-globo", "manserv"):
+            self.assertNotIn(pending, oracle_careers.SITES)
+        self.assertIs(
+            oracle_careers.fetch_picpay, oracle_careers.FETCHERS["picpay"]
+        )
 
     def test_totvs_catalogs_are_parallel_and_failures_are_isolated(self):
         boards = {
@@ -210,10 +251,81 @@ class PlatformTargetTests(unittest.TestCase):
         self.assertEqual(compleo.LAST_CATALOG_STATS["boards_total"], 4)
         self.assertEqual(compleo.LAST_CATALOG_STATS["sources_total"], 3)
 
+    def test_workday_catalogs_are_parallel_and_failures_are_isolated(self):
+        def fake_fetch_tenant(name):
+            if name == "badboard":
+                raise RuntimeError("boom")
+            if name == "emptyboard":
+                return []
+            return [{"source": name, "native_id": "ok:1"}]
+
+        tenants = {"okboard": {}, "badboard": {}, "emptyboard": {}}
+        with patch.object(workday, "fetch_tenant", side_effect=fake_fetch_tenant):
+            rows = workday.fetch_all_tenants(tenants)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual([f["board"] for f in workday.LAST_CATALOG_FAILURES], ["badboard"])
+        self.assertEqual(workday.LAST_CATALOG_STATS["boards_failed"], 1)
+        self.assertEqual(workday.LAST_CATALOG_STATS["boards_empty"], 1)
+        self.assertEqual(workday.LAST_CATALOG_STATS["boards_total"], 3)
+
+    def test_workday_allow_empty_tenant_returns_no_rows_instead_of_raising(self):
+        config = {
+            "company": "Empty", "allow_empty": True,
+            "sites": [{
+                "host": "empty.wd1.myworkdayjobs.com", "tenant": "empty",
+                "site": "External", "url": "https://empty.wd1.myworkdayjobs.com/External",
+                "brazil_facet": {"locationCountry": ["br-id"]},
+            }],
+        }
+        with patch.dict(workday.TENANTS, {"emptyboard": config}), \
+                patch.object(workday, "post_json", return_value={"jobPostings": [], "total": 0}):
+            self.assertEqual(workday.fetch_tenant("emptyboard"), [])
+
+    def test_oracle_catalogs_are_parallel_and_failures_are_isolated(self):
+        def fake_fetch(name):
+            if name == "badboard":
+                raise RuntimeError("boom")
+            if name == "emptyboard":
+                return []
+            return [{"source": name, "native_id": "ok:1"}]
+
+        sites = {"okboard": {}, "badboard": {}, "emptyboard": {}}
+        with patch.object(oracle_careers, "_fetch", side_effect=fake_fetch):
+            rows = oracle_careers.fetch_all_sites(sites)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(
+            [f["board"] for f in oracle_careers.LAST_CATALOG_FAILURES], ["badboard"]
+        )
+        self.assertEqual(oracle_careers.LAST_CATALOG_STATS["boards_failed"], 1)
+        self.assertEqual(oracle_careers.LAST_CATALOG_STATS["boards_empty"], 1)
+        self.assertEqual(oracle_careers.LAST_CATALOG_STATS["boards_total"], 3)
+
+    def test_oracle_brazil_only_filters_global_board(self):
+        config = {
+            "company": "Global", "brazil_only": True, "allow_empty": True,
+            "sites": [{
+                "host": "https://example.fa.oraclecloud.com",
+                "site_number": "CX_1", "site_slug": "CX_1", "locale": "pt-BR",
+            }],
+        }
+        items = [
+            {"Id": "1", "Title": "Vaga BR", "PrimaryLocationCountry": "BR",
+             "PrimaryLocation": "Sao Paulo, SP, Brasil"},
+            {"Id": "2", "Title": "US Job", "PrimaryLocationCountry": "US",
+             "PrimaryLocation": "Austin, TX, United States"},
+        ]
+        with patch.dict(oracle_careers.SITES, {"globalboard": config}), \
+                patch.object(
+                    oracle_careers, "_fetch_site_items", return_value=items
+                ):
+            rows = oracle_careers._fetch("globalboard")
+        self.assertEqual([row["native_id"] for row in rows], ["1"])
+        self.assertEqual(rows[0]["country"], "BR")
+
     def test_registry_keeps_every_source_name_once_and_uses_platform_fetchers(self):
         names = [name for name, _ in REGISTRY]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(REGISTRY), 749)
+        self.assertEqual(len(REGISTRY), 824)
         registry = dict(REGISTRY)
         expectations = (
             (WORKDAY_SOURCES, workday.FETCHERS),
