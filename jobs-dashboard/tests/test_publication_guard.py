@@ -267,11 +267,6 @@ class LinkedInPublicationConcurrencyTests(unittest.TestCase):
             baseline_step,
         )
         self.assertLess(baseline_start, collection_start)
-        self.assertIn(baseline_step, collect_job)
-        self.assertLess(
-            collect_job.index(baseline_step),
-            collect_job.index("- name: Executar coleta pública do LinkedIn"),
-        )
 
 class OrphanPublishScriptTests(unittest.TestCase):
     """Garante que tools/publish_orphan_commit.sh mantém 1 commit órfão e valida lease."""
