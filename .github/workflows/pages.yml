@@ -497,8 +497,8 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --depth=1 --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          # Commits automáticos de dados (LinkedIn, digests, índices) e de
-          # documentação não invalidam a coleta; mudança de código ainda recusa.
+          # Snapshot de origem alterado durante a coleta invalida o resultado.
+          # O publicador LinkedIn compartilha este grupo e aguarda a coleta terminar.
           python jobs-dashboard/publication_guard.py --base "$GITHUB_SHA" --head origin/main
 
       - name: Publicar banco histórico no ramo dedicado
