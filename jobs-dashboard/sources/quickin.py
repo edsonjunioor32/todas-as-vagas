@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 """Public vacancies from InfoVagas and company boards hosted by Quickin."""
 import html
+import json
+import os
 import re
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urljoin, urlparse
 
@@ -15,6 +18,13 @@ from ._rendered import rendered_paginated_links
 BASE_URL = "https://jobs.quickin.io"
 LIST_URL = f"{BASE_URL}/infovagas/jobs"
 QUICKIN_PAGE_SIZE = 10
+# Board catalogs are fetched in parallel with a bounded pool when collecting
+# every company board at once: with hundreds of boards, fetching them one by
+# one (rendered pagination included) would hold up every board behind a
+# single slow one. The pipeline registry keeps one source per board, so
+# per-source isolation/preservation there is unchanged.
+CATALOG_MAX_WORKERS = max(1, min(16, int(os.environ.get("QUICKIN_CATALOG_WORKERS", "5"))))
+SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "quickin_boards_seed.json"
 DETAIL_RE = re.compile(r"/infovagas/jobs/([a-z0-9]{12,})(?:[/?#]|$)", re.I)
 
 
@@ -542,7 +552,9 @@ COMPANY_LABELS = {
     "xlevel": "Xlevel",
 }
 
-QUICKIN_TENANTS = [
+# Fallback used only if the external seed is missing or invalid: the 155
+# company boards collected before the 2026-12-11 enumeration.
+FALLBACK_TENANTS = [
     "meutudo",
     "igma",
     "verity",
@@ -708,9 +720,9 @@ def company_label(tenant):
     )
 
 
-def _make_company_fetcher(tenant, company):
+def _make_company_fetcher(tenant, company, source=None):
     def _fetch():
-        return fetch_company(tenant, source=tenant, company=company)
+        return fetch_company(tenant, source=source or tenant, company=company)
 
     safe_name = re.sub(r"[^a-z0-9_]+", "_", tenant.lower()).strip("_")
     _fetch.__name__ = f"fetch_{safe_name}"
@@ -718,11 +730,108 @@ def _make_company_fetcher(tenant, company):
     return _fetch
 
 
+def _load_boards():
+    """Load company boards from the external seed, falling back to the 155.
+
+    Seed format (jobs-dashboard/data/quickin_boards_seed.json), mirroring
+    totvs_boards_seed.json: {"schema_version": 1, "boards": [{"board": slug,
+    "company": name, "source": optional registry name}, ...]}. Extra seed
+    fields (board_title, jobs_at_discovery, validated_on, company_confirmed)
+    are audit metadata from discovery and are ignored here. ``source`` is
+    only set when the slug would collide with an existing/paused source
+    name (quickin-assefaz, quickin-stone); otherwise source == board, as
+    before. InfoVagas, finayatech and blacklion are collected outside this
+    seed and are not duplicated here.
+    """
+    try:
+        with open(SEED_PATH, encoding="utf-8") as handle:
+            entries = json.load(handle).get("boards") or []
+        boards = {}
+        seen_sources = set()
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            slug = str(entry.get("board") or "").strip()
+            company = str(entry.get("company") or "").strip() or company_label(slug)
+            source = str(entry.get("source") or slug).strip()
+            if not slug or slug in boards or source in seen_sources:
+                continue
+            boards[slug] = {"company": company, "source": source}
+            seen_sources.add(source)
+        if boards:
+            return boards
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    return {
+        tenant: {"company": company_label(tenant), "source": tenant}
+        for tenant in FALLBACK_TENANTS
+    }
+
+
+QUICKIN_BOARDS = _load_boards()
+QUICKIN_TENANTS = list(QUICKIN_BOARDS)
+
+# Per-board failures/stats from the most recent fetch_all_company_boards(),
+# for inspection by the pipeline/tests. A failed board is isolated (it does
+# not drop the others) but is always recorded here and printed.
+LAST_CATALOG_FAILURES = []
+LAST_CATALOG_STATS = {}
+
+
 COMPANY_FETCHERS = {
-    tenant: _make_company_fetcher(tenant, company_label(tenant))
-    for tenant in QUICKIN_TENANTS
+    config["source"]: _make_company_fetcher(board, config["company"], config["source"])
+    for board, config in QUICKIN_BOARDS.items()
 }
 
 COMPANY_TARGETS = tuple(
-    (tenant, COMPANY_FETCHERS[tenant]) for tenant in QUICKIN_TENANTS
+    (config["source"], COMPANY_FETCHERS[config["source"]])
+    for config in QUICKIN_BOARDS.values()
 )
+
+
+def fetch_all_company_boards(boards=None):
+    """Collect every company board in parallel, isolating per-board failures.
+
+    The registry keeps one source per board (pipeline isolation and
+    last-valid-snapshot preservation per source are unchanged); this
+    aggregator is the bounded-parallel path for collecting the whole seed
+    at once. Row format/source names are identical to the per-board
+    fetchers.
+    """
+    global LAST_CATALOG_FAILURES, LAST_CATALOG_STATS
+    boards = QUICKIN_BOARDS if boards is None else boards
+    rows, failures, boards_ok = [], [], 0
+    with ThreadPoolExecutor(max_workers=CATALOG_MAX_WORKERS) as pool:
+        futures = {
+            pool.submit(
+                fetch_company, board,
+                source=config["source"], company=config["company"],
+            ): board
+            for board, config in boards.items()
+        }
+        for future in as_completed(futures):
+            board = futures[future]
+            try:
+                board_rows = future.result()
+            except Exception as error:  # noqa: BLE001 - isolated per board, recorded below
+                failures.append(
+                    {"board": board, "error": f"{type(error).__name__}: {error}"[:200]}
+                )
+                continue
+            boards_ok += 1
+            rows.extend(board_rows)
+    failures.sort(key=lambda failure: failure["board"])
+    LAST_CATALOG_FAILURES = failures
+    LAST_CATALOG_STATS = {
+        "boards_total": len(boards),
+        "boards_ok": boards_ok,
+        "boards_failed": len(failures),
+        "catalog_jobs": len(rows),
+    }
+    print(
+        f"    [quickin] catalogs: {boards_ok} ok, {len(failures)} failed "
+        f"(of {len(boards)} boards)"
+    )
+    for failure in failures:
+        print(f"    [quickin:{failure['board']}] FAILED {failure['error'][:120]}")
+    return rows

@@ -2,8 +2,10 @@
 """Structured public career feeds for Sankhya, Mindsight and Senior Sistemas."""
 import html
 import json
+import os
 import re
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 from urllib.parse import urljoin
 
 from . import _detail_cache as detail_cache
@@ -303,6 +305,13 @@ def fetch_senior():
     return _senior_rows()
 
 MINDSIGHT_BASE = "https://oportunidades.mindsight.com.br"
+# Board catalogs are fetched in parallel with a bounded pool when collecting
+# every board at once: with well over a hundred boards, fetching them one
+# by one would hold up every board behind a single slow one. The pipeline
+# registry keeps one source per board, so per-source isolation/preservation
+# there is unchanged.
+CATALOG_MAX_WORKERS = max(1, min(16, int(os.environ.get("MINDSIGHT_CATALOG_WORKERS", "5"))))
+SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "mindsight_boards_seed.json"
 
 
 def _fetch_mindsight_board(slug, company):
@@ -313,7 +322,10 @@ def _fetch_mindsight_board(slug, company):
     )
 
 
-MINDSIGHT_BOARDS = (
+# Fallback used only if the external seed is missing or invalid: the 19
+# boards known before the 2026-12-11 enumeration (azify paused on purpose
+# in pipeline.PAUSED_SOURCES; fiotec may legitimately be empty).
+FALLBACK_BOARDS = (
     ("azify", "Azify"),
     ("pontotel", "Pontotel"),
     ("grupolev", "Grupo Lev"),
@@ -336,6 +348,69 @@ MINDSIGHT_BOARDS = (
 )
 
 
+def _load_boards():
+    """Load boards from the external seed, falling back to the original 19.
+
+    Seed format (jobs-dashboard/data/mindsight_boards_seed.json), mirroring
+    totvs_boards_seed.json: {"schema_version": 1, "boards": [{"board": slug,
+    "company": name, "paused": true only for azify, "allow_empty": true
+    only for fiotec}, ...]}. Extra seed fields (jobs_at_discovery,
+    validated_on, company_confirmed) are audit metadata and are ignored
+    here. Adding a board is now a one-place edit (the seed):
+    MINDSIGHT_TARGETS and the registry derive from it, instead of the old
+    two-place edit (MINDSIGHT_BOARDS + requested_portals_29082026).
+    Sankhya stays a separate source outside this seed.
+    """
+    try:
+        with open(SEED_PATH, encoding="utf-8") as handle:
+            entries = json.load(handle).get("boards") or []
+        boards = {}
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            slug = str(entry.get("board") or "").strip()
+            company = str(entry.get("company") or "").strip() or slug
+            if not slug or slug in boards:
+                continue
+            config = {"company": company}
+            if entry.get("paused"):
+                config["paused"] = True
+            if entry.get("allow_empty"):
+                config["allow_empty"] = True
+            boards[slug] = config
+        if boards:
+            # azify stays paused even if a future seed edit drops the flag:
+            # reactivating it is an explicit operational decision.
+            if "azify" in boards:
+                boards["azify"]["paused"] = True
+            if "fiotec" in boards:
+                boards["fiotec"]["allow_empty"] = True
+            return boards
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    boards = {}
+    for slug, company in FALLBACK_BOARDS:
+        config = {"company": company}
+        if slug == "azify":
+            config["paused"] = True
+        if slug == "fiotec":
+            config["allow_empty"] = True
+        boards[slug] = config
+    return boards
+
+
+MINDSIGHT_BOARD_CONFIGS = _load_boards()
+MINDSIGHT_BOARDS = tuple(
+    (slug, config["company"]) for slug, config in MINDSIGHT_BOARD_CONFIGS.items()
+)
+
+# Per-board failures/stats from the most recent fetch_all_mindsight_boards(),
+# for inspection by the pipeline/tests. A failed board is isolated (it does
+# not drop the others) but is always recorded here and printed.
+LAST_CATALOG_FAILURES = []
+LAST_CATALOG_STATS = {}
+
+
 def _make_mindsight_fetcher(slug, company):
     def _fetch():
         return _fetch_mindsight_board(slug, company)
@@ -352,6 +427,73 @@ MINDSIGHT_FETCHERS = {
 MINDSIGHT_TARGETS = tuple(
     (slug, MINDSIGHT_FETCHERS[slug]) for slug, _company in MINDSIGHT_BOARDS
 )
+# Boards actually collected: every seed board except paused ones (azify).
+# The registry derives from this, so a new seed board is collected without
+# a second edit in requested_portals_29082026.
+MINDSIGHT_ACTIVE_TARGETS = tuple(
+    (slug, fetcher)
+    for slug, fetcher in MINDSIGHT_TARGETS
+    if not MINDSIGHT_BOARD_CONFIGS[slug].get("paused")
+)
 
 for _slug, _fetcher in MINDSIGHT_FETCHERS.items():
     globals()[f"fetch_{_slug}"] = _fetcher
+
+
+def fetch_all_mindsight_boards(boards=None):
+    """Collect every active board in parallel, isolating per-board failures.
+
+    Paused boards (azify) are skipped, never reactivated here. The registry
+    keeps one source per board (pipeline isolation and
+    last-valid-snapshot preservation per source are unchanged); this
+    aggregator is the bounded-parallel path for collecting the whole seed
+    at once. Row format/source names are identical to the per-board
+    fetchers. An allow-empty board (fiotec) returning no rows is recorded
+    as empty, not as a failure.
+    """
+    global LAST_CATALOG_FAILURES, LAST_CATALOG_STATS
+    configs = MINDSIGHT_BOARD_CONFIGS if boards is None else boards
+    active = {
+        slug: config for slug, config in configs.items() if not config.get("paused")
+    }
+    rows, failures, boards_ok, boards_empty = [], [], 0, 0
+    with ThreadPoolExecutor(max_workers=CATALOG_MAX_WORKERS) as pool:
+        futures = {
+            pool.submit(_fetch_mindsight_board, slug, config["company"]): slug
+            for slug, config in active.items()
+        }
+        for future in as_completed(futures):
+            slug = futures[future]
+            try:
+                board_rows = future.result()
+            except Exception as error:  # noqa: BLE001 - isolated per board, recorded below
+                if active[slug].get("allow_empty") and (
+                    "no active vacancy" in str(error)
+                    or "no recognizable vacancy" in str(error)
+                ):
+                    boards_empty += 1
+                    continue
+                failures.append(
+                    {"board": slug, "error": f"{type(error).__name__}: {error}"[:200]}
+                )
+                continue
+            boards_ok += 1
+            if not board_rows:
+                boards_empty += 1
+            rows.extend(board_rows)
+    failures.sort(key=lambda failure: failure["board"])
+    LAST_CATALOG_FAILURES = failures
+    LAST_CATALOG_STATS = {
+        "boards_total": len(active),
+        "boards_ok": boards_ok,
+        "boards_failed": len(failures),
+        "boards_empty": boards_empty,
+        "catalog_jobs": len(rows),
+    }
+    print(
+        f"    [mindsight] catalogs: {boards_ok} ok, {len(failures)} failed, "
+        f"{boards_empty} empty (of {len(active)} boards)"
+    )
+    for failure in failures:
+        print(f"    [mindsight:{failure['board']}] FAILED {failure['error'][:120]}")
+    return rows

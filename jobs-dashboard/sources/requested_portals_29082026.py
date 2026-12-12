@@ -337,27 +337,15 @@ def fetch_tivit():
     return rows
 
 
+# Mindsight boards derive from the external seed in sankhya_senior (one-place
+# edit: jobs-dashboard/data/mindsight_boards_seed.json). Paused boards
+# (azify) are excluded by MINDSIGHT_ACTIVE_TARGETS; Sankhya stays separate.
 TARGETS = (
-    ("esig", fetch_esig),
-    ("pontotel", sankhya_senior.fetch_pontotel),
-    ("grupolev", sankhya_senior.fetch_grupolev),
-    ("fiotec", sankhya_senior.fetch_fiotec),
-    ("pessoaepessoa", sankhya_senior.fetch_pessoaepessoa),
-    ("grupokothe", sankhya_senior.fetch_grupokothe),
-    ("jb3investimentos", sankhya_senior.fetch_jb3investimentos),
-    ("osklen", sankhya_senior.fetch_osklen),
-    ("finayatech", quickin_source.fetch_finayatech),
-    ("yellowipe", fetch_yellowipe),
-    ("somosglobal", sankhya_senior.fetch_somosglobal),
-    ("revemar", sankhya_senior.fetch_revemar),
-    ("insper", sankhya_senior.fetch_insper),
-    ("guaranamineiro", sankhya_senior.fetch_guaranamineiro),
-    ("tivit", fetch_tivit),
-    ("overlabs", sankhya_senior.fetch_overlabs),
-    ("sicoobcocred", sankhya_senior.fetch_sicoobcocred),
-    ("liquidz", sankhya_senior.fetch_liquidz),
-    ("btcreditos", sankhya_senior.fetch_btcreditos),
-    ("glcapital", sankhya_senior.fetch_glcapital),
-    ("grupoamigao", sankhya_senior.fetch_grupoamigao),
-    ("true", sankhya_senior.fetch_true),
+    (("esig", fetch_esig),)
+    + sankhya_senior.MINDSIGHT_ACTIVE_TARGETS
+    + (
+        ("finayatech", quickin_source.fetch_finayatech),
+        ("yellowipe", fetch_yellowipe),
+        ("tivit", fetch_tivit),
+    )
 )

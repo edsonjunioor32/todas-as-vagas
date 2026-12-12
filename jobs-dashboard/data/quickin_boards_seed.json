@@ -1,0 +1,2387 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-11",
+  "source": "Enumeração Wayback/Common Crawl/busca web/public-data/urlscan validada ao vivo em jobs.quickin.io/<slug>/jobs (2026-12-11); 155 boards originais + 210 novos válidos (219 confirmados menos 9 aliases deduplicados), excluídos 2 boards de teste (demo2, demonstracao1). company dos novos é o título do board, não nome normalizado confirmado (company_confirmed=false); board_title preserva o título original. infovagas, finayatech e blacklion seguem coletados fora desta seed, sem duplicar. Seed, não censo: tenants que nenhuma fonte indexou podem existir.",
+  "board_count": 365,
+  "excluded_test_boards": [
+    {
+      "board": "demo2",
+      "reason": "slug/título Demo2/demonstração — board de demonstração"
+    },
+    {
+      "board": "demonstracao1",
+      "reason": "slug/título Demo2/demonstração — board de demonstração"
+    }
+  ],
+  "excluded_alias_boards": [
+    {
+      "board": "wetalentgestaodepessoas",
+      "kept_board": "efficacepessoasenegocios",
+      "company_unconfirmed": "Vagas Consultoria",
+      "jobs_at_discovery": 105,
+      "reason": "alias do mesmo board/empresa (mesmo título e contagem na validação); incluído só o slug canônico"
+    },
+    {
+      "board": "dunorte",
+      "kept_board": "gruponortedistribuicao",
+      "company_unconfirmed": "Grupo Norte Distribuição",
+      "jobs_at_discovery": 42,
+      "reason": "alias do mesmo board/empresa (mesmo título e contagem na validação); incluído só o slug canônico"
+    },
+    {
+      "board": "atitudeeducacaocorporativa",
+      "kept_board": "sinerhgia",
+      "company_unconfirmed": "Sinerhgia Educação Corporativa",
+      "jobs_at_discovery": 17,
+      "reason": "alias do mesmo board/empresa (mesmo título e contagem na validação); incluído só o slug canônico"
+    },
+    {
+      "board": "aknor-rh",
+      "kept_board": "aknor",
+      "company_unconfirmed": "Aknor",
+      "jobs_at_discovery": 10,
+      "reason": "alias do mesmo board/empresa (mesmo título e contagem na validação); incluído só o slug canônico"
+    },
+    {
+      "board": "aknor-services",
+      "kept_board": "aknor",
+      "company_unconfirmed": "Aknor",
+      "jobs_at_discovery": 10,
+      "reason": "alias do mesmo board/empresa (mesmo título e contagem na validação); incluído só o slug canônico"
+    },
+    {
+      "board": "prospecta-gott",
+      "kept_board": "prospectaempresas",
+      "company_unconfirmed": "Prospecta - Gente o Tempo Todo",
+      "jobs_at_discovery": 9,
+      "reason": "alias do mesmo board/empresa (mesmo título e contagem na validação); incluído só o slug canônico"
+    },
+    {
+      "board": "datarisk",
+      "kept_board": "wecogno",
+      "company_unconfirmed": "WeCogno",
+      "jobs_at_discovery": 4,
+      "reason": "alias do mesmo board/empresa (mesmo título e contagem na validação); incluído só o slug canônico"
+    },
+    {
+      "board": "cdpermah",
+      "kept_board": "permahconsultoria",
+      "company_unconfirmed": "PERMAH Consultoria e Psicologia",
+      "jobs_at_discovery": 2,
+      "reason": "alias do mesmo board/empresa (mesmo título e contagem na validação); incluído só o slug canônico"
+    },
+    {
+      "board": "lexdus",
+      "kept_board": "rk",
+      "company_unconfirmed": "RK - Estratégia de Pessoas & Negócios",
+      "jobs_at_discovery": 2,
+      "reason": "alias do mesmo board/empresa (mesmo título e contagem na validação); incluído só o slug canônico"
+    }
+  ],
+  "boards": [
+    {
+      "board": "meutudo",
+      "company": "meutudo"
+    },
+    {
+      "board": "igma",
+      "company": "Igma"
+    },
+    {
+      "board": "verity",
+      "company": "Verity"
+    },
+    {
+      "board": "jobi-hub",
+      "company": "Jobí Hub"
+    },
+    {
+      "board": "relourh",
+      "company": "Relou RH"
+    },
+    {
+      "board": "futurach",
+      "company": "Futura Capital Humano"
+    },
+    {
+      "board": "healthbit",
+      "company": "HealthBit"
+    },
+    {
+      "board": "salesleadersgroup",
+      "company": "Sales Leaders Group"
+    },
+    {
+      "board": "verus",
+      "company": "Verus"
+    },
+    {
+      "board": "avanttibr",
+      "company": "Avantti"
+    },
+    {
+      "board": "flynowdigital",
+      "company": "Flynow Digital"
+    },
+    {
+      "board": "evtit",
+      "company": "EVT"
+    },
+    {
+      "board": "agenciaf2f",
+      "company": "Agência F2F"
+    },
+    {
+      "board": "addvisor",
+      "company": "Addvisor"
+    },
+    {
+      "board": "acegaming",
+      "company": "Apostou"
+    },
+    {
+      "board": "rhgrandestalentos",
+      "company": "RH Grandes Talentos"
+    },
+    {
+      "board": "topmind",
+      "company": "TopMind"
+    },
+    {
+      "board": "domvsit",
+      "company": "Domvs IT"
+    },
+    {
+      "board": "hrin",
+      "company": "HRin"
+    },
+    {
+      "board": "conexgp",
+      "company": "CONEX"
+    },
+    {
+      "board": "tagna",
+      "company": "Tagna"
+    },
+    {
+      "board": "tecnocomp",
+      "company": "Tecnocomp"
+    },
+    {
+      "board": "salesimpact",
+      "company": "Sales Impact"
+    },
+    {
+      "board": "iob",
+      "company": "IOB"
+    },
+    {
+      "board": "infox",
+      "company": "Infox"
+    },
+    {
+      "board": "seidor",
+      "company": "SEIDOR"
+    },
+    {
+      "board": "sioux",
+      "company": "Sioux"
+    },
+    {
+      "board": "megabrasilrh",
+      "company": "Mega Brasil RH"
+    },
+    {
+      "board": "rhshopping",
+      "company": "RH Shopping"
+    },
+    {
+      "board": "sinqia",
+      "company": "Sinqia"
+    },
+    {
+      "board": "recrutify",
+      "company": "Recrutify"
+    },
+    {
+      "board": "beltis",
+      "company": "Beltis"
+    },
+    {
+      "board": "conscer",
+      "company": "Conscer"
+    },
+    {
+      "board": "nddtech",
+      "company": "NDD Tech"
+    },
+    {
+      "board": "grupofenix",
+      "company": "Grupo Fênix"
+    },
+    {
+      "board": "r2ventures",
+      "company": "R2 Ventures"
+    },
+    {
+      "board": "drhairfranchising",
+      "company": "Dr. Hair Franchising"
+    },
+    {
+      "board": "trivenhraasconsultoriagestaoestrategica",
+      "company": "Triven HR AAS Consultoria e Gestão Estratégica"
+    },
+    {
+      "board": "evertecinc",
+      "company": "Evertec Brasil"
+    },
+    {
+      "board": "metrisdho",
+      "company": "Metris DHO"
+    },
+    {
+      "board": "grupoepa",
+      "company": "Grupo EPA"
+    },
+    {
+      "board": "koria",
+      "company": "Koria"
+    },
+    {
+      "board": "prologapp",
+      "company": "Prolog App"
+    },
+    {
+      "board": "ipm",
+      "company": "IPM"
+    },
+    {
+      "board": "modaxo",
+      "company": "Modaxo"
+    },
+    {
+      "board": "brwgroup",
+      "company": "BRW Group"
+    },
+    {
+      "board": "iebtinovacao",
+      "company": "IEBT Inovação"
+    },
+    {
+      "board": "weemais",
+      "company": "WeeMais"
+    },
+    {
+      "board": "tec2cloud",
+      "company": "Tec2Cloud"
+    },
+    {
+      "board": "grupolivemed",
+      "company": "Grupo Livemed"
+    },
+    {
+      "board": "talentworksrh",
+      "company": "Talent Works RH"
+    },
+    {
+      "board": "sacavalcante",
+      "company": "Sá Cavalcante"
+    },
+    {
+      "board": "beyondhr",
+      "company": "Beyond HR"
+    },
+    {
+      "board": "h2club",
+      "company": "H2 Club"
+    },
+    {
+      "board": "reply",
+      "company": "Reply"
+    },
+    {
+      "board": "peoplemeet",
+      "company": "People Meet"
+    },
+    {
+      "board": "imaginebeyond",
+      "company": "Imagine Beyond"
+    },
+    {
+      "board": "elaw",
+      "company": "eLaw"
+    },
+    {
+      "board": "bymomagroup",
+      "company": "Bymomagroup"
+    },
+    {
+      "board": "ehdesenvolvimentohumano",
+      "company": "EH Desenvolvimento Humano"
+    },
+    {
+      "board": "npwdigital",
+      "company": "NPW Digital"
+    },
+    {
+      "board": "matec",
+      "company": "Matec"
+    },
+    {
+      "board": "nansen",
+      "company": "Nansen"
+    },
+    {
+      "board": "divinavaga",
+      "company": "Divinavaga"
+    },
+    {
+      "board": "felexrh",
+      "company": "Felex RH"
+    },
+    {
+      "board": "fpdhconsultoria",
+      "company": "FPDH Consultoria"
+    },
+    {
+      "board": "anerd",
+      "company": "A Nerd"
+    },
+    {
+      "board": "supergirodistribuidora",
+      "company": "Super Giro Distribuidora"
+    },
+    {
+      "board": "cadmus",
+      "company": "Cadmus"
+    },
+    {
+      "board": "inoveben",
+      "company": "InoveBen"
+    },
+    {
+      "board": "matrizrh",
+      "company": "Matriz RH"
+    },
+    {
+      "board": "lmveterinaria",
+      "company": "LM Veterinária"
+    },
+    {
+      "board": "connectforpeople",
+      "company": "Connectforpeople"
+    },
+    {
+      "board": "fitoag",
+      "company": "Fito Ag"
+    },
+    {
+      "board": "principiaskin",
+      "company": "Principia Skin"
+    },
+    {
+      "board": "ci",
+      "company": "CI"
+    },
+    {
+      "board": "hyper",
+      "company": "Hyper"
+    },
+    {
+      "board": "graficamalires",
+      "company": "Gráfica Malires"
+    },
+    {
+      "board": "alifenino",
+      "company": "Alife Nino"
+    },
+    {
+      "board": "grupowish",
+      "company": "Grupo Wish"
+    },
+    {
+      "board": "airessoares",
+      "company": "Aires Soares"
+    },
+    {
+      "board": "klubi",
+      "company": "Klubi"
+    },
+    {
+      "board": "humtech",
+      "company": "Humtech"
+    },
+    {
+      "board": "am53",
+      "company": "AM53"
+    },
+    {
+      "board": "selbetti",
+      "company": "Selbetti"
+    },
+    {
+      "board": "tecadi",
+      "company": "Tecadi"
+    },
+    {
+      "board": "prosperi",
+      "company": "Prosperi"
+    },
+    {
+      "board": "diskpan",
+      "company": "Diskpan"
+    },
+    {
+      "board": "peoplecapitalhumano",
+      "company": "People Capital Humano"
+    },
+    {
+      "board": "arauz",
+      "company": "Arauz"
+    },
+    {
+      "board": "escolacamb",
+      "company": "Escola Camba"
+    },
+    {
+      "board": "metododeconversao",
+      "company": "Método de Conversão"
+    },
+    {
+      "board": "yukaline",
+      "company": "Yuka Line"
+    },
+    {
+      "board": "rodriguesassessoria",
+      "company": "Rodrigues Assessoria"
+    },
+    {
+      "board": "rhville",
+      "company": "RH Ville"
+    },
+    {
+      "board": "po2hc",
+      "company": "PO2HC"
+    },
+    {
+      "board": "viabilizenegocios",
+      "company": "Viabilize Negócios"
+    },
+    {
+      "board": "prefeituramunicipaldexaxim",
+      "company": "Prefeitura Municipal de Xaxim"
+    },
+    {
+      "board": "carone",
+      "company": "Carone"
+    },
+    {
+      "board": "globalti",
+      "company": "Global TI"
+    },
+    {
+      "board": "soulemure",
+      "company": "Soulemure"
+    },
+    {
+      "board": "lifentechpeopleinnovation",
+      "company": "Life n Tech People Innovation"
+    },
+    {
+      "board": "workrequest",
+      "company": "Work Request"
+    },
+    {
+      "board": "pipastudios",
+      "company": "Pipa Studios"
+    },
+    {
+      "board": "brsupply",
+      "company": "BR Supply"
+    },
+    {
+      "board": "gbase",
+      "company": "Gbase"
+    },
+    {
+      "board": "afonsofranca",
+      "company": "Afonso França"
+    },
+    {
+      "board": "tatianalisehumana",
+      "company": "Tatiana Lise Humana"
+    },
+    {
+      "board": "moovgenteegestao",
+      "company": "Moov Gente e Gestão"
+    },
+    {
+      "board": "rcstecnologia",
+      "company": "RCS Tecnologia"
+    },
+    {
+      "board": "lenarge",
+      "company": "Lenarge"
+    },
+    {
+      "board": "crhconsultoria",
+      "company": "CRH Consultoria"
+    },
+    {
+      "board": "lagoazuldistribuicao",
+      "company": "Lago Azul Distribuição"
+    },
+    {
+      "board": "stetsom",
+      "company": "Stetsom"
+    },
+    {
+      "board": "saulopedrosocoach",
+      "company": "Saulo Pedroso Coach"
+    },
+    {
+      "board": "bemcriar",
+      "company": "Bem Criar"
+    },
+    {
+      "board": "cgtech",
+      "company": "CG Tech"
+    },
+    {
+      "board": "reponto",
+      "company": "Reponto"
+    },
+    {
+      "board": "snd",
+      "company": "SND"
+    },
+    {
+      "board": "mollicait",
+      "company": "Mollica IT"
+    },
+    {
+      "board": "topmed",
+      "company": "TopMed"
+    },
+    {
+      "board": "evangelizar",
+      "company": "Evangelizar"
+    },
+    {
+      "board": "indiq",
+      "company": "Indiq"
+    },
+    {
+      "board": "vagasconsultoria",
+      "company": "Vagas Consultoria"
+    },
+    {
+      "board": "telesilengenharia",
+      "company": "Telesil Engenharia"
+    },
+    {
+      "board": "toptalent",
+      "company": "Top Talent"
+    },
+    {
+      "board": "drhservicos",
+      "company": "DRH Serviços"
+    },
+    {
+      "board": "m2consult",
+      "company": "M2 Consult"
+    },
+    {
+      "board": "crp",
+      "company": "CRP"
+    },
+    {
+      "board": "ittwoyou",
+      "company": "IT Two You"
+    },
+    {
+      "board": "uniflexgroup",
+      "company": "Uniflex Group"
+    },
+    {
+      "board": "ludwigpoloni",
+      "company": "Ludwig Poloni"
+    },
+    {
+      "board": "cdludi",
+      "company": "CD Ludi"
+    },
+    {
+      "board": "voerh",
+      "company": "VOE RH"
+    },
+    {
+      "board": "sapiens",
+      "company": "Sapiens"
+    },
+    {
+      "board": "mperfetto",
+      "company": "M Perfetto"
+    },
+    {
+      "board": "extrafruti",
+      "company": "ExtraFruti"
+    },
+    {
+      "board": "alyconsultoria",
+      "company": "ALY Consultoria"
+    },
+    {
+      "board": "vagasautomotivas",
+      "company": "Vagas Automotivas"
+    },
+    {
+      "board": "jobterceirizacao",
+      "company": "Job Terceirização"
+    },
+    {
+      "board": "resfriar",
+      "company": "Resfriar"
+    },
+    {
+      "board": "sougrupodj",
+      "company": "Sou Grupo DJ"
+    },
+    {
+      "board": "thesgp",
+      "company": "The SGP"
+    },
+    {
+      "board": "nacaodigital",
+      "company": "Nação Digital"
+    },
+    {
+      "board": "vitaedesenvolvimento",
+      "company": "Vitae Desenvolvimento"
+    },
+    {
+      "board": "ag3solutions",
+      "company": "AG3 Solutions"
+    },
+    {
+      "board": "prestorh",
+      "company": "Presto RH"
+    },
+    {
+      "board": "genica",
+      "company": "Genica"
+    },
+    {
+      "board": "gestaoinovada",
+      "company": "Gestão Inovada"
+    },
+    {
+      "board": "evoluetreinamento",
+      "company": "Evolue Treinamento"
+    },
+    {
+      "board": "levelcinco",
+      "company": "Level Cinco"
+    },
+    {
+      "board": "lotusict",
+      "company": "Lotus ICT"
+    },
+    {
+      "board": "postogalo",
+      "company": "Posto Galo"
+    },
+    {
+      "board": "xlevel",
+      "company": "Xlevel"
+    },
+    {
+      "board": "bancobari",
+      "company": "Banco Bari"
+    },
+    {
+      "board": "360bpo",
+      "company": "360 BPO APOIO ADMINISTRATIVO",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em 360 BPO APOIO ADMINISTRATIVO",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "3f-fechaduras-e-cadeados",
+      "company": "3F Fechaduras e Cadeados",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em 3F Fechaduras e Cadeados",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "4mti",
+      "company": "4mti",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em 4mti",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "4search",
+      "company": "4search",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em 4search",
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "4um",
+      "company": "4UM",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em 4UM",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "adshopping",
+      "company": "AD Shopping - Agência de Desenvolvimento de Shopping Centers",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em AD Shopping - Agência de Desenvolvimento de Shopping Centers",
+      "jobs_at_discovery": 18,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "aevium",
+      "company": "AEVIUM",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em AEVIUM",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "aknor",
+      "company": "Aknor",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Aknor",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "alphaclicheria",
+      "company": "Alpha Clicheria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Alpha Clicheria",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "alphaeomegaservicos",
+      "company": "Alpha e Omega Serviços",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Alpha e Omega Serviços",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "amazetravel",
+      "company": "Amaze Travel",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Amaze Travel",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "analisboaconsultoria",
+      "company": "Ana Lisboa Coaching e Consultoria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Ana Lisboa Coaching e Consultoria",
+      "jobs_at_discovery": 19,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "areco",
+      "company": "Areco",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Areco",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "aron",
+      "company": "Aron",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Aron",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "arttha",
+      "company": "Arttha Gestão & RH",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Arttha Gestão & RH",
+      "jobs_at_discovery": 14,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "assefaz",
+      "company": "Assefaz",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Assefaz",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11",
+      "source": "quickin-assefaz",
+      "source_note": "nome de fonte namespacado: slug colide com fonte existente/pausada (stone=Greenhouse, assefaz=PAUSED_SOURCES legada)"
+    },
+    {
+      "board": "ativainvestimentos",
+      "company": "Ativa Investimentos",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Ativa Investimentos",
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "ats",
+      "company": "ATS INFORMÁTICA",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em ATS INFORMÁTICA",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "attractfy",
+      "company": "Attractfy Consultoria em Recursos Humanos",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Attractfy Consultoria em Recursos Humanos",
+      "jobs_at_discovery": 51,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "avvale",
+      "company": "Avvale Brasil",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Avvale Brasil",
+      "jobs_at_discovery": 34,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "azapi",
+      "company": "Azapi Solutions",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Azapi Solutions",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "bariladvogados",
+      "company": "Baril Advogados",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Baril Advogados",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "baron",
+      "company": "BARON S.A",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em BARON S.A",
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "bfdias",
+      "company": "B&F Dias",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em B&F Dias",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "bigdutchman",
+      "company": "Big Dutchman",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Big Dutchman",
+      "jobs_at_discovery": 12,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "billor",
+      "company": "Billor",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Billor",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "blwinner",
+      "company": "blwinner",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em blwinner",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "boldsnacks",
+      "company": "BOLD Snacks",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em BOLD Snacks",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "capacitygestaodepessoas",
+      "company": "Capacity Gestão de Pessoas | Vagas e oportunidades",
+      "company_confirmed": false,
+      "board_title": "Capacity Gestão de Pessoas | Vagas e oportunidades",
+      "jobs_at_discovery": 37,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "captativa",
+      "company": "Captativa",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Captativa",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "casadoprodutor",
+      "company": "Casa do Produtor",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Casa do Produtor",
+      "jobs_at_discovery": 14,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "cavallerotreinamentos",
+      "company": "MDC",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em MDC",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "cba",
+      "company": "CBA B+G",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em CBA B+G",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "cbre",
+      "company": "CBRE",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em CBRE",
+      "jobs_at_discovery": 35,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "cebds",
+      "company": "CEBDS",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em CEBDS",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "cescom",
+      "company": "Cescom",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Cescom",
+      "jobs_at_discovery": 19,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "cibaimigracoes",
+      "company": "Cibai Imigrações",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Cibai Imigrações",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "clubbi",
+      "company": "Clubbi",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Clubbi",
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "coachr",
+      "company": "COACHR RECURSOS HUMANOS LTDA",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em COACHR RECURSOS HUMANOS LTDA",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "coelhodafonseca",
+      "company": "Coelho da Fonseca Empreendimento Imobiliário",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Coelho da Fonseca Empreendimento Imobiliário",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "computecnica",
+      "company": "Computécnica Tecnologia",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Computécnica Tecnologia",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "construtorahera",
+      "company": "Construtora Hera",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Construtora Hera",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "conticonsultoria",
+      "company": "Conti Consultoria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Conti Consultoria",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "coperh",
+      "company": "COPE",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em COPE",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "craftech",
+      "company": "Craf Tech",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Craf Tech",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "cristianerh",
+      "company": "Cristiane RH",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Cristiane RH",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "datatem",
+      "company": "Datatem",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Datatem",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "dbmcontactcenter",
+      "company": "dbm contact center",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em dbm contact center",
+      "jobs_at_discovery": 27,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "deheus",
+      "company": "De Heus Nutrição Animal",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em De Heus Nutrição Animal",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "directsolution",
+      "company": "Direct Solution",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Direct Solution",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "distrito",
+      "company": "Distrito",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Distrito",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "dlppeopletalentos",
+      "company": "DLP PEOPLE TALENTOS",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em DLP PEOPLE TALENTOS",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "dommainc",
+      "company": "DOMMA INCORPORAÇÕES LTDA",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em DOMMA INCORPORAÇÕES LTDA",
+      "jobs_at_discovery": 15,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "donnes",
+      "company": "Donnes",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Donnes",
+      "jobs_at_discovery": 28,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "druid",
+      "company": "DRUID",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em DRUID",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "efficacepessoasenegocios",
+      "company": "Vagas Consultoria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Vagas Consultoria",
+      "jobs_at_discovery": 105,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "elsys",
+      "company": "Elsys",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Elsys",
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "engravida",
+      "company": "Engravida Clínica de Reprodução Humana",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Engravida Clínica de Reprodução Humana",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "epiuse",
+      "company": "EPI-USE",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em EPI-USE",
+      "jobs_at_discovery": 24,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "escale",
+      "company": "Escale",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Escale",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "eslogistics",
+      "company": "ES LOGISTICS",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em ES LOGISTICS",
+      "jobs_at_discovery": 25,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "estoca",
+      "company": "Estoca",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Estoca",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "eurekacoworking",
+      "company": "Eureka Coworking",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Eureka Coworking",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "eurotextil",
+      "company": "Eurotextil",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Eurotextil",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "faepen",
+      "company": "Fundação FAEPEN",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Fundação FAEPEN",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "fahz",
+      "company": "Fundação Zerrenner",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Fundação Zerrenner",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "ferkoda",
+      "company": "FERKODA S A ARTEFATOS DE METAIS",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em FERKODA S A ARTEFATOS DE METAIS",
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "fidens",
+      "company": "Fidens",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Fidens",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "firehousesubs",
+      "company": "FHSB INTERNATIONAL",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em FHSB INTERNATIONAL",
+      "jobs_at_discovery": 92,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "foxengenharia",
+      "company": "Fox Engenharia e Consultoria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Fox Engenharia e Consultoria",
+      "jobs_at_discovery": 29,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gaiagentegestao",
+      "company": "Gaia",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Gaia",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gamestation",
+      "company": "Game Station",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Game Station",
+      "jobs_at_discovery": 143,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gamrh",
+      "company": "Consultoria em Recursos Humanos",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Consultoria em Recursos Humanos",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gaseoenfermagem",
+      "company": "Gaseo Medicina Ocupacional",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Gaseo Medicina Ocupacional",
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gbconstrutora",
+      "company": "GB Construtora",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em GB Construtora",
+      "jobs_at_discovery": 17,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gehaka",
+      "company": "Indústria e Comércio Eletro Eletrônica Gehaka",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Indústria e Comércio Eletro Eletrônica Gehaka",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "geoambiente",
+      "company": "GEOAMBIENTE S/A",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em GEOAMBIENTE S/A",
+      "jobs_at_discovery": 14,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gestaltconsultoria",
+      "company": "Gestalt Cravo Consultoria de RH",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Gestalt Cravo Consultoria de RH",
+      "jobs_at_discovery": 21,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "globalconsultoria",
+      "company": "Global Gestão e Consultoria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Global Gestão e Consultoria",
+      "jobs_at_discovery": 25,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gmser",
+      "company": "GMSER - Desenvolvimento Humano",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em GMSER - Desenvolvimento Humano",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "goalprime",
+      "company": "Goal Prime",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Goal Prime",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gozuri",
+      "company": "Zuri / WF",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Zuri / WF",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "greentalents",
+      "company": "Green Talents",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Green Talents",
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "groove",
+      "company": "Groove Tech",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Groove Tech",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupo-primo",
+      "company": "Grupo Primo",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Grupo Primo",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupoapia",
+      "company": "Construtora Ápia",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Construtora Ápia",
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupoavelar",
+      "company": "Grupo Avelar",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Grupo Avelar",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupocriatto",
+      "company": "GRUPO CRIATTO",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em GRUPO CRIATTO",
+      "jobs_at_discovery": 24,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupoengear",
+      "company": "Grupo Engear",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Grupo Engear",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupomagi",
+      "company": "Grupo Magi",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Grupo Magi",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gruponortedistribuicao",
+      "company": "Grupo Norte Distribuição",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Grupo Norte Distribuição",
+      "jobs_at_discovery": 42,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gruporfk",
+      "company": "Grupo RFK",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Grupo RFK",
+      "jobs_at_discovery": 31,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupovelas",
+      "company": "Grupo Velas",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Grupo Velas",
+      "jobs_at_discovery": 150,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "harpiahc",
+      "company": "Harpia Human Capital",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Harpia Human Capital",
+      "jobs_at_discovery": 15,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "higas",
+      "company": "Higa's Consultoria Recursos Humanos",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Higa's Consultoria Recursos Humanos",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "hinova",
+      "company": "Hinova Soluções Digitais",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Hinova Soluções Digitais",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "holiste",
+      "company": "Holiste",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Holiste",
+      "jobs_at_discovery": 14,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "hostway",
+      "company": "Hostway Viagens e Turismo",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Hostway Viagens e Turismo",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "hr4",
+      "company": "HR4",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em HR4",
+      "jobs_at_discovery": 124,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "hrtalents",
+      "company": "HR talents",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em HR talents",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "humus",
+      "company": "HUMUS Consultoria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em HUMUS Consultoria",
+      "jobs_at_discovery": 14,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "iblueconsulting",
+      "company": "iblue Consulting",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em iblue Consulting",
+      "jobs_at_discovery": 17,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "idgengenharia",
+      "company": "IDG ENGENHARIA E CONSULTORIA",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em IDG ENGENHARIA E CONSULTORIA",
+      "jobs_at_discovery": 21,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "iesde",
+      "company": "IESDE BRASIL S/A",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em IESDE BRASIL S/A",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "iestro",
+      "company": "iestro",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em iestro",
+      "jobs_at_discovery": 58,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "indorama",
+      "company": "Indorama Brasil",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Indorama Brasil",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "indt",
+      "company": "INDT INNOVATION & TECH SERVICES",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em INDT INNOVATION & TECH SERVICES",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "inexbr",
+      "company": "INEX",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em INEX",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "inovaredho",
+      "company": "Inovare",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Inovare",
+      "jobs_at_discovery": 20,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "insightit",
+      "company": "Insight IT",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Insight IT",
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "inspiracaorh",
+      "company": "Inspiração Consultoria RH",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Inspiração Consultoria RH",
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "integraltrust",
+      "company": "Integral Trust",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Integral Trust",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "ipmedia",
+      "company": "IPmedia",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em IPmedia",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "isapa",
+      "company": "ISAPA",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em ISAPA",
+      "jobs_at_discovery": 16,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "iterative",
+      "company": "Iterative",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Iterative",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "joynrh",
+      "company": "JOYn RH",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em JOYn RH",
+      "jobs_at_discovery": 28,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "kalendae",
+      "company": "Kalendae",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Kalendae",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "kik",
+      "company": "Kik Calçados",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Kik Calçados",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "koin",
+      "company": "Koin",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Koin",
+      "jobs_at_discovery": 17,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "kumulus",
+      "company": "Kumulus",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Kumulus",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "laqus",
+      "company": "Laqus",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Laqus",
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "lfconsultoria",
+      "company": "LF Consultoria Estratégia e Desenvolvimento Humano",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em LF Consultoria Estratégia e Desenvolvimento Humano",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "lojakings",
+      "company": "Kings Sneakers",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Kings Sneakers",
+      "jobs_at_discovery": 46,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "lupparh",
+      "company": "Luppa Consultoria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Luppa Consultoria",
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "luzzorh",
+      "company": "Luzzo Consultoria em RH",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Luzzo Consultoria em RH",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "macfor",
+      "company": "Macfor | Full Marketing Digital",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Macfor | Full Marketing Digital",
+      "jobs_at_discovery": 14,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "madronaadvogados",
+      "company": "Madrona Advogados",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Madrona Advogados",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "mavebr",
+      "company": "Mave",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Mave",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "megaluzz",
+      "company": "MegaLuzz Negócios",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em MegaLuzz Negócios",
+      "jobs_at_discovery": 41,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "n5x",
+      "company": "N5X",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em N5X",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "netglobe",
+      "company": "Netglobe Hybrid Workplace",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Netglobe Hybrid Workplace",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "nexer",
+      "company": "Nexer",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Nexer",
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "nfeio",
+      "company": "NFE.io",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em NFE.io",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "nimbi",
+      "company": "Nimbi",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Nimbi",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "nommad",
+      "company": "Nommad",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Nommad",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "norsal",
+      "company": "Norsal",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Norsal",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "nossomundotalentos",
+      "company": "Nosso Mundo Talentos",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Nosso Mundo Talentos",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "nposistemas",
+      "company": "Npo Sistemas",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Npo Sistemas",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "onzze",
+      "company": "Onzze",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Onzze",
+      "jobs_at_discovery": 22,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "opencircle",
+      "company": "Opencircle",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Opencircle",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "otg",
+      "company": "Otg",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Otg",
+      "jobs_at_discovery": 35,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "oticasavenida",
+      "company": "Óticas Avenida",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Óticas Avenida",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "ozmap",
+      "company": "OZmap",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em OZmap",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "pantheon",
+      "company": "Pantheon Inc.",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Pantheon Inc.",
+      "jobs_at_discovery": 42,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "papricaburger",
+      "company": "Páprica Burger",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Páprica Burger",
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "pensataconsultoria",
+      "company": "Pensata Consultoria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Pensata Consultoria",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "peopleconsulting",
+      "company": "People Consulting",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em People Consulting",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "peopleone",
+      "company": "People One",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em People One",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "permahconsultoria",
+      "company": "PERMAH Consultoria e Psicologia",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em PERMAH Consultoria e Psicologia",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "pesseti",
+      "company": "Pesseti Consultoria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Pesseti Consultoria",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "pessoalizerh",
+      "company": "Pessoalize RH",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Pessoalize RH",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "plastripel",
+      "company": "Plastripel",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Plastripel",
+      "jobs_at_discovery": 12,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "plugaae",
+      "company": "Plugaaê",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Plugaaê",
+      "jobs_at_discovery": 18,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "plugarh",
+      "company": "Plugarh",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Plugarh",
+      "jobs_at_discovery": 31,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "policonecta",
+      "company": "Poli Conecta",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Poli Conecta",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "primarh",
+      "company": "PRIMARH",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em PRIMARH",
+      "jobs_at_discovery": 17,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "prospectaempresas",
+      "company": "Prospecta - Gente o Tempo Todo",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Prospecta - Gente o Tempo Todo",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "qmsbrasil",
+      "company": "QMS Certification",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em QMS Certification",
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "quilleconsultoria",
+      "company": "Quille Consultoria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Quille Consultoria",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "rbrands",
+      "company": "R.brands",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em R.brands",
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "rbtinternet",
+      "company": "RBT Internet",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em RBT Internet",
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "redventures",
+      "company": "R2 Ventures",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em R2 Ventures",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "reframax",
+      "company": "Reframax Engenharia",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Reframax Engenharia",
+      "jobs_at_discovery": 118,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "refrisat",
+      "company": "HBR Holding",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em HBR Holding",
+      "jobs_at_discovery": 18,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "reprotel",
+      "company": "Reprotel",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Reprotel",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "rhpontocom",
+      "company": "RH.com",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em RH.com",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "rk",
+      "company": "RK - Estratégia de Pessoas & Negócios",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em RK - Estratégia de Pessoas & Negócios",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "rmaish",
+      "company": "Connect For People",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Connect For People",
+      "jobs_at_discovery": 39,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "roqt",
+      "company": "ROQT",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em ROQT",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "roxpartner",
+      "company": "Rox Partner",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Rox Partner",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "rptalentos",
+      "company": "RP Talentos e Estágios",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em RP Talentos e Estágios",
+      "jobs_at_discovery": 30,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "rumobr",
+      "company": "Rumo Brasil",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Rumo Brasil",
+      "jobs_at_discovery": 15,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "sanityconsultoria",
+      "company": "Sanity Consultoria e Treinamentos",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Sanity Consultoria e Treinamentos",
+      "jobs_at_discovery": 19,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "saudeopalus",
+      "company": "Grupo Opalus",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Grupo Opalus",
+      "jobs_at_discovery": 17,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "seekerh",
+      "company": "Seekerh",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Seekerh",
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "sejainstituto",
+      "company": "Grupo 220",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Grupo 220",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "sek",
+      "company": "SEK - Security Ecosystem Knowledge",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em SEK - Security Ecosystem Knowledge",
+      "jobs_at_discovery": 33,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "sinapsy",
+      "company": "Sinapsy Consultoria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Sinapsy Consultoria",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "sinerhgia",
+      "company": "Sinerhgia Educação Corporativa",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Sinerhgia Educação Corporativa",
+      "jobs_at_discovery": 17,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "singularh",
+      "company": "Singularh",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Singularh",
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "sklep",
+      "company": "Sklep Consultoria de R&S e Treinamento",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Sklep Consultoria de R&S e Treinamento",
+      "jobs_at_discovery": 17,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "smarthospital",
+      "company": "Smart Hospital",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Smart Hospital",
+      "jobs_at_discovery": 14,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "solutionsrental",
+      "company": "SOLUTIONS RENTAL",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em SOLUTIONS RENTAL",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "sottelli",
+      "company": "Sottelli",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Sottelli",
+      "jobs_at_discovery": 12,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "starta",
+      "company": "Starta",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Starta",
+      "jobs_at_discovery": 18,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "stone",
+      "company": "Stone Roraima",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Stone Roraima",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11",
+      "source": "quickin-stone",
+      "source_note": "nome de fonte namespacado: slug colide com fonte existente/pausada (stone=Greenhouse, assefaz=PAUSED_SOURCES legada)"
+    },
+    {
+      "board": "takktalent",
+      "company": "Takk Talent",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Takk Talent",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "talentfour",
+      "company": "Talent Four",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Talent Four",
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "talentorh",
+      "company": "Talento RH",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Talento RH",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "talentsclub",
+      "company": "talent's club",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em talent's club",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "talst",
+      "company": "Talst Contabilidade",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Talst Contabilidade",
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "techrx",
+      "company": "TECHRX RECRUITING",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em TECHRX RECRUITING",
+      "jobs_at_discovery": 88,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "triaxis",
+      "company": "Vagas | triaxis",
+      "company_confirmed": false,
+      "board_title": "Vagas | triaxis",
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "umanse",
+      "company": "Umanse",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Umanse",
+      "jobs_at_discovery": 15,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "unimedinconfidentes",
+      "company": "Unimed Inconfidentes",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Unimed Inconfidentes",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "unitaengenharia",
+      "company": "Unità Engenharia",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Unità Engenharia",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "uoou",
+      "company": "Uoou Solutions",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Uoou Solutions",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "vanessabrilhante",
+      "company": "Vanessa Brilhante Consultoria",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Vanessa Brilhante Consultoria",
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "veloxcontactcenter",
+      "company": "VELOX CONTACT CENTER",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em VELOX CONTACT CENTER",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "vertico",
+      "company": "Vertico",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Vertico",
+      "jobs_at_discovery": 12,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "viaourocoletivos",
+      "company": "Via Ouro Coletivos",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Via Ouro Coletivos",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "wauwork",
+      "company": "Verity",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Verity",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "wecogno",
+      "company": "WeCogno",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em WeCogno",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "weon",
+      "company": "WeON",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em WeON",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "wksistemas",
+      "company": "WK Sistemas",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em WK Sistemas",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "workestagios",
+      "company": "Level Cinco - Estágios e Efetivos",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Level Cinco - Estágios e Efetivos",
+      "jobs_at_discovery": 23,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "ws",
+      "company": "WS Soluções Corporativas | Trabalhe Conosco",
+      "company_confirmed": false,
+      "board_title": "WS Soluções Corporativas | Trabalhe Conosco",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "wtime",
+      "company": "Wtime",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Wtime",
+      "jobs_at_discovery": 90,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "yssy",
+      "company": "YSSY",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em YSSY",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "yungas",
+      "company": "Yungas",
+      "company_confirmed": false,
+      "board_title": "Vagas abertas | Carreiras em Yungas",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    }
+  ]
+}

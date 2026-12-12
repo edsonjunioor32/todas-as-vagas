@@ -1,3 +1,10 @@
+## 2026-12-12 — Quickin e Mindsight: cobertura de boards públicos
+
+- `jobs-dashboard/data/quickin_boards_seed.json` registra a seed auditável dos boards Quickin enumerados e validados; `jobs-dashboard/data/mindsight_boards_seed.json` faz o mesmo para os boards Mindsight.
+- `jobs-dashboard/sources/quickin.py` e `jobs-dashboard/sources/sankhya_senior.py` carregam as seeds com fallback, mantêm isolamento de falhas por board e geram os alvos de coleta sem duplicação.
+- `jobs-dashboard/sources/requested_portals_29082026.py` incorpora os alvos Mindsight derivados da configuração; `jobs-dashboard/tests/test_platform_targets.py` e `jobs-dashboard/tests/test_new_sources.py` cobrem contagens, exclusões e unicidade.
+- A coleta continua usando apenas dados públicos; boards de teste, aliases deduplicados e o board pausado permanecem fora dos alvos ativos.
+
 ## 2026-12-11 — TOTVS: cobertura de boards públicos
 
 - A seed externa `jobs-dashboard/data/totvs_boards_seed.json` registra 641 boards públicos (22 originais + 619 boards ativos validados), com metadados de descoberta separados da configuração de coleta.
@@ -648,7 +655,7 @@ Se houver `dispatch_unconfirmed`, verificar manualmente o run no GitHub antes de
 
 ## Mapa dos arquivos rastreados
 
-Escopo: 259 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
+Escopo: 261 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
 
 ### Raiz e automação GitHub
 
@@ -721,6 +728,8 @@ Escopo: 259 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `jobs-dashboard/data/greenhouse_br_companies.json` — empresas brasileiras descobertas no Greenhouse.
 - `jobs-dashboard/data/greenhouse_watchlist.json` — empresas Greenhouse sob acompanhamento.
 - `jobs-dashboard/data/revolut_br_seed.json` — semente de vagas brasileiras da Revolut.
+- `jobs-dashboard/data/mindsight_boards_seed.json` — seed auditável dos boards públicos Mindsight usados pela coleta.
+- `jobs-dashboard/data/quickin_boards_seed.json` — seed auditável dos boards públicos Quickin usados pela coleta.
 - `jobs-dashboard/data/totvs_boards_seed.json` — seed auditável dos boards públicos TOTVS usados pela coleta.
 - `jobs-dashboard/description_crawler.py` — coleta separada de descrições completas para SQLite privado.
 - `jobs-dashboard/description_quality.py` — classificação determinística de qualidade, bloqueio, remoção e atualização.
@@ -789,7 +798,7 @@ O registro de adaptadores fica em `jobs-dashboard/sources/__init__.py`. Cada mó
 - `jobs-dashboard/sources/ntconsult.py` — vagas NTConsult/Compleo.
 - `jobs-dashboard/sources/oracle_careers.py` — empresas em Oracle Careers.
 - `jobs-dashboard/sources/pwc.py` — vagas PwC.
-- `jobs-dashboard/sources/quickin.py` — vagas na plataforma Quickin e catálogo declarativo dos 155 tenants empresariais (`COMPANY_LABELS`, `QUICKIN_TENANTS`, `COMPANY_TARGETS`).
+- `jobs-dashboard/sources/quickin.py` — vagas na plataforma Quickin e catálogo declarativo dos 365 boards empresariais (`COMPANY_LABELS`, `QUICKIN_BOARDS`, `COMPANY_TARGETS`), com fallback dos 155 tenants originais.
 - `jobs-dashboard/sources/recrut_ai.py` — empresas na plataforma Recrut.ai.
 - `jobs-dashboard/sources/recrutei.py` — vagas Recrutei.
 - `jobs-dashboard/sources/remote_boards.py` — agregadores de trabalho remoto.
@@ -800,7 +809,7 @@ O registro de adaptadores fica em `jobs-dashboard/sources/__init__.py`. Cada mó
 - `jobs-dashboard/sources/requested_portals_28082026.py` — grupo de portais incluídos em 28/08.
 - `jobs-dashboard/sources/requested_portals_29082026.py` — grupo de portais incluídos em 29/08.
 - `jobs-dashboard/sources/requested_portals_aug2026.py` — demais portais solicitados em agosto.
-- `jobs-dashboard/sources/sankhya_senior.py` — vagas Sankhya, Senior (com `detail_cache`) e catálogo declarativo dos 19 quadros Mindsight (`MINDSIGHT_BOARDS`, `MINDSIGHT_FETCHERS`, `MINDSIGHT_TARGETS`).
+- `jobs-dashboard/sources/sankhya_senior.py` — vagas Sankhya, Senior (com `detail_cache`) e catálogo declarativo dos 169 quadros Mindsight (`MINDSIGHT_BOARDS`, `MINDSIGHT_FETCHERS`, `MINDSIGHT_TARGETS`), com fallback dos 19 quadros originais.
 - `jobs-dashboard/sources/skeelo.py` — vagas Skeelo (API ATS Rippling).
 - `jobs-dashboard/sources/smartrecruiters_brazil.py` — empresas SmartRecruiters no Brasil.
 - `jobs-dashboard/sources/solides.py` — vagas Sólides.
