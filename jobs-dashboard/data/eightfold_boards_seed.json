@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "generated_at": "2026-12-12",
-  "source": "Enumeracao busca web/Wayback/Common Crawl validada ao vivo com location=Brazil em 2026-12-12; Vale original + 23 novos validados (593 vagas BR: 4 tenants na API apply/v2 com 341 vagas BR e 19 na API pcsx/search com 252). Cada board registra tenant, dominio da empresa e api (apply/pcsx); 403 na API da seed tenta a outra uma vez e registra a troca. Tenants com 1-2 vagas BR sao allow_empty. mercadolibre fica fora (ja coletado por mercadolivre.py, duplicaria); citi entra namespacado como eightfold-citi por colisao com a fonte Workday homonima, com duplicidade de vagas sinalizada em source_note. Tenants vivos com 0 vagas BR, pendentes 403/429 e sem dominio descoberto ficam registrados para revalidacao semanal, fora da coleta diaria. company dos novos e titulo/tenant, nao nome normalizado confirmado. Seed, nao censo: tenant sem URL com brazil/brasil/pt indexada nao aparece.",
-  "board_count": 24,
+  "source": "Enumeracao busca web/Wayback/Common Crawl validada ao vivo com location=Brazil em 2026-12-12; Vale original + 22 novos coletaveis validados (585 vagas BR: 4 tenants na API apply/v2 com 341 vagas BR e 18 na API pcsx/search com 244). Cada board registra tenant, dominio da empresa e api (apply/pcsx); 403 na API da seed tenta a outra uma vez e registra a troca. Tenants com 1-2 vagas BR sao allow_empty. mercadolibre e citi ficam fora por ja serem coletados (mercadolivre.py e Workday); as 8 vagas BR do citi no Eightfold sao as mesmas do Workday, mesmos atsJobId/titulos conferidos ao vivo em 2026-12-12, e inclui-lo duplicaria vagas porque a deduplicacao trata cada fonte separadamente. Tenants vivos com 0 vagas BR, pendentes 403/429 e sem dominio descoberto ficam registrados para revalidacao semanal, fora da coleta diaria. company dos novos e titulo/tenant, nao nome normalizado confirmado. Seed, nao censo: tenant sem URL com brazil/brasil/pt indexada nao aparece.",
+  "board_count": 23,
   "boards": [
     {
       "board": "vale",
@@ -99,19 +99,6 @@
       "jobs_at_discovery": 9,
       "jobs_total_at_discovery": 2344,
       "validated_on": "2026-12-12"
-    },
-    {
-      "board": "citi",
-      "source": "eightfold-citi",
-      "tenant": "citi",
-      "domain": "citi.com",
-      "api": "pcsx",
-      "company": "Citi",
-      "company_confirmed": false,
-      "jobs_at_discovery": 8,
-      "jobs_total_at_discovery": 2974,
-      "validated_on": "2026-12-12",
-      "source_note": "Nome de fonte namespacado: citi ja e fonte Workday (citi.wd5.myworkdayjobs.com, 8 vagas BR em 2026-12-12). As 8 vagas Eightfold conferidas ao vivo em 2026-12-12 sao as mesmas do Workday (mesmos atsJobId/titulos); duplicidade entre fontes a conferir na primeira coleta/publicacao."
     },
     {
       "board": "corteva",
@@ -308,6 +295,15 @@
       "domain": "mercadolibre.com",
       "jobs_at_discovery": 299,
       "reason": "Empresa ja coletada por jobs-dashboard/sources/mercadolivre.py (careers-meli); incluir via Eightfold duplicaria vagas."
+    },
+    {
+      "board": "citi",
+      "tenant": "citi",
+      "domain": "citi.com",
+      "api": "pcsx",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-12",
+      "reason": "Empresa ja coletada pela fonte Workday citi (citi.wd5.myworkdayjobs.com); as 8 vagas BR do Eightfold conferidas ao vivo em 2026-12-12 sao as mesmas do Workday (mesmos atsJobId/titulos) e a deduplicacao trata cada fonte separadamente, entao coletar os dois lados duplicaria as vagas. Mantida a fonte Workday existente."
     }
   ],
   "zero_brazil_boards": [

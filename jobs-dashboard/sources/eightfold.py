@@ -2,8 +2,9 @@
 """Public Eightfold career-site collectors.
 
 Cada empresa é um tenant na seed externa
-``jobs-dashboard/data/eightfold_boards_seed.json`` (Vale + 23 tenants
-validados na enumeração de 2026-12-12, 593 vagas BR novas). A seed
+``jobs-dashboard/data/eightfold_boards_seed.json`` (Vale + 22 tenants
+coletáveis validados na enumeração de 2026-12-12, 585 vagas BR novas;
+``citi`` e ``mercadolibre`` ficam fora por já serem coletados). A seed
 registra tenant, domínio da empresa e qual das duas APIs públicas o
 tenant responde: ``apply`` (``/api/apply/v2/jobs``, a API original da
 Vale) ou ``pcsx`` (``/api/pcsx/search``, maioria dos tenants; a outra

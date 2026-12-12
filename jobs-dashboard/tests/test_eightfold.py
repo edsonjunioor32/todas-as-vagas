@@ -222,17 +222,20 @@ class EightfoldTests(unittest.TestCase):
         self.assertEqual(eightfold.LAST_CATALOG_STATS["boards_total"], 3)
 
     def test_seed_registers_every_tenant_api_and_exclusions(self):
-        self.assertEqual(len(eightfold.TENANTS), 24)
+        self.assertEqual(len(eightfold.TENANTS), 23)
         self.assertEqual(len(eightfold.FALLBACK_TENANTS), 1)
-        self.assertEqual(len(eightfold.TARGETS), 24)
+        self.assertEqual(len(eightfold.TARGETS), 23)
         self.assertEqual(
             sum(1 for c in eightfold.TENANTS.values() if c["api"] == "apply"), 5
         )
         self.assertEqual(
-            sum(1 for c in eightfold.TENANTS.values() if c["api"] == "pcsx"), 19
+            sum(1 for c in eightfold.TENANTS.values() if c["api"] == "pcsx"), 18
         )
         self.assertNotIn("mercadolibre", eightfold.TENANTS)
-        self.assertIn("eightfold-citi", eightfold.TENANTS)
+        # Citi já é coletado pelo Workday com as mesmas 8 vagas BR
+        # (mesmos atsJobId); coletar via Eightfold duplicaria.
+        self.assertNotIn("eightfold-citi", eightfold.TENANTS)
+        self.assertNotIn("citi", eightfold.TENANTS)
         self.assertEqual(
             {name for name, c in eightfold.TENANTS.items() if c["allow_empty"]},
             {"ericsson", "morganstanley", "paypal", "amdocs",

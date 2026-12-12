@@ -75,7 +75,6 @@ SOURCE_LABELS = {
     "fortive": "Fortive",
     "astrazeneca": "AstraZeneca",
     "eaton": "Eaton",
-    "eightfold-citi": "Citi",
     "corteva": "Corteva Agriscience",
     "lgcns": "LG CNS",
     "dsm": "DSM",
