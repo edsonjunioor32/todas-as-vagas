@@ -54,6 +54,16 @@ ALLOW_EMPTY_SOURCES = frozenset({
     "grupokyly", "ctdoagro", "grupolagoa", "lncarreira", "rhvital",
     "grupobembarato", "faisrh", "excelenciarh", "grandy", "agiliza",
     "slmandic.slmandichospitais", "harpiait",
+    # Compleo boards added by the 2026-12-11 enumeration (seed externa em
+    # compleo_boards_seed.json): same multi-company rationale as above.
+    "adaptworks", "adere", "agroconsult", "atenajobs", "exedconsulting",
+    "finchsolucoes", "gruposynoro", "huntrh", "ibptech",
+    "incluperecursoshumanos", "lince", "llcrewing", "lp2consultoria",
+    "macedoerocha", "mperfetto", "projeart", "rumosolucoes", "stautrh",
+    "superhar", "wayon",
+    # Recrut.AI boards validated live with no vacancies on 2026-12-11
+    # (allow_empty na seed recrutai_boards_seed.json).
+    "carreirassolareviva", "clin", "commcenter", "gcb", "mdcnossostalentos",
 })
 NONEMPTY_SOURCES = frozenset(
     {name for name, _fetch in REGISTRY if name not in ALLOW_EMPTY_SOURCES}
