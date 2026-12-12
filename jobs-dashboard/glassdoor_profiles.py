@@ -692,7 +692,7 @@ def fetch_profile(
         for attempt in range(1, attempts + 1):
             try:
                 return fetch_omkar_profile(profile, timeout=timeout, opener=opener)
-            except Exception as error:  # classificado abaixo; nunca engolido
+            except Exception as error:  # noqa: BLE001 - fronteira da via principal; classificado e propagado/fallback
                 primary_error = error
                 if not _is_transient_fetch_error(error) or attempt >= attempts:
                     break
@@ -707,7 +707,7 @@ def fetch_profile(
                 sleeper=sleeper,
                 opener=opener,
             )
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - fronteira da leitura direta; vira fallback/erro propagado
             primary_error = error
     # Fallback real para perfis canônicos: container fora do ar ou via
     # principal falhando não pode custar a atualização do dia.

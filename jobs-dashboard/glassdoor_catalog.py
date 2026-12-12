@@ -82,7 +82,7 @@ FAILURE_TTL_DAYS: dict[str, int | None] = {
     "omkar_unavailable": 1,
     "resolver_error": 3,
     "browserless_search_error": 3,
-    "unknown_legacy": 30,
+    "unknown_legacy": 7,
     # Nem chegou a consultar: volta à fila na próxima execução.
     "browserless_disabled": 0,
     "browserless_misconfigured": 0,
@@ -116,7 +116,7 @@ def _parse_iso_date(value: object) -> date | None:
 
 
 def _next_attempt_date(reason: str | None, current: date) -> str | None:
-    ttl = FAILURE_TTL_DAYS.get(str(reason or ""), 30)
+    ttl = FAILURE_TTL_DAYS.get(str(reason or ""), 7)
     if ttl is None:
         return None
     return (current + timedelta(days=ttl)).isoformat()
@@ -613,7 +613,7 @@ def update_catalog_cache(
         # Entrada legada sem next_attempt_date: aplica o TTL da causa (ou o
         # prazo de legado desconhecido) a partir da última tentativa.
         reason = entry.get("failure_reason") or "unknown_legacy"
-        ttl = FAILURE_TTL_DAYS.get(reason, 30)
+        ttl = FAILURE_TTL_DAYS.get(reason, 7)
         if ttl is None:
             return False
         return last_attempted + timedelta(days=ttl) <= today
