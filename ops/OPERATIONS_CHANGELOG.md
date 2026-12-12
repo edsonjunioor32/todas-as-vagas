@@ -1,3 +1,10 @@
+## 2026-12-12 — Quickin e Mindsight: cobertura de boards públicos
+
+- `jobs-dashboard/data/quickin_boards_seed.json` registra a seed auditável dos boards Quickin enumerados e validados; `jobs-dashboard/data/mindsight_boards_seed.json` faz o mesmo para os boards Mindsight.
+- `jobs-dashboard/sources/quickin.py` e `jobs-dashboard/sources/sankhya_senior.py` carregam as seeds com fallback, mantêm isolamento de falhas por board e geram os alvos de coleta sem duplicação.
+- `jobs-dashboard/sources/requested_portals_29082026.py` incorpora os alvos Mindsight derivados da configuração; `jobs-dashboard/tests/test_platform_targets.py` e `jobs-dashboard/tests/test_new_sources.py` cobrem contagens, exclusões e unicidade.
+- A coleta continua usando apenas dados públicos; boards de teste, aliases deduplicados e o board pausado permanecem fora dos alvos ativos.
+
 ## 2026-12-11 — TOTVS: cobertura de boards públicos
 
 - A seed externa `jobs-dashboard/data/totvs_boards_seed.json` registra 641 boards públicos (22 originais + 619 boards ativos validados), com metadados de descoberta separados da configuração de coleta.
