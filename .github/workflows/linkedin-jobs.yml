@@ -57,10 +57,10 @@ permissions:
   contents: read
 
 concurrency:
-  # A coleta é independente da publicação. O snapshot só é entregue ao
-  # catálogo depois de estar gravado no main; compartilhar o grupo com Pages
-  # fazia uma agenda atrasada bloquear/cancelar a publicação seguinte.
+  # A raspagem pode ocorrer em paralelo; só o publicador aguarda catalog-publication.
+  # Este grupo serializa coleta até publicação; queue:max preserva gatilhos pendentes.
   group: linkedin-collection
+  queue: max
   cancel-in-progress: false
 
 jobs:
