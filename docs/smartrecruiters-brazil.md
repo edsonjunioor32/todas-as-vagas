@@ -10,8 +10,10 @@ amplia a cobertura e os resultados são deduplicados por empresa.
 A coleta é a união da descoberta do ciclo com a seed acumulativa
 `jobs-dashboard/data/smartrecruiters_br_companies.json`: empresa fora da
 janela das keywords continua coletada, e empresa confirmada com vagas no
-Brasil entra na seed, que o workflow de publicação registra no `main` junto
-dos demais índices. Empresa só sai da seed com evidência, nunca por ausência
+Brasil entra na seed gravada pela coleta; registrar essa seed no `main`
+junto dos demais índices depende de uma linha em `index_files` de
+`.github/workflows/pages.yml` (pendente: a integração do GitHub não tem
+permissão para alterar workflow nesta branch). Empresa só sai da seed com evidência, nunca por ausência
 numa janela. `BoschGroup` fica fora desta fonte por ter coletor próprio
 (`fetch_boschgroup`), para não duplicar vagas.
 
