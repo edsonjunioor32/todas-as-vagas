@@ -24,6 +24,10 @@
     "tenantName": "Aarin Techfin"
   },
   {
+    "slug": "abzservicos",
+    "tenantName": "ABZ Serviços"
+  },
+  {
     "slug": "adias",
     "tenantName": "A.Dias"
   },
@@ -54,6 +58,10 @@
   {
     "slug": "aisolutions",
     "tenantName": "AI Solutions"
+  },
+  {
+    "slug": "akadseguros",
+    "tenantName": "Akad Seguros"
   },
   {
     "slug": "alana",
@@ -124,6 +132,10 @@
     "tenantName": "FIAP"
   },
   {
+    "slug": "amaggi",
+    "tenantName": "Amaggi"
+  },
+  {
     "slug": "amaro",
     "tenantName": "AMARO"
   },
@@ -182,6 +194,10 @@
   {
     "slug": "atlastechnol",
     "tenantName": "Atlas"
+  },
+  {
+    "slug": "aurengrowth",
+    "tenantName": "Auren Growth"
   },
   {
     "slug": "autoglass",
@@ -584,6 +600,10 @@
     "tenantName": "Dartz Ideal Recruitment"
   },
   {
+    "slug": "dasa-rpovirtual",
+    "tenantName": "Dasa"
+  },
+  {
     "slug": "data-viz",
     "tenantName": "data-viz"
   },
@@ -944,6 +964,10 @@
     "tenantName": "GEX"
   },
   {
+    "slug": "gigamais",
+    "tenantName": "Giga+"
+  },
+  {
     "slug": "globalsystem",
     "tenantName": "Global System"
   },
@@ -1288,6 +1312,10 @@
     "tenantName": "JOTA"
   },
   {
+    "slug": "jump",
+    "tenantName": "Jump"
+  },
+  {
     "slug": "justos",
     "tenantName": "Justos"
   },
@@ -1588,6 +1616,10 @@
     "tenantName": "Mutant"
   },
   {
+    "slug": "myralis",
+    "tenantName": "Myralis"
+  },
+  {
     "slug": "nava",
     "tenantName": "nava"
   },
@@ -1598,6 +1630,10 @@
   {
     "slug": "neoway",
     "tenantName": "Neoway"
+  },
+  {
+    "slug": "newwavegroup",
+    "tenantName": "New Wave"
   },
   {
     "slug": "nexaas",
