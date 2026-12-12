@@ -23,6 +23,7 @@ from sources import (
     REGISTRY,
     gupy as gupy_source,
     recrutei as recrutei_source,
+    smartrecruiters_brazil,
     solides as solides_source,
 )
 from sources import _detail_cache as detail_cache
@@ -138,6 +139,32 @@ def greenhouse_health_from_metrics(source_metrics):
         ),
         None,
     )
+
+
+def smartrecruiters_health_from_metrics(source_metrics):
+    """Return SmartRecruiters company health from collection metrics."""
+    return next(
+        (
+            metric.get("health")
+            for metric in source_metrics or []
+            if metric.get("name") == "smartrecruiters_brazil"
+        ),
+        None,
+    )
+
+
+def persist_smartrecruiters_seed(source_metrics):
+    """Persist SmartRecruiters seed candidates after rows are stored.
+
+    ``fetch`` writes no state; this is the only seed write and the caller
+    invokes it after ``storage.upsert``, so no state is recorded before
+    the vacancies are persisted and a dry-run (which returns earlier)
+    writes nothing.
+    """
+    health = smartrecruiters_health_from_metrics(source_metrics)
+    if not health:
+        return 0
+    return smartrecruiters_brazil.persist_seed_candidates(health)
 
 
 def selected_registry(names):
@@ -268,7 +295,10 @@ def _collect_source(index, name, fetch):
             fetched = []
         if isinstance(fetched, dict):
             raise TypeError("the adapter returned an object instead of a job list")
-        source_health = getattr(fetched, "greenhouse_health", None)
+        source_health = (
+            getattr(fetched, "greenhouse_health", None)
+            or getattr(fetched, "smartrecruiters_health", None)
+        )
         fetched = list(fetched)
         valid, dropped = _validate_source_rows(name, fetched)
         error = (
@@ -296,8 +326,11 @@ def _collect_source(index, name, fetch):
         # mark the source unhealthy so storage keeps the last valid snapshot
         # for boards that were temporarily blocked.
         partial = getattr(error, "rows", None) or []
-        source_health = getattr(error, "greenhouse_health", None) or getattr(
-            partial, "greenhouse_health", None
+        source_health = (
+            getattr(error, "greenhouse_health", None)
+            or getattr(error, "smartrecruiters_health", None)
+            or getattr(partial, "greenhouse_health", None)
+            or getattr(partial, "smartrecruiters_health", None)
         )
         valid_partial, dropped = _validate_source_rows(name, partial)
         detail = str(error)[:180]
@@ -399,8 +432,12 @@ def _write_checkpoint(checkpoint_dir, name, result):
             temporary.unlink(missing_ok=True)
 
 
-def collect(registry, checkpoint_dir=None):
-    """Collect sources concurrently and resume completed sources from checkpoints."""
+def collect(registry, checkpoint_dir=None, persist_checkpoints=True):
+    """Collect sources concurrently and resume completed sources from checkpoints.
+
+    With ``persist_checkpoints=False`` (dry-run/simulation) checkpoints
+    may be read but none is written, so the run records no state.
+    """
     if not registry:
         return [], [], []
     checkpoint_dir = checkpoint_dir or os.environ.get(CHECKPOINT_ENV, "").strip()
@@ -453,7 +490,8 @@ def collect(registry, checkpoint_dir=None):
         for future in concurrent.futures.as_completed(futures):
             result = future.result()
             results[result["index"]] = result
-            _write_checkpoint(checkpoint_dir, result["name"], result)
+            if persist_checkpoints:
+                _write_checkpoint(checkpoint_dir, result["name"], result)
             if result["error"]:
                 category = source_errors.label(result.get("error_category"))
                 print(
@@ -746,6 +784,7 @@ def main(before_persist=None):
     rows, failed, source_metrics = collect(
         registry,
         checkpoint_dir=os.environ.get(CHECKPOINT_ENV, "").strip(),
+        persist_checkpoints=not args.dry_run,
     )
     preserved_sources = sources_to_preserve(failed)
     phases["Coleta das fontes"] = time.perf_counter() - stage_started
@@ -842,6 +881,10 @@ def main(before_persist=None):
         )
     else:
         storage.upsert(conn, rows, today=collection_today)
+    if "smartrecruiters_brazil" in selected_sources:
+        # Seed state is written only now, after the vacancies are stored;
+        # dry-run returned above and never reaches this point.
+        persist_smartrecruiters_seed(source_metrics)
     # Health is tracked per source, separately from row retention. Paused
     # sources are also marked as unavailable so the UI waits the same 24 full
     # hours before showing a warning for them.
@@ -956,6 +999,14 @@ def main(before_persist=None):
         active_feed_sources=active_feed_sources,
         max_age_days=max_age_days,
         selected_sources=selected_sources if is_partial else None,
+        # A partial/incomplete SmartRecruiters scan keeps its previous
+        # rows in history for the explicit extra retention window; the
+        # public display limit below is unchanged.
+        partial_catalog_sources=(
+            {"smartrecruiters_brazil"}
+            if "smartrecruiters_brazil" in failed
+            else None
+        ),
     )
     vacuum_result = storage.maybe_vacuum(conn)
     if vacuum_result["vacuumed"]:
