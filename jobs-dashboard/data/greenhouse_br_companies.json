@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T15:46:39.225492+00:00",
+  "generated_at": "2026-12-12T17:15:29.030612+00:00",
   "candidate_count": 8331,
-  "company_count": 46,
+  "company_count": 67,
   "companies": [
     {
       "board": "abinbev",
@@ -130,6 +130,21 @@
       "brazil_jobs": 45
     },
     {
+      "board": "chainguard",
+      "company": "Chainguard",
+      "brazil_jobs": 4
+    },
+    {
+      "board": "charterup",
+      "company": "CharterUP",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "clara",
+      "company": "Clara",
+      "brazil_jobs": 64
+    },
+    {
       "board": "clinchoice",
       "company": "ClinChoice",
       "brazil_jobs": 4
@@ -157,6 +172,11 @@
     {
       "board": "coursera",
       "company": "Coursera",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "sourcingcour",
+      "company": "Coursera Sourcing",
       "brazil_jobs": 2
     },
     {
@@ -200,21 +220,6 @@
       "brazil_jobs": 15
     },
     {
-      "board": "enforce",
-      "company": "Enforce",
-      "brazil_jobs": 13
-    },
-    {
-      "board": "ensono",
-      "company": "Ensono",
-      "brazil_jobs": 3
-    },
-    {
-      "board": "epicgames",
-      "company": "Epic Games",
-      "brazil_jobs": 6
-    },
-    {
       "board": "artefactlinkedin",
       "company": "LinkedIn Job Wrapping",
       "brazil_jobs": 23
@@ -228,6 +233,106 @@
       "board": "agency",
       "company": "Meridial",
       "brazil_jobs": 8
+    },
+    {
+      "board": "ripple",
+      "company": "Ripple",
+      "brazil_jobs": 4
+    },
+    {
+      "board": "riskified",
+      "company": "Riskified",
+      "brazil_jobs": 4
+    },
+    {
+      "board": "roblox",
+      "company": "Roblox",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "rocketlawyer",
+      "company": "Rocket Lawyer",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "rtbhouse",
+      "company": "RTB House",
+      "brazil_jobs": 3
+    },
+    {
+      "board": "schonfeld",
+      "company": "Schonfeld",
+      "brazil_jobs": 4
+    },
+    {
+      "board": "sertradingsa",
+      "company": "Sertrading",
+      "brazil_jobs": 8
+    },
+    {
+      "board": "sezzle",
+      "company": "Sezzle",
+      "brazil_jobs": 20
+    },
+    {
+      "board": "shifttechnology",
+      "company": "Shift Technology",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "smartlyio",
+      "company": "Smartly",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "sohohouseco",
+      "company": "Soho House & Co.",
+      "brazil_jobs": 9
+    },
+    {
+      "board": "sonymusicentertainment",
+      "company": "Sony Music Global Job Board",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "spacexglobal",
+      "company": "SpaceX_Global",
+      "brazil_jobs": 10
+    },
+    {
+      "board": "starburst",
+      "company": "Starburst",
+      "brazil_jobs": 1
+    },
+    {
+      "board": "sterlingtonpllc",
+      "company": "Sterlington, PLLC",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "stonepatrocina",
+      "company": "Stone - Indeed",
+      "brazil_jobs": 100
+    },
+    {
+      "board": "stripe",
+      "company": "Stripe",
+      "brazil_jobs": 2
+    },
+    {
+      "board": "sumup",
+      "company": "SumUp",
+      "brazil_jobs": 33
+    },
+    {
+      "board": "syndigo",
+      "company": "Syndigo",
+      "brazil_jobs": 3
+    },
+    {
+      "board": "taboola",
+      "company": "Taboola",
+      "brazil_jobs": 1
     },
     {
       "board": "agencywithin",
