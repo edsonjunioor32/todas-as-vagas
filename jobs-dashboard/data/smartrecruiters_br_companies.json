@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-12T18:21:41.816780+00:00",
+  "source": "sonda multi-keyword (21 keywords) validada ao vivo em 2026-12-12; seed acumulativa: coleta seed + descoberta do ciclo, empresa so sai com evidencia",
+  "company_count": 59,
+  "companies": [
+    {
+      "identifier": "Accor",
+      "company": "Accor",
+      "brazil_jobs": 156
+    },
+    {
+      "identifier": "AccorCorpo",
+      "company": "AccorCorpo",
+      "brazil_jobs": 4
+    },
+    {
+      "identifier": "AccorHotel",
+      "company": "AccorHotel",
+      "brazil_jobs": 154
+    },
+    {
+      "identifier": "AFRY",
+      "company": "AFRY",
+      "brazil_jobs": 67
+    },
+    {
+      "identifier": "AnimalNutritionHealthNederlandBV",
+      "company": "Animal Nutrition & Health Nederland B.V.",
+      "brazil_jobs": 10
+    },
+    {
+      "identifier": "ApplaudoStudios",
+      "company": "Applaudo Studios",
+      "brazil_jobs": 3
+    },
+    {
+      "identifier": "ApplusIDIADA1",
+      "company": "Applus IDIADA",
+      "brazil_jobs": 75
+    },
+    {
+      "identifier": "Aumovio",
+      "company": "Aumovio",
+      "brazil_jobs": 51
+    },
+    {
+      "identifier": "AveryDennison",
+      "company": "Avery Dennison",
+      "brazil_jobs": 4
+    },
+    {
+      "identifier": "BEUMERGroup1",
+      "company": "BEUMER Group",
+      "brazil_jobs": 12
+    },
+    {
+      "identifier": "Bosch-HomeComfort",
+      "company": "Bosch-HomeComfort",
+      "brazil_jobs": 3
+    },
+    {
+      "identifier": "CheckPointSoftwareTechnologies2",
+      "company": "Check Point Software Technologies",
+      "brazil_jobs": 3
+    },
+    {
+      "identifier": "Cielo2",
+      "company": "Cielo",
+      "brazil_jobs": 1
+    },
+    {
+      "identifier": "Coderockr",
+      "company": "Coderockr",
+      "brazil_jobs": 1
+    },
+    {
+      "identifier": "Coface",
+      "company": "Coface",
+      "brazil_jobs": 6
+    },
+    {
+      "identifier": "ComputechCorporation1",
+      "company": "Computech Corporation",
+      "brazil_jobs": 1
+    },
+    {
+      "identifier": "Continental",
+      "company": "Continental",
+      "brazil_jobs": 21
+    },
+    {
+      "identifier": "ContinentalGroupSectorContiTech",
+      "company": "Continental Group Sector ContiTech",
+      "brazil_jobs": 82
+    },
+    {
+      "identifier": "EgisGroup",
+      "company": "Egis Group",
+      "brazil_jobs": 52
+    },
+    {
+      "identifier": "EnviriCorporation",
+      "company": "Enviri Corporation",
+      "brazil_jobs": 80
+    },
+    {
+      "identifier": "Eurofins",
+      "company": "Eurofins",
+      "brazil_jobs": 69
+    },
+    {
+      "identifier": "ExecutivaOutsourcing",
+      "company": "Executiva Outsourcing",
+      "brazil_jobs": 1
+    },
+    {
+      "identifier": "Expeditors",
+      "company": "Expeditors",
+      "brazil_jobs": 22
+    },
+    {
+      "identifier": "Experian",
+      "company": "Experian",
+      "brazil_jobs": 177
+    },
+    {
+      "identifier": "GoGeo",
+      "company": "goGeo",
+      "brazil_jobs": 1
+    },
+    {
+      "identifier": "HMGroup",
+      "company": "H&M Group",
+      "brazil_jobs": 14
+    },
+    {
+      "identifier": "HolosMedia",
+      "company": "Holos Media",
+      "brazil_jobs": 10
+    },
+    {
+      "identifier": "Inetum2",
+      "company": "Inetum",
+      "brazil_jobs": 23
+    },
+    {
+      "identifier": "IOTAGROUP",
+      "company": "IOTA GROUP",
+      "brazil_jobs": 1
+    },
+    {
+      "identifier": "JACOBSDOUWEEGBERTS",
+      "company": "JACOBS DOUWE EGBERTS",
+      "brazil_jobs": 19
+    },
+    {
+      "identifier": "Jitterbit",
+      "company": "Jitterbit",
+      "brazil_jobs": 2
+    },
+    {
+      "identifier": "JobsForHumanity",
+      "company": "Jobs for Humanity",
+      "brazil_jobs": 5
+    },
+    {
+      "identifier": "Keenfinity",
+      "company": "Keenfinity",
+      "brazil_jobs": 1
+    },
+    {
+      "identifier": "Konecranes",
+      "company": "Konecranes",
+      "brazil_jobs": 4
+    },
+    {
+      "identifier": "Lesaffre",
+      "company": "Lesaffre",
+      "brazil_jobs": 7
+    },
+    {
+      "identifier": "LouisDreyfusCompany",
+      "company": "Louis Dreyfus Company",
+      "brazil_jobs": 112
+    },
+    {
+      "identifier": "M3USA",
+      "company": "M3USA",
+      "brazil_jobs": 5
+    },
+    {
+      "identifier": "MacherServiosEmTecnologiaEIRELI",
+      "company": "Macher Serviços em Tecnologia EIRELI",
+      "brazil_jobs": 6
+    },
+    {
+      "identifier": "MogoSistemas",
+      "company": "Mogo Sistemas",
+      "brazil_jobs": 5
+    },
+    {
+      "identifier": "MountfitchetGroup",
+      "company": "Mountfitchet Group",
+      "brazil_jobs": 2
+    },
+    {
+      "identifier": "NETZSCHGroup",
+      "company": "NETZSCH Group",
+      "brazil_jobs": 5
+    },
+    {
+      "identifier": "O-I",
+      "company": "O-I",
+      "brazil_jobs": 4
+    },
+    {
+      "identifier": "PenguinFormula",
+      "company": "Penguin Formula",
+      "brazil_jobs": 2
+    },
+    {
+      "identifier": "Pixel4",
+      "company": "Pixel4",
+      "brazil_jobs": 13
+    },
+    {
+      "identifier": "PSICRO",
+      "company": "PSI CRO",
+      "brazil_jobs": 8
+    },
+    {
+      "identifier": "QIMA",
+      "company": "QIMA",
+      "brazil_jobs": 81
+    },
+    {
+      "identifier": "RedBull",
+      "company": "Red Bull",
+      "brazil_jobs": 68
+    },
+    {
+      "identifier": "RHSoftwareLtda",
+      "company": "RH Software Ltda",
+      "brazil_jobs": 4
+    },
+    {
+      "identifier": "SAPITBusinessSysteme",
+      "company": "SAP IT Business Systeme",
+      "brazil_jobs": 71
+    },
+    {
+      "identifier": "SGS",
+      "company": "SGS",
+      "brazil_jobs": 51
+    },
+    {
+      "identifier": "SigmaSoftware2",
+      "company": "Sigma Software",
+      "brazil_jobs": 6
+    },
+    {
+      "identifier": "SikaAG",
+      "company": "Sika AG",
+      "brazil_jobs": 9
+    },
+    {
+      "identifier": "Statkraft1",
+      "company": "Statkraft",
+      "brazil_jobs": 7
+    },
+    {
+      "identifier": "SyngentaGroup",
+      "company": "Syngenta Group",
+      "brazil_jobs": 35
+    },
+    {
+      "identifier": "TechTammina",
+      "company": "Tech Tammina",
+      "brazil_jobs": 1
+    },
+    {
+      "identifier": "TurnerTownsend",
+      "company": "Turner & Townsend",
+      "brazil_jobs": 64
+    },
+    {
+      "identifier": "VeoliaEnvironnementSA",
+      "company": "Veolia Environnement SA",
+      "brazil_jobs": 18
+    },
+    {
+      "identifier": "WireCoWorldGroup",
+      "company": "WireCo WorldGroup",
+      "brazil_jobs": 1
+    },
+    {
+      "identifier": "WorldWildlifeFundInc1",
+      "company": "World Wildlife Fund, Inc.",
+      "brazil_jobs": 3
+    }
+  ],
+  "excluded_already_collected": [
+    {
+      "identifier": "BoschGroup",
+      "reason": "coletor proprio fetch_boschgroup em sources/requested_careers.py; coletar tambem na fonte global duplicaria as vagas BR"
+    }
+  ]
+}

@@ -558,6 +558,7 @@ jobs:
           index_files=(
             busca_vagas/inhire_tenants_seed.json
             jobs-dashboard/data/greenhouse_br_companies.json
+            jobs-dashboard/data/smartrecruiters_br_companies.json
             jobs-dashboard/data/greenhouse_watchlist.json
             docs/data/greenhouse-watchlist.json
           )

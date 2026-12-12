@@ -59,13 +59,23 @@ def ensure_snapshot_not_shrunk(previous_count, new_count):
         )
 
 
-def collect_rows():
-    """Collect all targets and isolate failed/empty feeds from healthy ones."""
+def collect_rows(persist_checkpoints=True):
+    """Collect all targets and isolate failed/empty feeds from healthy ones.
+
+    A partial catalogue (e.g. SmartRecruiters) arrives as a failed source
+    with its valid rows, so it is never purged as healthy and its
+    previous history is preserved.  This flow never writes the
+    SmartRecruiters seed; the main pipeline accumulates it after storing
+    rows.  Dry-run passes ``persist_checkpoints=False`` and writes no
+    checkpoint state.
+    """
     active_targets = [
         target for target in TARGETS
         if target[0] not in OPTIONAL_EMPTY_SOURCES
     ]
-    rows, failed, _metrics = pipeline.collect(active_targets)
+    rows, failed, _metrics = pipeline.collect(
+        active_targets, persist_checkpoints=persist_checkpoints
+    )
 
     rows = pipeline.normalize_market(rows)
     rows = pipeline.dedupe_native(rows)
@@ -282,7 +292,9 @@ def main():
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     started = time.monotonic()
-    rows, counts, failed = collect_rows()
+    rows, counts, failed = collect_rows(
+        persist_checkpoints=not args.dry_run
+    )
     result = merge_catalog(
         rows, counts, dry_run=args.dry_run, failed_sources=failed
     )
