@@ -118,9 +118,9 @@ class NameCleanupTests(unittest.TestCase):
             raise glassdoor.ProfileDataUnavailable("nome não confere")
 
         updated, summary = self._run(["Wiz, Inc."], fetch)
-        self.assertEqual(calls, [("Wiz, Inc.", ("Wiz, Inc.",)),
-                                 ("Wiz", ("Wiz, Inc.", "Wiz"))])
-        self.assertEqual(summary["suffix_retry_succeeded"], 1)
+        # Identidade limpa é consultada primeiro; aliases incluem a grafia original.
+        self.assertEqual(calls[0][0], "Wiz")
+        self.assertIn("Wiz, Inc.", calls[0][1])
         self.assertEqual(summary["succeeded"], 1)
         rating = next(iter(updated["catalog_profiles"].values()))["rating"]
         self.assertEqual(rating, 4.5)
@@ -197,7 +197,7 @@ class CatalogPriorityAndSloganTests(unittest.TestCase):
                 snapshot, {"profiles": {}, "catalog_profiles": {}},
                 now=datetime(2026, 11, 17, 8, 0), batch_size=5, fetcher=fetch,
                 sleeper=lambda _s: None, profile_delay=0)
-        self.assertEqual(calls, ["Assaí Atacadista - O atacadista", "Assaí Atacadista"])
+        self.assertEqual(calls, ["Assaí Atacadista"])
         self.assertEqual(summary["succeeded"], 1)
 
 
@@ -225,6 +225,180 @@ class LargestCompaniesManifestTests(unittest.TestCase):
         for name, profile_id in expected.items():
             with self.subTest(name=name):
                 self.assertEqual(aliases.get(glassdoor.company_key(name)), profile_id)
+
+
+class TtlQueueRefreshMetricsTests(unittest.TestCase):
+    def _run(self, snapshot, catalog_profiles, batch_size, fetch, now=None):
+        with patch.dict(os.environ, NO_BROWSERLESS):
+            return glassdoor.update_catalog_cache(
+                snapshot,
+                {"schema_version": 1, "profiles": {}, "catalog_profiles": catalog_profiles},
+                now=now or datetime(2026, 12, 12, 8, 0),
+                batch_size=batch_size,
+                fetcher=fetch,
+                sleeper=lambda _s: None,
+                profile_delay=0,
+            )
+
+    def test_definitive_absence_waits_ttl_transient_returns(self):
+        snapshot = {"dict": {"company": ["Sem Perfil", "Erro Rede", "Nova"]},
+                    "jobs": {"cmp": [0, 1, 2]}}
+        previous = {
+            "sem perfil": {**entry("Sem Perfil", "2026-12-01"),
+                           "failure_reason": "no_exact_profile",
+                           "next_attempt_date": "2027-01-30"},
+            "erro rede": {**entry("Erro Rede", "2026-12-08"),
+                          "failure_reason": "network_error",
+                          "next_attempt_date": "2026-12-11"},
+        }
+        calls = []
+        def fetch(profile, **kwargs):
+            calls.append(profile["scraper_company"])
+            return {"rating": 4.0, "review_count": 9, "source": "omkar"}
+        _updated, summary = self._run(snapshot, previous, 10, fetch)
+        self.assertNotIn("Sem Perfil", calls)
+        self.assertIn("Erro Rede", calls)
+        self.assertEqual(summary["waiting_ttl"], 1)
+
+    def test_failure_records_reason_and_next_attempt(self):
+        snapshot = {"dict": {"company": ["Empresa X"]}, "jobs": {"cmp": [0]}}
+        def fetch(profile, **kwargs):
+            raise TimeoutError("timed out")
+        updated, _summary = self._run(snapshot, {}, 5, fetch)
+        item = updated["catalog_profiles"]["empresa x"]
+        self.assertEqual(item["failure_reason"], "network_error")
+        self.assertEqual(item["next_attempt_date"], "2026-12-15")
+
+    def test_queue_prioritizes_jobs_over_never_attempted_small(self):
+        companies = ["Grande Falhou"] + [f"Pequena {i}" for i in range(5)]
+        snapshot = {"dict": {"company": companies},
+                    "jobs": {"cmp": [0] * 200 + [1, 2, 3, 4, 5]}}
+        previous = {"grande falhou": {**entry("Grande Falhou", "2026-12-08"),
+                                      "failure_reason": "network_error",
+                                      "next_attempt_date": "2026-12-11"}}
+        calls = []
+        def fetch(profile, **kwargs):
+            calls.append(profile["scraper_company"])
+            return {"rating": 4.0, "review_count": 9, "source": "omkar"}
+        self._run(snapshot, previous, 1, fetch)
+        self.assertEqual(calls, ["Grande Falhou"])
+
+    def test_rated_refresh_due_and_preserves_rating_on_failure(self):
+        snapshot = {"dict": {"company": ["Antiga", "Nova"]}, "jobs": {"cmp": [0, 1]}}
+        previous = {"antiga": {"company_names": ["Antiga"], "rating": 3.5,
+                               "review_count": 40, "checked_at": "2026-10-01",
+                               "last_attempted_date": "2026-10-01", "status": "matched"}}
+        def fetch(profile, **kwargs):
+            raise glassdoor.ProfileDataUnavailable("sem nota")
+        updated, summary = self._run(snapshot, previous, 10, fetch)
+        self.assertEqual(summary["refresh_due"], 1)
+        self.assertEqual(summary["refresh_attempted"], 1)
+        self.assertEqual(updated["catalog_profiles"]["antiga"]["rating"], 3.5)
+        self.assertEqual(updated["catalog_profiles"]["antiga"]["status"], "matched")
+
+    def test_prunes_absent_old_keeps_recent(self):
+        snapshot = {"dict": {"company": ["Atual"]}, "jobs": {"cmp": [0]}}
+        previous = {
+            "sumiu antiga": {"company_names": ["Sumiu Antiga"], "rating": 4.0,
+                             "last_seen_date": "2026-08-01"},
+            "sumiu recente": {"company_names": ["Sumiu Recente"], "rating": 4.0,
+                              "last_seen_date": "2026-12-01"},
+        }
+        def fetch(profile, **kwargs):
+            return {"rating": 4.0, "review_count": 9, "source": "omkar"}
+        updated, summary = self._run(snapshot, previous, 5, fetch)
+        self.assertNotIn("sumiu antiga", updated["catalog_profiles"])
+        self.assertIn("sumiu recente", updated["catalog_profiles"])
+        self.assertEqual(summary["pruned"], 1)
+
+    def test_variants_deduplicated_with_summed_jobs_and_aliases(self):
+        snapshot = {"dict": {"company": ["Empresa Ltda", "Empresa", "Empresa - slogan bom"]},
+                    "jobs": {"cmp": [0, 0, 1, 2, 2, 2]}}
+        calls = []
+        def fetch(profile, **kwargs):
+            calls.append(profile["scraper_company"])
+            return {"rating": 4.2, "review_count": 11, "source": "omkar"}
+        updated, summary = self._run(snapshot, {}, 10, fetch)
+        self.assertEqual(calls, ["Empresa"])
+        self.assertEqual(summary["discovered"], 1)
+        item = updated["catalog_profiles"]["empresa"]
+        self.assertIn("Empresa Ltda", item["company_names"])
+        self.assertEqual(summary["coverage"]["jobs_total"], 6)
+        self.assertEqual(summary["coverage"]["jobs_with_rating"], 6)
+
+    def test_coverage_metrics_by_company_jobs_and_reason(self):
+        snapshot = {"dict": {"company": ["Com Nota", "Sem Perfil", "Página de Carreira"]},
+                    "jobs": {"cmp": [0, 0, 0, 1, 2]}}
+        previous = {
+            "com nota": {"company_names": ["Com Nota"], "rating": 4.0,
+                         "checked_at": "2026-12-10", "status": "matched"},
+            "sem perfil": {**entry("Sem Perfil", "2026-12-01"),
+                           "failure_reason": "no_exact_profile",
+                           "next_attempt_date": "2027-01-30"},
+        }
+        def fetch(profile, **kwargs):
+            raise AssertionError("não deveria consultar")
+        _updated, summary = self._run(snapshot, previous, 10, fetch)
+        coverage = summary["coverage"]
+        self.assertEqual(coverage["companies_with_rating"], 1)
+        self.assertEqual(coverage["jobs_with_rating"], 3)
+        self.assertEqual(coverage["jobs_coverage_pct"], 60.0)
+        self.assertEqual(coverage["absence_by_reason"]["no_exact_profile"], 1)
+        self.assertEqual(coverage["absence_by_reason"]["invalid_company_name"], 1)
+
+    def test_rate_limited_stops_batch(self):
+        snapshot = {"dict": {"company": ["Aaa", "Bbb"]}, "jobs": {"cmp": [0, 1]}}
+        calls = []
+        def fetch(profile, **kwargs):
+            calls.append(profile["scraper_company"])
+            raise RuntimeError("HTTP 429 too many requests")
+        _updated, summary = self._run(snapshot, {}, 10, fetch)
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(summary["rate_limited_stop"])
+        self.assertEqual(summary["queued"], 1)
+
+
+class AntiHomonymAndFallbackTests(unittest.TestCase):
+    def test_parse_omkar_rejects_other_country_id_mismatch_and_zero_reviews(self):
+        profile = {"company_names": ["Empresa Teste"],
+                   "url": "https://www.glassdoor.com.br/Overview/Working-at-Empresa-Teste-EI_IE123.htm"}
+        for body in (
+            {"company": {"id": 123, "name": "Empresa Teste", "country": "US"},
+             "ratings": {"overall": 4.0}, "reviews_count": 10},
+            {"company": {"id": 999, "name": "Empresa Teste"},
+             "ratings": {"overall": 4.0}, "reviews_count": 10},
+            {"company": {"id": 123, "name": "Empresa Teste"},
+             "ratings": {"overall": 4.0}, "reviews_count": 0},
+        ):
+            with self.subTest(body=body):
+                with self.assertRaises(glassdoor.ProfileDataUnavailable):
+                    glassdoor.parse_omkar_company_ratings(body, profile)
+
+    def test_omkar_retry_transient_then_success(self):
+        import json as _json
+        import urllib.error as _err
+        attempts = []
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *_a): return False
+            def read(self, _limit):
+                return _json.dumps({"company": {"name": "Empresa Teste"},
+                                    "ratings": {"overall": 4.6},
+                                    "reviews_count": 17}).encode()
+        def opener(request, timeout):
+            attempts.append(request.full_url)
+            if len(attempts) == 1:
+                raise _err.HTTPError(request.full_url, 503, "temporário", {}, None)
+            return Response()
+        env = {"OMKAR_GLASSDOOR_ENABLED": "true",
+               "OMKAR_GLASSDOOR_ENDPOINT": "http://127.0.0.1:18081",
+               "BROWSERLESS_GLASSDOOR_ENABLED": "false"}
+        with patch.dict(os.environ, env):
+            result = glassdoor.fetch_profile(
+                {"company_names": ["Empresa Teste"]}, retries=2, backoff=0,
+                sleeper=lambda _s: None, opener=opener)
+        self.assertEqual(result["rating"], 4.6)
+        self.assertEqual(len(attempts), 2)
 
 
 if __name__ == "__main__":

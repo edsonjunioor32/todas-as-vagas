@@ -153,9 +153,12 @@ class GlassdoorTests(unittest.TestCase):
                 "BROWSERLESS_TOKEN": "test-token",
             },
         ):
-            with self.assertRaises(urllib.error.HTTPError):
+            # Sem opt-in, Browserless não é chamado; a leitura direta do
+            # perfil canônico é tentada e também falha neste opener.
+            with self.assertRaises(glassdoor.GlassdoorFetchError):
                 glassdoor.fetch_profile(profile, timeout=7, retries=1, opener=opener)
-        self.assertEqual(len(calls), 1)
+        self.assertTrue(any("18081/companies/ratings" in url for url in calls))
+        self.assertFalse(any("3000/chromium" in url for url in calls))
 
     def test_parse_omkar_company_ratings_reads_only_overall_rating(self):
         body = {
@@ -170,7 +173,7 @@ class GlassdoorTests(unittest.TestCase):
         }
         self.assertEqual(
             glassdoor.parse_omkar_company_ratings(body, profile),
-            {"rating": 4.0, "review_count": 245, "source": "omkar"},
+            {"rating": 4.0, "review_count": 245, "source": "omkar", "glassdoor_id": 8990981},
         )
 
     def test_parse_omkar_company_ratings_rejects_wrong_company(self):
