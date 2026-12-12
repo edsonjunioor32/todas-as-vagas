@@ -1,3 +1,11 @@
+## 2026-12-12 — Corrida entre coleta integral e snapshot LinkedIn (PR #279)
+
+- Evidência: o run `49036631745`, disparado no merge `ffe9608`, concluiu coleta e validação do snapshot com **91.077 vagas**. Antes de publicar, o guard comparou o commit disparador com a ponta da `main` e recusou a publicação porque somente `docs/data/linkedin_vagas.json` havia mudado no commit `8cd62b5`. O comando terminou com código 1, listando esse arquivo. A recusa foi correta: o snapshot é um input da coleta.
+- O run seguinte, `49037830375`, tinha `CATALOG_COLLECTION_SCOPE=partial:linkedin`. Ele publicou os snapshots e o Pages, mas não repetiu a coleta integral dos portais.
+- Causa raiz: `linkedin-jobs.yml` mantinha toda a coleta/publicação no grupo `linkedin-collection`; `pages.yml` usa `catalog-publication`. O coletor de LinkedIn podia gravar o snapshot na `main` durante a coleta completa. O histórico anterior dizia que esse snapshot era isento do guard, mas o código e os testes não o isentavam; a afirmação anterior era incorreta.
+- Correção no PR #279: a coleta LinkedIn continua independente; gravação do snapshot e `repository_dispatch` passam para um job separado que compartilha `catalog-publication` e aguarda em fila. O guard permanece estrito para snapshots de origem. O job de publicação baixa o artefato validado e parte da ponta atual da `main`.
+- Após mesclar, uma coleta integral será iniciada pelo marcador `[catalog-refresh:run]`. Validar que ela passa do guard, publica `history-data`, `public-data` e Pages; em seguida, acompanhar o job LinkedIn enfileirado e sua publicação parcial.
+
 ## 2026-12-12 — PR 276: proteção de descoberta e continuidade
 
 - Greenhouse preserva a seed diante de payload inválido; SmartRecruiters registra falhas de keyword, gira diariamente a ordem de empresas sem cursor persistente e preserva vagas já lidas quando o orçamento impede uma nova tentativa.
