@@ -1,0 +1,744 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-11",
+  "source": "Enumeração Wayback/Common Crawl/HackerTarget/urlscan/busca web validada ao vivo em <slug>.jobs.recrut.ai pelo método do coletor (2026-12-11); 15 tenants originais + 50 novos validados (45 com vagas, 1.520 vagas; 5 vivos com 0 vagas marcados allow_empty), excluídos 2 boards de teste/internos (talentfaster, vempra). company dos novos não é nome confirmado (company_confirmed=false; título do board preservado em board_title). Seed, não censo: tenants que nenhuma fonte indexou podem existir.",
+  "board_count": 65,
+  "excluded_test_boards": [
+    {
+      "board": "talentfaster",
+      "reason": "Board interno/de teste da plataforma: título \"Raiz\", 206 itens incluindo vagas \"Testes Gemini - CS\", \"Teste Timeout\" e duplicatas de clientes (Shibata, Rena); não é board de uma empresa empregadora."
+    },
+    {
+      "board": "vempra",
+      "reason": "Board da própria plataforma: título \"Recrut.AI\", 1 vaga (Executivo de Vendas Enterprise); empregador é a Recrut.AI, não cliente."
+    }
+  ],
+  "boards": [
+    {
+      "board": "petlove",
+      "source": "petlove",
+      "company": "Petlove",
+      "urls": [
+        "https://petlove.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "economart",
+      "source": "economart",
+      "company": "Economart",
+      "urls": [
+        "https://economart.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "carreiragruposavegnago",
+      "source": "savegnago",
+      "company": "Grupo Savegnago",
+      "urls": [
+        "https://carreiragruposavegnago.jobs.recrut.ai/",
+        "https://carreiragruposavegnago.jobs.recrut.ai/paulistaoatacadista/"
+      ]
+    },
+    {
+      "board": "grupoluck",
+      "source": "grupoluck",
+      "company": "Grupo Luck",
+      "urls": [
+        "https://grupoluck.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "grupokoch",
+      "source": "grupokoch",
+      "company": "Grupo Koch",
+      "urls": [
+        "https://grupokoch.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "atakarejo",
+      "source": "atakarejo",
+      "company": "Atakarejo",
+      "urls": [
+        "https://atakarejo.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "bravante",
+      "source": "bravante",
+      "company": "Grupo Bravante",
+      "urls": [
+        "https://bravante.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "supermercadosvianense",
+      "source": "supermercadosvianense",
+      "company": "Supermercados Vianense",
+      "urls": [
+        "https://supermercadosvianense.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "recibom",
+      "source": "recibom",
+      "company": "Recibom",
+      "urls": [
+        "https://recibom.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "vagasdiaadia",
+      "source": "vagasdiaadia",
+      "company": "Atacadão Dia a Dia",
+      "urls": [
+        "https://vagasdiaadia.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "grupovanguarda",
+      "source": "grupovanguarda",
+      "company": "Grupo Vanguarda",
+      "urls": [
+        "https://grupovanguarda.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "tirol",
+      "source": "tirol",
+      "company": "Laticínios Tirol",
+      "urls": [
+        "https://tirol.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "novomateus",
+      "source": "novomateus",
+      "company": "Novo Mateus",
+      "urls": [
+        "https://novomateus.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "insi",
+      "source": "insi",
+      "company": "Insi",
+      "urls": [
+        "https://insi.jobs.recrut.ai/vagas"
+      ]
+    },
+    {
+      "board": "datum",
+      "source": "datum",
+      "company": "Datum",
+      "urls": [
+        "https://datum.jobs.recrut.ai/"
+      ]
+    },
+    {
+      "board": "acelen",
+      "source": "acelen",
+      "company": "Seja Acelen",
+      "urls": [
+        "https://acelen.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Seja Acelen",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "apdata",
+      "source": "apdata",
+      "company": "ApData",
+      "urls": [
+        "https://apdata.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: ApData",
+      "jobs_at_discovery": 7,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "aponti",
+      "source": "aponti",
+      "company": "CENTRAL DE TALENTOS APONTI",
+      "urls": [
+        "https://aponti.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: CENTRAL DE TALENTOS APONTI",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "apotiguar",
+      "source": "apotiguar",
+      "company": "A Potiguar",
+      "urls": [
+        "https://apotiguar.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: A Potiguar",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "austravias",
+      "source": "austravias",
+      "company": "Austra Vias",
+      "urls": [
+        "https://austravias.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Austra Vias",
+      "jobs_at_discovery": 16,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "bahamas",
+      "source": "bahamas",
+      "company": "Supermercado Bahamas",
+      "urls": [
+        "https://bahamas.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Supermercado Bahamas",
+      "jobs_at_discovery": 76,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "band",
+      "source": "band",
+      "company": "Rede Bandeirantes de Comunicação",
+      "urls": [
+        "https://band.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Rede Bandeirantes de Comunicação",
+      "jobs_at_discovery": 17,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "bigbox",
+      "source": "bigbox",
+      "company": "Grupo Big Box",
+      "urls": [
+        "https://bigbox.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Grupo Big Box",
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "botocenter",
+      "source": "botocenter",
+      "company": "Botocenter",
+      "urls": [
+        "https://botocenter.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Botocenter",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "brunovanderlei",
+      "source": "brunovanderlei",
+      "company": "Bruno Vanderlei Advogados Associados",
+      "urls": [
+        "https://brunovanderlei.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Bruno Vanderlei Advogados Associados",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "bwaglobal",
+      "source": "bwaglobal",
+      "company": "BWA Global",
+      "urls": [
+        "https://bwaglobal.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: BWA Global",
+      "jobs_at_discovery": 15,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "carreirassolareviva",
+      "source": "carreirassolareviva",
+      "company": "Vivá Porto de Galinhas",
+      "urls": [
+        "https://carreirassolareviva.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Vivá Porto de Galinhas",
+      "jobs_at_discovery": 0,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "clin",
+      "source": "clin",
+      "company": "Clin",
+      "urls": [
+        "https://clin.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Clin",
+      "jobs_at_discovery": 0,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "commcenter",
+      "source": "commcenter",
+      "company": "CommCenter",
+      "urls": [
+        "https://commcenter.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: CommCenter",
+      "jobs_at_discovery": 0,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "csprojetos",
+      "source": "csprojetos",
+      "company": "C&S Governança Corporativa Integrada",
+      "urls": [
+        "https://csprojetos.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: C&S Governança Corporativa Integrada",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "deltasuper",
+      "source": "deltasuper",
+      "company": "Delta Supermercados",
+      "urls": [
+        "https://deltasuper.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Delta Supermercados",
+      "jobs_at_discovery": 66,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "ebdgrupo",
+      "source": "ebdgrupo",
+      "company": "Grupo EBD",
+      "urls": [
+        "https://ebdgrupo.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Grupo EBD",
+      "jobs_at_discovery": 199,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "edicoescnbb",
+      "source": "edicoescnbb",
+      "company": "Edições CNBB",
+      "urls": [
+        "https://edicoescnbb.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Edições CNBB",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "fesagroup",
+      "source": "fesagroup",
+      "company": "Fesa",
+      "urls": [
+        "https://fesagroup.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Fesa",
+      "jobs_at_discovery": 1,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "fibrasa",
+      "source": "fibrasa",
+      "company": "Fibrasa",
+      "urls": [
+        "https://fibrasa.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Fibrasa",
+      "jobs_at_discovery": 8,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gcb",
+      "source": "gcb",
+      "company": "Geração G",
+      "urls": [
+        "https://gcb.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Geração G",
+      "jobs_at_discovery": 0,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "grupoarmacao",
+      "source": "grupoarmacao",
+      "company": "Grupo Armação",
+      "urls": [
+        "https://grupoarmacao.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Grupo Armação",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupoautonunes",
+      "source": "grupoautonunes",
+      "company": "Grupo Auto Nunes",
+      "urls": [
+        "https://grupoautonunes.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Grupo Auto Nunes",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupobamaq",
+      "source": "grupobamaq",
+      "company": "Grupo Bamaq",
+      "urls": [
+        "https://grupobamaq.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Grupo Bamaq",
+      "jobs_at_discovery": 44,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupoiquine",
+      "source": "grupoiquine",
+      "company": "Grupo Iquine",
+      "urls": [
+        "https://grupoiquine.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Grupo Iquine",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupoqueiroz",
+      "source": "grupoqueiroz",
+      "company": "Grupo Queiroz",
+      "urls": [
+        "https://grupoqueiroz.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Grupo Queiroz",
+      "jobs_at_discovery": 28,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gruposfa",
+      "source": "gruposfa",
+      "company": "Grupo SFA",
+      "urls": [
+        "https://gruposfa.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Grupo SFA",
+      "jobs_at_discovery": 14,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gruposp",
+      "source": "gruposp",
+      "company": "Burger King Manaus",
+      "urls": [
+        "https://gruposp.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Burger King Manaus",
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "gruposuperabc",
+      "source": "gruposuperabc",
+      "company": "Super ABC",
+      "urls": [
+        "https://gruposuperabc.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Super ABC",
+      "jobs_at_discovery": 56,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "itrecruiter",
+      "source": "itrecruiter",
+      "company": "iTRecruiter",
+      "urls": [
+        "https://itrecruiter.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: iTRecruiter",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "lojasimperio",
+      "source": "lojasimperio",
+      "company": "Lojas Império",
+      "urls": [
+        "https://lojasimperio.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Lojas Império",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "martminasedom",
+      "source": "martminasedom",
+      "company": "Lojas Mart Minas",
+      "urls": [
+        "https://martminasedom.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Lojas Mart Minas",
+      "jobs_at_discovery": 79,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "mdcnossostalentos",
+      "source": "mdcnossostalentos",
+      "company": "MDC Energia",
+      "urls": [
+        "https://mdcnossostalentos.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: MDC Energia",
+      "jobs_at_discovery": 0,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "muffato",
+      "source": "muffato",
+      "company": "Grupo Muffato",
+      "urls": [
+        "https://muffato.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Grupo Muffato",
+      "jobs_at_discovery": 194,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "novoatacarejo",
+      "source": "novoatacarejo",
+      "company": "Novo Mateus",
+      "urls": [
+        "https://novoatacarejo.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Novo Mateus",
+      "jobs_at_discovery": 80,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "nutrihouse",
+      "source": "nutrihouse",
+      "company": "NutriHouse",
+      "urls": [
+        "https://nutrihouse.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: NutriHouse",
+      "jobs_at_discovery": 15,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "pharmapele",
+      "source": "pharmapele",
+      "company": "Pharmapele",
+      "urls": [
+        "https://pharmapele.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Pharmapele",
+      "jobs_at_discovery": 17,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "pinpeople",
+      "source": "pinpeople",
+      "company": "Pin People",
+      "urls": [
+        "https://pinpeople.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Pin People",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "redemix",
+      "source": "redemix",
+      "company": "Redemix",
+      "urls": [
+        "https://redemix.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Redemix",
+      "jobs_at_discovery": 37,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "rederena",
+      "source": "rederena",
+      "company": "Supermercados Rena",
+      "urls": [
+        "https://rederena.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Supermercados Rena",
+      "jobs_at_discovery": 52,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "rhp",
+      "source": "rhp",
+      "company": "Real Hospital Português",
+      "urls": [
+        "https://rhp.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Real Hospital Português",
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "saint-gobain-pam",
+      "source": "saint-gobain-pam",
+      "company": "PAM Saint-Gobain - Trabalhe Conosco",
+      "urls": [
+        "https://saint-gobain-pam.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: PAM Saint-Gobain - Trabalhe Conosco",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "shibata",
+      "source": "shibata",
+      "company": "Shibata Supermercados",
+      "urls": [
+        "https://shibata.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Shibata Supermercados",
+      "jobs_at_discovery": 220,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "shinagawabrasilvagas",
+      "source": "shinagawabrasilvagas",
+      "company": "Shinagawa Brasil",
+      "urls": [
+        "https://shinagawabrasilvagas.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Shinagawa Brasil",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "simrede",
+      "source": "simrede",
+      "company": "ARGENTA",
+      "urls": [
+        "https://simrede.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: ARGENTA",
+      "jobs_at_discovery": 19,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "tpfengenharia",
+      "source": "tpfengenharia",
+      "company": "TPF Engenharia",
+      "urls": [
+        "https://tpfengenharia.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: TPF Engenharia",
+      "jobs_at_discovery": 31,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "trimais",
+      "source": "trimais",
+      "company": "Grupo TriMais",
+      "urls": [
+        "https://trimais.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Grupo TriMais",
+      "jobs_at_discovery": 20,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "urbanovitalino",
+      "source": "urbanovitalino",
+      "company": "Urbano Vitalino Advogados",
+      "urls": [
+        "https://urbanovitalino.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Urbano Vitalino Advogados",
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "vemsermore",
+      "source": "vemsermore",
+      "company": "Môre",
+      "urls": [
+        "https://vemsermore.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Môre",
+      "jobs_at_discovery": 12,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "verdemar",
+      "source": "verdemar",
+      "company": "Organizações Verdemar",
+      "urls": [
+        "https://verdemar.jobs.recrut.ai/"
+      ],
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco: Organizações Verdemar",
+      "jobs_at_discovery": 47,
+      "validated_on": "2026-12-11"
+    }
+  ]
+}

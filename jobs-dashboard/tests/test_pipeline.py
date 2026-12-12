@@ -62,6 +62,13 @@ class CollectionTests(unittest.TestCase):
             "lncarreira", "rhvital", "grupobembarato", "faisrh",
             "excelenciarh", "grandy", "agiliza", "slmandic.slmandichospitais",
             "harpiait",
+            "adaptworks", "adere", "agroconsult", "atenajobs", "exedconsulting",
+            "finchsolucoes", "gruposynoro", "huntrh", "ibptech",
+            "incluperecursoshumanos", "lince", "llcrewing", "lp2consultoria",
+            "macedoerocha", "mperfetto", "projeart", "rumosolucoes", "stautrh",
+            "superhar", "wayon",
+            "carreirassolareviva", "clin", "commcenter", "gcb",
+            "mdcnossostalentos",
         }
 
         self.assertEqual(

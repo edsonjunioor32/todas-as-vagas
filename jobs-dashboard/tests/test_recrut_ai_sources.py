@@ -15,30 +15,67 @@ from storage import ACTIVE_PUBLIC_FEED_SOURCES
 class RecrutAiSourceTests(unittest.TestCase):
     def test_registry_has_all_tenants_and_savegnago_combines_boards(self):
         names = {name for name, _ in recrut_ai.TARGETS}
+        # Seed externa: 15 tenants originais + 50 novos validados da
+        # enumeração de 2026-12-11 (2 boards de teste/internos ficam fora;
+        # 5 vivos sem vagas são allow_empty).
+        self.assertEqual(len(recrut_ai.TENANTS), 65)
+        self.assertEqual(len(recrut_ai.FALLBACK_TENANTS), 15)
+        self.assertEqual(len(names), 65)
+        self.assertTrue({
+            "petlove", "economart", "savegnago", "grupoluck", "grupokoch",
+            "atakarejo", "bravante", "supermercadosvianense", "recibom",
+            "vagasdiaadia", "grupovanguarda", "tirol", "novomateus", "insi",
+            "datum", "shibata", "ebdgrupo", "muffato",
+        } <= names)
+        for test_slug in ("talentfaster", "vempra"):
+            self.assertNotIn(test_slug, names)
         self.assertEqual(
-            names,
-            {
-                "petlove",
-                "economart",
-                "savegnago",
-                "grupoluck",
-                "grupokoch",
-                "atakarejo",
-                "bravante",
-                "supermercadosvianense",
-                "recibom",
-                "vagasdiaadia",
-                "grupovanguarda",
-                "tirol",
-                "novomateus",
-                "insi",
-                "datum",
-            },
+            {config["source"] for config in recrut_ai.TENANTS
+             if config.get("allow_empty")},
+            {"carreirassolareviva", "clin", "commcenter", "gcb",
+             "mdcnossostalentos"},
         )
         savegnago = next(
             config for config in recrut_ai.TENANTS if config["source"] == "savegnago"
         )
         self.assertEqual(len(savegnago["urls"]), 2)
+
+    def test_empty_allow_empty_board_returns_no_rows(self):
+        config = next(
+            config for config in recrut_ai.TENANTS if config["source"] == "clin"
+        )
+        with patch.object(recrut_ai, "_listing_links", return_value=[]):
+            self.assertEqual(recrut_ai._fetch_tenant(config), [])
+
+    def test_catalogs_are_parallel_and_failures_are_isolated(self):
+        tenants = (
+            {"source": "okboard", "company": "OK",
+             "urls": ("https://okboard.jobs.recrut.ai/",)},
+            {"source": "badboard", "company": "Bad",
+             "urls": ("https://badboard.jobs.recrut.ai/",)},
+            {"source": "emptyboard", "company": "Empty", "allow_empty": True,
+             "urls": ("https://emptyboard.jobs.recrut.ai/",)},
+        )
+
+        def fake_fetch_tenant(config):
+            if config["source"] == "badboard":
+                raise RuntimeError("boom")
+            if config["source"] == "emptyboard":
+                return []
+            return [{"source": "okboard", "company": "OK",
+                     "native_id": "ABC123"}]
+
+        with patch.object(
+            recrut_ai, "_fetch_tenant", side_effect=fake_fetch_tenant
+        ):
+            rows = recrut_ai.fetch_all_tenants(tenants)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(
+            [f["board"] for f in recrut_ai.LAST_CATALOG_FAILURES], ["badboard"]
+        )
+        self.assertEqual(recrut_ai.LAST_CATALOG_STATS["boards_failed"], 1)
+        self.assertEqual(recrut_ai.LAST_CATALOG_STATS["boards_empty"], 1)
+        self.assertEqual(recrut_ai.LAST_CATALOG_STATS["boards_total"], 3)
 
     def test_insi_uses_its_public_recrut_ai_board(self):
         insi = next(

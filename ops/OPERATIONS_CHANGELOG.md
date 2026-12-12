@@ -1,3 +1,9 @@
+## 2026-12-12 — Recrut.AI e Compleo: cobertura de boards públicos
+
+- `jobs-dashboard/data/recrutai_boards_seed.json` registra a seed auditável dos tenants Recrut.AI enumerados e validados; `jobs-dashboard/data/compleo_boards_seed.json` registra os boards Compleo, incluindo agrupamento de sub-boards e boards permitidos sem vagas.
+- `jobs-dashboard/sources/recrut_ai.py` e `jobs-dashboard/sources/compleo.py` carregam as seeds com fallback, coleta paralela, isolamento de falhas e deduplicação por identificador.
+- A validação mantém fontes únicas no registro global; colisões de nomes entre plataformas são namespaceadas na seed sem descartar nenhuma cobertura.
+
 ## 2026-12-12 — Quickin e Mindsight: cobertura de boards públicos
 
 - `jobs-dashboard/data/quickin_boards_seed.json` registra a seed auditável dos boards Quickin enumerados e validados; `jobs-dashboard/data/mindsight_boards_seed.json` faz o mesmo para os boards Mindsight.
@@ -655,7 +661,7 @@ Se houver `dispatch_unconfirmed`, verificar manualmente o run no GitHub antes de
 
 ## Mapa dos arquivos rastreados
 
-Escopo: 261 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
+Escopo: 263 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
 
 ### Raiz e automação GitHub
 
@@ -730,6 +736,8 @@ Escopo: 261 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `jobs-dashboard/data/revolut_br_seed.json` — semente de vagas brasileiras da Revolut.
 - `jobs-dashboard/data/mindsight_boards_seed.json` — seed auditável dos boards públicos Mindsight usados pela coleta.
 - `jobs-dashboard/data/quickin_boards_seed.json` — seed auditável dos boards públicos Quickin usados pela coleta.
+- `jobs-dashboard/data/compleo_boards_seed.json` — seed auditável dos boards públicos Compleo usados pela coleta.
+- `jobs-dashboard/data/recrutai_boards_seed.json` — seed auditável dos tenants públicos Recrut.AI usados pela coleta.
 - `jobs-dashboard/data/totvs_boards_seed.json` — seed auditável dos boards públicos TOTVS usados pela coleta.
 - `jobs-dashboard/description_crawler.py` — coleta separada de descrições completas para SQLite privado.
 - `jobs-dashboard/description_quality.py` — classificação determinística de qualidade, bloqueio, remoção e atualização.

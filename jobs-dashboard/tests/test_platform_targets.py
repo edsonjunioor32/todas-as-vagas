@@ -14,6 +14,7 @@ from sources import (  # noqa: E402
     ats_boards,
     compleo,
     quickin,
+    recrut_ai,
     requested_portals_03092026,
     requested_portals_27082026,
     requested_portals_29082026,
@@ -51,6 +52,7 @@ class PlatformTargetTests(unittest.TestCase):
             self.assertNotIn(test_slug, quickin.QUICKIN_BOARDS)
         self.assertEqual(quickin.QUICKIN_BOARDS["assefaz"]["source"], "quickin-assefaz")
         self.assertEqual(quickin.QUICKIN_BOARDS["stone"]["source"], "quickin-stone")
+        self.assertEqual(quickin.QUICKIN_BOARDS["mperfetto"]["source"], "quickin-mperfetto")
         # Mindsight: seed externa com os 19 originais + 150 novos validados
         # da enumeração de 2026-12-11 (3 boards de teste ficam fora);
         # azify continua pausado e fora dos alvos ativos.
@@ -76,6 +78,36 @@ class PlatformTargetTests(unittest.TestCase):
         for test_slug in ("agabriellateste", "oportunidadesconfidenciais",
                           "admissaodigital", "inglesteste", "pagtestesenacpi"):
             self.assertNotIn(test_slug, totvs.BOARDS)
+
+        # Recrut.AI: seed externa com os 15 originais + 50 novos validados
+        # da enumeração de 2026-12-11 (2 boards de teste/internos fora;
+        # 5 vivos sem vagas são allow_empty).
+        self.assertEqual(len(recrut_ai.TENANTS), 65)
+        self.assertEqual(len(recrut_ai.FALLBACK_TENANTS), 15)
+        self.assertEqual(len(recrut_ai.TARGETS), 65)
+        for test_slug in ("talentfaster", "vempra"):
+            self.assertNotIn(test_slug, [name for name, _ in recrut_ai.TARGETS])
+        # Compleo atual: seed externa com os 20 boards originais + 34 novos
+        # validados da enumeração de 2026-12-11, agrupados por fonte
+        # (sub-boards no pai, deduplicados por native_id); providerit/beq/
+        # emphasys seguem registrados fora de compleo.TARGETS.
+        self.assertEqual(len(compleo.BOARDS), 54)
+        self.assertEqual(len(compleo.FALLBACK_BOARDS), 20)
+        self.assertEqual(len(compleo.BOARD_GROUPS), 38)
+        self.assertEqual(len(compleo.TARGETS), 35)
+        self.assertEqual(
+            compleo.BOARD_GROUPS["grandy"]["boards"],
+            ["grandy", "grandy.supermercadogule", "grandy.sanrafael",
+             "grandy.casanova", "grandy.cba", "grandy.gentilealves",
+             "grandy.roo"],
+        )
+        self.assertEqual(
+            compleo.BOARD_GROUPS["huntrh"]["boards"],
+            ["huntrh", "huntrh.huntit"],
+        )
+        for external in ("providerit", "beq", "emphasys"):
+            self.assertNotIn(external, [name for name, _ in compleo.TARGETS])
+            self.assertIn(external, compleo.BOARD_FETCHERS)
 
     def test_totvs_catalogs_are_parallel_and_failures_are_isolated(self):
         boards = {
@@ -148,10 +180,40 @@ class PlatformTargetTests(unittest.TestCase):
         self.assertEqual(sankhya_senior.LAST_CATALOG_STATS["boards_empty"], 1)
         self.assertEqual(sankhya_senior.LAST_CATALOG_STATS["boards_total"], 3)
 
+    def test_compleo_catalogs_dedup_subboards_and_isolate_failures(self):
+        boards = {
+            "okboard": {"company": "OK", "source": "okboard"},
+            "okboard.sub": {"company": "OK", "source": "okboard"},
+            "badboard": {"company": "Bad", "source": "badboard"},
+            "emptyboard": {"company": "Empty", "source": "emptyboard",
+                           "allow_empty": True},
+        }
+
+        def fake_fetch_board(source, board, company):
+            if board == "badboard":
+                raise RuntimeError("boom")
+            if board == "emptyboard":
+                return []
+            return [{"source": source, "company": company,
+                     "native_id": "DUP1",
+                     "url": f"https://jobs.compleo.app/{board}/jobdetail/DUP1"}]
+
+        with patch.object(compleo, "fetch_board", side_effect=fake_fetch_board):
+            rows = compleo.fetch_all_compleo_boards(boards)
+        # Sub-board duplicando o pai não infla a contagem.
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(
+            [f["board"] for f in compleo.LAST_CATALOG_FAILURES], ["badboard"]
+        )
+        self.assertEqual(compleo.LAST_CATALOG_STATS["boards_failed"], 1)
+        self.assertEqual(compleo.LAST_CATALOG_STATS["boards_empty"], 1)
+        self.assertEqual(compleo.LAST_CATALOG_STATS["boards_total"], 4)
+        self.assertEqual(compleo.LAST_CATALOG_STATS["sources_total"], 3)
+
     def test_registry_keeps_every_source_name_once_and_uses_platform_fetchers(self):
         names = [name for name, _ in REGISTRY]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(REGISTRY), 679)
+        self.assertEqual(len(REGISTRY), 749)
         registry = dict(REGISTRY)
         expectations = (
             (WORKDAY_SOURCES, workday.FETCHERS),
