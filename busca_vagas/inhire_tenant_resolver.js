@@ -65,11 +65,16 @@ function deduplicateTenants(tenants) {
   return [...byTenantId.values()];
 }
 
-function cachedJobsForFailedTenants(previousJobs, failedTenants, currentJobs) {
+function cachedJobsForFailedTenants(previousJobs, failedTenants, currentJobs, successfulTenantIds = []) {
   const currentIds = new Set(currentJobs.map(job => String(job && job.id || '')));
+  const successful = new Set(successfulTenantIds.map(value => String(value || '').trim().toLowerCase()));
   const failedIdentifiers = new Set();
   for (const tenant of failedTenants) {
-    for (const value of [tenant.slug, tenant.tenantId]) {
+    const identities = [tenant.slug, tenant.tenantId]
+      .map(value => String(value || '').trim().toLowerCase())
+      .filter(Boolean);
+    if (identities.some(value => successful.has(value))) continue;
+    for (const value of identities) {
       const identifier = String(value || '').trim().toLowerCase();
       if (identifier) failedIdentifiers.add(identifier);
     }

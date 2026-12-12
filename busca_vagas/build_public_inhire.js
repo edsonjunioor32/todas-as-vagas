@@ -528,7 +528,10 @@ function canReuseDetail(cached, tenant, job, now) {
     };
   }, DETAIL_WORKERS);
 
-  const preservedFailedTenantJobs = cachedJobsForFailedTenants(previousJobs, failedTenants, jobs);
+  const successfulTenantIds = tenants.map(tenant => tenant.tenantId || tenant.slug);
+  const preservedFailedTenantJobs = cachedJobsForFailedTenants(
+    previousJobs, failedTenants, jobs, successfulTenantIds
+  );
   if (preservedFailedTenantJobs.length) {
     jobs.push(...preservedFailedTenantJobs);
     console.log(`Vagas anteriores preservadas de tenants com falha: ${preservedFailedTenantJobs.length}`);

@@ -88,3 +88,15 @@ test('preserva apenas vagas em cache dos tenants cuja listagem falhou', () => {
   const retained = cachedJobsForFailedTenants(previous, [{ slug: 'tenant-a' }], []);
   assert.deepEqual(retained, [previous[0]]);
 });
+test('não restaura cache de alias que falhou quando o tenant canônico coletou com sucesso', () => {
+  const previous = [
+    { id: 'alconkofre:job-antiga', careerPage: 'https://aldaktecnologia.inhire.app/vagas' }
+  ];
+  const retained = cachedJobsForFailedTenants(
+    previous,
+    [{ slug: 'aldaktecnologia', tenantId: 'alconkofre' }],
+    [],
+    ['alconkofre']
+  );
+  assert.deepEqual(retained, []);
+});
