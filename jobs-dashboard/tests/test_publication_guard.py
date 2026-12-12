@@ -256,6 +256,17 @@ class LinkedInPublicationConcurrencyTests(unittest.TestCase):
         self.assertIn("actions/download-artifact@", publish_job)
         self.assertIn("git push origin HEAD:main", publish_job)
         self.assertIn('"event_type":"linkedin_refresh"', publish_job)
+        baseline_step = (
+            "- name: Sincronizar base incremental com snapshot publicado\\n"
+            "        run: |\\n"
+            "          git fetch --depth=1 --no-tags origin main\\n"
+            "          git show origin/main:docs/data/linkedin_vagas.json > docs/data/linkedin_vagas.json"
+        )
+        self.assertIn(baseline_step, collect_job)
+        self.assertLess(
+            collect_job.index(baseline_step),
+            collect_job.index("- name: Executar coleta pública do LinkedIn"),
+        )
 
 class OrphanPublishScriptTests(unittest.TestCase):
     """Garante que tools/publish_orphan_commit.sh mantém 1 commit órfão e valida lease."""
