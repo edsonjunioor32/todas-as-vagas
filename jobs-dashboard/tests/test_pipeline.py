@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 import inspect
+import contextlib
+import io
 import json
 import os
 import sqlite3
@@ -325,6 +327,30 @@ class GreenhouseLocationTests(unittest.TestCase):
 
 
 class PublicationWindowTests(unittest.TestCase):
+    def test_feed_cutoff_uses_calendar_months_and_clamps_day(self):
+        for today, expected in [("2026-08-31", "2026-02-28"),
+                                ("2024-08-31", "2024-02-29"),
+                                ("2026-01-31", "2025-07-31")]:
+            with self.subTest(today=today):
+                self.assertEqual(storage.active_feed_cutoff(today), expected)
+
+    def test_active_feed_has_six_month_ceiling(self):
+        rows = []
+        for source, native_id, published in [
+            ("dbccompany", "boundary", "2026-02-25"),
+            ("dbccompany", "old", "2026-02-24"),
+            ("other", "general-old", "2026-06-24"),
+            ("other", "general-boundary", "2026-06-25"),
+        ]:
+            row = sample_job(source, native_id)
+            row["published_date"] = published
+            rows.append(row)
+        kept, dropped = pipeline.discard_old_publications(
+            rows, "2026-06-25", today="2026-08-25"
+        )
+        self.assertEqual([row["native_id"] for row in kept], ["boundary", "general-boundary"])
+        self.assertEqual(dropped, 2)
+
     def test_extended_window_applies_from_friday_through_monday(self):
         for value in ("2026-08-28", "2026-08-29", "2026-08-30", "2026-08-31"):
             self.assertEqual(storage.publication_max_age_days(value), 63)
@@ -371,6 +397,173 @@ class PublicationWindowTests(unittest.TestCase):
 
 
 class StorageTests(unittest.TestCase):
+    def test_pipeline_refreshes_old_feed_history_and_exports_cached_job(self):
+        for partial in (False, True):
+            with self.subTest(partial=partial), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                db_path, output = root / "jobs.db", root / "vagas.json"
+                old = sample_job("dbccompany", "old")
+                old["published_date"] = "2025-01-01"
+                cached = sample_job("dbccompany", "cached")
+                cached["published_date"] = "2026-04-25"
+                conn = storage.connect(str(db_path))
+                storage.upsert(conn, [old], today="2026-04-01")
+                storage.upsert(conn, [cached], today="2026-08-25")
+                conn.close()
+                args = ["pipeline.py"] + (["--sources", "dbccompany"] if partial else [])
+                with contextlib.ExitStack() as stack:
+                    stack.enter_context(patch.object(sys, "argv", args))
+                    stack.enter_context(patch.object(pipeline, "ROOT", root))
+                    stack.enter_context(patch.object(pipeline, "DB_PATH", db_path))
+                    stack.enter_context(patch.object(pipeline, "JSON_PATH", output))
+                    stack.enter_context(patch.object(pipeline, "PAUSED_SOURCES", set()))
+                    stack.enter_context(patch.object(pipeline, "selected_registry", return_value=[("dbccompany", lambda: [])]))
+                    stack.enter_context(patch.object(pipeline, "collect", return_value=([old], [], [])))
+                    stack.enter_context(patch.object(storage, "local_today", return_value=date(2026, 8, 25)))
+                    stack.enter_context(patch.object(pipeline, "write_actions_summary"))
+                    stack.enter_context(patch.object(pipeline, "load_glassdoor_cache", return_value=None))
+                    stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                    pipeline.main()
+                conn = storage.connect(str(db_path))
+                last_seen = conn.execute("SELECT last_seen_date FROM jobs WHERE job_uid = ?", ("dbccompany:old",)).fetchone()[0]
+                conn.close()
+                snapshot = json.loads(output.read_text(encoding="utf-8"))
+                self.assertEqual(last_seen, "2026-08-25")
+                self.assertEqual(snapshot["jobs"]["title"], ["Vaga cached"])
+
+    def test_old_only_feed_refreshes_history_and_keeps_eligible_cached_job(self):
+        old = sample_job("dbccompany", "old")
+        old["published_date"] = "2025-01-01"
+        persisted, eligible, dropped = pipeline.partition_publication_rows(
+            [old], "2026-06-25", today="2026-08-25"
+        )
+        self.assertEqual((len(persisted), len(eligible), dropped), (1, 0, 1))
+        with tempfile.TemporaryDirectory() as temporary:
+            conn = storage.connect(str(Path(temporary) / "jobs.db"))
+            self.addCleanup(conn.close)
+            cached = sample_job("dbccompany", "cached")
+            cached["published_date"] = "2026-04-25"
+            storage.upsert(conn, [old, cached], today="2026-04-01")
+            storage.upsert(conn, persisted, today="2026-08-25")
+            conn.execute("UPDATE jobs SET last_seen_date = ? WHERE job_uid = ?", ("2026-08-25", "dbccompany:cached"))
+            active = pipeline.active_feed_sources_for_prune(persisted, failed=[])
+            storage.prune(conn, today="2026-08-25", active_feed_sources=active)
+            self.assertEqual(conn.execute("SELECT last_seen_date FROM jobs WHERE job_uid = ?", ("dbccompany:old",)).fetchone()[0], "2026-08-25")
+            output = Path(temporary) / "snapshot.json"
+            count, _ = storage.export_snapshot(
+                conn, str(output), today="2026-08-25", source_counts={},
+                active_feed_sources=active,
+            )
+            payload = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(count, 1)
+            self.assertEqual(payload["jobs"]["title"], ["Vaga cached"])
+            conn.close()
+
+    def test_feed_age_limit_in_full_and_partial_prune_and_export(self):
+        for partial in (False, True):
+            with self.subTest(partial=partial), tempfile.TemporaryDirectory() as temporary:
+                conn = storage.connect(str(Path(temporary) / "jobs.db"))
+                jobs = []
+                for source, native_id, published in [
+                    ("dbccompany", "feed-boundary", "2026-02-25"),
+                    ("dbccompany", "feed-old", "2026-02-24"),
+                    ("other", "general-boundary", "2026-06-25"),
+                    ("other", "general-old", "2026-06-24"),
+                ]:
+                    row = sample_job(source, native_id)
+                    row["published_date"] = published
+                    jobs.append(row)
+                storage.upsert(conn, jobs, today="2026-08-25")
+                options = {"selected_sources": {"linkedin"}} if partial else {}
+                output = Path(temporary) / "snapshot.json"
+                count, _ = storage.export_snapshot(
+                    conn, str(output), today="2026-08-25",
+                    source_counts={"dbccompany": 2, "other": 2}, **options
+                )
+                self.assertEqual(count, 2)
+                self.assertEqual(storage.prune(
+                    conn, today="2026-08-25", active_feed_sources={"dbccompany"}, **options
+                ), 1)
+                remaining = {row[0] for row in conn.execute("SELECT job_uid FROM jobs")}
+                self.assertEqual(remaining, {"dbccompany:feed-boundary", "dbccompany:feed-old", "other:general-boundary"})
+                conn.close()
+
+    def test_unsuccessful_feed_is_not_extended_to_six_months(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            conn = storage.connect(str(Path(temporary) / "jobs.db"))
+            row = sample_job("dbccompany", "failed")
+            row["published_date"] = "2026-04-25"
+            storage.upsert(conn, [row], today="2026-08-25")
+            count, _ = storage.export_snapshot(
+                conn, str(Path(temporary) / "snapshot.json"), today="2026-08-25",
+                source_counts={"dbccompany": 1}, failed_sources=["dbccompany"]
+            )
+            self.assertEqual(count, 0)
+            self.assertEqual(storage.prune(conn, today="2026-08-25"), 1)
+            conn.close()
+
+    def test_six_month_ceiling_applies_even_with_longer_general_window(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            conn = storage.connect(str(Path(temporary) / "jobs.db"))
+            row = sample_job("dbccompany", "too-old")
+            row["published_date"] = "2026-02-24"
+            storage.upsert(conn, [row], today="2026-08-25")
+            count, _ = storage.export_snapshot(
+                conn, str(Path(temporary) / "snapshot.json"), today="2026-08-25",
+                max_age_months=12, source_counts={"dbccompany": 1}
+            )
+            self.assertEqual(count, 0)
+            self.assertEqual(storage.prune(
+                conn, today="2026-08-25", max_age_months=12,
+                active_feed_sources={"dbccompany"}
+            ), 0)
+            conn.close()
+
+    def test_missing_publication_uses_first_seen_without_inventing_date(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            conn = storage.connect(str(Path(temporary) / "jobs.db"))
+            for source, native_id, first_seen in [
+                ("dbccompany", "boundary", "2026-02-25"),
+                ("dbccompany", "old", "2026-02-24"),
+                ("other", "general-boundary", "2026-06-25"),
+                ("other", "general-old", "2026-06-24"),
+            ]:
+                row = sample_job(source, native_id)
+                storage.upsert(conn, [row], today=first_seen)
+                storage.upsert(conn, [row], today="2026-08-25")
+            output = Path(temporary) / "snapshot.json"
+            count, _ = storage.export_snapshot(
+                conn, str(output), today="2026-08-25", source_counts={"dbccompany": 2}
+            )
+            payload = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(count, 2)
+            self.assertEqual(payload["jobs"]["pub"], ["", ""])
+            self.assertEqual(set(payload["jobs"]["title"]), {"Vaga boundary", "Vaga general-boundary"})
+            conn.close()
+
+    def test_source_with_only_old_jobs_remains_active_for_historical_prune(self):
+        row = sample_job("dbccompany", "old")
+        row["published_date"] = "2025-01-01"
+        kept, _ = pipeline.discard_old_publications([row], "2026-06-25", today="2026-08-25")
+        self.assertEqual(kept, [])
+        active = pipeline.active_feed_sources_for_prune([row], failed=[], selected_sources=None)
+        self.assertIn("dbccompany", active)
+        self.assertNotIn("dbccompany", pipeline.active_feed_sources_for_prune(
+            [row], failed=["dbccompany"], selected_sources={"dbccompany"}
+        ))
+        self.assertIn("dbccompany", pipeline.active_feed_sources_for_prune(
+            [], failed=[], selected_sources={"linkedin"}
+        ))
+        with tempfile.TemporaryDirectory() as temporary:
+            conn = storage.connect(str(Path(temporary) / "jobs.db"))
+            storage.upsert(conn, [row], today="2026-08-25")
+            self.assertEqual(storage.prune(conn, today="2026-08-25", active_feed_sources=active), 0)
+            count, _ = storage.export_snapshot(
+                conn, str(Path(temporary) / "snapshot.json"), today="2026-08-25", source_counts={}
+            )
+            self.assertEqual(count, 0)
+            conn.close()
+
     def test_upsert_preserves_known_modality_and_bulk_inference_repairs_legacy(self):
         with tempfile.TemporaryDirectory() as temporary:
             conn = storage.connect(str(Path(temporary) / "jobs.db"))
@@ -1050,7 +1243,7 @@ class SolidesTests(unittest.TestCase):
                 # 2. Feed source with old publication date
                 feed_job = sample_job("afonsofranca", "af-1")
                 feed_job.update({
-                    "published_date": "2024-01-01",
+                    "published_date": "2026-04-03",
                 })
                 storage.upsert(conn, [feed_job], today="2026-10-02")
 
