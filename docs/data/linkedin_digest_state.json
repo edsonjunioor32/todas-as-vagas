@@ -360,9 +360,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-11T22:50:55.797311-03:00",
       "urn": "urn:li:share:7537333130752364544"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-12T08:03:03.032527-03:00",
+      "urn": "urn:li:share:7537472076425662464"
     }
   ],
-  "last_morning_posted_date": "2026-12-11",
+  "last_morning_posted_date": "2026-12-12",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1067,7 +1074,19 @@
     "https://radix.inhire.app/vagas/099da5da-4871-4bee-8acb-e7d510b88d0e/arquiteto-de-solucoes-seeq-trendminer",
     "https://vertigo.inhire.app/vagas/f9267240-157c-47a3-9643-e30c0b54992d/head-de-produto",
     "https://kstack.inhire.app/vagas/536e2d16-e765-423a-8f2a-c29288f7d49d/tech-lead-mobile-app",
-    "https://www.infojobs.com.br/vaga-de-consultor-negocios-em-__12302122.aspx"
+    "https://www.infojobs.com.br/vaga-de-consultor-negocios-em-__12302122.aspx",
+    "https://unidas.gupy.io/job/eyjqb2jjzci6mtmwmjq3odqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/ag3solutions/jobs/6b1ca8279b9185001391cf8e",
+    "https://jobs.quickin.io/pesseti/jobs/6b1cab0f9b9185001392208b",
+    "https://aurengrowth.inhire.app/vagas/22b8bafa-c55c-4657-b47a-977187ebbf13/especialista-em-departamento-pessoal-dp",
+    "https://minsaitbrasil.pandape.infojobs.com.br/detail/2844885",
+    "https://jump.inhire.app/vagas/231db4a4-1728-4fb9-8afd-bd4a7697d8e0/analista-de-infraestrutura-cloud-azure",
+    "https://jobs.quickin.io/gestaoinovada/jobs/6b1ca62b9b9185001391955a",
+    "https://auxiliadorapredial.gupy.io/job/eyjqb2jjzci6mtmwmjq3ndisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://terra.gupy.io/job/eyjqb2jjzci6mtmwmtkwotesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://gigamais.inhire.app/vagas/a68e9ebd-484c-4cfa-a722-73315084aa0e/gerente-executivo-de-gestao-da-base-marketing",
+    "https://amaggi.inhire.app/vagas/cfe97885-ec77-4157-abaf-0b6adc8fae88/analista-compras-jr",
+    "https://jobs.quickin.io/bigdutchman/jobs/6afc98c4b2ea600013918cf5"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1760,6 +1779,18 @@
     "radix:arquiteto de soluçoes seeqtren",
     "vertigo tecnologia:head de produto",
     "kstack:tech lead  mobile  app",
-    "empresa confidencial:consultor de negócios"
+    "empresa confidencial:consultor de negócios",
+    "unidas:consultor vendas varejo  são m",
+    "ag3 solutions ltda:promotor de vendas cartão de c",
+    "pesseti consultoria:assistente administrativo",
+    "auren growth:especialista em departamento p",
+    "minsait brasil:desenvolvedor fullstack especi",
+    "jump:analista de infraestrutura clo",
+    "gestão inovada:atendimento ao cliente recepti",
+    "auxiliadora predial:assistente de relacionamento  ",
+    "terra:consultora marketing digital  ",
+    "giga:gerente executivo de gestão da",
+    "amaggi:analista compras jr",
+    "big dutchman:estagiário de compras"
   ]
 }
