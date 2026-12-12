@@ -58,7 +58,7 @@ const forbiddenKeys = new Set([
   'benefits'
 ]);
 const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
-const PHONE_RE = /(?<!\d)(?:\+?55[\s().-]*)?(?:\(?\d{2}\)?[\s.-]*)?(?:9\d{4}|[2-5]\d{3})[\s.-]?\d{4}(?!\d);
+const PHONE_RE = /(?<!\d)(?:\+?55[\s().-]*)?(?:\(?\d{2}\)?[\s.-]*)?(?:9\d{4}|[2-5]\d{3})[\s.-]?\d{4}(?!\d)/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 const requiredStrings = ['id', 'company', 'title', 'category', 'seniority', 'workplaceType', 'location', 'url'];
 const allowedWorkplaceTypes = new Set(['Remoto', 'Híbrido', 'Presencial', 'Não informada']);
