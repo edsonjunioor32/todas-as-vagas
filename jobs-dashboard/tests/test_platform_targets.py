@@ -52,6 +52,7 @@ class PlatformTargetTests(unittest.TestCase):
             self.assertNotIn(test_slug, quickin.QUICKIN_BOARDS)
         self.assertEqual(quickin.QUICKIN_BOARDS["assefaz"]["source"], "quickin-assefaz")
         self.assertEqual(quickin.QUICKIN_BOARDS["stone"]["source"], "quickin-stone")
+        self.assertEqual(quickin.QUICKIN_BOARDS["mperfetto"]["source"], "quickin-mperfetto")
         # Mindsight: seed externa com os 19 originais + 150 novos validados
         # da enumeração de 2026-12-11 (3 boards de teste ficam fora);
         # azify continua pausado e fora dos alvos ativos.
@@ -97,7 +98,7 @@ class PlatformTargetTests(unittest.TestCase):
         self.assertEqual(
             compleo.BOARD_GROUPS["grandy"]["boards"],
             ["grandy", "grandy.supermercadogule", "grandy.sanrafael",
-             "grandy.cba", "grandy.casanova", "grandy.gentilealves",
+             "grandy.casanova", "grandy.cba", "grandy.gentilealves",
              "grandy.roo"],
         )
         self.assertEqual(
