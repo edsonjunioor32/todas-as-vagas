@@ -1,112 +1,171 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11",
-  "source": "Enumeração sitemap jobs.compleo.app/Wayback/Common Crawl/busca web validada ao vivo pelo método do coletor (__NEXT_DATA__.jobViewData) (2026-12-11); 20 boards originais + 34 novos validados vivos (32 com vagas Brasil, +351 vagas líquidas únicas; agroconsult/atenajobs vivos sem vagas no sitemap, marcados allow_empty). Sub-boards compartilham a fonte do board pai (source) e são deduplicados por native_id. company dos novos não é nome confirmado (company_confirmed=false). Compleo legado ({tenant}.compleo.com.br) NÃO está nesta seed. Seed, não censo: boards que nenhuma fonte indexou podem existir.",
-  "board_count": 54,
-  "excluded_test_boards": [],
+  "generated_at": "2026-12-12",
+  "source": "Compleo atual (pattern jobs, jobs.compleo.app): enumeração sitemap/Wayback/Common Crawl/busca web validada ao vivo pelo método do coletor (__NEXT_DATA__.jobViewData) (2026-12-11); 20 boards originais + 34 novos validados vivos (32 com vagas Brasil, +351 vagas líquidas únicas; agroconsult/atenajobs vivos sem vagas no sitemap, allow_empty). Compleo legado (pattern legacy, {tenant}.compleo.com.br): enumeração Wayback/Common Crawl/busca web (2026-12-11), 22 tenants com vagas na listagem (1.388); mesclado ao fluxo Compleo atual em 2026-12-12 com os 20 tenants sem sobreposição (1.366 vagas na listagem), allow_empty. lince/stautrh legados excluídos por duplicidade com os boards atuais homônimos; ntconsult segue coletado fora desta seed (ntconsult.py), sem duplicar. Sub-boards compartilham a fonte do board pai (source) e são deduplicados por native_id. company dos novos/legados não é nome confirmado (company_confirmed=false). Seed, não censo: boards/tenants que nenhuma fonte indexou podem existir.",
+  "board_count": 74,
+  "excluded_test_boards": [
+    {
+      "board": "empresatst",
+      "pattern": "legacy",
+      "reason": "slug \"empresa teste\"; amostras falsas (\"Vaga Divulgação\", \"Analista de Dados 22222\")",
+      "jobs_at_discovery": 17,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "webp",
+      "pattern": "legacy",
+      "reason": "slug genérico sem empresa; amostra inclui \"Vaga teste estado 1\"; provável tenant interno/demo da Compleo",
+      "jobs_at_discovery": 163,
+      "validated_on": "2026-12-11"
+    }
+  ],
+  "excluded_duplicate_legacy_boards": [
+    {
+      "board": "lince",
+      "pattern": "legacy",
+      "reason": "duplicidade com o board atual lince em jobs.compleo.app (13 vagas na listagem legada × 11 no board atual em 2026-12-11); mantida a versão atual",
+      "jobs_at_discovery": 13,
+      "validated_on": "2026-12-11"
+    },
+    {
+      "board": "stautrh",
+      "pattern": "legacy",
+      "reason": "duplicidade com o board atual stautrh em jobs.compleo.app (9 vagas na listagem legada × 8 no board atual em 2026-12-11); mantida a versão atual",
+      "jobs_at_discovery": 9,
+      "validated_on": "2026-12-11"
+    }
+  ],
+  "already_collected_legacy_boards": [
+    {
+      "board": "ntconsult",
+      "pattern": "legacy",
+      "reason": "já coletado pela fonte ntconsult (ntconsult.py), registrada separadamente; não duplicado no fluxo Compleo"
+    }
+  ],
   "boards": [
     {
       "board": "mootit",
+      "pattern": "jobs",
       "source": "mootit",
       "company": "Moot It Consulting"
     },
     {
       "board": "slmandic",
+      "pattern": "jobs",
       "source": "slmandic",
       "company": "São Leopoldo Mandic"
     },
     {
       "board": "frigelar",
+      "pattern": "jobs",
       "source": "frigelar",
       "company": "Frigelar"
     },
     {
       "board": "grupokyly",
+      "pattern": "jobs",
       "source": "grupokyly",
       "company": "Grupo Kyly"
     },
     {
       "board": "ctdoagro",
+      "pattern": "jobs",
       "source": "ctdoagro",
       "company": "Consultoria Talentos do Agro"
     },
     {
       "board": "grupolagoa",
+      "pattern": "jobs",
       "source": "grupolagoa",
       "company": "Grupo Lagoa"
     },
     {
       "board": "lncarreira",
+      "pattern": "jobs",
       "source": "lncarreira",
       "company": "L&N Carreira"
     },
     {
       "board": "rhvital",
+      "pattern": "jobs",
       "source": "rhvital",
       "company": "RH Vital"
     },
     {
       "board": "grupobembarato",
+      "pattern": "jobs",
       "source": "grupobembarato",
       "company": "Grupo Bem Barato"
     },
     {
       "board": "faisrh",
+      "pattern": "jobs",
       "source": "faisrh",
       "company": "Fais RH"
     },
     {
       "board": "excelenciarh",
+      "pattern": "jobs",
       "source": "excelenciarh",
       "company": "Excelência RH"
     },
     {
       "board": "grandy",
+      "pattern": "jobs",
       "source": "grandy",
       "company": "Grandy"
     },
     {
       "board": "agiliza",
+      "pattern": "jobs",
       "source": "agiliza",
       "company": "Agiliza Soluções Empresariais"
     },
     {
       "board": "slmandic.slmandichospitais",
+      "pattern": "jobs",
       "source": "slmandic.slmandichospitais",
       "company": "São Leopoldo Mandic Hospitais"
     },
     {
       "board": "harpiait",
+      "pattern": "jobs",
       "source": "harpiait",
       "company": "Harpia IT"
     },
     {
       "board": "grandy.supermercadogule",
+      "pattern": "jobs",
       "source": "grandy",
       "company": "Grandy"
     },
     {
       "board": "grandy.sanrafael",
+      "pattern": "jobs",
       "source": "grandy",
       "company": "Grandy"
     },
     {
       "board": "providerit",
+      "pattern": "jobs",
       "source": "providerit",
       "company": "Provider IT"
     },
     {
       "board": "BEQ",
+      "pattern": "jobs",
       "source": "beq",
       "company": "B&Q Energia"
     },
     {
       "board": "emphasys",
+      "pattern": "jobs",
       "source": "emphasys",
       "company": "Emphasys IT Services"
     },
     {
       "board": "adaptworks",
+      "pattern": "jobs",
       "source": "adaptworks",
       "company": "Adaptworks (plano ats-agencies-plus-v1)",
       "company_confirmed": false,
@@ -116,6 +175,7 @@
     },
     {
       "board": "adaptworks.enelceara",
+      "pattern": "jobs",
       "source": "adaptworks",
       "company": "Adaptworks (plano ats-agencies-plus-v1)",
       "company_confirmed": false,
@@ -125,6 +185,7 @@
     },
     {
       "board": "adaptworks.interno",
+      "pattern": "jobs",
       "source": "adaptworks",
       "company": "Adaptworks (plano ats-agencies-plus-v1)",
       "company_confirmed": false,
@@ -134,6 +195,7 @@
     },
     {
       "board": "adaptworks.trademap",
+      "pattern": "jobs",
       "source": "adaptworks",
       "company": "Adaptworks (plano ats-agencies-plus-v1)",
       "company_confirmed": false,
@@ -143,6 +205,7 @@
     },
     {
       "board": "adere",
+      "pattern": "jobs",
       "source": "adere",
       "company": "ADERE CONSULTORIA E CARREIRA",
       "company_confirmed": false,
@@ -152,6 +215,7 @@
     },
     {
       "board": "agroconsult",
+      "pattern": "jobs",
       "source": "agroconsult",
       "company": "Agroconsult Participações Ltda",
       "company_confirmed": false,
@@ -162,6 +226,7 @@
     },
     {
       "board": "atenajobs",
+      "pattern": "jobs",
       "source": "atenajobs",
       "company": "Atena jobs",
       "company_confirmed": false,
@@ -172,6 +237,7 @@
     },
     {
       "board": "exedconsulting",
+      "pattern": "jobs",
       "source": "exedconsulting",
       "company": "Exed Consulting",
       "company_confirmed": false,
@@ -181,6 +247,7 @@
     },
     {
       "board": "faisrh.tecmobile",
+      "pattern": "jobs",
       "source": "faisrh",
       "company": "Fais Consultoria em RH",
       "company_confirmed": false,
@@ -190,6 +257,7 @@
     },
     {
       "board": "finchsolucoes",
+      "pattern": "jobs",
       "source": "finchsolucoes",
       "company": "Finch Soluções",
       "company_confirmed": false,
@@ -199,6 +267,7 @@
     },
     {
       "board": "finchsolucoes.mandaliti",
+      "pattern": "jobs",
       "source": "finchsolucoes",
       "company": "Finch Soluções",
       "company_confirmed": false,
@@ -208,6 +277,7 @@
     },
     {
       "board": "grandy.casanova",
+      "pattern": "jobs",
       "source": "grandy",
       "company": "Grandy",
       "company_confirmed": false,
@@ -217,6 +287,7 @@
     },
     {
       "board": "grandy.cba",
+      "pattern": "jobs",
       "source": "grandy",
       "company": "Grandy",
       "company_confirmed": false,
@@ -226,6 +297,7 @@
     },
     {
       "board": "grandy.gentilealves",
+      "pattern": "jobs",
       "source": "grandy",
       "company": "Grandy",
       "company_confirmed": false,
@@ -235,6 +307,7 @@
     },
     {
       "board": "grandy.roo",
+      "pattern": "jobs",
       "source": "grandy",
       "company": "Grandy",
       "company_confirmed": false,
@@ -244,6 +317,7 @@
     },
     {
       "board": "gruposynoro",
+      "pattern": "jobs",
       "source": "gruposynoro",
       "company": "Synoro Negócios Inovadores",
       "company_confirmed": false,
@@ -253,6 +327,7 @@
     },
     {
       "board": "gruposynoro.tdwbi",
+      "pattern": "jobs",
       "source": "gruposynoro",
       "company": "Synoro Negócios Inovadores",
       "company_confirmed": false,
@@ -262,6 +337,7 @@
     },
     {
       "board": "huntrh",
+      "pattern": "jobs",
       "source": "huntrh",
       "company": "Hunt RH",
       "company_confirmed": false,
@@ -271,6 +347,7 @@
     },
     {
       "board": "huntrh.huntit",
+      "pattern": "jobs",
       "source": "huntrh",
       "company": "Hunt RH",
       "company_confirmed": false,
@@ -280,6 +357,7 @@
     },
     {
       "board": "ibptech",
+      "pattern": "jobs",
       "source": "ibptech",
       "company": "IBPTECH",
       "company_confirmed": false,
@@ -289,6 +367,7 @@
     },
     {
       "board": "incluperecursoshumanos",
+      "pattern": "jobs",
       "source": "incluperecursoshumanos",
       "company": "Inclupe Recursos Humanos",
       "company_confirmed": false,
@@ -298,6 +377,7 @@
     },
     {
       "board": "lince",
+      "pattern": "jobs",
       "source": "lince",
       "company": "LINCE",
       "company_confirmed": false,
@@ -307,6 +387,7 @@
     },
     {
       "board": "lince.psicoespaco",
+      "pattern": "jobs",
       "source": "lince",
       "company": "LINCE",
       "company_confirmed": false,
@@ -316,6 +397,7 @@
     },
     {
       "board": "lince.suncoke",
+      "pattern": "jobs",
       "source": "lince",
       "company": "LINCE",
       "company_confirmed": false,
@@ -325,6 +407,7 @@
     },
     {
       "board": "llcrewing",
+      "pattern": "jobs",
       "source": "llcrewing",
       "company": "L&L Crewing",
       "company_confirmed": false,
@@ -334,6 +417,7 @@
     },
     {
       "board": "lp2consultoria",
+      "pattern": "jobs",
       "source": "lp2consultoria",
       "company": "LP2 Consultoria",
       "company_confirmed": false,
@@ -343,6 +427,7 @@
     },
     {
       "board": "macedoerocha.hospital",
+      "pattern": "jobs",
       "source": "macedoerocha",
       "company": "Macedo e Rocha",
       "company_confirmed": false,
@@ -352,6 +437,7 @@
     },
     {
       "board": "mperfetto",
+      "pattern": "jobs",
       "source": "mperfetto",
       "company": "Mperfetto",
       "company_confirmed": false,
@@ -361,6 +447,7 @@
     },
     {
       "board": "projeart",
+      "pattern": "jobs",
       "source": "projeart",
       "company": "Projeart",
       "company_confirmed": false,
@@ -370,6 +457,7 @@
     },
     {
       "board": "rumosolucoes",
+      "pattern": "jobs",
       "source": "rumosolucoes",
       "company": "Rumo Soluções",
       "company_confirmed": false,
@@ -379,6 +467,7 @@
     },
     {
       "board": "stautrh",
+      "pattern": "jobs",
       "source": "stautrh",
       "company": "Staut RH",
       "company_confirmed": false,
@@ -388,6 +477,7 @@
     },
     {
       "board": "stautrh.especialista",
+      "pattern": "jobs",
       "source": "stautrh",
       "company": "Staut RH",
       "company_confirmed": false,
@@ -397,6 +487,7 @@
     },
     {
       "board": "superhar",
+      "pattern": "jobs",
       "source": "superhar",
       "company": "SUPERHAR",
       "company_confirmed": false,
@@ -406,12 +497,233 @@
     },
     {
       "board": "wayon",
+      "pattern": "jobs",
       "source": "wayon",
       "company": "WAYON IT SOLUTIONS LTDA",
       "company_confirmed": false,
       "board_title": "Carreiras WAYON IT SOLUTIONS LTDA",
       "jobs_at_discovery": 5,
       "validated_on": "2026-12-11"
+    },
+    {
+      "board": "grupoultra",
+      "pattern": "legacy",
+      "source": "grupoultra",
+      "company": "Grupo Ultra",
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco",
+      "jobs_at_discovery": 504,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "imec",
+      "pattern": "legacy",
+      "source": "imec",
+      "company": "Imec",
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco",
+      "jobs_at_discovery": 163,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "pro7",
+      "pattern": "legacy",
+      "source": "pro7",
+      "company": "Pro7",
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco",
+      "jobs_at_discovery": 127,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "grupoguiarh",
+      "pattern": "legacy",
+      "source": "grupoguiarh",
+      "company": "Grupo Guia RH",
+      "company_confirmed": false,
+      "board_title": "Grupo Guia",
+      "jobs_at_discovery": 99,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "onthejobrh",
+      "pattern": "legacy",
+      "source": "onthejobrh",
+      "company": "On The Job RH",
+      "company_confirmed": false,
+      "board_title": "Vagas Abertas",
+      "jobs_at_discovery": 64,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "hiring",
+      "pattern": "legacy",
+      "source": "hiring",
+      "company": "Hiring",
+      "company_confirmed": false,
+      "board_title": "Vagas",
+      "jobs_at_discovery": 60,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "handsrh",
+      "pattern": "legacy",
+      "source": "handsrh",
+      "company": "Hands RH",
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco",
+      "jobs_at_discovery": 59,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "rcsoftware",
+      "pattern": "legacy",
+      "source": "rcsoftware",
+      "company": "RC Software",
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco",
+      "jobs_at_discovery": 55,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "comecarh",
+      "pattern": "legacy",
+      "source": "comecarh",
+      "company": "Começa RH",
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco",
+      "jobs_at_discovery": 51,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "eneva",
+      "pattern": "legacy",
+      "source": "eneva",
+      "company": "Eneva",
+      "company_confirmed": false,
+      "board_title": "Eneva - Trabalhe Conosco",
+      "jobs_at_discovery": 50,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "sow",
+      "pattern": "legacy",
+      "source": "sow",
+      "company": "Sow",
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco",
+      "jobs_at_discovery": 42,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "pinheirosupermercado",
+      "pattern": "legacy",
+      "source": "pinheirosupermercado",
+      "company": "Pinheiro Supermercado",
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco",
+      "jobs_at_discovery": 29,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "wkrecursoshumanos",
+      "pattern": "legacy",
+      "source": "wkrecursoshumanos",
+      "company": "WK Recursos Humanos",
+      "company_confirmed": false,
+      "board_title": "Vagas - WK Recursos Humanos",
+      "jobs_at_discovery": 22,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "holden",
+      "pattern": "legacy",
+      "source": "holden",
+      "company": "Holden",
+      "company_confirmed": false,
+      "board_title": "Vagas  Holden",
+      "jobs_at_discovery": 11,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "grupodombosco",
+      "pattern": "legacy",
+      "source": "grupodombosco",
+      "company": "Colégio Dom Bosco",
+      "company_confirmed": false,
+      "board_title": "Colégio Dom Bosco",
+      "jobs_at_discovery": 10,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "grupoconeleste",
+      "pattern": "legacy",
+      "source": "grupoconeleste",
+      "company": "Grupo Cone Leste",
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco",
+      "jobs_at_discovery": 6,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "damyller",
+      "pattern": "legacy",
+      "source": "damyller",
+      "company": "Damyller",
+      "company_confirmed": false,
+      "board_title": "Damyller - Vagas",
+      "jobs_at_discovery": 5,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "vortigodigital",
+      "pattern": "legacy",
+      "source": "vortigodigital",
+      "company": "Vortigo Digital",
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco",
+      "jobs_at_discovery": 4,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "lepusrecrutamentoeselecaoti",
+      "pattern": "legacy",
+      "source": "lepusrecrutamentoeselecaoti",
+      "company": "Lepus Recrutamento e Seleção TI",
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco",
+      "jobs_at_discovery": 3,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
+    },
+    {
+      "board": "ctfmgacc",
+      "pattern": "legacy",
+      "source": "ctfmgacc",
+      "company": "CTFM GACC",
+      "company_confirmed": false,
+      "board_title": "Trabalhe Conosco",
+      "jobs_at_discovery": 2,
+      "validated_on": "2026-12-11",
+      "allow_empty": true
     }
   ]
 }

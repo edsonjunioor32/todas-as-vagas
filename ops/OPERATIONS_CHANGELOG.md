@@ -1,3 +1,9 @@
+## 2026-12-12 — Compleo legado mesclado ao Compleo atual
+
+- `jobs-dashboard/data/compleo_boards_seed.json` passa a registrar também os tenants legados `{tenant}.compleo.com.br` (`pattern: legacy`, 20 tenants/1.366 vagas na listagem da enumeração de 2026-12-11) na mesma seed dos boards atuais (`pattern: jobs`); `lince`/`stautrh` legados ficam registrados como excluídos por duplicidade com os boards atuais homônimos, os boards de teste legados como excluídos e `ntconsult` como já coletado fora da seed, sem duplicar.
+- `jobs-dashboard/sources/compleo.py` generaliza o método legado (listagem server-rendered + `/Pesquisar` paginado sem teto silencioso + detalhe `/Visualizar/{id}`) para os tenants da seed, com filtro Brasil equivalente ao dos boards atuais, cache de detalhes, coleta paralela limitada, falha isolada registrada por tenant e `allow_empty`; um só fluxo Compleo daqui em diante.
+- `jobs-dashboard/pipeline.py` inclui as 20 fontes legadas em `ALLOW_EMPTY_SOURCES`; `jobs-dashboard/tests/test_platform_targets.py` e `jobs-dashboard/tests/test_pipeline.py` cobrem contagens (74 boards/58 fontes Compleo, registro global 846), exclusões e parsing/paginação/filtro do legado sem rede. Nenhum arquivo novo foi criado, então o mapa de arquivos rastreados e sua contagem não mudam.
+
 ## 2026-12-12 — Oracle e Workday: cobertura de boards públicos
 
 - `jobs-dashboard/data/oracle_boards_seed.json` registra boards Oracle validados para o Brasil, com filtro `brazil_only`, identificação de hosts e tratamento explícito de boards globais ou prospectivos.
@@ -743,7 +749,7 @@ Escopo: 265 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `jobs-dashboard/data/revolut_br_seed.json` — semente de vagas brasileiras da Revolut.
 - `jobs-dashboard/data/mindsight_boards_seed.json` — seed auditável dos boards públicos Mindsight usados pela coleta.
 - `jobs-dashboard/data/quickin_boards_seed.json` — seed auditável dos boards públicos Quickin usados pela coleta.
-- `jobs-dashboard/data/compleo_boards_seed.json` — seed auditável dos boards públicos Compleo usados pela coleta.
+- `jobs-dashboard/data/compleo_boards_seed.json` — seed auditável dos boards públicos Compleo (atuais `jobs.compleo.app` e legados `{tenant}.compleo.com.br`) usados pela coleta.
 - `jobs-dashboard/data/recrutai_boards_seed.json` — seed auditável dos tenants públicos Recrut.AI usados pela coleta.
 - `jobs-dashboard/data/oracle_boards_seed.json` — seed auditável dos boards públicos Oracle usados pela coleta.
 - `jobs-dashboard/data/workday_boards_seed.json` — seed auditável dos boards públicos Workday usados pela coleta.
@@ -792,7 +798,7 @@ O registro de adaptadores fica em `jobs-dashboard/sources/__init__.py`. Cada mó
 - `jobs-dashboard/sources/ats_boards.py` — quadros Greenhouse, Lever e Ashby; inclui os quadros Lever por empresa declarados em `LEVER_BOARDS` (`flash`, `neon`, `zippi`, `bv`).
 - `jobs-dashboard/sources/bradesco.py` — vagas Bradesco.
 - `jobs-dashboard/sources/company_careers.py` — carreiras Stone e iFood.
-- `jobs-dashboard/sources/compleo.py` — empresas na plataforma Compleo (incluindo `EXTRA_BOARDS` e `BOARD_FETCHERS` declarativos para `providerit`, `beq` e `emphasys`).
+- `jobs-dashboard/sources/compleo.py` — empresas na plataforma Compleo nos padrões atual e legado (incluindo `EXTRA_BOARDS` e `BOARD_FETCHERS` declarativos para `providerit`, `beq` e `emphasys`).
 - `jobs-dashboard/sources/convagas.py` — fontes da plataforma Convagas.
 - `jobs-dashboard/sources/digisystem.py` — vagas Digisystem.
 - `jobs-dashboard/sources/eightfold.py` — fonte Vale na plataforma Eightfold.
