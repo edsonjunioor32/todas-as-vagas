@@ -20,7 +20,7 @@ sys.path.insert(0, str(DASHBOARD))
 
 import pipeline  # noqa: E402
 import storage  # noqa: E402
-from sources import ats_boards, infojobs, nerdin, solides  # noqa: E402
+from sources import ats_boards, infojobs, nerdin, smartrecruiters_brazil, solides  # noqa: E402
 from discover_greenhouse_br import is_brazilian  # noqa: E402
 
 
@@ -205,6 +205,111 @@ class CollectionTests(unittest.TestCase):
                 context.exception.greenhouse_health["boards"]["partial-board"]["status"],
                 "failed",
             )
+
+    def test_smartrecruiters_partial_keeps_rows_health_and_marks_failed(self):
+        health = {
+            "companies": {
+                "Accor": {"status": "complete", "rows": 1},
+                "Broken": {"status": "incomplete", "rows": 0},
+            },
+            "complete": False,
+            "seed_candidates": [["Accor", 1]],
+            "incomplete_companies": ["Broken"],
+        }
+
+        def partial():
+            raise smartrecruiters_brazil.SmartRecruitersPartialError(
+                "parcial",
+                rows=[sample_job("smartrecruiters_brazil", "1")],
+                health=health,
+            )
+
+        rows, failed, metrics = pipeline.collect(
+            [("smartrecruiters_brazil", partial)]
+        )
+        self.assertEqual([row["native_id"] for row in rows], ["1"])
+        # Partial is failure, never success: previous rows are preserved
+        # by the failed-source policy instead of being replaced.
+        self.assertEqual(failed, ["smartrecruiters_brazil"])
+        self.assertEqual(
+            pipeline.smartrecruiters_health_from_metrics(metrics), health
+        )
+        self.assertIn(
+            "smartrecruiters_brazil",
+            pipeline.sources_to_preserve(failed),
+        )
+
+    def test_seed_persisted_only_via_pipeline_helper_after_storage(self):
+        health = {"seed_candidates": [["Accor", 1]]}
+        metrics = [{"name": "smartrecruiters_brazil", "health": health}]
+        with patch.object(
+            smartrecruiters_brazil, "persist_seed_candidates",
+            return_value=1,
+        ) as persist:
+            self.assertEqual(pipeline.persist_smartrecruiters_seed(metrics), 1)
+        persist.assert_called_once_with(health)
+        with patch.object(
+            smartrecruiters_brazil, "persist_seed_candidates"
+        ) as persist:
+            self.assertEqual(pipeline.persist_smartrecruiters_seed([]), 0)
+        persist.assert_not_called()
+
+    def test_dry_run_collection_writes_no_checkpoint_state(self):
+        registry = [("first", lambda: [sample_job("first", "1")])]
+        with tempfile.TemporaryDirectory() as directory:
+            rows, failed, _metrics = pipeline.collect(
+                registry,
+                checkpoint_dir=directory,
+                persist_checkpoints=False,
+            )
+            self.assertEqual([row["source"] for row in rows], ["first"])
+            self.assertEqual(failed, [])
+            self.assertEqual(list(Path(directory).iterdir()), [])
+            # Control: a real run does write the checkpoint.
+            pipeline.collect(registry, checkpoint_dir=directory)
+            self.assertEqual(len(list(Path(directory).iterdir())), 1)
+
+    def test_partial_catalog_history_extra_retention_keeps_display_limit(self):
+        # Explicit, named extra history retention for partial catalogues.
+        self.assertEqual(
+            storage.PARTIAL_CATALOG_HISTORY_EXTRA_RETENTION_DAYS, 30
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            conn = storage.connect(str(Path(temporary) / "jobs.db"))
+            self.addCleanup(conn.close)
+            row = sample_job("smartrecruiters_brazil", "previous")
+            # Published 10 days before the 2026-06-25 age cutoff for
+            # 2026-08-25 (2 months): outside display, inside the extra
+            # 30-day history retention.
+            row["published_date"] = "2026-06-15"
+            storage.upsert(conn, [row], today="2026-08-25")
+            output = Path(temporary) / "snapshot.json"
+            count, _ = storage.export_snapshot(
+                conn, str(output), today="2026-08-25",
+                failed_sources=["smartrecruiters_brazil"],
+                source_counts={"smartrecruiters_brazil": 1},
+            )
+            # Display limit unchanged: retained history does not publish.
+            self.assertEqual(count, 0)
+            self.assertEqual(
+                storage.prune(
+                    conn, today="2026-08-25",
+                    partial_catalog_sources={"smartrecruiters_brazil"},
+                ),
+                0,
+            )
+            self.assertEqual(
+                conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0], 1
+            )
+            # After the extra window it is pruned even with the marker.
+            self.assertEqual(
+                storage.prune(
+                    conn, today="2026-09-25",
+                    partial_catalog_sources={"smartrecruiters_brazil"},
+                ),
+                1,
+            )
+            conn.close()
 
     def test_failed_gupy_is_not_added_to_sources_to_preserve(self):
         self.assertNotIn("gupy", pipeline.sources_to_preserve(["gupy"]))
