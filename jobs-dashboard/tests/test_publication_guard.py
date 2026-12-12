@@ -144,7 +144,11 @@ class PagesWorkflowTests(unittest.TestCase):
         self.assertIn("id: inhire-build", inhire_steps)
         self.assertIn("steps.inhire-build.outcome", inhire_steps)
         self.assertIn('"$INHIRE_BUILD_OUTCOME" != "success"', inhire_steps)
-        self.assertIn("rm -f -- jobs-dashboard/data/inhire/vagas.json jobs-dashboard/data/inhire/meta.json", inhire_steps)
+        cleanup_command = "rm -f -- jobs-dashboard/data/inhire/vagas.json jobs-dashboard/data/inhire/meta.json"
+        self.assertIn(cleanup_command, inhire_steps)
+        self.assertIn("id: inhire-validation", inhire_steps)
+        self.assertIn("always() && steps.inhire-validation.outcome == 'failure'", inhire_steps)
+        self.assertEqual(inhire_steps.count(cleanup_command), 2)
         self.assertLess(end, PAGES.index("- name: Coletar, normalizar e consolidar todos os portais"))
 
     def test_both_deploys_wait_for_the_artifact_and_retry_once(self):

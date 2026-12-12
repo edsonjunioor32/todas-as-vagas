@@ -72,6 +72,26 @@ test('falha diferente de 404 não aciona resolução de alias', async () => {
   assert.equal(calls, 1);
 });
 
+test('falha transitória resolve identidade canônica para cache sem repetir listagem', async () => {
+  const calls = [];
+  const fetchJson = async (url, headers) => {
+    calls.push({ url, headers });
+    if (calls.length === 1) return { __error: 'HTTP 503', __status: 503 };
+    return { subdomain: { tenantId: 'alconkofre' }, tenant: { status: 'active' } };
+  };
+  const result = await fetchTenantListing('aldaktecnologia', {
+    api: 'https://api.inhire.app/job-posts/public/pages',
+    resolveApi: 'https://api.inhire.app/tenants/public/config/resolve/',
+    headers: {},
+    fetchJson
+  });
+  assert.equal(result.tenantId, 'alconkofre');
+  assert.equal(result.resolvedAlias, false);
+  assert.equal(result.data.__status, 503);
+  assert.equal(calls.length, 2);
+  assert.match(calls[1].url, /resolve\/aldaktecnologia$/);
+});
+
 test('deduplica aliases pelo ID canônico e mantém a URL pública do alias', () => {
   const tenants = deduplicateTenants([
     { slug: 'alconkofre', tenantId: 'alconkofre' },
@@ -94,7 +114,7 @@ test('não restaura cache de alias que falhou quando o tenant canônico coletou 
   ];
   const retained = cachedJobsForFailedTenants(
     previous,
-    [{ slug: 'aldaktecnologia', tenantId: 'alconkofre' }],
+    [{ slug: 'aldaktecnologia', tenantId: 'aldaktecnologia' }],
     [],
     ['alconkofre']
   );

@@ -380,6 +380,7 @@ jobs:
         shell: bash
         env:
           INHIRE_BUILD_OUTCOME: ${{ steps.inhire-build.outcome }}
+        id: inhire-validation
         run: |
           if [ "$INHIRE_BUILD_OUTCOME" != "success" ]; then
             rm -f -- jobs-dashboard/data/inhire/vagas.json jobs-dashboard/data/inhire/meta.json
@@ -391,6 +392,12 @@ jobs:
           else
             echo "A InHire será ignorada nesta execução; os outros portais continuarão."
           fi
+      - name: Descartar staging InHire se validador falhou
+        if: ${{ always() && steps.inhire-validation.outcome == 'failure' }}
+        shell: bash
+        run: |
+          rm -f -- jobs-dashboard/data/inhire/vagas.json jobs-dashboard/data/inhire/meta.json
+          echo "Validação InHire falhou; staging descartado e fonte isolada."
       - name: Restaurar cache de páginas Sólides
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

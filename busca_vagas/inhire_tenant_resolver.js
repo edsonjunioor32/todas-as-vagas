@@ -34,8 +34,21 @@ function resolvedTenantIdentity(payload) {
 async function fetchTenantListing(slug, options) {
   const { api, resolveApi, headers, fetchJson } = options;
   const first = await fetchJson(api, { ...headers, 'X-Tenant': slug });
-  if (!first || !first.__error || Number(first.__status) !== 404) {
+  if (!first || !first.__error) {
     return { data: first, tenantId: slug, resolvedAlias: false };
+  }
+
+  const status = Number(first.__status) || 0;
+  if (status !== 404) {
+    let tenantId = slug;
+    if (status === 0 || status === 408 || status === 429 || status >= 500) {
+      try {
+        const config = await fetchJson(resolveApi + encodeURIComponent(slug), headers);
+        const identity = resolvedTenantIdentity(config);
+        if (identity.active && identity.tenantId) tenantId = identity.tenantId;
+      } catch {}
+    }
+    return { data: first, tenantId, resolvedAlias: false };
   }
 
   const config = await fetchJson(resolveApi + encodeURIComponent(slug), headers);
@@ -90,6 +103,7 @@ function cachedJobsForFailedTenants(previousJobs, failedTenants, currentJobs, su
       const match = parsed.hostname.match(/^([a-z0-9-]+)\.inhire\.app$/i);
       if (match) publicSlug = match[1].toLowerCase();
     } catch {}
+    if (successful.has(idPrefix) || (publicSlug && successful.has(publicSlug))) return false;
     return failedIdentifiers.has(idPrefix) || (publicSlug && failedIdentifiers.has(publicSlug));
   });
 }

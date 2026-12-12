@@ -528,7 +528,7 @@ function canReuseDetail(cached, tenant, job, now) {
     };
   }, DETAIL_WORKERS);
 
-  const successfulTenantIds = tenants.map(tenant => tenant.tenantId || tenant.slug);
+  const successfulTenantIds = tenants.flatMap(tenant => [tenant.tenantId, tenant.slug]);
   const preservedFailedTenantJobs = cachedJobsForFailedTenants(
     previousJobs, failedTenants, jobs, successfulTenantIds
   );
