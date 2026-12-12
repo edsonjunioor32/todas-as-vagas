@@ -73,6 +73,10 @@ jobs:
     steps:
       - name: Baixar repositório
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Sincronizar snapshot-base da main
+        run: |
+          git fetch --depth=1 --no-tags origin main
+          git show origin/main:docs/data/linkedin_vagas.json > docs/data/linkedin_vagas.json
 
       - name: Configurar Python 3.12
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
