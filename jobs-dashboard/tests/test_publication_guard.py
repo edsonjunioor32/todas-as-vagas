@@ -245,6 +245,7 @@ class LinkedInPublicationConcurrencyTests(unittest.TestCase):
         pages_header = PAGES.split("\njobs:", 1)[0]
 
         self.assertIn("group: linkedin-collection", workflow_header)
+        self.assertIn("queue: max", workflow_header)
         self.assertIn("group: catalog-publication", pages_header)
         self.assertNotIn("catalog-publication", collect_job)
         self.assertNotIn("git push origin HEAD:main", collect_job)
