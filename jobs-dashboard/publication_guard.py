@@ -1,19 +1,17 @@
 # -*- coding: utf-8 -*-
 """Decide se o ``main`` avançou com mudanças que invalidam a coleta em curso.
 
-A publicação do catálogo recusa um snapshot calculado com código defasado.
-Antes, *qualquer* commit no ``main`` durante a coleta (~35 min) bastava para
-recusar — inclusive os commits automáticos de dados (snapshot do LinkedIn,
-estado dos digests, índices Greenhouse/InHire) e edições de documentação,
-que não mudam o código da coleta.  Este guarda compara as árvores do commit
-disparador e da ponta atual do ``main`` e só bloqueia quando algum arquivo
-fora dessa lista mudou.
+A publicação do catálogo recusa um snapshot calculado com código ou entradas
+de coleta defasados. O guarda compara as árvores do commit disparador e da
+ponta atual do ``main``; somente o estado auxiliar de digest e Markdown são
+isentos. Seeds, snapshots consumidos como entrada, dependências, código e
+workflows bloqueiam porque podem alterar o resultado da coleta em curso.
 
 Uso::
 
     python jobs-dashboard/publication_guard.py --base "$GITHUB_SHA" --head origin/main
     python jobs-dashboard/publication_guard.py --base "$GITHUB_SHA" --head origin/main \\
-        --forbid jobs-dashboard/data/greenhouse_br_companies.json
+        --forbid docs/data/linkedin_digest_state.json
 
 Saída 0: seguro publicar.  Saída 1: há mudanças bloqueantes (listadas).
 Saída 2: não foi possível comparar (tratar como bloqueante).
@@ -22,16 +20,10 @@ import argparse
 import subprocess
 import sys
 
-# Arquivos gravados automaticamente por workflows; mudar estes arquivos não
-# altera o código que gerou a coleta em curso.
+# Estado auxiliar que não altera os dados de entrada nem a lógica de coleta.
+# Snapshots de origem e seeds são inputs: qualquer mudança invalida a execução.
 DATA_PATHS = frozenset({
-    "docs/data/linkedin_vagas.json",
     "docs/data/linkedin_digest_state.json",
-    "docs/data/greenhouse-watchlist.json",
-    "jobs-dashboard/data/greenhouse_br_companies.json",
-    "jobs-dashboard/data/smartrecruiters_br_companies.json",
-    "jobs-dashboard/data/greenhouse_watchlist.json",
-    "busca_vagas/inhire_tenants_seed.json",
 })
 DOCUMENTATION_SUFFIXES = (".md",)
 

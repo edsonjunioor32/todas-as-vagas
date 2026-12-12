@@ -19,11 +19,9 @@ PAGES = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8
 class BlockingPathsTests(unittest.TestCase):
     def test_automatic_data_and_documentation_do_not_block(self):
         changed = [
-            "docs/data/linkedin_vagas.json",
             "docs/data/linkedin_digest_state.json",
-            "jobs-dashboard/data/greenhouse_br_companies.json",
-            "busca_vagas/inhire_tenants_seed.json",
             "ops/OPERATIONS_CHANGELOG.md",
+            "README.md",
             "",
         ]
         self.assertEqual(guard.blocking_paths(changed), [])
@@ -38,11 +36,21 @@ class BlockingPathsTests(unittest.TestCase):
         self.assertEqual(
             guard.blocking_paths(changed),
             [".github/workflows/pages.yml", "docs/data/fit-taxonomy.json",
-             "jobs-dashboard/sources/gupy.py"],
+             "docs/data/linkedin_vagas.json", "jobs-dashboard/sources/gupy.py"],
         )
 
+    def test_collection_seeds_and_snapshots_are_inputs_not_exemptions(self):
+        changed = [
+            "jobs-dashboard/data/greenhouse_br_companies.json",
+            "jobs-dashboard/data/smartrecruiters_br_companies.json",
+            "jobs-dashboard/data/greenhouse_watchlist.json",
+            "busca_vagas/inhire_tenants_seed.json",
+            "docs/data/greenhouse-watchlist.json",
+        ]
+        self.assertEqual(guard.blocking_paths(changed), sorted(changed))
+
     def test_forbidden_data_file_blocks(self):
-        changed = ["jobs-dashboard/data/greenhouse_br_companies.json"]
+        changed = ["docs/data/linkedin_digest_state.json"]
         self.assertEqual(
             guard.blocking_paths(changed, forbid=changed), changed
         )

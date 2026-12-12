@@ -7,6 +7,12 @@
  */
 const fs = require('fs');
 const path = require('path');
+const {
+  cachedJobsForFailedTenants,
+  deduplicateTenants,
+  fetchTenantListing,
+  resolvedTenantIdentity
+} = require('./inhire_tenant_resolver');
 
 const DIR = __dirname;
 const ROOT = path.resolve(DIR, '..');
@@ -26,6 +32,7 @@ const RESOLVE_API = 'https://api.inhire.app/tenants/public/config/resolve/';
 const HEADERS = {
   'X-Inhire-Client': 'web-inhire',
   'Content-Type': 'application/json',
+  'Accept': 'application/json',
   'User-Agent': 'radar-vagas/3.0 (indice publico multiportal)'
 };
 const INFRA = new Set([
@@ -112,12 +119,10 @@ function slugify(value) {
 }
 
 async function resolveTenantActive(slug) {
-  // Validador canônico, sem auth: o resolve público confirma existência e status.
+  // O endpoint público pode devolver a identidade canônica em tenant/subdomain.
   try {
     const data = await fetchJson(RESOLVE_API + encodeURIComponent(slug), HEADERS);
-    if (!data || data.__error) return false;
-    const tenant = data.tenant || data;
-    return String(tenant && tenant.status || '').toLowerCase() === 'active';
+    return resolvedTenantIdentity(data).active;
   } catch {
     return false;
   }
@@ -238,12 +243,25 @@ async function pool(items, worker, concurrency) {
 }
 
 async function fetchTenant(slug) {
-  const data = await fetchJson(API, { ...HEADERS, 'X-Tenant': slug });
+  const result = await fetchTenantListing(slug, {
+    api: API,
+    resolveApi: RESOLVE_API,
+    headers: HEADERS,
+    fetchJson
+  });
+  const data = result.data;
+  const tenantId = result.tenantId || slug;
   if (!data || data.__error) {
-    return { slug, __failed: true, error: data ? data.__error : 'Resposta vazia', status: (data && data.__status) || 0 };
+    return {
+      slug,
+      tenantId,
+      __failed: true,
+      error: data ? data.__error : 'Resposta vazia',
+      status: (data && data.__status) || 0
+    };
   }
   if (Array.isArray(data) || data.tenantName === undefined) {
-    return { slug, __failed: true, error: 'Resposta inválida ou tenant sem nome', status: 0 };
+    return { slug, tenantId, __failed: true, error: 'Resposta inválida ou tenant sem nome', status: 0 };
   }
   // Detecção defensiva de paginação (hoje inexistente na API): se um dia a
   // resposta trouxer marcadores, eles são registrados em meta em vez de as
@@ -253,9 +271,11 @@ async function fetchTenant(slug) {
   );
   return {
     slug,
+    tenantId,
     tenantName: cleanText(data.tenantName || slug, 180),
     jobs: Array.isArray(data.jobsPage) ? data.jobsPage : [],
-    paginationObserved
+    paginationObserved,
+    resolvedAlias: Boolean(result.resolvedAlias)
   };
 }
 
@@ -388,7 +408,19 @@ function canReuseDetail(cached, tenant, job, now) {
 (async () => {
   const startedAt = new Date();
   const now = Date.now();
-  const cache = new Map(cachedJobs().map(item => [item.id, item]));
+  const previousJobs = cachedJobs();
+  const cache = new Map(previousJobs.map(item => [item.id, item]));
+  // Não deixe um restore-keys antigo virar fallback silencioso se esta coleta
+  // falhar. O cache de detalhes já está em memória; a fonte Python preserva as
+  // linhas históricas quando o staging atual não é produzido.
+  for (const name of ['vagas.json', 'meta.json']) {
+    const cachedFile = path.join(OUTPUT_DIR, name);
+    try {
+      fs.unlinkSync(cachedFile);
+    } catch (error) {
+      if (error && error.code !== 'ENOENT') throw error;
+    }
+  }
   const candidateSlugs = collectSlugs();
   if (!candidateSlugs.length) throw new Error('Nenhum tenant candidato foi encontrado.');
 
@@ -408,11 +440,20 @@ function canReuseDetail(cached, tenant, job, now) {
 
   console.log(`Tenants candidatos: ${candidateSlugs.length}`);
   const tenantResults = await pool(candidateSlugs, fetchTenant, 10);
-  const tenants = tenantResults.filter(item => item && !item.__failed);
+  const confirmedTenants = tenantResults.filter(item => item && !item.__failed);
+  const tenants = deduplicateTenants(confirmedTenants);
   const failedTenants = tenantResults
     .filter(item => item && item.__failed)
-    .map(item => ({ slug: item.slug, status: item.status || 0, error: item.error || 'Falha desconhecida' }))
+    .map(item => ({
+      slug: item.slug,
+      tenantId: item.tenantId || item.slug,
+      status: item.status || 0,
+      error: item.error || 'Falha desconhecida'
+    }))
     .sort((a, b) => a.slug.localeCompare(b.slug));
+  if (!tenants.length) {
+    throw new Error('Nenhum tenant InHire respondeu com listagem válida; o staging anterior não será reutilizado.');
+  }
   const paginationObserved = tenants.some(item => item.paginationObserved);
   console.log(`Tenants públicos confirmados: ${tenants.length}`);
   console.log(`Tenants com falha: ${failedTenants.length}`);
@@ -433,7 +474,7 @@ function canReuseDetail(cached, tenant, job, now) {
   }
 
   const uniqueCandidates = [...new Map(
-    publishedCandidates.map(item => [`${item.tenant.slug}:${item.job.jobId}`, item])
+    publishedCandidates.map(item => [(item.tenant.tenantId || item.tenant.slug) + ':' + item.job.jobId, item])
   ).values()];
   console.log(`Vagas publicadas para detalhar: ${uniqueCandidates.length}`);
 
@@ -441,8 +482,9 @@ function canReuseDetail(cached, tenant, job, now) {
   let detailsFetched = 0;
   let detailsReused = 0;
   const jobs = await pool(uniqueCandidates, async ({ tenant, job }, index) => {
-    const id = `${tenant.slug}:${cleanText(job.jobId, 80)}`;
-    const cached = cache.get(id);
+    const tenantId = tenant.tenantId || tenant.slug;
+    const id = tenantId + ':' + cleanText(job.jobId, 80);
+    const cached = cache.get(id) || cache.get(tenant.slug + ':' + cleanText(job.jobId, 80));
     if (canReuseDetail(cached, tenant, job, now)) {
       detailCount += 1;
       detailsReused += 1;
@@ -454,7 +496,7 @@ function canReuseDetail(cached, tenant, job, now) {
       };
     }
 
-    const detail = await fetchDetail(tenant.slug, job.jobId);
+    const detail = await fetchDetail(tenantId, job.jobId);
     const title = cleanText((detail && detail.displayName) || job.displayName, 260);
     const company = cleanText((detail && detail.tenantName) || tenant.tenantName, 180);
     const location = cleanText((detail && detail.location) || job.location, 140);
@@ -486,6 +528,12 @@ function canReuseDetail(cached, tenant, job, now) {
     };
   }, DETAIL_WORKERS);
 
+  const preservedFailedTenantJobs = cachedJobsForFailedTenants(previousJobs, failedTenants, jobs);
+  if (preservedFailedTenantJobs.length) {
+    jobs.push(...preservedFailedTenantJobs);
+    console.log(`Vagas anteriores preservadas de tenants com falha: ${preservedFailedTenantJobs.length}`);
+  }
+
   jobs.sort((a, b) => {
     const dateA = a.lastPublishedAt || a.publishedAt;
     const dateB = b.lastPublishedAt || b.publishedAt;
@@ -514,7 +562,10 @@ function canReuseDetail(cached, tenant, job, now) {
     durationSeconds: Math.round((finishedAt - startedAt) / 1000),
     candidateTenants: candidateSlugs.length,
     confirmedTenants: tenants.length,
+    tenantAliasesResolved: tenants.filter(item => item.resolvedAlias).length,
+    tenantAliasesCollapsed: confirmedTenants.length - tenants.length,
     failedTenantCount: failedTenants.length,
+    preservedFailedTenantJobs: preservedFailedTenantJobs.length,
     failedTenants,
     infraRevalidated,
     paginationObserved,

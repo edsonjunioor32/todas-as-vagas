@@ -1,7 +1,7 @@
 name: Atualizar vagas multiportal e publicar GitHub Pages
 # O evento linkedin_refresh consolida apenas o snapshot do LinkedIn já coletado.
 run-name: >-
-  ${{ github.event_name == 'repository_dispatch' && github.event.action == 'linkedin_refresh' && 'Publicação após coleta do LinkedIn' || github.event_name == 'repository_dispatch' && github.event.action == 'catalog_recovery' && 'Recuperação automática do catálogo' || github.event_name == 'workflow_dispatch' && format('Execução manual do catálogo {0}', inputs.resume_key) || 'Atualização programada do catálogo' }}
+  ${{ github.event_name == 'repository_dispatch' && github.event.action == 'linkedin_refresh' && 'Publicação após coleta do LinkedIn' || github.event_name == 'repository_dispatch' && github.event.action == 'catalog_recovery' && 'Recuperação automática do catálogo' || github.event_name == 'workflow_dispatch' && inputs.publish_linkedin_only && 'Publicação após coleta do LinkedIn' || github.event_name == 'workflow_dispatch' && format('Execução manual do catálogo {0}', inputs.resume_key) || 'Atualização programada do catálogo' }}
 
 on:
   push:
@@ -12,6 +12,7 @@ on:
       - "busca_vagas/**"
       - "tools/**"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
     inputs:
@@ -204,6 +205,10 @@ jobs:
           resume_key="${REQUESTED_RESUME_KEY:-}"
           if [ -z "$resume_key" ]; then
             resume_key="run-${GITHUB_RUN_ID}"
+          fi
+          if [[ ! "$resume_key" =~ ^[A-Za-z0-9._:+-]{1,120}$ ]]; then
+            echo "::error::resume_key deve ter 1 a 120 caracteres alfanuméricos ou . _ : + -."
+            exit 1
           fi
           mkdir -p jobs-dashboard/data/collection_checkpoints
           echo "resume_key=$resume_key" >> "$GITHUB_OUTPUT"

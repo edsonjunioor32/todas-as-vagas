@@ -43,6 +43,11 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
+      - name: Preparar Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
       - name: Preparar Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -55,6 +60,9 @@ jobs:
 
       - name: Executar testes do catálogo
         run: python -m unittest discover -s jobs-dashboard/tests -v
+
+      - name: Testar resolução e validação pública InHire
+        run: node --test tools/inhire-build.test.mjs tools/validate-inhire.test.mjs
 
       - name: Compilar scripts operacionais
         run: |

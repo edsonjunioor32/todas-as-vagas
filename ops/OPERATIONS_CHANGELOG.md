@@ -10,6 +10,16 @@
 - `jobs-dashboard/sources/smartrecruiters_brazil.py` descobre empresas por 21 keywords direto no endpoint JSON `sr-jobs/search`, sem browser, deduplicando entre keywords, e coleta a união com a seed acumulativa nova `jobs-dashboard/data/smartrecruiters_br_companies.json` (59 empresas validadas ao vivo, 1.723 vagas BR; `BoschGroup` fora por ter coletor próprio). Empresa confirmada com vagas BR entra na seed persistida, que fica para o workflow de publicação registrar no `main` junto dos demais índices — pendente uma linha em `index_files` de `.github/workflows/pages.yml`, bloqueada pela permissão da integração do GitHub nesta branch (`jobs-dashboard/publication_guard.py` já inclui a seed nos arquivos de dados automáticos). Teto de empresas elevado para 500; orçamento de requisições esgotado no meio de uma empresa mantém as vagas já coletadas e todo truncamento fica registrado em `LAST_TRUNCATIONS` com aviso visível, nunca só `print` solto.
 - `jobs-dashboard/tests/test_greenhouse_discovery.py` e `jobs-dashboard/tests/test_smartrecruiters_brazil.py` cobrem guarda anti-truncamento, união com seed anterior, classificação de falha, descoberta multi-keyword com dedup, seed acumulativa sem Bosch e truncamento registrado, sem rede. O mapa de arquivos rastreados ganha a seed SmartRecruiters e o teste Greenhouse; a contagem sobe para 268.
 
+## 2026-12-12 — Revisão do fluxo de coleta, alias InHire e recuperação
+
+Status: proposta na branch `fix/catalog-inhire-resilience-20261212`; ainda não mesclada, sem alteração em produção.
+
+- InHire: o slug público `aldaktecnologia` recebe 404 na listagem embora a página exista; o resolver público indica tenant ativo `alconkofre`. A rotina passa a resolver o ID canônico apenas após 404, preserva o slug original nos links, deduplica aliases pelo tenant canônico e conserva vagas em cache apenas dos tenants cuja listagem falhou.
+- Staging InHire: o cache de detalhes é lido para memória e os arquivos de staging antigos são removidos antes da nova tentativa. Uma falha sistêmica não reutiliza um JSON restaurado de outra execução; a fonte InHire falha isoladamente e o pipeline mantém as linhas anteriores. A validação coloca em quarentena só os registros inválidos/PII, recalcula contagens e remove o staging se não houver vaga segura.
+- Publicação e retomada: snapshots e seeds que influenciam a coleta deixam de ser exceções na trava de frescor; só o estado auxiliar de digest e Markdown são isentos. O catchup pode repetir uma recuperação uma vez após cooldown de 10 minutos, reutiliza o checkpoint do run original e ignora execuções manuais somente do LinkedIn como prova de coleta integral. `pages.yml` valida o formato da chave, distingue o run LinkedIn-only e dispara também quando `package-lock.json` muda.
+- CI: `catalog-ci.yml` executa os testes Node do resolvedor e validador InHire, além da suíte Python existente. Os quatro consumidores do catálogo (site, Telegram, WhatsApp e agente) mantêm o contrato público e a deduplicação atual; nenhum publicador legado foi habilitado.
+- Risco/limite: estas mudanças só entram em produção após merge. Pós-merge, confirmar execução completa do catálogo (não apenas publicação de interface), status/contagem InHire e avanço do snapshot `public-data`. Reversão: reverter o commit da correção, sem apagar checkpoints nem dados históricos.
+
 ## 2026-12-12 — Eightfold: cobertura de boards públicos
 
 - `jobs-dashboard/data/eightfold_boards_seed.json` registra a seed auditável dos tenants Eightfold (Vale + 22 novos coletáveis validados, 585 vagas BR), com tenant, domínio da empresa e API de cada tenant (`apply`/`pcsx`), `allow_empty` nos tenants de 1–2 vagas BR e excluídos/pendentes registrados para revalidação semanal; `mercadolibre` e `citi` ficam fora por já serem coletados (o `citi` pelo Workday, com as mesmas 8 vagas BR conferidas ao vivo — coletar os dois lados duplicaria, porque a deduplicação trata cada fonte separadamente).
@@ -692,7 +702,7 @@ Se houver `dispatch_unconfirmed`, verificar manualmente o run no GitHub antes de
 
 ## Mapa dos arquivos rastreados
 
-Escopo: 268 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
+Escopo: 269 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
 
 ### Raiz e automação GitHub
 
@@ -700,7 +710,7 @@ Escopo: 268 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `.github/telegram_state.json` — estado de deduplicação do envio manual do Telegram.
 - `.github/workflows/benchmark-solides.yml` — diagnóstico isolado da Sólides em pushes filtrados de `main` ou manualmente; não publica catálogo.
 - `.github/workflows/catalog-catchup.yml` — vigia atrasos e despacha recuperação do catálogo.
-- `.github/workflows/catalog-ci.yml` — validação sem publicação em PRs, pushes em `main` filtrados ou manualmente.
+- `.github/workflows/catalog-ci.yml` — validação sem publicação em PRs, pushes em `main` filtrados ou manualmente; roda suítes Python e Node do fluxo InHire.
 - `.github/workflows/fit-ci.yml` — testes e preview do analisador; verifica a entrada pública e dispara quando o CTA ou estilo do portal muda.
 - `.github/workflows/glassdoor-daily.yml` — atualiza diariamente os perfis aprovados e lotes do catálogo no cache Glassdoor (`public-data`) com container Omkar isolado e fallback opcional HasData MCP.
 - `.github/workflows/linkedin-daily-digest.yml` — publica a edição diária no LinkedIn via API nativa ou webhook do Make de segunda a sexta a partir das 18h15 BRT e persiste o estado do digest.
@@ -709,7 +719,7 @@ Escopo: 268 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `.github/workflows/linkedin-weekly-digest.yml` — publica a edição semanal executiva no LinkedIn (sexta-feira a partir das 19h15 BRT e fallback de sábado até 12h BRT).
 - `.github/workflows/mercado-livre-isolated.yml` — validação isolada do coletor Mercado Livre.
 - `.github/workflows/merge-dynamic-portals.yml` — mesclagem controlada de portais dinâmicos.
-- `.github/workflows/pages.yml` — coleta em quatro horários diários e um horário semanal Greenhouse, acionamento manual/recuperação, atualização isolada `LINKEDIN_ONLY` e deploy de interface em push.
+- `.github/workflows/pages.yml` — coleta em quatro horários diários e um horário semanal Greenhouse, acionamento manual/recuperação com `resume_key` validada, execução LinkedIn-only identificada separadamente e deploy de interface em push; caminhos de push incluem o lockfile Node.
 - `.github/workflows/telegram.yml` — envio operacional/manual e estado do Telegram.
 - `.github/workflows/ux-preview.yml` — validação da interface e Web Worker em PRs.
 - `.github/workflows/validate-dynamic-portals.yml` — valida portais dinâmicos em PRs (offline), smoke test direcionado ou varredura semanal em 4 shards paralelos com cache Chrome for Testing; não publica catálogo.
@@ -722,10 +732,11 @@ Escopo: 268 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 
 ### Descoberta InHire e site público
 
-- `busca_vagas/build_public_inhire.js` — constrói lote público InHire a partir da descoberta.
-- `busca_vagas/harvest_inhire_public.js` — descobre vagas públicas InHire.
+- `busca_vagas/build_public_inhire.js` — resolve slug alternativo após 404, deduplica pelo tenant canônico, mantém URL pública original, preserva linhas de tenants cuja listagem falhou e não reutiliza staging antigo.
+- `busca_vagas/harvest_inhire_public.js` — descobre tenants e vagas públicas InHire.
+- `busca_vagas/inhire_tenant_resolver.js` — resolve resposta pública do tenant, permite retry de listagem somente após 404, deduplica aliases canônicos e preserva cache por tenant com falha.
 - `busca_vagas/inhire_tenants_seed.json` — sementes de empresas InHire.
-- `busca_vagas/validate_public_inhire.js` — valida lote InHire antes da publicação.
+- `busca_vagas/validate_public_inhire.js` — valida e coloca em quarentena por registro; recalcula metadados, evita expor valores de PII e remove staging em falha estrutural.
 - `docs/aderencia/app.js` — compara currículo com descrição de vaga informada pela pessoa no navegador (com lazy-load de `mammoth` para `.docx` e `pdf.destroy()`); não lê o SQLite privado de descrições.
 - `docs/aderencia/fit-engine.js` — regras de cálculo de aderência no navegador.
 - `docs/aderencia/index.html` — página da análise de currículo.
@@ -757,7 +768,7 @@ Escopo: 268 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 ### Núcleo da coleta e arquivos de dados
 
 - `jobs-dashboard/benchmark_solides.py` — mede o comportamento da fonte Sólides; uso diagnóstico.
-- `jobs-dashboard/catalog_catchup.py` — decide atrasos/recuperação sem sobrepor coleta ativa.
+- `jobs-dashboard/catalog_catchup.py` — decide atrasos/recuperação sem sobrepor coleta ativa; limita-se a duas tentativas com cooldown e mantém a chave do run original.
 - `jobs-dashboard/classify.py` — classificação bilíngue de área e senioridade para o painel público.
 - `jobs-dashboard/collector_descriptions.py` — ingestão privada das descrições já entregues pelos coletores públicos (APIs), com cache de pendentes e casamento por URL.
 - `jobs-dashboard/data/glassdoor_mcp_queries.json` — consultas configuradas para o fallback MCP HasData Glassdoor.
@@ -794,7 +805,7 @@ Escopo: 268 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `jobs-dashboard/pipeline.py` — coordena coletores, histórico e snapshot público.
 - `jobs-dashboard/pipeline_fit.py` — gera índice auxiliar de aderência.
 - `jobs-dashboard/preflight_catalog.py` — verifica integridade do banco histórico e snapshot anterior antes de iniciar coleta/publicação.
-- `jobs-dashboard/publication_guard.py` — decide se o `main` avançou com mudanças de código durante a coleta; commits só de dados automáticos ou Markdown não bloqueiam a publicação.
+- `jobs-dashboard/publication_guard.py` — impede snapshot defasado por mudança em código, workflow, dependência, seed ou entrada de coleta; só estado auxiliar de digest e Markdown não bloqueiam.
 - `jobs-dashboard/requirements.txt` — dependências Python da coleta e validação.
 - `jobs-dashboard/snapshot_contract.py` — fonte única de verdade do contrato `vagas.json` v4, fuso BRT (`America/Sao_Paulo`), colunas/dicionários obrigatórios e guardas de snapshot.
 - `jobs-dashboard/storage.py` — histórico SQLite (inclui as tabelas `source_volume` e `detail_cache`) e exportação compacta do snapshot.
@@ -879,7 +890,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `jobs-dashboard/tests/broad_except_baseline.json` — baseline por arquivo de `except` amplos sem justificativa; só deve diminuir.
 - `jobs-dashboard/tests/test_abler_precision.py` — precisão Abler e formato Telegram.
 - `jobs-dashboard/tests/test_broad_except_ratchet.py` — falha quando um arquivo ganha `except` amplo sem `# noqa: BLE001 - motivo`; `--update` regrava a baseline.
-- `jobs-dashboard/tests/test_catalog_catchup.py` — decisões e falhas do recuperador.
+- `jobs-dashboard/tests/test_catalog_catchup.py` — limites de tentativa, cooldown, decisão de recuperação e reutilização de checkpoint do catálogo.
 - `jobs-dashboard/tests/test_classify.py` — classificação bilíngue de área e senioridade (fronteiras `intern`/`head`, níveis estruturados e 14 áreas).
 - `jobs-dashboard/tests/test_collector_descriptions.py` — casamento por URL, preservação de descrições válidas, simulação sem escrita, cache de pendentes e isolamento por fonte.
 - `jobs-dashboard/tests/test_crawler_quality_metrics.py` — métricas de qualidade por lote do crawler privado.
@@ -924,7 +935,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `jobs-dashboard/tests/test_prepare_fit_assets.py` — valida o ponto público de entrada e os ativos locais do analisador.
 - `jobs-dashboard/tests/test_private_descriptions.py` — persistência, backoff, crawler e integração das descrições privadas.
 - `jobs-dashboard/tests/test_publication_concurrency.py` — prevenção de publicações concorrentes.
-- `jobs-dashboard/tests/test_publication_guard.py` — guarda de publicação (dados x código), índices sem bloquear o deploy e repetição do deploy do Pages.
+- `jobs-dashboard/tests/test_publication_guard.py` — guarda de frescor por input versus estado auxiliar, índices e deploy do Pages.
 - `jobs-dashboard/tests/test_pwc_source.py` — fonte PwC.
 - `jobs-dashboard/tests/test_quickin_pagination.py` — paginação Quickin.
 - `jobs-dashboard/tests/test_recrut_ai_sources.py` — fontes Recrut.ai.
@@ -972,7 +983,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `tools/filter-state.test.mjs` — testa persistência/estado de filtros.
 - `tools/fit-engine.test.mjs` — testa o motor de aderência no navegador.
 - `tools/frontend-perf.test.mjs` — testa performance de filtros/paginação, CSP/LGPD, contraste WCAG AA, lazy-load do `mammoth` e ativos do frontend.
-- `tools/inhire-build.test.mjs` — testa decodificação `%2f` em `harvest_inhire_public.js` e curto-circuito de HTTP 4xx em `build_public_inhire.js`.
+- `tools/inhire-build.test.mjs` — testa decodificação `%2f`, retry de alias 404, identidade canônica, deduplicação e preservação de vagas de tenants com falha.
 - `tools/iniciar-preview.bat` — abre prévia local no Windows; uso manual.
 - `tools/jobs-worker.test.mjs` — testa decode, filtros, ordenação, facetas, enriquecimento `fit.json`, CSV e contrato do Web Worker `docs/jobs-worker.js`.
 - `tools/linkedin_api.py` — cliente da API nativa do LinkedIn (posts + upload de imagem com validação SSRF).
@@ -982,7 +993,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `tools/publish_linkedin_morning.py` — cura e envia a edição matinal via API nativa ou webhook do Make.
 - `tools/publish_linkedin_weekly.py` — cura e envia a edição semanal e concentra os utilitários compartilhados dos digests.
 - `tools/publish_orphan_commit.sh` — publica o índice staged de um worktree como commit órfão único em ramos de dados (`public-data` e `history-data`) usando `--force-with-lease`.
-- `tools/validate-inhire.test.mjs` — testa guardas recursivos de chaves privadas e PII em `busca_vagas/validate_public_inhire.js`.
+- `tools/validate-inhire.test.mjs` — garante quarentena por vaga, atualização de metadados, fail-closed sem vagas seguras e logs sem PII.
 
 ## 2026-10-17 — Correção de metadados INSI e HUNT IT
 
