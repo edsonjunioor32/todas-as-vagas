@@ -144,8 +144,9 @@ class NameCleanupTests(unittest.TestCase):
         updated, summary = self._run(["Homologação - Vagas", "Empresa Real"], fetch)
         self.assertEqual(calls, ["Empresa Real"])
         self.assertEqual(summary["invalid_names"], 1)
-        invalid = updated["catalog_profiles"][glassdoor.company_key("Homologação - Vagas")]
+        invalid = updated["catalog_profiles"][glassdoor.company_key("Homologação")]
         self.assertEqual(invalid["resolution_reason"], "invalid_company_name")
+        self.assertIn("Homologação - Vagas", invalid["company_names"])
 
 
 class CatalogPriorityAndSloganTests(unittest.TestCase):

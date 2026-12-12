@@ -99,7 +99,7 @@ def classify_failure(error: object) -> str:
     message = str(error or "").casefold()
     if code == 429 or "429" in message or "rate limit" in message or "too many requests" in message:
         return "rate_limited"
-    if "endpoint omkar ausente" in message or "connection refused" in message or "connect" in message and "refused" in message:
+    if "omkar_glassdoor_endpoint ausente" in message or "endpoint omkar ausente" in message or "connection refused" in message or "connect" in message and "refused" in message:
         return "omkar_unavailable"
     if isinstance(error, (OSError, TimeoutError)) or "timed out" in message or "timeout" in message or (isinstance(code, int) and code >= 500):
         return "network_error"
@@ -677,7 +677,7 @@ def update_catalog_cache(
     )
     summary["queue_eligible"] = len(unrated) + len(refresh)
     # Até 1/4 do lote para reconsulta; o restante é descoberta.
-    refresh_quota = max(1, limit // 4) if unrated and refresh else limit
+    refresh_quota = (max(1, limit // 4) if limit >= 4 else 0) if unrated and refresh else limit
     ordered = (
         [(item, False) for item in unrated[: max(0, limit - refresh_quota)]]
         + [(item, True) for item in refresh[:refresh_quota]]

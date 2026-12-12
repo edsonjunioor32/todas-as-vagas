@@ -104,7 +104,8 @@ class GlassdoorTests(unittest.TestCase):
                 return Response(b"User-agent: *\nAllow: /\n")
             if "3000/chromium/content" in request.full_url:
                 return Response(rendered)
-            raise AssertionError(request.full_url)
+            # Leitura direta do perfil canônico falha; Browserless é o próximo fallback.
+            raise urllib.error.HTTPError(request.full_url, 403, "bloqueado", {}, None)
 
         profile = {
             "company_names": ["Cresol"],
@@ -129,9 +130,10 @@ class GlassdoorTests(unittest.TestCase):
                 opener=opener,
             )
         self.assertEqual(result, {"rating": 4.7, "review_count": 1087, "source": "browserless"})
-        self.assertEqual(len(requests), 3)
-        self.assertIn("token=test-token", requests[2][0])
-        self.assertEqual(json.loads(requests[2][1].decode("utf-8"))["url"], profile["url"])
+        # Omkar, robots, leitura direta, robots, Browserless.
+        self.assertEqual(len(requests), 5)
+        self.assertIn("token=test-token", requests[4][0])
+        self.assertEqual(json.loads(requests[4][1].decode("utf-8"))["url"], profile["url"])
 
     def test_browserless_fallback_requires_explicit_profile_opt_in(self):
         calls = []
@@ -890,8 +892,8 @@ class GlassdoorTests(unittest.TestCase):
                     "company_names": ["Empresa Nova"],
                     "rating": None,
                     "review_count": 18,
-                    "checked_at": "2026-11-11",
-                    "last_attempted_date": "2026-11-11",
+                    "checked_at": "2026-11-04",
+                    "last_attempted_date": "2026-11-04",
                 }
             },
         }
@@ -912,7 +914,7 @@ class GlassdoorTests(unittest.TestCase):
         self.assertEqual(summary["failed"], 1)
         self.assertIsNone(entry["rating"])
         self.assertEqual(entry["review_count"], 18)
-        self.assertEqual(entry["checked_at"], "2026-11-11")
+        self.assertEqual(entry["checked_at"], "2026-11-04")
         self.assertEqual(entry["last_attempted_date"], "2026-11-12")
 
     def test_enrich_snapshot_uses_nulls_for_unconfigured_companies(self):

@@ -167,8 +167,8 @@ def parse_omkar_company_ratings(payload: bytes | str | dict, profile: dict) -> d
         match = re.search(r"(?:EI_IE|E)(\d+)\.htm", str(profile["url"]), re.IGNORECASE)
         expected_id = int(match.group(1)) if match else None
     if (
-        isinstance(returned_id, int)
-        and isinstance(expected_id, int)
+        isinstance(returned_id, int) and not isinstance(returned_id, bool)
+        and isinstance(expected_id, int) and not isinstance(expected_id, bool)
         and returned_id != expected_id
     ):
         raise ProfileDataUnavailable("scraper Glassdoor retornou perfil com ID diferente do aprovado")
@@ -192,7 +192,7 @@ def parse_omkar_company_ratings(payload: bytes | str | dict, profile: dict) -> d
         "review_count": review_count,
         "source": "omkar",
     }
-    if isinstance(returned_id, int):
+    if isinstance(returned_id, int) and not isinstance(returned_id, bool):
         result["glassdoor_id"] = returned_id
     return result
 
@@ -721,7 +721,7 @@ def fetch_profile(
                 sleeper=sleeper,
                 opener=opener,
             )
-        except Exception as direct_error:
+        except Exception as direct_error:  # noqa: BLE001 - fronteira do fallback direto; combinado e propagado
             primary_error = GlassdoorFetchError(
                 f"via principal falhou ({primary_error}); "
                 f"leitura direta falhou ({direct_error})"
@@ -730,7 +730,7 @@ def fetch_profile(
         raise primary_error  # type: ignore[misc]
     try:
         return fetch_browserless_profile(profile, timeout=timeout, opener=opener)
-    except Exception as fallback_error:
+    except Exception as fallback_error:  # noqa: BLE001 - fronteira do fallback Browserless; combinado e propagado
         combined_error = GlassdoorFetchError(
             f"fonte primária falhou ({primary_error}); fallback Browserless falhou ({fallback_error})"
         )
