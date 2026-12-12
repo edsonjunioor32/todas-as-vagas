@@ -14,6 +14,7 @@ sys.path.insert(0, str(DASHBOARD))
 import publication_guard as guard  # noqa: E402
 
 PAGES = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+LINKEDIN = (ROOT / ".github" / "workflows" / "linkedin-jobs.yml").read_text(encoding="utf-8")
 
 
 class BlockingPathsTests(unittest.TestCase):
@@ -231,6 +232,29 @@ class PagesWorkflowTests(unittest.TestCase):
                 self.assertIn("--depth=1", text)
                 self.assertIn("git archive origin/public-data data/vagas.json data/fit.json | tar -x -C docs", text)
 
+
+class LinkedInPublicationConcurrencyTests(unittest.TestCase):
+    def test_collection_can_overlap_catalog_but_snapshot_publish_waits(self):
+        normalized = LINKEDIN.replace("\r\n", "\n")
+        jobs_start = normalized.index("\njobs:\n")
+        collect_start = normalized.index("  collect-linkedin:", jobs_start)
+        publish_start = normalized.index("  publish-linkedin:", collect_start)
+        collect_job = normalized[collect_start:publish_start]
+        publish_job = normalized[publish_start:]
+        workflow_header = normalized[:jobs_start]
+        pages_header = PAGES.split("\njobs:", 1)[0]
+
+        self.assertIn("group: linkedin-collection", workflow_header)
+        self.assertIn("group: catalog-publication", pages_header)
+        self.assertNotIn("catalog-publication", collect_job)
+        self.assertNotIn("git push origin HEAD:main", collect_job)
+        self.assertIn("actions/upload-artifact@", collect_job)
+        self.assertIn("needs: collect-linkedin", publish_job)
+        self.assertIn("group: catalog-publication", publish_job)
+        self.assertIn("queue: max", publish_job)
+        self.assertIn("actions/download-artifact@", publish_job)
+        self.assertIn("git push origin HEAD:main", publish_job)
+        self.assertIn('"event_type":"linkedin_refresh"', publish_job)
 
 class OrphanPublishScriptTests(unittest.TestCase):
     """Garante que tools/publish_orphan_commit.sh mantém 1 commit órfão e valida lease."""
