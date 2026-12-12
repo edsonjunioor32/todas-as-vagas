@@ -1,19 +1,32 @@
 # -*- coding: utf-8 -*-
-"""Public vacancy boards hosted by the Compleo ATS."""
+"""Public vacancy boards hosted by the Compleo ATS.
+
+Two board patterns share this collector and its seed
+(jobs-dashboard/data/compleo_boards_seed.json): the current
+jobs.compleo.app/{board}/jobdetail/{id} boards ("pattern": "jobs") and the
+legacy {tenant}.compleo.com.br installations ("pattern": "legacy",
+server-rendered listing + /Visualizar/{id} details, the pattern the
+NTConsult collector originally implemented for a single tenant). Legacy
+tenants whose vacancies already arrive through a current board (lince,
+stautrh) are recorded in the seed as excluded duplicates, and ntconsult
+keeps its own source, so no vacancy is collected twice.
+"""
 import concurrent.futures
 import html
 import json
 import os
 import re
 import threading
+from datetime import datetime
 from functools import partial
+from html.parser import HTMLParser
 from pathlib import Path
 
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urljoin, urlsplit
 
 from . import _detail_cache as detail_cache
 from ._common import is_brazil_location, iso_date, job, strip_html, work_model_label
-from ._http import get_text
+from ._http import get_json, get_text
 
 
 SITEMAP_URL = "https://jobs.compleo.app/sitemap.xml"
@@ -213,6 +226,331 @@ def fetch_board(source, board, company):
 
 
 
+# --- Legacy Compleo pattern: https://{tenant}.compleo.com.br/ -------------
+# Server-rendered listing on page 1, remaining pages through the small
+# /Pesquisar JSON endpoint, details at /Visualizar/{id}. Generalized from
+# the single-tenant NTConsult collector; ntconsult itself stays registered
+# separately and is not duplicated here.
+
+LEGACY_DETAIL_RE = re.compile(
+    r'href\s*=\s*["\'](/Visualizar/\d+)(?:[?#][^"\']*)?["\']', re.I
+)
+LEGACY_DATE_RE = re.compile(r"Publicada\s+em:\s*(\d{1,2}/\d{1,2}/\d{4})", re.I)
+# Safety bound only: hitting it raises instead of silently truncating the
+# catalog (the largest legacy tenant had 51 listing pages at discovery).
+LEGACY_MAX_PAGES = max(1, int(os.environ.get("COMPLEO_LEGACY_MAX_PAGES", "1000")))
+BRAZIL_UFS = frozenset({
+    "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS",
+    "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC",
+    "SP", "SE", "TO",
+})
+FOREIGN_LOCATION_RE = re.compile(
+    r"portugal|espanha|españa|argentina|chile|m[eé]xico|col[oô]mbia|peru|"
+    r"uruguai|paraguai|angola|mo[cç]ambique|estados unidos|united states|"
+    r"\busa\b|canad[aá]|alemanha|fran[cç]a|it[aá]lia|reino unido|"
+    r"lisboa|porto/portugal|madrid|buenos aires|santiago",
+    re.I,
+)
+LEGACY_LOCATION_LABELS = ("local", "cidade", "localidade", "localização", "localizacao")
+
+
+class _LegacyMetaParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.values = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "meta":
+            return
+        data = {str(key).lower(): str(value or "") for key, value in attrs}
+        key = (data.get("property") or data.get("name") or "").lower()
+        if key in {"og:title", "og:description", "description"}:
+            self.values[key] = html.unescape(data.get("content", "")).strip()
+
+
+class _LegacyHeadingParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self._tag = ""
+        self._parts = []
+        self.values = []
+
+    def handle_starttag(self, tag, _attrs):
+        if tag.lower() in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+            self._tag = tag.lower()
+            self._parts = []
+
+    def handle_data(self, data):
+        if self._tag:
+            self._parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == self._tag:
+            value = strip_html(" ".join(self._parts))
+            if value:
+                self.values.append(value)
+            self._tag = ""
+            self._parts = []
+
+
+def _legacy_base_url(tenant):
+    return f"https://{tenant}.compleo.com.br"
+
+
+def _legacy_detail_urls(markup, base_url):
+    seen = set()
+    urls = []
+    for match in LEGACY_DETAIL_RE.finditer(markup or ""):
+        url = urljoin(base_url + "/", html.unescape(match.group(1))).split("#", 1)[0]
+        if url not in seen:
+            seen.add(url)
+            urls.append(url)
+    return urls
+
+
+def _legacy_listing_markup(tenant, page):
+    base_url = _legacy_base_url(tenant)
+    listing_url = base_url + "/"
+    if page == 1:
+        return get_text(
+            listing_url, headers={"Referer": listing_url}, timeout=45, retries=3
+        )
+    query = urlencode({"page": page, "pesquisa": ""})
+    payload = get_json(
+        f"{base_url}/Pesquisar?{query}",
+        headers={
+            "Accept": "application/json, text/javascript, */*; q=0.01",
+            "Referer": listing_url,
+            "X-Requested-With": "XMLHttpRequest",
+        },
+        timeout=45,
+        retries=3,
+    )
+    if not isinstance(payload, dict) or payload.get("sucesso") is not True:
+        return ""
+    return str(payload.get("viewLista") or "")
+
+
+def _legacy_all_detail_urls(tenant):
+    """Every public detail URL of a legacy tenant, with no silent page cap.
+
+    Pagination ends when a page contributes no new URLs. A tenant with no
+    public vacancies returns an empty list (allow-empty), not an error.
+    """
+    base_url = _legacy_base_url(tenant)
+    urls, seen = [], set()
+    page = 1
+    while True:
+        if page > LEGACY_MAX_PAGES:
+            raise RuntimeError(
+                f"Compleo legacy/{tenant}: listing exceeded "
+                f"{LEGACY_MAX_PAGES} pages"
+            )
+        page_urls = _legacy_detail_urls(_legacy_listing_markup(tenant, page), base_url)
+        new_urls = [url for url in page_urls if url not in seen]
+        if not new_urls:
+            break
+        urls.extend(new_urls)
+        seen.update(new_urls)
+        page += 1
+    return urls
+
+
+def _legacy_date_value(value):
+    match = LEGACY_DATE_RE.search(value or "")
+    if not match:
+        return ""
+    try:
+        return datetime.strptime(match.group(1), "%d/%m/%Y").date().isoformat()
+    except ValueError:
+        return ""
+
+
+def _legacy_label_value(headings, prefixes):
+    for heading in headings:
+        normalized = " ".join(heading.split())
+        for prefix in prefixes:
+            if normalized.casefold().startswith(prefix):
+                return normalized[len(prefix):].strip(" :-")
+    return ""
+
+
+def _legacy_city_state(location, title):
+    """City/state from a legacy location label, falling back to the title."""
+    text = (location or "").split("|", 1)[0].strip()
+    match = re.match(r"(.+?)/([A-Za-z]{2})$", text)
+    if match and match.group(2).upper() in BRAZIL_UFS:
+        return match.group(1).strip(), match.group(2).upper()
+    if text:
+        return text, ""
+    match = re.search(r"([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' ]*?)/([A-Z]{2})\b", title or "")
+    if match and match.group(2) in BRAZIL_UFS:
+        city = re.split(r"[–\-]", match.group(1))[-1].strip()
+        return city, match.group(2)
+    return "Brasil", ""
+
+
+def _legacy_is_brazil(location, city, state):
+    """Brazil filter equivalent to the current boards.
+
+    The current collector drops a vacancy only when its structured country
+    is explicitly not Brazil; a missing country is kept. Legacy pages have
+    no country field, so the equivalent is: keep Brazilian UF/city/state
+    evidence and location-less postings, drop only an explicitly foreign
+    location.
+    """
+    if state in BRAZIL_UFS:
+        return True
+    text = " ".join(part for part in (location, city) if part)
+    if is_brazil_location(text) or BRAZIL_WORDS.search(text):
+        return True
+    return not FOREIGN_LOCATION_RE.search(text)
+
+
+def _parse_legacy_detail(source, company, url, markup):
+    """Parse one legacy /Visualizar/{id} page into the Compleo row format."""
+    meta = _LegacyMetaParser()
+    meta.feed(markup or "")
+    headings = _LegacyHeadingParser()
+    headings.feed(markup or "")
+
+    title = meta.values.get("og:title", "")
+    if not title:
+        title = next(
+            (
+                value for value in headings.values
+                if not value.casefold().startswith(
+                    ("tipo de contratação", "publicada em:", "experiência:",
+                     "local:", "cidade:", "localidade:", "localização:")
+                )
+            ),
+            "",
+        )
+    title = strip_html(title)
+    title = re.sub(r"^(?:oportunidade|vaga)\s+(?:de\s+)?", "", title, flags=re.I).strip()
+    if not title:
+        return None
+
+    location = _legacy_label_value(headings.values, LEGACY_LOCATION_LABELS)
+    contract = _legacy_label_value(headings.values, ("tipo de contratação",))
+    experience = _legacy_label_value(headings.values, ("experiência",))
+    published = next(
+        (value for value in headings.values
+         if value.casefold().startswith("publicada em:")),
+        "",
+    )
+    city, state = _legacy_city_state(location, title)
+    if not _legacy_is_brazil(location, city, state):
+        return None
+    description = strip_html(
+        meta.values.get("og:description") or meta.values.get("description") or ""
+    )
+    raw_context = " ".join([title, location, contract, experience, description])
+    return job(
+        source,
+        url.rstrip("/").rsplit("/", 1)[-1],
+        title=title,
+        company=company,
+        url=url,
+        work_model=work_model_label(raw=raw_context),
+        city=city,
+        state=state,
+        country="BR",
+        market="BR",
+        published_date=_legacy_date_value(published),
+        description=description,
+        levels=[experience] if experience else [],
+        contract_types=[contract] if contract else [],
+    )
+
+
+def _legacy_detail_row(source, tenant, company, url):
+    cache_key = url.rstrip("/").split("/")[-1]
+    if cache_key:
+        cached = detail_cache.get(source, cache_key)
+        if cached is not None:
+            if cached.get("_open") is False:
+                return None
+            if cached.get("title") and cached.get("native_id"):
+                return job(
+                    source,
+                    cached["native_id"],
+                    title=cached["title"],
+                    company=cached.get("company") or company,
+                    url=url,
+                    work_model=cached.get("work_model", ""),
+                    city=cached.get("city", "Brasil"),
+                    state=cached.get("state", ""),
+                    country=cached.get("country", "BR"),
+                    market=cached.get("market", "BR"),
+                    published_date=cached.get("published_date", ""),
+                    expires_date=cached.get("expires_date", ""),
+                    categories=list(cached.get("categories") or []),
+                    levels=list(cached.get("levels") or []),
+                    skills=list(cached.get("skills") or []),
+                    contract_types=list(cached.get("contract_types") or []),
+                )
+    markup = get_text(
+        url,
+        headers={"Referer": _legacy_base_url(tenant) + "/"},
+        timeout=45,
+        retries=3,
+    )
+    row = _parse_legacy_detail(source, company, url, markup)
+    if cache_key:
+        if row is None:
+            detail_cache.put(source, cache_key, {"_open": False})
+        else:
+            detail_cache.put(
+                source,
+                cache_key,
+                {
+                    "_open": True,
+                    "native_id": row["native_id"],
+                    **{field: row[field] for field in _CACHE_FIELDS},
+                },
+            )
+    return row
+
+
+def fetch_legacy_board(source, tenant, company):
+    """Collect all active Brazil vacancies for one legacy Compleo tenant.
+
+    Detail requests run in a bounded pool; a detail outage marks the
+    source unhealthy while carrying the rows that did succeed, exactly
+    like fetch_board. A tenant with no public postings is an empty feed.
+    """
+    urls = _legacy_all_detail_urls(tenant)
+    rows, failures = [], []
+
+    def fetch(url):
+        try:
+            return _legacy_detail_row(source, tenant, company, url)
+        except Exception as error:  # noqa: BLE001 - isolated per detail, recorded below
+            failures.append((url, error))
+            print(f"    [compleo-legacy:{tenant}] {url}: {str(error)[:120]}")
+            return None
+
+    if urls:
+        with concurrent.futures.ThreadPoolExecutor(
+            max_workers=min(4, len(urls))
+        ) as executor:
+            rows = [row for row in executor.map(fetch, urls) if row]
+
+    unique = {}
+    for row in rows:
+        unique.setdefault(row.get("native_id") or row.get("url"), row)
+    rows = list(unique.values())
+    if failures:
+        error = RuntimeError(
+            f"Compleo legacy/{tenant}: {len(failures)} of {len(urls)} "
+            "detail requests failed"
+        )
+        error.rows = rows
+        raise error
+    return rows
+
+
 # Fallback used only if the external seed is missing or invalid: the boards
 # known before the 2026-12-11 enumeration (15 COMPANIES, Grandy's two extra
 # sub-boards and the three EXTRA_BOARDS registered elsewhere).
@@ -249,11 +587,20 @@ EXTERNAL_SOURCES = frozenset(source for source, _board, _company in EXTRA_BOARDS
 def _fallback_boards():
     boards = {}
     for board, company in COMPANIES:
-        boards[board] = {"company": company, "source": board}
+        boards[board] = {
+            "company": company, "source": board,
+            "board": board, "pattern": "jobs",
+        }
     for board in ("grandy.supermercadogule", "grandy.sanrafael"):
-        boards[board] = {"company": "Grandy", "source": "grandy"}
+        boards[board] = {
+            "company": "Grandy", "source": "grandy",
+            "board": board, "pattern": "jobs",
+        }
     for source, board, company in EXTRA_BOARDS:
-        boards[board] = {"company": company, "source": source}
+        boards[board] = {
+            "company": company, "source": source,
+            "board": board, "pattern": "jobs",
+        }
     return boards
 
 
@@ -265,14 +612,18 @@ def _load_boards():
 
     Seed format (jobs-dashboard/data/compleo_boards_seed.json), mirroring
     totvs_boards_seed.json: {"schema_version": 1, "boards": [{"board": slug,
-    "source": registry name, "company": name, "allow_empty": true only for
-    boards validated live with no vacancies}, ...]}. Sub-boards carry their
-    parent board's source and are deduplicated by native_id when collected.
-    Extra seed fields (board_title, jobs_at_discovery, validated_on,
-    company_confirmed) are audit metadata and are ignored here; company of
-    the new boards is an unconfirmed board title. Adding a board is now a
-    one-place edit (the seed). The legacy Compleo pattern
-    ({tenant}.compleo.com.br) is not part of this seed/collector.
+    "pattern": "jobs" (jobs.compleo.app, the default) or "legacy"
+    ({tenant}.compleo.com.br), "source": registry name, "company": name,
+    "allow_empty": true for boards/tenants that may legitimately be
+    empty}, ...]}. Sub-boards carry their parent board's source and are
+    deduplicated by native_id when collected. Legacy entries are keyed
+    "{tenant}@legacy" so a legacy tenant can never collide with a current
+    board of the same slug. Extra seed fields (board_title,
+    jobs_at_discovery, validated_on, company_confirmed) are audit
+    metadata and are ignored here; company of the new boards/tenants is
+    unconfirmed. Adding a board/tenant is a one-place edit (the seed).
+    Excluded duplicates/tests and the separately collected ntconsult are
+    recorded in the seed outside "boards" and never loaded here.
     """
     try:
         with open(SEED_PATH, encoding="utf-8") as handle:
@@ -282,14 +633,21 @@ def _load_boards():
             if not isinstance(entry, dict):
                 continue
             board = str(entry.get("board") or "").strip()
+            pattern = str(entry.get("pattern") or "jobs").strip().casefold()
+            if pattern not in {"jobs", "legacy"}:
+                continue
             source = str(entry.get("source") or board).strip()
             company = str(entry.get("company") or "").strip() or board
-            if not board or board in boards:
+            key = board if pattern == "jobs" else f"{board}@legacy"
+            if not board or key in boards:
                 continue
-            config = {"company": company, "source": source}
+            config = {
+                "company": company, "source": source,
+                "board": board, "pattern": pattern,
+            }
             if entry.get("allow_empty"):
                 config["allow_empty"] = True
-            boards[board] = config
+            boards[key] = config
         if boards:
             return boards
     except (OSError, ValueError, TypeError, AttributeError):
@@ -307,9 +665,10 @@ def _board_groups(boards=None):
     for board, config in configs.items():
         source = config.get("source") or board
         group = groups.setdefault(
-            source, {"company": config["company"], "boards": []}
+            source, {"company": config["company"], "boards": [], "configs": {}}
         )
         group["boards"].append(board)
+        group["configs"][board] = config
     return groups
 
 
@@ -333,8 +692,16 @@ def _fetch_source_group(source, group):
     """
     rows, failures, seen = [], [], set()
     for board in group["boards"]:
+        config = (group.get("configs") or {}).get(board) or {}
         try:
-            board_rows = fetch_board(source, board, group["company"])
+            if config.get("pattern") == "legacy":
+                board_rows = fetch_legacy_board(
+                    source, config.get("board") or board, group["company"]
+                )
+            else:
+                board_rows = fetch_board(
+                    source, config.get("board") or board, group["company"]
+                )
         except Exception as error:  # noqa: BLE001 - isolated per board, recorded below
             failures.append(str(error))
             board_rows = getattr(error, "rows", []) or []

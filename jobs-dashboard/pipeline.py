@@ -61,6 +61,15 @@ ALLOW_EMPTY_SOURCES = frozenset({
     "incluperecursoshumanos", "lince", "llcrewing", "lp2consultoria",
     "macedoerocha", "mperfetto", "projeart", "rumosolucoes", "stautrh",
     "superhar", "wayon",
+    # Compleo legado ({tenant}.compleo.com.br) mesclado ao fluxo Compleo
+    # atual em 2026-12-12 (pattern legacy na seed compleo_boards_seed.json,
+    # allow_empty): mesmo racional multi-empresa acima; tenant que zerar
+    # limpa a fonte em vez de falhar ou preservar snapshot velho.
+    "grupoultra", "imec", "pro7", "grupoguiarh", "onthejobrh", "hiring",
+    "handsrh", "rcsoftware", "comecarh", "eneva", "sow",
+    "pinheirosupermercado", "wkrecursoshumanos", "holden", "grupodombosco",
+    "grupoconeleste", "damyller", "vortigodigital",
+    "lepusrecrutamentoeselecaoti", "ctfmgacc",
     # Recrut.AI boards validated live with no vacancies on 2026-12-11
     # (allow_empty na seed recrutai_boards_seed.json).
     "carreirassolareviva", "clin", "commcenter", "gcb", "mdcnossostalentos",

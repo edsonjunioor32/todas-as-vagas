@@ -92,10 +92,39 @@ class PlatformTargetTests(unittest.TestCase):
         # validados da enumeração de 2026-12-11, agrupados por fonte
         # (sub-boards no pai, deduplicados por native_id); providerit/beq/
         # emphasys seguem registrados fora de compleo.TARGETS.
-        self.assertEqual(len(compleo.BOARDS), 54)
+        # Compleo legado mesclado em 2026-12-12: +20 tenants
+        # {tenant}.compleo.com.br (pattern legacy, allow_empty) na mesma
+        # seed/fluxo; lince/stautrh legados fora por duplicidade com os
+        # boards atuais homônimos e ntconsult sem duplicar.
+        self.assertEqual(len(compleo.BOARDS), 74)
         self.assertEqual(len(compleo.FALLBACK_BOARDS), 20)
-        self.assertEqual(len(compleo.BOARD_GROUPS), 38)
-        self.assertEqual(len(compleo.TARGETS), 35)
+        self.assertEqual(len(compleo.BOARD_GROUPS), 58)
+        self.assertEqual(len(compleo.TARGETS), 55)
+        legacy_boards = {
+            key: config for key, config in compleo.BOARDS.items()
+            if config.get("pattern") == "legacy"
+        }
+        self.assertEqual(len(legacy_boards), 20)
+        self.assertTrue(all(
+            config.get("allow_empty") for config in legacy_boards.values()
+        ))
+        self.assertEqual(
+            compleo.BOARDS["grupoultra@legacy"]["board"], "grupoultra"
+        )
+        self.assertIn("grupoultra", compleo.BOARD_GROUPS)
+        self.assertIn(
+            "grupoultra", [name for name, _ in compleo.TARGETS]
+        )
+        for duplicate in ("lince@legacy", "stautrh@legacy"):
+            self.assertNotIn(duplicate, compleo.BOARDS)
+        self.assertEqual(compleo.BOARDS["lince"]["pattern"], "jobs")
+        self.assertEqual(compleo.BOARDS["stautrh"]["pattern"], "jobs")
+        self.assertNotIn("ntconsult@legacy", compleo.BOARDS)
+        self.assertNotIn(
+            "ntconsult", [name for name, _ in compleo.TARGETS]
+        )
+        for test_slug in ("empresatst@legacy", "webp@legacy"):
+            self.assertNotIn(test_slug, compleo.BOARDS)
         self.assertEqual(
             compleo.BOARD_GROUPS["grandy"]["boards"],
             ["grandy", "grandy.supermercadogule", "grandy.sanrafael",
@@ -253,6 +282,92 @@ class PlatformTargetTests(unittest.TestCase):
         self.assertEqual(compleo.LAST_CATALOG_STATS["boards_total"], 4)
         self.assertEqual(compleo.LAST_CATALOG_STATS["sources_total"], 3)
 
+    def test_compleo_legacy_pagination_parsing_and_brazil_filter(self):
+        # Paginação completa sem teto silencioso: páginas até não vir URL
+        # nova; tenant vazio retorna [] (allow-empty), não erro.
+        pages = {
+            1: '<a href="/Visualizar/1">a</a><a href="/Visualizar/2">b</a>',
+            2: '<a href="/Visualizar/2">b</a><a href="/Visualizar/3">c</a>',
+            3: "Esta pesquisa não retornou resultados.",
+        }
+        with patch.object(
+            compleo, "_legacy_listing_markup",
+            side_effect=lambda _tenant, page: pages[page],
+        ):
+            urls = compleo._legacy_all_detail_urls("grupoultra")
+        self.assertEqual(
+            urls,
+            [f"https://grupoultra.compleo.com.br/Visualizar/{i}"
+             for i in (1, 2, 3)],
+        )
+        with patch.object(
+            compleo, "_legacy_listing_markup", return_value="sem vagas"
+        ):
+            self.assertEqual(compleo._legacy_all_detail_urls("vazio"), [])
+
+        # Parsing do detalhe legado no formato do Compleo atual.
+        markup = (
+            '<meta property="og:title" '
+            'content="Oportunidade de Analista de Dados">'
+            '<meta property="og:description" content="Descrição da vaga">'
+            "<h1>Analista de Dados</h1>"
+            "<h3>Local: São Paulo/SP | Centro</h3>"
+            "<h3>Tipo de Contratação CLT</h3>"
+            "<h3>Publicada em: 10/12/2026</h3>"
+        )
+        row = compleo._parse_legacy_detail(
+            "grupoultra", "Grupo Ultra",
+            "https://grupoultra.compleo.com.br/Visualizar/42", markup,
+        )
+        self.assertEqual(row["source"], "grupoultra")
+        self.assertEqual(row["native_id"], "42")
+        self.assertEqual(row["title"], "Analista de Dados")
+        self.assertEqual(row["city"], "São Paulo")
+        self.assertEqual(row["state"], "SP")
+        self.assertEqual(row["country"], "BR")
+        self.assertEqual(row["published_date"], "2026-12-10")
+        self.assertEqual(row["contract_types"], ["CLT"])
+
+        # Filtro Brasil equivalente: localização explicitamente estrangeira
+        # cai; sem localização (como país ausente no atual) é mantida.
+        foreign = markup.replace("São Paulo/SP | Centro", "Lisboa, Portugal")
+        self.assertIsNone(compleo._parse_legacy_detail(
+            "grupoultra", "Grupo Ultra",
+            "https://grupoultra.compleo.com.br/Visualizar/43", foreign,
+        ))
+        no_location = markup.replace(
+            "<h3>Local: São Paulo/SP | Centro</h3>", ""
+        )
+        self.assertIsNotNone(compleo._parse_legacy_detail(
+            "grupoultra", "Grupo Ultra",
+            "https://grupoultra.compleo.com.br/Visualizar/44", no_location,
+        ))
+
+        # Falha de detalhe isolada e registrada: fonte marcada unhealthy
+        # carregando as linhas que deram certo, como no padrão atual.
+        def fake_detail_row(source, _tenant, company, url):
+            if url.endswith("/2"):
+                raise RuntimeError("boom")
+            return {"source": source, "company": company,
+                    "native_id": url.rsplit("/", 1)[-1], "url": url}
+
+        with patch.object(
+            compleo, "_legacy_all_detail_urls",
+            return_value=[
+                "https://grupoultra.compleo.com.br/Visualizar/1",
+                "https://grupoultra.compleo.com.br/Visualizar/2",
+            ],
+        ), patch.object(
+            compleo, "_legacy_detail_row", side_effect=fake_detail_row
+        ):
+            with self.assertRaises(RuntimeError) as raised:
+                compleo.fetch_legacy_board(
+                    "grupoultra", "grupoultra", "Grupo Ultra"
+                )
+        self.assertEqual(
+            [row["native_id"] for row in raised.exception.rows], ["1"]
+        )
+
     def test_workday_catalogs_are_parallel_and_failures_are_isolated(self):
         def fake_fetch_tenant(name):
             if name == "badboard":
@@ -327,7 +442,7 @@ class PlatformTargetTests(unittest.TestCase):
     def test_registry_keeps_every_source_name_once_and_uses_platform_fetchers(self):
         names = [name for name, _ in REGISTRY]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(REGISTRY), 826)
+        self.assertEqual(len(REGISTRY), 846)
         registry = dict(REGISTRY)
         expectations = (
             (WORKDAY_SOURCES, workday.FETCHERS),
