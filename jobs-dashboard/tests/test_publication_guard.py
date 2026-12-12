@@ -116,7 +116,7 @@ class GuardCommandTests(unittest.TestCase):
     def test_forbid_blocks_when_that_data_file_changed(self):
         self.assertEqual(
             guard.main(["--base", self.base, "--head", self.data_only,
-                        "--forbid", "docs/data/linkedin_vagas.json"]), 1)
+                        "--forbid", "docs/data/linkedin_digest_state.json"]), 1)
 
     def test_unknown_reference_is_an_error(self):
         self.assertEqual(guard.main(["--base", self.base, "--head", "nao-existe"]), 2)
