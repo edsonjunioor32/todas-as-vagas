@@ -160,6 +160,58 @@ class EightfoldTests(unittest.TestCase):
                 patch.object(eightfold, "get_json", return_value=page):
             rows = eightfold.fetch_tenant("arcadis")
         self.assertEqual([row["native_id"] for row in rows], ["301"])
+        # The foreign discard is counted and registered, never silent.
+        self.assertEqual(
+            eightfold.LAST_LOCATION_STATS["arcadis"],
+            {"unrecognized_location": 0,
+             "discarded_foreign_location": 1},
+        )
+
+    def test_unrecognized_location_format_is_kept_and_counted(self):
+        # The server-side location=Brazil filter is the primary
+        # evidence: a location format the collector does not recognize
+        # (site name, region, no location text) must be kept and
+        # counted, never silently dropped behind a successful
+        # collection. A Brazilian city without "Brazil" in the text
+        # is recognized as Brazilian, not counted as unrecognized.
+        config = {
+            "tenant": "arcadis", "domain": "arcadis.com", "api": "pcsx",
+            "company": "Arcadis", "allow_empty": False,
+        }
+        page = {"data": {"count": 4, "positions": [
+            {
+                "id": 311, "name": "Vaga formato desconhecido",
+                "locations": ["Unidade Industrial 4 - Planta Sul"],
+                "positionUrl": "/careers/job/311",
+            },
+            {
+                "id": 312, "name": "Vaga sem localizacao",
+                "locations": [],
+                "positionUrl": "/careers/job/312",
+            },
+            {
+                "id": 313, "name": "Vaga cidade brasileira",
+                "locations": ["São Paulo"],
+                "positionUrl": "/careers/job/313",
+            },
+            {
+                "id": 314, "name": "Foreign job",
+                "locations": ["Toronto, Ontario, Canada"],
+                "standardizedLocations": ["Toronto, ON, CA"],
+                "positionUrl": "/careers/job/314",
+            },
+        ]}}
+        with patch.dict(eightfold.TENANTS, {"arcadis": config}), \
+                patch.object(eightfold, "get_json", return_value=page):
+            rows = eightfold.fetch_tenant("arcadis")
+        self.assertEqual(
+            [row["native_id"] for row in rows], ["311", "312", "313"]
+        )
+        self.assertEqual(
+            eightfold.LAST_LOCATION_STATS["arcadis"],
+            {"unrecognized_location": 2,
+             "discarded_foreign_location": 1},
+        )
 
     def test_api_403_falls_back_to_the_other_api_once_and_records_it(self):
         config = {

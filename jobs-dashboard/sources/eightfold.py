@@ -17,13 +17,18 @@ seed sumir.
 A coleta diária filtra Brasil no servidor (``location=Brazil`` nas duas
 APIs), pagina até o ``count`` reportado (teto de 10 posições por página
 nas duas APIs), deduplica por id da vaga e confere o texto de
-localização como segunda barreira. Se um tenant responder 403 na API da
+localização como segunda barreira — sem descarte silencioso: formato de
+localização não reconhecido é mantido (o filtro do servidor é a
+evidência primária) e contado em ``LAST_LOCATION_STATS``; só localização
+explicitamente estrangeira é descartada, também contada e impressa. Se
+um tenant responder 403 na API da
 seed, a outra API é tentada uma vez e a troca é registrada em
 ``LAST_API_FALLBACKS``, em vez de falhar em silêncio.
 """
 import json
 import os
 import re
+import threading
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -109,6 +114,14 @@ TENANTS = _load_tenants()
 LAST_CATALOG_FAILURES = []
 LAST_CATALOG_STATS = {}
 LAST_API_FALLBACKS = []
+# Per-source location classification from the most recent collection:
+# {"unrecognized_location": n, "discarded_foreign_location": n}. A
+# position is never dropped silently: an unrecognized location format
+# is kept (the server-side location=Brazil filter is the primary
+# evidence) and counted here; only an explicitly foreign location is
+# discarded, and that discard is counted and printed as well.
+LAST_LOCATION_STATS = {}
+_LOCATION_STATS_LOCK = threading.Lock()
 
 
 def _page_url(config, api, start):
@@ -170,19 +183,55 @@ def _is_brazil_value(value):
     return bool(is_brazil_location(text) or BRAZIL_WORDS.search(text))
 
 
-def _is_brazil_position(position):
-    """Secondary Brazil check on the location text.
+# Explicit foreign markers: a standardized ", XX" country code other
+# than BR, or a country name spelled out. Anything else that is not
+# recognized as Brazilian is "unrecognized", not foreign: the tenant
+# may use a format this collector has never seen (a city, a region, a
+# site name), and dropping it would silently lose a Brazilian vacancy
+# that the server-side location=Brazil filter already vouched for.
+_FOREIGN_COUNTRY_NAMES = re.compile(
+    r"\b(?:united states|usa|canada|mexico|argentina|chile|colombia|"
+    r"peru|uruguay|paraguay|bolivia|ecuador|venezuela|spain|portugal|"
+    r"france|germany|italy|netherlands|ireland|united kingdom|"
+    r"england|scotland|wales|india|china|japan|australia|"
+    r"south africa|poland|romania|hungary|czech|slovakia|"
+    r"philippines|singapore|malaysia|indonesia|thailand|vietnam|"
+    r"south korea|korea|israel|turkey|egypt|morocco|nigeria|kenya)\b",
+    re.I,
+)
 
-    ``location=Brazil`` already filters on the server; this drops a
-    position whose locations are all explicitly foreign, while keeping
-    Brazilian cities named without the country (e.g. "São Paulo").
-    A position with no location text at all is kept: the server-side
-    filter is the only evidence available for it.
+
+def _is_foreign_value(value):
+    text = str(value or "").strip()
+    if not text or _is_brazil_value(text):
+        return False
+    match = re.search(r",\s*([A-Z]{2})$", text)
+    if match and match.group(1) != "BR":
+        return True
+    return bool(_FOREIGN_COUNTRY_NAMES.search(text))
+
+
+def _location_classification(position):
+    """Classify a position as "brazil", "foreign" or "unrecognized".
+
+    ``location=Brazil`` already filters on the server, so the text is
+    only a secondary check: a Brazilian value (including a city named
+    without the country, e.g. "São Paulo") confirms it; an explicitly
+    foreign value on every location contradicts the server filter;
+    anything else — an unknown format, a site name, no location text
+    at all — is unrecognized and must be kept, never silently dropped.
     """
     values = _location_values(position)
-    if not values:
-        return True
-    return any(_is_brazil_value(value) for value in values)
+    if any(_is_brazil_value(value) for value in values):
+        return "brazil"
+    if values and all(_is_foreign_value(value) for value in values):
+        return "foreign"
+    return "unrecognized"
+
+
+def _is_brazil_position(position):
+    """Secondary Brazil check: drop only explicitly foreign positions."""
+    return _location_classification(position) != "foreign"
 
 
 def _position_location(position):
@@ -319,6 +368,10 @@ def _fetch_api(name, config, api):
     seen = set()
     expected_count = None
     offset = 0
+    location_stats = {
+        "unrecognized_location": 0,
+        "discarded_foreign_location": 0,
+    }
 
     while expected_count is None or offset < expected_count:
         if offset >= MAX_POSITIONS:
@@ -412,6 +465,19 @@ def _fetch_api(name, config, api):
             if not identifier or identifier in seen:
                 continue
             seen.add(identifier)
+            classification = _location_classification(position)
+            if classification == "foreign":
+                # Explicitly foreign despite the server-side Brazil
+                # filter: discarded, but counted and printed below —
+                # never a silent drop behind a successful collection.
+                location_stats["discarded_foreign_location"] += 1
+                continue
+            if classification == "unrecognized":
+                # Unknown location format: kept, because the
+                # server-side location=Brazil filter is the primary
+                # evidence; counted so the format can be recognized
+                # in a later revision instead of losing the vacancy.
+                location_stats["unrecognized_location"] += 1
             row = _normalize_position(position, source=name, config=config)
             if row:
                 rows.append(row)
@@ -428,6 +494,15 @@ def _fetch_api(name, config, api):
         raise RuntimeError(
             f"{config['company']} Eightfold returned {len(seen)} distinct "
             f"positions out of {expected_count} reported"
+        )
+    with _LOCATION_STATS_LOCK:
+        LAST_LOCATION_STATS[name] = dict(location_stats)
+    if any(location_stats.values()):
+        print(
+            f"[eightfold:{name}] locations: "
+            f"{location_stats['unrecognized_location']} unrecognized "
+            f"(kept), {location_stats['discarded_foreign_location']} "
+            f"explicitly foreign (discarded)"
         )
     return rows
 
@@ -486,15 +561,31 @@ def fetch_all_tenants(tenants=None):
             rows.extend(found)
     failures.sort(key=lambda item: item["board"])
     LAST_CATALOG_FAILURES = failures
+    with _LOCATION_STATS_LOCK:
+        location_totals = {
+            key: sum(
+                LAST_LOCATION_STATS.get(name, {}).get(key, 0)
+                for name in names
+            )
+            for key in (
+                "unrecognized_location",
+                "discarded_foreign_location",
+            )
+        }
     LAST_CATALOG_STATS = {
         "boards_total": len(names),
         "boards_failed": len(failures),
         "boards_empty": empty,
         "boards_ok": len(names) - len(failures) - empty,
+        **location_totals,
     }
     print(
         f"[eightfold] tenants: {LAST_CATALOG_STATS['boards_ok']} ok, "
-        f"{len(failures)} failed, {empty} empty (of {len(names)} tenants)"
+        f"{len(failures)} failed, {empty} empty (of {len(names)} tenants); "
+        f"locations: {location_totals['unrecognized_location']} "
+        f"unrecognized (kept), "
+        f"{location_totals['discarded_foreign_location']} explicitly "
+        f"foreign (discarded)"
     )
     return rows
 
