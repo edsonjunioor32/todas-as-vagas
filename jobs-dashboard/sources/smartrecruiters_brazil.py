@@ -1,22 +1,46 @@
 # -*- coding: utf-8 -*-
 """Global SmartRecruiters discovery and Brazil catalogue collector."""
 import html
+import json
 import os
 import re
 import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
 from urllib.parse import urlencode, urljoin, urlparse
 
 from ._common import iso_date, job, strip_html, work_model_label
-from ._http import get_json, get_text
+from ._http import get_json
 from ._rendered import rendered_links
 
 
 DISCOVERY_URL = "https://jobs.smartrecruiters.com/?keyword=brazil"
+SEARCH_URL = "https://jobs.smartrecruiters.com/sr-jobs/search"
 SMARTRECRUITERS_API = "https://api.smartrecruiters.com/v1/companies/{company}/postings"
 SMARTRECRUITERS_PAGE_SIZE = 100
+SEED_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "data"
+    / "smartrecruiters_br_companies.json"
+)
+# The search endpoint returns at most 100 postings (the most recent ones)
+# and ignores offset/page, so a single keyword only ever sees a ~3-day
+# window.  Several keywords (country, cities and PT role terms) union to a
+# much wider company set; the persisted seed below keeps companies that
+# fall out of every keyword window between cycles.
+DISCOVERY_KEYWORDS = (
+    "brazil", "brasil", "sao paulo", "rio de janeiro", "curitiba",
+    "belo horizonte", "porto alegre", "salvador", "fortaleza", "brasilia",
+    "recife", "manaus", "goiania", "campinas", "analista", "engenheiro",
+    "vaga", "desenvolvedor", "gerente", "assistente", "tecnico",
+)
+# Companies with their own named collector must not be collected twice.
+EXCLUDED_COMPANIES = {"boschgroup"}
+# Truncations are recorded here and printed as warnings, never silent.
+LAST_TRUNCATIONS = []
 MAX_COMPANIES = min(
-    100,
-    max(1, int(os.environ.get("SMARTRECRUITERS_MAX_COMPANIES", "100"))),
+    500,
+    max(1, int(os.environ.get("SMARTRECRUITERS_MAX_COMPANIES", "500"))),
 )
 MAX_CATALOG_REQUESTS = min(
     1000,
@@ -131,11 +155,21 @@ def _company_name(data, identifier):
     return str(value).strip() or identifier
 
 
+class CatalogBudgetExceeded(RuntimeError):
+    """Request budget exhausted; rows already collected are kept."""
+
+
+def _record_truncation(kind, detail):
+    entry = {"kind": kind, "detail": detail}
+    LAST_TRUNCATIONS.append(entry)
+    print(f"::warning::[smartrecruiters_brazil] truncamento {kind}: {detail}")
+
+
 def _catalog_entries(company, budget):
     offset = 0
     while True:
         if budget[0] >= MAX_CATALOG_REQUESTS:
-            raise RuntimeError(
+            raise CatalogBudgetExceeded(
                 f"limite seguro de {MAX_CATALOG_REQUESTS} requisições atingido"
             )
         query = urlencode({
@@ -231,38 +265,179 @@ def _company_rows(company, budget=None):
     budget = budget if budget is not None else [0]
     rows = []
     seen = set()
-    for data in _catalog_entries(company, budget):
-        row = _row(company, data)
-        if not row or row["native_id"] in seen:
-            continue
-        seen.add(row["native_id"])
-        rows.append(row)
+    try:
+        for data in _catalog_entries(company, budget):
+            row = _row(company, data)
+            if not row or row["native_id"] in seen:
+                continue
+            seen.add(row["native_id"])
+            rows.append(row)
+    except CatalogBudgetExceeded:
+        # Never discard a whole company (including pages already
+        # collected) because the request budget ran out mid-catalogue.
+        _record_truncation(
+            "catalog_budget_mid_company",
+            f"{company}: {len(rows)} vagas mantidas, restante no próximo ciclo",
+        )
     return rows
 
 
-def fetch():
-    """Discover companies globally, then collect each complete Brazil catalogue."""
+def discover_search_companies(keywords=DISCOVERY_KEYWORDS):
+    """Companies with Brazil postings, unioned over search keywords.
+
+    Direct JSON from the endpoint behind the public search UI; no browser.
+    A keyword that fails is recorded and skipped, never silent.
+    """
+    companies = []
+    seen = set()
+    failures = 0
+    for keyword in keywords:
+        query = urlencode({"keyword": keyword, "limit": SMARTRECRUITERS_PAGE_SIZE})
+        try:
+            payload = get_json(f"{SEARCH_URL}?{query}", timeout=45, retries=3)
+        except Exception as error:  # noqa: BLE001 - recorded per keyword
+            failures += 1
+            _record_truncation(
+                "discovery_keyword_failed", f"{keyword!r}: {error}"
+            )
+            continue
+        entries = payload.get("content") if isinstance(payload, dict) else None
+        for entry in entries or []:
+            if not isinstance(entry, dict):
+                continue
+            if not _is_brazil_location(entry.get("location") or {}):
+                continue
+            company = entry.get("company") or {}
+            identifier = str(
+                company.get("identifier") if isinstance(company, dict) else ""
+            ).strip()
+            if identifier and identifier.casefold() not in seen:
+                seen.add(identifier.casefold())
+                companies.append(identifier)
+    if keywords and failures == len(keywords):
+        raise RuntimeError(
+            "SmartRecruiters: todas as keywords de descoberta falharam"
+        )
+    return companies
+
+
+def load_seed_companies(path=None):
+    """Persisted accumulative seed identifiers; empty when unreadable."""
+    try:
+        payload = json.loads(Path(path or SEED_PATH).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    companies = []
+    seen = set()
+    for entry in payload.get("companies") or []:
+        identifier = str(
+            entry.get("identifier") if isinstance(entry, dict) else entry or ""
+        ).strip()
+        if identifier and identifier.casefold() not in seen:
+            seen.add(identifier.casefold())
+            companies.append(identifier)
+    return companies
+
+
+def merge_companies(seed_companies, discovered_companies):
+    """Seed union discovery, deduplicated, minus named-collector companies."""
+    merged = []
+    seen = set()
+    for identifier in list(seed_companies) + list(discovered_companies):
+        key = str(identifier).strip().casefold()
+        if not key or key in seen or key in EXCLUDED_COMPANIES:
+            continue
+        seen.add(key)
+        merged.append(str(identifier).strip())
+    return merged
+
+
+def _persist_seed(companies_with_rows, path=None):
+    """Accumulate confirmed companies into the persisted seed.
+
+    Companies already in the seed stay even when this cycle found no rows
+    for them (absence from a keyword window is not evidence); only
+    companies confirmed with Brazil rows are added.  The publication
+    workflow commits this file back to main with the other indexes.
+    """
+    target = Path(path or SEED_PATH)
+    try:
+        payload = json.loads(target.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            payload = {}
+    except (OSError, ValueError):
+        payload = {}
+    known = {}
+    for entry in payload.get("companies") or []:
+        if isinstance(entry, dict) and str(entry.get("identifier") or "").strip():
+            known[str(entry["identifier"]).casefold()] = entry
+    added = 0
+    for identifier, row_count in companies_with_rows:
+        if identifier.casefold() in EXCLUDED_COMPANIES:
+            continue
+        if identifier.casefold() not in known:
+            known[identifier.casefold()] = {
+                "identifier": identifier,
+                "company": identifier,
+                "brazil_jobs": row_count,
+            }
+            added += 1
+    if not added:
+        return 0
+    companies = sorted(known.values(), key=lambda item: item["identifier"].casefold())
+    payload.update({
+        "schema_version": 1,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "company_count": len(companies),
+        "companies": companies,
+    })
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_suffix(target.suffix + ".tmp")
+        temporary.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        temporary.replace(target)
+    except OSError as error:
+        _record_truncation("seed_persist_failed", str(error))
+        return 0
+    print(
+        f"[smartrecruiters_brazil] seed acumulativa: +{added} empresas "
+        f"({len(companies)} no total)"
+    )
+    return added
+
+
+def fetch(write_seed=True):
+    """Collect seed union multi-keyword discovery, each Brazil catalogue."""
+    LAST_TRUNCATIONS.clear()
     budget = [0]
     try:
-        markup = get_text(DISCOVERY_URL, timeout=45, retries=3)
-        companies = discover_companies(markup)
+        discovered = discover_search_companies()
     except Exception as error:
-        print(f"[smartrecruiters_brazil] descoberta HTML falhou: {error}")
-        companies = []
-
-    if not companies:
+        print(f"[smartrecruiters_brazil] descoberta multi-keyword falhou: {error}")
+        discovered = []
+    if not discovered:
+        # Last-resort fallback: the old rendered single-keyword discovery.
         try:
-            companies = _discover_rendered_companies()
+            discovered = _discover_rendered_companies()
         except Exception as error:
-            raise RuntimeError(
-                "SmartRecruiters não expôs links públicos de empresas; "
-                f"HTML e fallback renderizado falharam: {error}"
-            ) from error
-
+            print(
+                "[smartrecruiters_brazil] fallback renderizado falhou: "
+                f"{error}"
+            )
+            discovered = []
+    companies = merge_companies(load_seed_companies(), discovered)
+    if not companies:
+        raise RuntimeError(
+            "SmartRecruiters não expôs empresas brasileiras "
+            "(seed vazia e descoberta sem resultados)"
+        )
     if len(companies) > MAX_COMPANIES:
-        print(
-            "[smartrecruiters_brazil] "
-            f"{len(companies)} empresas descobertas; limitando a {MAX_COMPANIES}"
+        _record_truncation(
+            "max_companies",
+            f"{len(companies)} empresas; limitando a {MAX_COMPANIES}",
         )
         companies = companies[:MAX_COMPANIES]
 
@@ -270,10 +445,11 @@ def fetch():
     successful = 0
     failed = 0
     seen_jobs = set()
+    companies_with_rows = []
     for company in companies:
         try:
             company_rows = _company_rows(company, budget)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - isolated per company
             failed += 1
             print(
                 f"[smartrecruiters_brazil] empresa {company} falhou isoladamente: "
@@ -281,15 +457,18 @@ def fetch():
             )
             continue
         successful += 1
+        if company_rows:
+            companies_with_rows.append((company, len(company_rows)))
         for row in company_rows:
             key = f"{row['company']}:{row['native_id']}"
             if key not in seen_jobs:
                 seen_jobs.add(key)
                 rows.append(row)
         if budget[0] >= MAX_CATALOG_REQUESTS:
-            print(
-                "[smartrecruiters_brazil] limite seguro de catálogo atingido; "
-                "demais empresas ficaram para o próximo ciclo"
+            _record_truncation(
+                "catalog_budget",
+                "limite seguro de catálogo atingido; "
+                "demais empresas ficaram para o próximo ciclo",
             )
             break
 
@@ -298,8 +477,11 @@ def fetch():
             "SmartRecruiters não retornou vagas brasileiras "
             f"(empresas bem-sucedidas: {successful}; falhas: {failed})"
         )
+    if write_seed:
+        _persist_seed(companies_with_rows)
     print(
         f"[smartrecruiters_brazil] {len(rows)} vagas de {successful} empresas; "
-        f"{failed} empresas falharam isoladamente"
+        f"{failed} empresas falharam isoladamente; "
+        f"{len(LAST_TRUNCATIONS)} truncamentos registrados"
     )
     return rows

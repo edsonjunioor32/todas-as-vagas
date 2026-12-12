@@ -29,6 +29,7 @@ DATA_PATHS = frozenset({
     "docs/data/linkedin_digest_state.json",
     "docs/data/greenhouse-watchlist.json",
     "jobs-dashboard/data/greenhouse_br_companies.json",
+    "jobs-dashboard/data/smartrecruiters_br_companies.json",
     "jobs-dashboard/data/greenhouse_watchlist.json",
     "busca_vagas/inhire_tenants_seed.json",
 })

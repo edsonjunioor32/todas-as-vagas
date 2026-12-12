@@ -1,3 +1,9 @@
+## 2026-12-12 — Greenhouse e SmartRecruiters: descoberta sem perda silenciosa
+
+- `jobs-dashboard/discover_greenhouse_br.py` classifica cada candidato (encontrado/sem vaga BR/404/falha por classe), valida com retry/backoff e headers do coletor em ordem embaralhada, faz união com a seed anterior (board conhecido que só falhou na rede permanece; só sai com 404 confirmado ou 200 sem vaga BR) e tem guarda anti-truncamento: falhas não-404 acima de 2% dos candidatos ou queda da seed acima de 10% recusam a sobrescrita e falham visivelmente. Catálogo externo sem atualização há mais de 30 dias gera aviso visível e fica registrado na seed. A seed `jobs-dashboard/data/greenhouse_br_companies.json` foi reconstruída por união validada ao vivo: 166 empresas (67 da seed viva + 99 recuperadas), 1.342 vagas BR.
+- `jobs-dashboard/sources/smartrecruiters_brazil.py` descobre empresas por 21 keywords direto no endpoint JSON `sr-jobs/search`, sem browser, deduplicando entre keywords, e coleta a união com a seed acumulativa nova `jobs-dashboard/data/smartrecruiters_br_companies.json` (59 empresas validadas ao vivo, 1.723 vagas BR; `BoschGroup` fora por ter coletor próprio). Empresa confirmada com vagas BR entra na seed persistida, que o workflow de publicação registra no `main` junto dos demais índices (`jobs-dashboard/publication_guard.py` inclui a seed nos arquivos de dados automáticos). Teto de empresas elevado para 500; orçamento de requisições esgotado no meio de uma empresa mantém as vagas já coletadas e todo truncamento fica registrado em `LAST_TRUNCATIONS` com aviso visível, nunca só `print` solto.
+- `jobs-dashboard/tests/test_greenhouse_discovery.py` e `jobs-dashboard/tests/test_smartrecruiters_brazil.py` cobrem guarda anti-truncamento, união com seed anterior, classificação de falha, descoberta multi-keyword com dedup, seed acumulativa sem Bosch e truncamento registrado, sem rede. O mapa de arquivos rastreados ganha a seed SmartRecruiters e o teste Greenhouse; a contagem sobe para 268.
+
 ## 2026-12-12 — Eightfold: cobertura de boards públicos
 
 - `jobs-dashboard/data/eightfold_boards_seed.json` registra a seed auditável dos tenants Eightfold (Vale + 22 novos coletáveis validados, 585 vagas BR), com tenant, domínio da empresa e API de cada tenant (`apply`/`pcsx`), `allow_empty` nos tenants de 1–2 vagas BR e excluídos/pendentes registrados para revalidação semanal; `mercadolibre` e `citi` ficam fora por já serem coletados (o `citi` pelo Workday, com as mesmas 8 vagas BR conferidas ao vivo — coletar os dois lados duplicaria, porque a deduplicação trata cada fonte separadamente).
@@ -680,7 +686,7 @@ Se houver `dispatch_unconfirmed`, verificar manualmente o run no GitHub antes de
 
 ## Mapa dos arquivos rastreados
 
-Escopo: 266 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
+Escopo: 268 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
 
 ### Raiz e automação GitHub
 
@@ -751,6 +757,7 @@ Escopo: 266 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `jobs-dashboard/data/glassdoor_mcp_queries.json` — consultas configuradas para o fallback MCP HasData Glassdoor.
 - `jobs-dashboard/data/glassdoor_profiles.json` — manifesto de perfis canônicos aprovados do Glassdoor e aliases.
 - `jobs-dashboard/data/greenhouse_br_companies.json` — empresas brasileiras descobertas no Greenhouse.
+- `jobs-dashboard/data/smartrecruiters_br_companies.json` — seed acumulativa das empresas SmartRecruiters com vagas no Brasil.
 - `jobs-dashboard/data/greenhouse_watchlist.json` — empresas Greenhouse sob acompanhamento.
 - `jobs-dashboard/data/revolut_br_seed.json` — semente de vagas brasileiras da Revolut.
 - `jobs-dashboard/data/mindsight_boards_seed.json` — seed auditável dos boards públicos Mindsight usados pela coleta.
@@ -881,6 +888,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `jobs-dashboard/tests/test_github_boards.py` — fontes de vagas publicadas no GitHub.
 - `jobs-dashboard/tests/test_glassdoor.py` — contrato de perfis, alinhamento de cache e enriquecimento Glassdoor no portal.
 - `jobs-dashboard/tests/test_glassdoor_catalog_coverage.py` — fila de cobertura e priorização de empresas do catálogo Glassdoor.
+- `jobs-dashboard/tests/test_greenhouse_discovery.py` — guarda anti-truncamento e união de seed da descoberta Greenhouse.
 - `jobs-dashboard/tests/test_gupy.py` — fonte Gupy.
 - `jobs-dashboard/tests/test_hasdata_glassdoor_mcp.py` — cliente e integração do fallback MCP HasData Glassdoor.
 - `jobs-dashboard/tests/test_homepage_cta_styles.py` — CTAs da página inicial.
