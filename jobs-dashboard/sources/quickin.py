@@ -4,12 +4,14 @@ import html
 import json
 import os
 import re
+import urllib.error
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urljoin, urlparse
 
 from . import _detail_cache as detail_cache
 from ._common import iso_date, job, strip_html, work_model_label
+from ._errors import SourceFormatError
 from ._http import get_text
 from ._html import PublicPageParser, job_posting
 from ._rendered import rendered_paginated_links
@@ -423,6 +425,17 @@ def _fetch_board(board, source=None, company_override="", allow_empty=False):
             timeout=45,
             retries=3,
         )
+    except urllib.error.HTTPError as error:
+        if error.code in (404, 410):
+            # Board encerrado/movido: falhar rápido, sem queimar até 120s
+            # de Chromium renderizando uma página que não existe. Não é
+            # vazio legítimo, nem mesmo para boards allow_empty.
+            raise SourceFormatError(
+                f"Quickin/{source} board respondeu HTTP {error.code}"
+                " (board encerrado ou movido); sem renderização"
+            ) from error
+        first_markup = ""
+        catalog_error = error
     except Exception as error:
         first_markup = ""
         catalog_error = error

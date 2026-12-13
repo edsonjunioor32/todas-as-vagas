@@ -2,6 +2,7 @@
 """Regression tests for complete Quickin catalogue collection."""
 import sys
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -138,6 +139,24 @@ class QuickinPaginationTests(unittest.TestCase):
         self.assertFalse(quickin._confirmed_empty_catalog(
             '{"docs":[],"total":0,"other":{"total":5}}'
         ))
+
+    def test_board_404_fails_fast_without_browser(self):
+        error = urllib.error.HTTPError(
+            "https://jobs.quickin.io/bymomagroup/jobs",
+            404, "Not Found", {}, None,
+        )
+        with (
+            patch.object(quickin, "get_text", side_effect=error),
+            patch.object(quickin, "rendered_paginated_links") as browser,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 404"):
+                quickin._fetch_board("bymomagroup", "bymomagroup")
+            # 404 não é vazio legítimo nem para board allow_empty.
+            with self.assertRaisesRegex(RuntimeError, "HTTP 404"):
+                quickin._fetch_board(
+                    "indiq", "indiq", allow_empty=True
+                )
+        browser.assert_not_called()
 
 
 if __name__ == "__main__":
