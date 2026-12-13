@@ -5,6 +5,7 @@ import io
 import json
 import os
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import time
@@ -19,6 +20,7 @@ DASHBOARD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(DASHBOARD))
 
 import pipeline  # noqa: E402
+import snapshot_contract  # noqa: E402
 import storage  # noqa: E402
 from sources import ats_boards, infojobs, nerdin, smartrecruiters_brazil, solides  # noqa: E402
 from discover_greenhouse_br import is_brazilian  # noqa: E402
@@ -83,6 +85,8 @@ class CollectionTests(unittest.TestCase):
             "elerarenovaveis",
             "ericsson", "morganstanley", "paypal", "amdocs",
             "britishcouncil", "infineon", "nvidia",
+            "sunco-lighting", "caliza", "wingz", "argyle", "rallyware",
+            "well-done-chemical", "ip-house",
             # Vazios legítimos confirmados ao vivo em 2026-12-12.
             "arcorbrasil", "bancooriginal", "entera", "indiq", "overlabs",
             "rhville", "voerh",
@@ -570,6 +574,67 @@ class PublicationWindowTests(unittest.TestCase):
 
 
 class StorageTests(unittest.TestCase):
+    def test_storage_import_does_not_initialize_collectors(self):
+        env = dict(os.environ, RIPPLING_CATALOG_WORKERS='invalid', PYTHONDONTWRITEBYTECODE='1')
+        result = subprocess.run(
+            [sys.executable, '-c', "import sys, storage; assert 'sources' not in sys.modules; print(len(storage.RIPPLING_SOURCES))"],
+            cwd=str(DASHBOARD), env=env, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(int(result.stdout.strip()), len(storage.RIPPLING_SOURCES))
+
+    def test_storage_rippling_sources_match_collector_seed_and_fallback(self):
+        from sources import rippling
+        self.assertEqual(storage.RIPPLING_SOURCES, set(rippling.TENANTS))
+        self.assertEqual(set(snapshot_contract.load_rippling_tenants(Path('missing-rippling-seed.json'))), set(rippling.FALLBACK_TENANTS))
+    def test_rippling_migration_keeps_first_observation_and_boundary(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            db = str(Path(temporary) / 'jobs.db')
+            output = str(Path(temporary) / 'vagas.json')
+            conn = storage.connect(db)
+            row = sample_job('onerpm', 'migration')
+            storage.upsert(conn, [row], today='2026-01-01')
+            conn.execute('DROP TABLE rippling_first_seen')
+            conn.commit()
+            conn.close()
+            conn = storage.connect(db)
+            self.assertEqual(conn.execute('SELECT first_seen_date FROM rippling_first_seen WHERE job_uid = ?', ('onerpm:migration',)).fetchone(), ('2026-01-01',))
+            storage.upsert(conn, [row], today='2026-07-01')
+            storage.export_snapshot(conn, output, today='2026-07-01', source_counts={'onerpm': 1})
+            self.assertIn(row['url'], json.loads(Path(output).read_text(encoding='utf-8'))['jobs']['url'])
+            storage.upsert(conn, [row], today='2026-07-02')
+            storage.export_snapshot(conn, output, today='2026-07-02', source_counts={'onerpm': 1})
+            self.assertNotIn(row['url'], json.loads(Path(output).read_text(encoding='utf-8'))['jobs']['url'])
+            storage.export_snapshot(conn, output, today='2026-07-02', failed_sources=['onerpm'], selected_sources={'other'})
+            self.assertNotIn(row['url'], json.loads(Path(output).read_text(encoding='utf-8'))['jobs']['url'])
+            conn.close()
+
+    def test_rippling_first_seen_survives_prune_and_six_month_limit(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            db = str(Path(temporary) / 'jobs.db')
+            output = str(Path(temporary) / 'vagas.json')
+            conn = storage.connect(db)
+            rippling_row = sample_job('onerpm', 'rippling-old')
+            other_row = sample_job('ordinary-test', 'ordinary-old')
+            storage.upsert(conn, [rippling_row, other_row], today='2026-01-01')
+            storage.prune(conn, today='2026-03-15', active_feed_sources={'onerpm'})
+            storage.upsert(conn, [rippling_row], today='2026-03-15')
+            storage.export_snapshot(conn, output, today='2026-03-15', source_counts={'onerpm': 1})
+            self.assertIn(rippling_row['url'], json.loads(Path(output).read_text(encoding='utf-8'))['jobs']['url'])
+            storage.prune(conn, today='2026-08-01', active_feed_sources=set())
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM jobs WHERE source='onerpm'").fetchone()[0], 0)
+            conn.close()
+            conn = storage.connect(db)
+            storage.upsert(conn, [rippling_row, other_row], today='2026-08-01')
+            dates = dict(conn.execute('SELECT source, first_seen_date FROM jobs'))
+            self.assertEqual(dates['onerpm'], '2026-01-01')
+            self.assertEqual(dates['ordinary-test'], '2026-08-01')
+            storage.export_snapshot(conn, output, today='2026-08-01', source_counts={'onerpm': 1, 'ordinary-test': 1})
+            urls = json.loads(Path(output).read_text(encoding='utf-8'))['jobs']['url']
+            self.assertNotIn(rippling_row['url'], urls)
+            self.assertIn(other_row['url'], urls)
+            conn.close()
+
     def test_pipeline_refreshes_old_feed_history_and_exports_cached_job(self):
         for partial in (False, True):
             with self.subTest(partial=partial), tempfile.TemporaryDirectory() as temporary:

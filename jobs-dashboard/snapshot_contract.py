@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import json
+from pathlib import Path
 import re
 from datetime import date, datetime, timezone
 from typing import Any
@@ -151,3 +153,92 @@ def validate_snapshot_structure(data: dict[str, Any], count: int) -> str | None:
     if missing_dictionaries:
         return "dicionários ausentes: " + ", ".join(sorted(missing_dictionaries))
     return None
+
+
+RIPPLING_SEED_PATH = Path(__file__).resolve().parent / "data" / "rippling_boards_seed.json"
+EXCLUDED_TENANTS = frozenset({"skeelo"})
+_TENANT_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+_SOURCE_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+
+# Fallback usado só se a seed externa estiver ausente/inválida/vazia:
+# os mesmos 21 tenants validados, sem os metadados de auditoria.
+# (source, tenant, company, allow_empty)
+_FALLBACK_ROWS = (
+    ("g-mining-services", "g-mining-services_pt", "G Mining Services", False),
+    ("onerpm", "onerpm", "ONErpm", False),
+    ("perle", "perle", "Perle", False),
+    ("quartile", "careers-quartile", "Quartile", False),
+    ("accommodations-plus-international",
+     "accommodations-plus-international",
+     "Accommodations Plus International", False),
+    ("latitudesh", "latitudesh-jobs", "Latitude.sh", False),
+    ("eurasia-group", "eurasia-group", "Eurasia Group", False),
+    ("oneclick-code", "oneclick-code-careers", "OneClick Code", False),
+    ("selfpublishingcom", "selfpublishingcom-careers",
+     "selfpublishing.com", False),
+    ("terradot", "terradot-careers", "Terradot", False),
+    ("hilbert", "hilbert", "Hilbert", False),
+    ("must-university", "must-university", "MUST University", False),
+    ("commandlink", "commandlink", "CommandLink", False),
+    ("onfleet", "onfleet-careers", "Onfleet", False),
+    ("sunco-lighting", "sunco-lighting", "SUNCO", True),
+    ("caliza", "caliza", "Caliza Financial Technologies", True),
+    ("wingz", "wingz-international", "Wingz", True),
+    ("argyle", "argyle", "Argyle", True),
+    ("rallyware", "rallyware-careers", "Rallyware", True),
+    ("well-done-chemical", "well-done-chemical-llc",
+     "Well Done Chemical", True),
+    ("ip-house", "ip-house", "IP House", True),
+)
+FALLBACK_TENANTS = {
+    source: {
+        "tenant": tenant,
+        "company": company,
+        "allow_empty": allow_empty,
+    }
+    for source, tenant, company, allow_empty in _FALLBACK_ROWS
+}
+
+
+def load_rippling_tenants(seed_path=None):
+    """Load tenants from the external seed, keyed by source name.
+
+    Extra seed fields (jobs_at_discovery, validated_on and the
+    excluded/pending lists) are audit metadata from discovery and are
+    ignored here. Tenants validated with only 1 Brazilian vacancy
+    carry ``allow_empty`` so a week with no Brazilian vacancy clears
+    the source instead of failing it. ``skeelo`` is refused even if it
+    is added to the seed by mistake: it already has its own source.
+    """
+    try:
+        with open(seed_path or RIPPLING_SEED_PATH, encoding="utf-8") as handle:
+            entries = json.load(handle).get("boards") or []
+        tenants = {}
+        seen_tenants = set()
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            board = str(entry.get("board") or "").strip()
+            source = str(entry.get("source") or board).strip()
+            tenant = str(entry.get("tenant") or board).strip()
+            company = str(entry.get("company") or "").strip()
+            if not board or board in seen_tenants or source in tenants:
+                continue
+            if tenant in seen_tenants or tenant in EXCLUDED_TENANTS:
+                continue
+            if not _SOURCE_RE.match(source) or not _TENANT_RE.match(tenant):
+                continue
+            if not company:
+                continue
+            seen_tenants.add(board)
+            seen_tenants.add(tenant)
+            tenants[source] = {
+                "tenant": tenant,
+                "company": company,
+                "allow_empty": bool(entry.get("allow_empty")),
+            }
+        if not tenants:
+            raise ValueError("empty seed")
+        return tenants
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {name: dict(config) for name, config in FALLBACK_TENANTS.items()}

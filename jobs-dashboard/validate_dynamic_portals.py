@@ -25,6 +25,9 @@ import snapshot_contract  # noqa: E402
 
 SOURCES = dynamic_portals.VALIDATION_SOURCES
 OPTIONAL_EMPTY_SOURCES = set(dynamic_portals.OPTIONAL_EMPTY_SOURCES)
+VALIDATION_ALLOW_EMPTY_SOURCES = set(
+    dynamic_portals.VALIDATION_ALLOW_EMPTY_SOURCES
+)
 DEFAULT_WORKERS = max(1, min(8, snapshot_contract.env_int("JOBS_SOURCE_WORKERS", 5)))
 
 
@@ -40,7 +43,10 @@ def select_sources(source_names=None):
 def _run_single_source(name, fetch):
     started = time.monotonic()
     try:
-        count = _validate_rows(name, fetch())
+        rows = fetch()
+        if not rows and name in VALIDATION_ALLOW_EMPTY_SOURCES:
+            return name, 0, None, time.monotonic() - started
+        count = _validate_rows(name, rows)
     except Exception as error:  # noqa: BLE001 - fronteira de isolamento por portal no smoke test
         return name, None, error, time.monotonic() - started
     return name, count, None, time.monotonic() - started

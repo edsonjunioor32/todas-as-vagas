@@ -1,3 +1,10 @@
+## 2026-12-12 — Rippling: cobertura de boards públicos
+
+- Integridade temporal: tenants Rippling usam a política de feeds ativos com teto público de seis meses. Sem data de publicação comprovada, usa-se a primeira observação como aproximação; `createdOn` não é tratado como publicação. `history-data/jobs.db` mantém em `rippling_first_seen` somente identificador e primeira data, inclusive depois do prune, para que uma vaga reobservada não pareça nova. A tabela cresce com IDs únicos sem expiração automática; monitorar tamanho do SQLite compactado e limite de 100 MiB do GitHub. A migração recupera apenas datas ainda presentes no banco; histórico já apagado não é reconstruído. Impacto: site, Telegram, botwhats e agente seguem o snapshot com teto de seis meses; nenhuma agenda ou redundância muda. Após publicar, conferir migração, tamanho de `history-data` e contagens/idades no snapshot. Para reverter, reverter o código preservando o banco e a tabela compacta.
+- `jobs-dashboard/data/rippling_boards_seed.json` registra a seed auditável dos tenants Rippling (21 novos coletáveis validados ao vivo e revalidados em 2026-12-12 com as mesmas contagens, 77 vagas BR), com tenant e empresa (título do board, não nome normalizado confirmado), `allow_empty` nos tenants de 1 vaga BR e excluídos/pendentes registrados para revalidação; `skeelo` fica fora por já ter fonte própria (`jobs-dashboard/sources/skeelo.py`) e incluí-la duplicaria as vagas, porque a deduplicação trata cada fonte separadamente. Seed, não censo: tenant com vaga BR sem indexação, ou com localização genérica Remote/LatAm sem país, fica fora desta foto.
+- `jobs-dashboard/sources/rippling.py` carrega a seed com fallback para os mesmos 21 tenants, coleta a página pública de cada board com filtro Brasil no servidor (`country=BR`), paginação completa `page`/`pageSize` deduplicada por UUID, conferência da localização sem descarte silencioso (desconhecida é mantida e contada em `LAST_LOCATION_STATS`; só estrangeira explícita é descartada, também contada e impressa), paralelismo limitado, backoff em HTTP 429, truncamento registrado em `LAST_TRUNCATIONS` com aviso visível e falha isolada por tenant; `jobs-dashboard/pipeline.py` inclui os tenants `allow_empty` em `ALLOW_EMPTY_SOURCES`, `jobs-dashboard/dynamic_portals.py` registra os targets no validador dinâmico (como a Skeelo) com allow-empty de validação para os tenants de 1 vaga, e os rótulos das 21 fontes entram em `docs/app.js`, `docs/jobs-worker.js` e `jobs-dashboard/notify_telegram.py`.
+- `jobs-dashboard/tests/test_rippling.py`, `jobs-dashboard/tests/test_platform_targets.py`, `jobs-dashboard/tests/test_pipeline.py` e `jobs-dashboard/tests/test_validate_dynamic_portals.py` cobrem contagens (21 tenants Rippling, registro global 889), exclusão da Skeelo, paginação/dedup, filtro Brasil, localização desconhecida mantida/contada, allow-empty, truncamento registrado e falha isolada sem rede. O mapa de arquivos rastreados ganha o coletor, a seed e o teste novos; a contagem sobe para 272.
+- Impacto esperado: catálogo público e consumidores site, Telegram, botwhats e agente podem receber as 77 vagas BR dos 21 boards na primeira coleta real após o merge, sem alteração nos publicadores nem na redundância (a Skeelo continua na fonte própria). Pós-implantação: conferir contagens por fonte Rippling, logs de truncamento/localização e o snapshot publicado; a primeira coleta real e a validação do `publication_guard` ficam para a rotina. Reversão: reverter os commits desta inclusão, sem apagar checkpoints nem dados históricos.
 ## 2026-12-12 — Portais sem resposta: correções rápidas
 
 - Proteção de histórico: `pages.yml` e o merge parcial restauram sempre o SQLite válido da ponta atual de `history-data`, sem cache antigo, registram a revisão usada e bloqueiam a publicação se essa ponta mudar durante a coleta. Os dois fluxos mantêm a fila `catalog-publication` e a lease do Git para mudanças concorrentes após a verificação. Em erro de restauração, a coleta falha sem recorrer a cache; reverter a alteração do workflow se houver regressão operacional, sem apagar o banco.
@@ -724,7 +731,7 @@ Se houver `dispatch_unconfirmed`, verificar manualmente o run no GitHub antes de
 
 ## Mapa dos arquivos rastreados
 
-Escopo: 270 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
+Escopo: 273 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
 
 ### Raiz e automação GitHub
 
@@ -804,6 +811,7 @@ Escopo: 270 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `jobs-dashboard/data/compleo_boards_seed.json` — seed auditável dos boards públicos Compleo (atuais `jobs.compleo.app` e legados `{tenant}.compleo.com.br`) usados pela coleta.
 - `jobs-dashboard/data/eightfold_boards_seed.json` — seed auditável dos tenants públicos Eightfold usados pela coleta, com a API (`apply`/`pcsx`) de cada tenant.
 - `jobs-dashboard/data/recrutai_boards_seed.json` — seed auditável dos tenants públicos Recrut.AI usados pela coleta.
+- `jobs-dashboard/data/rippling_boards_seed.json` — seed auditável dos tenants públicos Rippling usados pela coleta (Skeelo fora, por ter fonte própria).
 - `jobs-dashboard/data/oracle_boards_seed.json` — seed auditável dos boards públicos Oracle usados pela coleta.
 - `jobs-dashboard/data/workday_boards_seed.json` — seed auditável dos boards públicos Workday usados pela coleta.
 - `jobs-dashboard/data/totvs_boards_seed.json` — seed auditável dos boards públicos TOTVS usados pela coleta.
@@ -886,6 +894,7 @@ O registro de adaptadores fica em `jobs-dashboard/sources/__init__.py`. Cada mó
 - `jobs-dashboard/sources/requested_portals_28082026.py` — grupo de portais incluídos em 28/08.
 - `jobs-dashboard/sources/requested_portals_29082026.py` — grupo de portais incluídos em 29/08.
 - `jobs-dashboard/sources/requested_portals_aug2026.py` — demais portais solicitados em agosto.
+- `jobs-dashboard/sources/rippling.py` — tenants da plataforma Rippling declarados na seed externa, coletados da página pública do board com filtro Brasil.
 - `jobs-dashboard/sources/sankhya_senior.py` — vagas Sankhya, Senior (com `detail_cache`) e catálogo declarativo dos 169 quadros Mindsight (`MINDSIGHT_BOARDS`, `MINDSIGHT_FETCHERS`, `MINDSIGHT_TARGETS`), com fallback dos 19 quadros originais.
 - `jobs-dashboard/sources/skeelo.py` — vagas Skeelo (API ATS Rippling).
 - `jobs-dashboard/sources/smartrecruiters_brazil.py` — empresas SmartRecruiters no Brasil.
@@ -962,6 +971,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `jobs-dashboard/tests/test_pwc_source.py` — fonte PwC.
 - `jobs-dashboard/tests/test_quickin_pagination.py` — paginação Quickin.
 - `jobs-dashboard/tests/test_recrut_ai_sources.py` — fontes Recrut.ai.
+- `jobs-dashboard/tests/test_rippling.py` — fonte Rippling.
 - `jobs-dashboard/tests/test_recrutei_current_markup.py` — HTML atual Recrutei.
 - `jobs-dashboard/tests/test_rendered_browser.py` — navegador renderizado.
 - `jobs-dashboard/tests/test_requested_portals_16092026.py` — portais do lote de 16/09.

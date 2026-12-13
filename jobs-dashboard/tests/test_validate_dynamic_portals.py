@@ -48,6 +48,14 @@ class DynamicSourceSelectionTests(unittest.TestCase):
                 "skeelo",
                 "wellfound",
                 "workable_brazil",
+                # Rippling genérico: 21 tenants validados no smoke
+                # dinâmico, coletados pelo registro geral/pipeline.
+                "g-mining-services", "onerpm", "perle", "quartile",
+                "accommodations-plus-international", "latitudesh",
+                "eurasia-group", "oneclick-code", "selfpublishingcom",
+                "terradot", "hilbert", "must-university", "commandlink",
+                "onfleet", "sunco-lighting", "caliza", "wingz", "argyle",
+                "rallyware", "well-done-chemical", "ip-house",
             },
         )
         self.assertEqual(
@@ -58,6 +66,39 @@ class DynamicSourceSelectionTests(unittest.TestCase):
             validate_dynamic_portals.OPTIONAL_EMPTY_SOURCES,
             set(dynamic_portals.OPTIONAL_EMPTY_SOURCES),
         )
+
+    def test_allow_empty_source_validates_with_zero_rows(self):
+        fake_sources = (
+            ("tinyboard", lambda: []),
+            ("bigboard", lambda: [{
+                "source": "bigboard", "native_id": "bigboard-1",
+                "title": "Vaga", "url": "https://example.com/1",
+            }]),
+        )
+        stdout = io.StringIO()
+        with mock.patch.object(
+            validate_dynamic_portals, "SOURCES", fake_sources
+        ), mock.patch.object(
+            validate_dynamic_portals,
+            "VALIDATION_ALLOW_EMPTY_SOURCES",
+            {"tinyboard"},
+        ), redirect_stdout(stdout):
+            exit_code = validate_dynamic_portals.main([])
+        self.assertEqual(exit_code, 0)
+        self.assertIn("[tinyboard] ok       0 vagas", stdout.getvalue())
+
+        # Fonte obrigatória vazia continua falhando o smoke.
+        stdout_fail = io.StringIO()
+        with mock.patch.object(
+            validate_dynamic_portals, "SOURCES", fake_sources[:1]
+        ), mock.patch.object(
+            validate_dynamic_portals,
+            "VALIDATION_ALLOW_EMPTY_SOURCES",
+            set(),
+        ), redirect_stdout(stdout_fail):
+            exit_code_fail = validate_dynamic_portals.main([])
+        self.assertEqual(exit_code_fail, 1)
+        self.assertIn("[tinyboard] FALHA", stdout_fail.getvalue())
 
     def test_shard_targets_partitions_disjointly_and_completely(self):
         items = tuple((f"src-{index}", lambda i=index: i) for index in range(11))

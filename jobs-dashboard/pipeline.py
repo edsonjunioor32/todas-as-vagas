@@ -94,6 +94,12 @@ ALLOW_EMPTY_SOURCES = frozenset({
     # failing it or preserving a stale snapshot.
     "ericsson", "morganstanley", "paypal", "amdocs", "britishcouncil",
     "infineon", "nvidia",
+    # Rippling tenants validated with only 1 Brazilian vacancy on
+    # 2026-12-12 (allow_empty na seed rippling_boards_seed.json): a
+    # week with no Brazilian vacancy clears the source instead of
+    # failing it or preserving a stale snapshot.
+    "sunco-lighting", "caliza", "wingz", "argyle", "rallyware",
+    "well-done-chemical", "ip-house",
     # Boards validados ao vivo vazios em 2026-12-12 (investigação dos
     # portais sem resposta): responderam 200 com catálogo vazio
     # confirmado, então zero vagas limpa a fonte em vez de gerar

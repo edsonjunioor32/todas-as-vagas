@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-12",
+  "source": "Enumeracao busca web/Wayback validada ao vivo com country=BR em 2026-12-12 e revalidada no mesmo dia com as mesmas contagens: 21 tenants novos coletaveis, 77 vagas BR (432 no total dos boards). Cada board registra tenant e empresa (titulo do board, nao nome normalizado confirmado); tenants com 1 vaga BR sao allow_empty. skeelo fica fora por ja ter fonte propria (sources/skeelo.py); coletar os dois lados duplicaria as vagas porque a deduplicacao trata cada fonte separadamente. Tenants vivos sem vaga BR e boards 404 ficam registrados para revalidacao, fora da coleta diaria. Seed, nao censo: o Wayback truncou em 20.000 URLs (1.162 tenants distintos sao piso da plataforma) e tenant com vaga BR sem indexacao, ou com localizacao generica Remote/LatAm sem pais, fica fora desta foto.",
+  "board_count": 21,
+  "boards": [
+    {
+      "board": "g-mining-services",
+      "source": "g-mining-services",
+      "tenant": "g-mining-services_pt",
+      "company": "G Mining Services",
+      "company_confirmed": false,
+      "jobs_at_discovery": 16,
+      "jobs_total_at_discovery": 16,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "onerpm",
+      "source": "onerpm",
+      "tenant": "onerpm",
+      "company": "ONErpm",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "jobs_total_at_discovery": 10,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "perle",
+      "source": "perle",
+      "tenant": "perle",
+      "company": "Perle",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "jobs_total_at_discovery": 174,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "quartile",
+      "source": "quartile",
+      "tenant": "careers-quartile",
+      "company": "Quartile",
+      "company_confirmed": false,
+      "jobs_at_discovery": 6,
+      "jobs_total_at_discovery": 9,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "accommodations-plus-international",
+      "source": "accommodations-plus-international",
+      "tenant": "accommodations-plus-international",
+      "company": "Accommodations Plus International",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "jobs_total_at_discovery": 71,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "latitudesh",
+      "source": "latitudesh",
+      "tenant": "latitudesh-jobs",
+      "company": "Latitude.sh",
+      "company_confirmed": false,
+      "jobs_at_discovery": 5,
+      "jobs_total_at_discovery": 6,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "eurasia-group",
+      "source": "eurasia-group",
+      "tenant": "eurasia-group",
+      "company": "Eurasia Group",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "jobs_total_at_discovery": 13,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "oneclick-code",
+      "source": "oneclick-code",
+      "tenant": "oneclick-code-careers",
+      "company": "OneClick Code",
+      "company_confirmed": false,
+      "jobs_at_discovery": 4,
+      "jobs_total_at_discovery": 4,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "selfpublishingcom",
+      "source": "selfpublishingcom",
+      "tenant": "selfpublishingcom-careers",
+      "company": "selfpublishing.com",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "jobs_total_at_discovery": 29,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "terradot",
+      "source": "terradot",
+      "tenant": "terradot-careers",
+      "company": "Terradot",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "jobs_total_at_discovery": 4,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "hilbert",
+      "source": "hilbert",
+      "tenant": "hilbert",
+      "company": "Hilbert",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "jobs_total_at_discovery": 23,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "must-university",
+      "source": "must-university",
+      "tenant": "must-university",
+      "company": "MUST University",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "jobs_total_at_discovery": 7,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "commandlink",
+      "source": "commandlink",
+      "tenant": "commandlink",
+      "company": "CommandLink",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "jobs_total_at_discovery": 11,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "onfleet",
+      "source": "onfleet",
+      "tenant": "onfleet-careers",
+      "company": "Onfleet",
+      "company_confirmed": false,
+      "jobs_at_discovery": 3,
+      "jobs_total_at_discovery": 15,
+      "validated_on": "2026-12-12"
+    },
+    {
+      "board": "sunco-lighting",
+      "source": "sunco-lighting",
+      "tenant": "sunco-lighting",
+      "company": "SUNCO",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 9,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "caliza",
+      "source": "caliza",
+      "tenant": "caliza",
+      "company": "Caliza Financial Technologies",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 2,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "wingz",
+      "source": "wingz",
+      "tenant": "wingz-international",
+      "company": "Wingz",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 10,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "argyle",
+      "source": "argyle",
+      "tenant": "argyle",
+      "company": "Argyle",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 2,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "rallyware",
+      "source": "rallyware",
+      "tenant": "rallyware-careers",
+      "company": "Rallyware",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 5,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "well-done-chemical",
+      "source": "well-done-chemical",
+      "tenant": "well-done-chemical-llc",
+      "company": "Well Done Chemical",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 1,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    },
+    {
+      "board": "ip-house",
+      "source": "ip-house",
+      "tenant": "ip-house",
+      "company": "IP House",
+      "company_confirmed": false,
+      "jobs_at_discovery": 1,
+      "jobs_total_at_discovery": 11,
+      "validated_on": "2026-12-12",
+      "allow_empty": true
+    }
+  ],
+  "excluded_already_collected": [
+    {
+      "board": "skeelo",
+      "tenant": "skeelo",
+      "validated_on": "2026-12-12",
+      "reason": "Empresa ja coletada pela fonte propria skeelo (sources/skeelo.py, via API skeelo.com validando URLs ats.rippling.com/skeelo/jobs/<UUID>); na validacao de referencia eram 11 vagas, 7 BR. Incluir na seed generica duplicaria as vagas."
+    }
+  ],
+  "pending_revalidation": [
+    {
+      "board": "bitkernel",
+      "tenant": "bitkernel",
+      "jobs_at_discovery": 0,
+      "jobs_total_at_discovery": 0,
+      "validated_on": "2026-12-12",
+      "reason": "Board vivo com 0 vagas na foto de 2026-12-12; revalidar antes de entrar na coleta (candidato a allow_empty)."
+    },
+    {
+      "board": "domaine-careers",
+      "tenant": "domaine-careers",
+      "jobs_at_discovery": 0,
+      "jobs_total_at_discovery": 15,
+      "validated_on": "2026-12-12",
+      "reason": "Board vivo com 15 vagas e 0 BR na foto de 2026-12-12; revalidar antes de entrar na coleta."
+    },
+    {
+      "board": "portside",
+      "tenant": "portside",
+      "jobs_at_discovery": 0,
+      "jobs_total_at_discovery": 7,
+      "validated_on": "2026-12-12",
+      "reason": "Board vivo com 7 vagas e 0 BR na foto de 2026-12-12; revalidar antes de entrar na coleta."
+    }
+  ],
+  "excluded_not_found": [
+    {
+      "board": "dadosfera-carreiras",
+      "tenant": "dadosfera-carreiras",
+      "validated_on": "2026-12-12",
+      "reason": "404 ao vivo em 2026-12-12, apesar de indexado na busca (tinha 14 vagas BR no crawl); board encerrado ou renomeado."
+    },
+    {
+      "board": "pronto",
+      "tenant": "pronto",
+      "validated_on": "2026-12-12",
+      "reason": "404 ao vivo em 2026-12-12, apesar de indexado na busca (vaga em Nova Lima/MG no crawl); board encerrado ou renomeado."
+    },
+    {
+      "board": "hey-lieu",
+      "tenant": "hey-lieu",
+      "validated_on": "2026-12-12",
+      "reason": "404 ao vivo em 2026-12-12, apesar de indexado na busca; board encerrado ou renomeado."
+    }
+  ]
+}
