@@ -174,10 +174,9 @@ def _has_empty_positions_payload(markup):
     root = _resolve_nuxt(markup)
     if root is None:
         return False
-    return any(
-        isinstance(value, dict) and value.get("job_positions") == []
-        for value in _walk(root)
-    )
+    positions = [value["job_positions"] for value in _walk(root)
+                 if isinstance(value, dict) and "job_positions" in value]
+    return bool(positions) and all(value == [] for value in positions)
 
 
 def _extract_positions(markup):
@@ -248,12 +247,14 @@ def _collect_board(source, list_url):
     )
     company, records = _extract_positions(markup)
     if not records:
-        if source in ALLOW_EMPTY_SOURCES and _has_empty_positions_payload(markup):
-            return []
         parser = PublicPageParser()
         parser.feed(markup)
-        if not any(DETAIL_RE.search(url) for url, _label in parser.anchors):
-            raise RuntimeError(f"Convagas/{source} returned no public vacancy records")
+        has_links = any(DETAIL_RE.search(url) for url, _label in parser.anchors)
+        if (source in ALLOW_EMPTY_SOURCES and not has_links
+                and not job_posting(markup or "")
+                and _has_empty_positions_payload(markup)):
+            return []
+        raise RuntimeError(f"Convagas/{source} returned no public vacancy records")
 
     # Fetch detail pages for descriptions, but retain the list metadata if one
     # detail request is temporarily unavailable.

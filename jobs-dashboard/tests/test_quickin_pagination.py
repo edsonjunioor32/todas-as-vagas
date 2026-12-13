@@ -164,6 +164,24 @@ class QuickinPaginationTests(unittest.TestCase):
                 )
         browser.assert_not_called()
 
+    def test_ambiguous_empty_is_never_accepted_after_rendering(self):
+        for markup in (self._nuxt_markup('[{"metadata":1},{"docs":2,"total":3},[],0]'),
+                       '<html>{"docs":[],"total":0}</html>', '<html></html>'):
+            with self.subTest(markup=markup), patch.object(quickin, "get_text", return_value=markup), patch.object(
+                quickin, "rendered_paginated_links", return_value=[]
+            ):
+                with self.assertRaises(RuntimeError):
+                    quickin._fetch_board("indiq", "indiq", allow_empty=True)
+
+    def test_non_authoritative_empty_still_collects_rendered_jobs(self):
+        markup = self._nuxt_markup('[{"metadata":1},{"docs":2,"total":3},[],0]')
+        with patch.object(quickin, "get_text", return_value=markup), patch.object(
+            quickin, "rendered_paginated_links", return_value=self._rendered(1, board="indiq")
+        ) as browser, patch.object(quickin, "_fetch_detail", side_effect=self._fake_detail):
+            rows = quickin._fetch_board("indiq", "indiq", allow_empty=True)
+        self.assertEqual(len(rows), 1)
+        browser.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

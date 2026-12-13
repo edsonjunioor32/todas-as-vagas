@@ -256,6 +256,9 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE INDEX IF NOT EXISTS idx_jobs_dedupe ON jobs(dedupe_key);
 CREATE INDEX IF NOT EXISTS idx_jobs_seen ON jobs(last_seen_date);
 CREATE INDEX IF NOT EXISTS idx_jobs_source ON jobs(source);
+CREATE TABLE IF NOT EXISTS snapshot_suppressed_jobs (
+    job_uid TEXT PRIMARY KEY
+);
 CREATE TABLE IF NOT EXISTS source_health (
     source              TEXT PRIMARY KEY,
     last_success_at     TEXT DEFAULT '',
@@ -536,6 +539,20 @@ def source_health_snapshot(conn):
         }
         for source, last_success, failure_started in rows
     }
+
+
+def reconcile_snapshot_suppression(conn, empty_sources, observed_rows, healthy_sources):
+    """Hide historical rows after a confirmed empty, until observed again."""
+    conn.executemany(
+        "INSERT OR IGNORE INTO snapshot_suppressed_jobs (job_uid) SELECT job_uid FROM jobs WHERE source = ?",
+        [(source,) for source in empty_sources],
+    )
+    conn.executemany(
+        "DELETE FROM snapshot_suppressed_jobs WHERE job_uid = ?",
+        [(f"{row['source']}:{row['native_id'] or row['url']}",)
+         for row in observed_rows if row.get("source") in healthy_sources],
+    )
+    conn.commit()
 
 
 def upsert(conn, jobs, today=None):
@@ -1170,6 +1187,8 @@ def export_snapshot(conn, out_path, fresh_days=3, today=None, max_jobs=None,
                source_status, source_type, source_publication_type
         FROM jobs
         WHERE (last_seen_date >= ?{failed_clause})
+          AND NOT EXISTS (SELECT 1 FROM snapshot_suppressed_jobs AS suppressed
+                          WHERE suppressed.job_uid = jobs.job_uid)
           {gupy_failed_clause}
           AND (expires_date IS NULL OR expires_date = '' OR expires_date >= ?)
           AND COALESCE(NULLIF(market, ''), 'Não informado') <> 'Não informado'

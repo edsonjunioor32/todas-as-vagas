@@ -32,16 +32,6 @@ NUXT_DATA_RE = re.compile(
     r'<script[^>]+id=["\']__NUXT_DATA__["\'][^>]*>([\s\S]*?)</script>',
     re.I,
 )
-# Literal (non-reference) payload shape, e.g. window.__NUXT__ JSON.
-_LITERAL_EMPTY_CATALOG_RE = re.compile(
-    r'"docs"\s*:\s*\[\s*\]\s*,\s*"total"\s*:\s*0\b'
-    r'|"total"\s*:\s*0\b\s*,\s*"docs"\s*:\s*\[\s*\]'
-)
-_LITERAL_NONEMPTY_CATALOG_RE = re.compile(
-    r'"docs"\s*:\s*\[\s*\{|"total"\s*:\s*[1-9][0-9]*\b'
-)
-
-
 def _detail_pattern(board):
     return re.compile(
         rf"/{re.escape(board)}/jobs/([a-z0-9]{{12,}})(?:[/?#]|$)",
@@ -390,27 +380,24 @@ def _confirmed_empty_catalog(markup):
     The static HTML never carries vacancy links, so without this check an
     empty (or dead) board burned up to 120s of rendered Chromium just to
     confirm there was nothing there. Anything ambiguous -- no payload,
-    a non-empty docs list, a positive total, conflicting catalogs --
-    returns False and the caller keeps the previous rendered path.
+    a non-empty docs list, a positive total, nested or conflicting catalogs --
+    returns False and the caller keeps the rendered path; an empty render
+    without authoritative confirmation is a failure.
     """
     root = _resolve_nuxt(markup)
-    if root is not None:
-        catalogs = [
-            value for value in _walk_payload(root)
-            if isinstance(value, dict)
-            and isinstance(value.get("docs"), list)
-            and isinstance(value.get("total"), int)
-            and not isinstance(value.get("total"), bool)
-        ]
-        if catalogs:
-            return all(
-                not catalog["docs"] and catalog["total"] == 0
-                for catalog in catalogs
-            )
-    text = markup or ""
-    return bool(
-        _LITERAL_EMPTY_CATALOG_RE.search(text)
-        and not _LITERAL_NONEMPTY_CATALOG_RE.search(text)
+    if root is None:
+        try:
+            root = json.loads(markup or "")
+        except (TypeError, ValueError):
+            return False
+    if not isinstance(root, dict) or root.get("docs") != []:
+        return False
+    total = root.get("total")
+    if type(total) is not int or total != 0:
+        return False
+    return not any(
+        value is not root and ("docs" in value or "total" in value)
+        for value in _walk_payload(root) if isinstance(value, dict)
     )
 
 
@@ -492,8 +479,6 @@ def _fetch_board(board, source=None, company_override="", allow_empty=False):
         links = _merge_links(links, rendered, detail_re)
 
     if not links:
-        if allow_empty:
-            return []
         detail = f": {catalog_error}" if catalog_error else ""
         raise RuntimeError(
             f"Quickin/{source} returned no public vacancy links{detail}"

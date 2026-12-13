@@ -887,6 +887,17 @@ def main(before_persist=None):
         )
     else:
         storage.upsert(conn, rows, today=collection_today)
+    successful_metrics = [metric for metric in source_metrics
+                          if metric.get("name") not in failed
+                          and metric.get("status") in ("ok", "vazio")
+                          and metric.get("dropped") == 0]
+    storage.reconcile_snapshot_suppression(
+        conn,
+        {metric["name"] for metric in successful_metrics
+         if metric.get("name") in ALLOW_EMPTY_SOURCES and metric.get("jobs") == 0},
+        rows,
+        {metric["name"] for metric in successful_metrics},
+    )
     if "smartrecruiters_brazil" in selected_sources:
         # Seed state is written only now, after the vacancies are stored;
         # dry-run returned above and never reaches this point.

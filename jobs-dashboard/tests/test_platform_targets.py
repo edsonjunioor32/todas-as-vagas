@@ -626,6 +626,18 @@ class AllowEmptyBoardsTests(unittest.TestCase):
                     "entera", "https://carreirasentera.convagas.com.br/"
                 )
 
+    def test_convagas_empty_payload_with_vacancy_evidence_fails(self):
+        empty = '<script id="__NUXT_DATA__">[{"job_positions":1},[]]</script>'
+        for suffix in ('<a href="/vaga/abcdefgh">vaga</a>',
+                       '<script type="application/ld+json">{"@type":"JobPosting","title":"Vaga"}</script>'):
+            with self.subTest(suffix=suffix), patch.object(convagas, "get_text", return_value=empty + suffix):
+                with self.assertRaises(RuntimeError):
+                    convagas._collect_board("entera", "https://carreirasentera.convagas.com.br/")
+        mixed = '<script id="__NUXT_DATA__">[{"a":1,"b":2},{"job_positions":3},{"job_positions":4},[],[5],{}]</script>'
+        with patch.object(convagas, "get_text", return_value=mixed):
+            with self.assertRaises(RuntimeError):
+                convagas._collect_board("entera", "https://carreirasentera.convagas.com.br/")
+
 
 if __name__ == "__main__":
     unittest.main()

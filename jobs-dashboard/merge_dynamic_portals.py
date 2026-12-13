@@ -73,7 +73,7 @@ def collect_rows(persist_checkpoints=True):
         target for target in TARGETS
         if target[0] not in OPTIONAL_EMPTY_SOURCES
     ]
-    rows, failed, _metrics = pipeline.collect(
+    rows, failed, metrics = pipeline.collect(
         active_targets, persist_checkpoints=persist_checkpoints
     )
 
@@ -94,6 +94,16 @@ def collect_rows(persist_checkpoints=True):
     rows, dropped_unknown = pipeline.discard_unknown_market(rows)
     counts = Counter(row["source"] for row in rows)
     failed = set(failed)
+    empty_success = {
+        metric["name"] for metric in metrics
+        if metric.get("name") in pipeline.ALLOW_EMPTY_SOURCES
+        and metric.get("name") in TARGET_NAMES - OPTIONAL_EMPTY_SOURCES
+        and metric.get("name") not in failed
+        and metric.get("status") in ("vazio", "ok")
+        and metric.get("jobs") == 0 and metric.get("dropped") == 0
+    }
+    for source in empty_success:
+        counts[source] = 0
     missing = sorted((TARGET_NAMES - OPTIONAL_EMPTY_SOURCES) - set(counts))
     if missing:
         failed.update(missing)
@@ -208,11 +218,12 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
             reported_count = -1
         reported_counts[source] = reported_count
         actual_count = row_counts.get(source, 0)
-        if actual_count == 0 or reported_count != actual_count:
+        valid_empty = source in pipeline.ALLOW_EMPTY_SOURCES and reported_count == 0
+        if (actual_count == 0 and not valid_empty) or reported_count != actual_count:
             failed_this_run.add(source)
     healthy_sources = {
         source for source, count in reported_counts.items()
-        if count > 0
+        if (count > 0 or (count == 0 and source in pipeline.ALLOW_EMPTY_SOURCES))
         and count == row_counts.get(source, 0)
         and source not in failed_this_run
     }
@@ -236,6 +247,8 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
         shutil.copy2(db_path, temp_db)
         conn = storage.connect(str(temp_db))
         storage.upsert(conn, rows, today=merge_today)
+        confirmed_empty = {source for source in healthy_sources if reported_counts[source] == 0}
+        storage.reconcile_snapshot_suppression(conn, confirmed_empty, rows, healthy_sources)
         storage.update_source_health(
             conn,
             attempted_sources=touched_sources,
@@ -244,7 +257,7 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
         )
         removed = {}
         for source in sorted(healthy_sources):
-            if source in storage.ACTIVE_PUBLIC_FEED_SOURCES:
+            if source in storage.ACTIVE_PUBLIC_FEED_SOURCES or source in confirmed_empty:
                 # Keep the same history retention as the main collection.
                 removed[source] = 0
                 continue
