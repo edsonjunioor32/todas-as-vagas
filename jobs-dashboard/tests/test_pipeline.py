@@ -1049,6 +1049,52 @@ class StorageTests(unittest.TestCase):
             conn.close()
 
 
+    def test_paused_source_is_not_a_failure_but_rows_stay_preserved(self):
+        # Paused on purpose (assefaz/atitude/azify/cprocco): never in
+        # failed_sources or the outage warning, even if an older run left
+        # a failure timestamp behind; stored rows remain eligible until
+        # the normal publication-age cutoff, like a failed source.
+        with tempfile.TemporaryDirectory() as temporary:
+            conn = storage.connect(str(Path(temporary) / "jobs.db"))
+            for source in ("assefaz", "portal"):
+                row = sample_job(source, "1")
+                row["published_date"] = "2026-11-02"
+                storage.upsert(conn, [row], today="2026-11-02")
+            storage.update_source_health(
+                conn,
+                attempted_sources={"assefaz", "portal"},
+                failed_sources={"assefaz", "portal"},
+                observed_at="2026-11-02T08:00:00+00:00",
+            )
+            storage.update_source_health(
+                conn,
+                attempted_sources={"portal"},
+                failed_sources={"portal"},
+                observed_at="2026-11-10T08:00:00+00:00",
+                paused_sources={"assefaz"},
+            )
+            health = storage.source_health_snapshot(conn)["assefaz"]
+            self.assertEqual(health["failure_started_at"], "")
+            self.assertTrue(health["last_success_at"])
+
+            out = Path(temporary) / "vagas.json"
+            count, _ = storage.export_snapshot(
+                conn,
+                str(out),
+                fresh_days=3,
+                today="2026-11-10",
+                failed_sources=["portal", "assefaz"],
+                paused_sources=["assefaz"],
+                selected_sources={"portal"},
+            )
+            payload = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(count, 2)
+            self.assertEqual(payload["failed_sources"], ["portal"])
+            self.assertEqual(payload["paused_sources"], ["assefaz"])
+            self.assertNotIn("assefaz", payload["source_failure_started_at"])
+            self.assertEqual(payload["failed_source_count"], 1)
+            conn.close()
+
     def test_failed_gupy_is_never_exported_as_current(self):
         with tempfile.TemporaryDirectory() as temporary:
             conn = storage.connect(str(Path(temporary) / "jobs.db"))

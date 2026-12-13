@@ -42,6 +42,11 @@ assert.match(
   /const warningSources = sourceWarningSources\(data\)/,
   'A interface deve ocultar falhas ainda dentro da tolerância de 24 horas.'
 );
+assert.match(
+  app,
+  /paused_sources/,
+  'Fontes pausadas de propósito não entram no alerta de indisponibilidade.'
+);
 
 console.log('Filtro sem seleção não gera chips fantasma.');
 

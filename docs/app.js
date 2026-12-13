@@ -394,8 +394,10 @@
     const thresholdMs = thresholdHours * 60 * 60 * 1000;
     const lastSuccessAt = data.source_last_success_at || {};
     const failureStartedAt = data.source_failure_started_at || {};
+    const pausedSources = new Set(data.paused_sources || []);
     if (!Number.isFinite(generatedAt)) return [];
     return (data.failed_sources || []).filter(source => {
+      if (pausedSources.has(source)) return false;
       const lastSuccess = Date.parse(String(lastSuccessAt[source] || ''));
       const failureStarted = Date.parse(String(failureStartedAt[source] || ''));
       const reference = Number.isFinite(lastSuccess) ? lastSuccess : failureStarted;

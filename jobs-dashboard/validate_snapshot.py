@@ -118,12 +118,21 @@ def main():
                 "redução insegura do snapshot geral: "
                 f"{previous_count} para {count} vagas; publicação bloqueada"
             )
+    paused_sources = {
+        str(source).strip() for source in (data.get("paused_sources") or [])
+        if str(source).strip()
+    }
+    # Paused sources are not failures and do not count towards the outage
+    # limit, but their disappearance as rows age out is confirmed, not a
+    # silent loss, so continuity still accepts them.
     failed_sources = sorted({
         str(source).strip() for source in (data.get("failed_sources") or [])
         if str(source).strip()
-    })
+    } - paused_sources)
     if previous is not None:
-        validate_source_continuity(data, previous, set(failed_sources))
+        validate_source_continuity(
+            data, previous, set(failed_sources) | paused_sources
+        )
     max_failed_sources = env_int("MAX_FAILED_SOURCES", 50)
     if max_failed_sources >= 0 and len(failed_sources) > max_failed_sources:
         print(

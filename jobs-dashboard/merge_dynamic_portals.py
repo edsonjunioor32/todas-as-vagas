@@ -180,9 +180,13 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
     if not db_path.exists() or not json_path.exists():
         raise RuntimeError("catálogo atual não encontrado para a mesclagem parcial")
     current = json.loads(json_path.read_text(encoding="utf-8"))
+    # Paused sources are not failures: drop them even if an older snapshot
+    # still lists them in failed_sources. Their rows stay preserved via
+    # paused_sources in export_snapshot below.
     previous_failed = {
-        str(source).strip() for source in current.get("failed_sources") or [] if str(source).strip()
-    }
+        str(source).strip() for source in current.get("failed_sources") or []
+        if str(source).strip()
+    } - set(pipeline.PAUSED_SOURCES)
     failed_this_run = {
         str(source).strip() for source in (failed_sources or []) if str(source).strip()
     }
@@ -216,7 +220,10 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
         raise RuntimeError(
             "nenhuma fonte dinâmica saudável; catálogo atual mantido sem substituição"
         )
-    failed_after = sorted((previous_failed - healthy_sources) | failed_this_run)
+    failed_after = sorted(
+        ((previous_failed - healthy_sources) | failed_this_run)
+        - set(pipeline.PAUSED_SOURCES)
+    )
     previous_collected = dict(current.get("collected_source_counts") or {})
     previous_collected.update(collected_counts)
     merge_today = storage.local_today().isoformat()
@@ -254,6 +261,7 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
                 max_age_days=storage.publication_max_age_days(merge_today),
                 source_counts=dict(sorted(previous_collected.items())),
                 failed_sources=failed_after,
+                paused_sources=sorted(pipeline.PAUSED_SOURCES),
                 glassdoor_cache=pipeline.load_glassdoor_cache(),
                 selected_sources=touched_sources,
             )

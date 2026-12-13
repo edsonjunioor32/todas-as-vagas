@@ -457,18 +457,38 @@ def record_source_volumes(conn, counts, healthy_sources, observed_at=None,
     conn.execute("DELETE FROM source_volume WHERE observed_at < ?", (cutoff,))
 
 
-def update_source_health(conn, attempted_sources, failed_sources, observed_at=None):
-    """Persist the last success and the beginning of a continuous outage."""
+def update_source_health(conn, attempted_sources, failed_sources,
+                         observed_at=None, paused_sources=None):
+    """Persist the last success and the beginning of a continuous outage.
+
+    Paused sources were not attempted on purpose: they are not failures,
+    so any stale ``failure_started_at`` left from before the pause (or
+    from when paused sources were marked unavailable) is cleared without
+    touching ``last_success_at``.
+    """
     backfill_source_health(conn)
+    paused = {
+        str(source).strip() for source in (paused_sources or [])
+        if str(source).strip()
+    }
     attempted = {
         str(source).strip() for source in (attempted_sources or [])
         if str(source).strip()
-    }
+    } - paused
     failed = {
         str(source).strip() for source in (failed_sources or [])
         if str(source).strip()
-    }
+    } - paused
     observed_at = str(observed_at or utc_now_iso()).strip()
+    for source in sorted(paused):
+        conn.execute(
+            """
+            INSERT INTO source_health (source, last_success_at, failure_started_at)
+            VALUES (?, '', '')
+            ON CONFLICT(source) DO UPDATE SET failure_started_at = ''
+            """,
+            (source,),
+        )
     for source in sorted(attempted):
         if source in failed:
             conn.execute(
@@ -1041,13 +1061,16 @@ def export_snapshot(conn, out_path, fresh_days=3, today=None, max_jobs=None,
                     max_age_months=2,
                     max_raw_mb=64, source_counts=None, failed_sources=None,
                     max_age_days=None, selected_sources=None, glassdoor_cache=None,
-                    active_feed_sources=None):
+                    active_feed_sources=None, paused_sources=None):
     """Export jobs seen in a recent successful collection window.
 
     A three-day tolerance prevents a temporary portal outage from instantly
     removing all of that portal's vacancies from the public page. When a
     source explicitly failed, its last valid rows remain eligible until the
     normal publication-age cutoff instead of disappearing after three days.
+    Paused sources (``paused_sources``) keep the same row preservation but
+    are reported separately in the payload: they were not attempted, so
+    they never appear in ``failed_sources`` or in the outage warning.
     Gupy is the exception: its cached rows are not current unless a successful
     collection on this date confirms a public candidate-MCP result (or the
     legacy published/external evidence) and a permitted non-talent-pool type.
@@ -1071,15 +1094,26 @@ def export_snapshot(conn, out_path, fresh_days=3, today=None, max_jobs=None,
         if str(source).strip()
     } if selected_sources is not None else None
     health_snapshot = source_health_snapshot(conn)
+    paused = sorted({
+        str(source).strip() for source in (paused_sources or [])
+        if str(source).strip()
+    })
+    paused_set = set(paused)
     persisted_failures = [
         source for source, item in health_snapshot.items()
-        if item.get("failure_started_at")
+        if item.get("failure_started_at") and source not in paused_set
     ]
     raw_failed = list(failed_sources or [])
     if selected_set is not None:
         raw_failed.extend(persisted_failures)
-    failed = sorted({str(source).strip() for source in raw_failed if str(source).strip()})
-    preserve_failed = [source for source in failed if source != "gupy"]
+    failed = sorted({
+        str(source).strip() for source in raw_failed
+        if str(source).strip() and str(source).strip() not in paused_set
+    })
+    preserve_failed = [
+        source for source in sorted(set(failed) | paused_set)
+        if source != "gupy"
+    ]
     failed_clause = ""
     failed_params = []
     if preserve_failed:
@@ -1274,6 +1308,7 @@ def export_snapshot(conn, out_path, fresh_days=3, today=None, max_jobs=None,
         "source_counts": dict(sorted(snapshot_source_counts.items())),
         "collected_source_counts": source_counts,
         "failed_sources": failed,
+        "paused_sources": paused,
         "source_warning_after_hours": SOURCE_WARNING_AFTER_HOURS,
         "source_last_success_at": {
             source: item["last_success_at"]
@@ -1283,7 +1318,7 @@ def export_snapshot(conn, out_path, fresh_days=3, today=None, max_jobs=None,
         "source_failure_started_at": {
             source: item["failure_started_at"]
             for source, item in health_snapshot.items()
-            if item["failure_started_at"]
+            if item["failure_started_at"] and source not in paused_set
         },
         "companies": len({row[2] for row in rows if row[2]}),
         "pcd_count": sum(1 for row in rows if row[20]),
