@@ -73,9 +73,11 @@ jobs:
     steps:
       - name: Baixar repositório
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # A fila não é FIFO; o grupo serializa cada execução até publicar seu snapshot.
+      # Ao sair da fila, atualize só a base incremental com a última versão publicada.
       - name: Sincronizar snapshot-base da main
         run: |
-          git fetch --depth=1 --no-tags origin main
+          git fetch --depth=1 --no-tags origin +refs/heads/main:refs/remotes/origin/main
           git show origin/main:docs/data/linkedin_vagas.json > docs/data/linkedin_vagas.json
 
       - name: Configurar Python 3.12
