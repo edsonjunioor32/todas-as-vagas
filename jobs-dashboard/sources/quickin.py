@@ -26,6 +26,18 @@ QUICKIN_PAGE_SIZE = 10
 CATALOG_MAX_WORKERS = max(1, min(16, int(os.environ.get("QUICKIN_CATALOG_WORKERS", "5"))))
 SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "quickin_boards_seed.json"
 DETAIL_RE = re.compile(r"/infovagas/jobs/([a-z0-9]{12,})(?:[/?#]|$)", re.I)
+NUXT_DATA_RE = re.compile(
+    r'<script[^>]+id=["\']__NUXT_DATA__["\'][^>]*>([\s\S]*?)</script>',
+    re.I,
+)
+# Literal (non-reference) payload shape, e.g. window.__NUXT__ JSON.
+_LITERAL_EMPTY_CATALOG_RE = re.compile(
+    r'"docs"\s*:\s*\[\s*\]\s*,\s*"total"\s*:\s*0\b'
+    r'|"total"\s*:\s*0\b\s*,\s*"docs"\s*:\s*\[\s*\]'
+)
+_LITERAL_NONEMPTY_CATALOG_RE = re.compile(
+    r'"docs"\s*:\s*\[\s*\{|"total"\s*:\s*[1-9][0-9]*\b'
+)
 
 
 def _detail_pattern(board):
@@ -310,6 +322,92 @@ def _fetch_detail(url, label, source="infovagas", detail_re=DETAIL_RE,
 ALLOW_EMPTY_BOARDS = frozenset({"indiq", "rhville", "voerh"})
 
 
+def _resolve_nuxt(markup):
+    """Resolve Nuxt's compact reference-array payload into Python values."""
+    match = NUXT_DATA_RE.search(markup or "")
+    if not match:
+        return None
+    try:
+        payload = json.loads(html.unescape(match.group(1)))
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(payload, list):
+        return None
+    memo = {}
+    visiting = set()
+    wrappers = {"Reactive", "ShallowReactive", "Set"}
+
+    def resolve_index(index):
+        if not isinstance(index, int) or isinstance(index, bool):
+            return index
+        if index < 0 or index >= len(payload):
+            return index
+        if index in memo:
+            return memo[index]
+        if index in visiting:
+            return None
+        visiting.add(index)
+        value = resolve(payload[index])
+        visiting.remove(index)
+        memo[index] = value
+        return value
+
+    def resolve(value):
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, int):
+            return resolve_index(value)
+        if isinstance(value, list):
+            if value and value[0] in wrappers:
+                return [resolve(item) for item in value[1:]]
+            return [resolve(item) for item in value]
+        if isinstance(value, dict):
+            return {key: resolve(item) for key, item in value.items()}
+        return value
+
+    return resolve_index(0)
+
+
+def _walk_payload(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from _walk_payload(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _walk_payload(child)
+
+
+def _confirmed_empty_catalog(markup):
+    """True only when the Nuxt payload confirms docs=[] and total=0.
+
+    The static HTML never carries vacancy links, so without this check an
+    empty (or dead) board burned up to 120s of rendered Chromium just to
+    confirm there was nothing there. Anything ambiguous -- no payload,
+    a non-empty docs list, a positive total, conflicting catalogs --
+    returns False and the caller keeps the previous rendered path.
+    """
+    root = _resolve_nuxt(markup)
+    if root is not None:
+        catalogs = [
+            value for value in _walk_payload(root)
+            if isinstance(value, dict)
+            and isinstance(value.get("docs"), list)
+            and isinstance(value.get("total"), int)
+            and not isinstance(value.get("total"), bool)
+        ]
+        if catalogs:
+            return all(
+                not catalog["docs"] and catalog["total"] == 0
+                for catalog in catalogs
+            )
+    text = markup or ""
+    return bool(
+        _LITERAL_EMPTY_CATALOG_RE.search(text)
+        and not _LITERAL_NONEMPTY_CATALOG_RE.search(text)
+    )
+
+
 def _fetch_board(board, source=None, company_override="", allow_empty=False):
     source = source or board
     list_url = f"{BASE_URL}/{board}/jobs"
@@ -331,6 +429,17 @@ def _fetch_board(board, source=None, company_override="", allow_empty=False):
 
     links, page_links = _catalog_page(first_markup, board, detail_re)
     first_page_count = len(links)
+
+    # Board vazio confirmado pelo payload Nuxt (docs=[]/total=0): não
+    # renderizar Chromium só para confirmar o vazio. allow_empty limpa a
+    # fonte; os demais falham rápido, preservando o snapshot anterior.
+    if not links and _confirmed_empty_catalog(first_markup):
+        if allow_empty:
+            return []
+        raise RuntimeError(
+            f"Quickin/{source} returned no public vacancy links"
+            " (payload Nuxt confirma catálogo vazio: docs=[]/total=0)"
+        )
 
     # Keep the cheap HTTP path when the board exposes real page links in HTML.
     # Do not fabricate ?page=N URLs: Quickin's current UI does not guarantee
