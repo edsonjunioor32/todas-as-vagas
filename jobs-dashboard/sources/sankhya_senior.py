@@ -108,7 +108,8 @@ def _senior_bool(value):
     return str(value or "").strip().casefold() in {"1", "true", "yes", "sim"}
 
 
-def _sankhya_rows(source="sankhya", base_url=SANKHYA, company="Sankhya"):
+def _sankhya_rows(source="sankhya", base_url=SANKHYA, company="Sankhya",
+                  allow_empty=False):
     # Mindsight chooses the locale through Accept-Language. Supplying it is
     # important: a bare urllib request can be redirected back to /sankhya and
     # never receive the Next.js data payload.
@@ -129,7 +130,12 @@ def _sankhya_rows(source="sankhya", base_url=SANKHYA, company="Sankhya"):
     except (TypeError, ValueError) as error:
         raise RuntimeError("Mindsight exposed invalid public vacancy JSON") from error
     entries = ((payload.get("props") or {}).get("pageProps") or {}).get("publicJobPostings")
-    if not isinstance(entries, list) or not entries:
+    if not isinstance(entries, list):
+        # Payload ausente/inesperado é falha de formato, nunca vazio válido.
+        raise RuntimeError(f"{company} public feed returned no active vacancy cards")
+    if not entries:
+        if allow_empty:
+            return []
         raise RuntimeError(f"{company} public feed returned no active vacancy cards")
 
     model_map = {"REMOTE": "remote", "HYBRID": "hybrid", "IN_PERSON": "on-site"}
@@ -314,11 +320,12 @@ CATALOG_MAX_WORKERS = max(1, min(16, int(os.environ.get("MINDSIGHT_CATALOG_WORKE
 SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "mindsight_boards_seed.json"
 
 
-def _fetch_mindsight_board(slug, company):
+def _fetch_mindsight_board(slug, company, allow_empty=False):
     return _sankhya_rows(
         source=slug,
         base_url=f"{MINDSIGHT_BASE}/{slug}",
         company=company,
+        allow_empty=allow_empty,
     )
 
 
@@ -354,7 +361,8 @@ def _load_boards():
     Seed format (jobs-dashboard/data/mindsight_boards_seed.json), mirroring
     totvs_boards_seed.json: {"schema_version": 1, "boards": [{"board": slug,
     "company": name, "paused": true only for azify, "allow_empty": true
-    only for fiotec}, ...]}. Extra seed fields (jobs_at_discovery,
+    for boards validated live empty (fiotec, overlabs)}, ...]}. Extra
+    seed fields (jobs_at_discovery,
     validated_on, company_confirmed) are audit metadata and are ignored
     here. Adding a board is now a one-place edit (the seed):
     MINDSIGHT_TARGETS and the registry derive from it, instead of the old
@@ -385,6 +393,8 @@ def _load_boards():
                 boards["azify"]["paused"] = True
             if "fiotec" in boards:
                 boards["fiotec"]["allow_empty"] = True
+            if "overlabs" in boards:
+                boards["overlabs"]["allow_empty"] = True
             return boards
     except (OSError, ValueError, TypeError, AttributeError):
         pass
@@ -393,7 +403,7 @@ def _load_boards():
         config = {"company": company}
         if slug == "azify":
             config["paused"] = True
-        if slug == "fiotec":
+        if slug in {"fiotec", "overlabs"}:
             config["allow_empty"] = True
         boards[slug] = config
     return boards
@@ -411,9 +421,9 @@ LAST_CATALOG_FAILURES = []
 LAST_CATALOG_STATS = {}
 
 
-def _make_mindsight_fetcher(slug, company):
+def _make_mindsight_fetcher(slug, company, allow_empty=False):
     def _fetch():
-        return _fetch_mindsight_board(slug, company)
+        return _fetch_mindsight_board(slug, company, allow_empty=allow_empty)
 
     _fetch.__name__ = f"fetch_{slug}"
     _fetch.__qualname__ = _fetch.__name__
@@ -421,7 +431,10 @@ def _make_mindsight_fetcher(slug, company):
 
 
 MINDSIGHT_FETCHERS = {
-    slug: _make_mindsight_fetcher(slug, company)
+    slug: _make_mindsight_fetcher(
+        slug, company,
+        allow_empty=bool(MINDSIGHT_BOARD_CONFIGS[slug].get("allow_empty")),
+    )
     for slug, company in MINDSIGHT_BOARDS
 }
 MINDSIGHT_TARGETS = tuple(
@@ -459,7 +472,10 @@ def fetch_all_mindsight_boards(boards=None):
     rows, failures, boards_ok, boards_empty = [], [], 0, 0
     with ThreadPoolExecutor(max_workers=CATALOG_MAX_WORKERS) as pool:
         futures = {
-            pool.submit(_fetch_mindsight_board, slug, config["company"]): slug
+            pool.submit(
+                _fetch_mindsight_board, slug, config["company"],
+                allow_empty=bool(config.get("allow_empty")),
+            ): slug
             for slug, config in active.items()
         }
         for future in as_completed(futures):
@@ -467,12 +483,6 @@ def fetch_all_mindsight_boards(boards=None):
             try:
                 board_rows = future.result()
             except Exception as error:  # noqa: BLE001 - isolated per board, recorded below
-                if active[slug].get("allow_empty") and (
-                    "no active vacancy" in str(error)
-                    or "no recognizable vacancy" in str(error)
-                ):
-                    boards_empty += 1
-                    continue
                 failures.append(
                     {"board": slug, "error": f"{type(error).__name__}: {error}"[:200]}
                 )

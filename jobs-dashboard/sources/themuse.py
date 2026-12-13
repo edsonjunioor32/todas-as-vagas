@@ -18,7 +18,7 @@ import time
 
 from ._http import get_json
 from ._common import strip_html, iso_date, work_model_label, job
-from ._rendered import BrowserlessRows, BrowserlessUnavailable, browserless_content
+from ._rendered import BrowserlessRows, BrowserlessUnavailable, browserless_content, browserless_sources_enabled
 
 BASE = "https://www.themuse.com/api/public/jobs"
 MAX_PAGES = 45   # the feed exposes ~20k pages; 45 × 20 ≈ 900 recent jobs
@@ -90,6 +90,8 @@ def fetch():
             try:
                 payload = _validate_page(get_json(_page_url(page)))
             except (RuntimeError, OSError, ValueError) as error:
+                if not browserless_sources_enabled():
+                    raise
                 # Via direta falhou (ex.: 403 Cloudflare): não insistir nela
                 # nas páginas seguintes; o restante vai via Browserless.
                 direct_error = error

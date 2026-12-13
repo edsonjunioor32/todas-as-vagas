@@ -70,7 +70,8 @@
     },
     {
       "board": "overlabs",
-      "company": "Overlabs"
+      "company": "Overlabs",
+      "allow_empty": true
     },
     {
       "board": "sicoobcocred",

@@ -537,6 +537,7 @@
           generated_at: data.generated_at || '',
           fresh_days: data.fresh_days || 3,
           failed_sources: Array.isArray(data.failed_sources) ? data.failed_sources : [],
+          paused_sources: Array.isArray(data.paused_sources) ? data.paused_sources : [],
           source_warning_after_hours: data.source_warning_after_hours || 24,
           source_last_success_at: data.source_last_success_at || {},
           source_failure_started_at: data.source_failure_started_at || {}

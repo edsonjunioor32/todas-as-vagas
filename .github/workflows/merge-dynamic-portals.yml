@@ -49,14 +49,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --depth=1 --no-tags origin +refs/heads/history-data:refs/remotes/origin/history-data
-          mkdir -p jobs-dashboard/data
-          git archive origin/history-data data | tar -x -C jobs-dashboard
-          # history-data is compressed because GitHub rejects blobs above 100 MiB.
-          if [ -f jobs-dashboard/data/jobs.db.gz ]; then
-            gzip -dc jobs-dashboard/data/jobs.db.gz > jobs-dashboard/data/jobs.db
-          fi
-          test -s jobs-dashboard/data/jobs.db
+          python3 jobs-dashboard/history_data.py restore
 
       - name: Restaurar snapshots públicos
         shell: bash
@@ -122,7 +115,7 @@ jobs:
             git worktree remove --force "$data_worktree" >/dev/null 2>&1 || true
           }
           trap cleanup EXIT
-          git fetch --depth=1 --no-tags origin +refs/heads/history-data:refs/remotes/origin/history-data
+          python3 jobs-dashboard/history_data.py check
           git worktree add --detach "$data_worktree" origin/history-data
           git -C "$data_worktree" switch -C history-data
           mkdir -p "$data_worktree/data"

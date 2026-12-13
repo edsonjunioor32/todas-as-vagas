@@ -15,7 +15,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 from ._common import is_brazil_location, job, strip_html, work_model_label
 from ._http import get_text
-from ._rendered import BrowserlessRows, BrowserlessUnavailable, browserless_content
+from ._rendered import BrowserlessRows, BrowserlessUnavailable, browserless_content, browserless_sources_enabled
 
 
 LUZA_URL = "https://www.careers-page.com/luza-group"
@@ -501,9 +501,7 @@ def _btg_rendered_rows():
             for item in current["rows"]:
                 key = _btg_native_id(item.get("href")) or item.get("href")
                 collected[key] = item
-            if collected and (
-                not current["total"] or len(collected) >= current["total"]
-            ):
+            if collected and current["total"] and len(collected) >= current["total"]:
                 break
             # BTG initially exposes only the first 100 cards. Scroll and
             # activate the public continuation control, when present, until
@@ -602,12 +600,6 @@ def _btg_rendered_rows():
             time.sleep(2 if last_action else 1)
         if not collected:
             raise RuntimeError("BTG did not expose public vacancy cards after rendering")
-        if current["total"] and len(collected) < current["total"]:
-            raise RuntimeError(
-                f"BTG rendered only {len(collected)}/{current['total']} vacancy cards "
-                f"(continuation={last_action or 'none'}; controls={'; '.join(last_controls[-20:])})"
-            )
-
         rows = []
         for item in collected.values():
             row = _btg_row(
@@ -618,6 +610,13 @@ def _btg_rendered_rows():
             )
             if row:
                 rows.append(row)
+        if not current["total"] or len(collected) < current["total"]:
+            error = RuntimeError(
+                f"BTG rendered only {len(collected)}/{current['total'] or '?'} vacancy cards "
+                f"(continuation={last_action or 'none'}; controls={'; '.join(last_controls[-20:])})"
+            )
+            error.rows = rows
+            raise error
         if not rows:
             raise RuntimeError("BTG rendered no Brazil vacancy cards")
         unique = {row["native_id"] or row["url"]: row for row in rows}
@@ -697,6 +696,7 @@ def _btg_browserless_rows():
         ),
     )
     unique = {}
+    items = _btg_listing_items(markup)
     for row in _btg_listing_rows(markup):
         unique[row["native_id"] or row["url"]] = row
     rows = list(unique.values())
@@ -707,11 +707,12 @@ def _btg_browserless_rows():
             health=dict(health, status="error", reason="invalid_content"),
         )
     total = _btg_announced_total(markup)
-    if total and len(rows) < total:
+    raw_ids = {_btg_native_id(href) or href for href, _title, _location in items}
+    if not total or len(raw_ids) < total:
         # Parcial não vira sucesso: o pipeline preserva a última coleta e
         # ainda aproveita as linhas lidas, como no renderizado local.
         error = RuntimeError(
-            f"BTG via Browserless renderizou {len(rows)}/{total} cards de vagas"
+            f"BTG via Browserless renderizou {len(raw_ids)}/{total or '?'} cards de vagas"
         )
         error.rows = rows
         error.browserless_health = {"browserless": health}
@@ -728,6 +729,7 @@ def fetch_btg():
     renderizada via Browserless; sem Browserless configurado, o erro
     combinado preserva a última coleta pelo pipeline, como hoje.
     """
+    enabled = browserless_sources_enabled()
     errors = []
     partial_rows = []
     try:
@@ -736,6 +738,7 @@ def fetch_btg():
             return rows
         errors.append("renderizado local sem cards")
     except Exception as error:  # noqa: BLE001 - via isolada, registrada abaixo
+        partial_rows = list(getattr(error, "rows", None) or [])
         errors.append(f"renderizado local: {error}")
 
     try:
@@ -743,9 +746,22 @@ def fetch_btg():
         rows = _btg_listing_rows(listing)
         if rows:
             unique = {row["native_id"] or row["url"]: row for row in rows}
-            return list(unique.values())
-        errors.append(f"listagem sem cards ({len(listing)} bytes)")
+            total = _btg_announced_total(listing)
+            ids = {_btg_native_id(href) or href for href, _title, _location in _btg_listing_items(listing)}
+            if total and len(ids) >= total:
+                return list(unique.values())
+            partial_rows = list({row["native_id"] or row["url"]: row
+                                 for row in partial_rows + list(unique.values())}.values())
+            errors.append(f"listagem incompleta ({len(ids)}/{total or '?'})")
+        else:
+            errors.append(f"listagem sem cards ({len(listing)} bytes)")
     except Exception as error:  # noqa: BLE001 - via isolada, registrada abaixo
+        if not enabled:
+            if partial_rows:
+                failure = RuntimeError(f"btg: renderização incompleta; listagem: {error}")
+                failure.rows = partial_rows
+                raise failure from error
+            raise
         errors.append(f"listagem: {error}")
 
     try:
@@ -769,7 +785,12 @@ def fetch_btg():
                     except Exception:
                         failed.append(url)
             if failed:
-                partial_rows = list(details.values())
+                partial_rows = list({row["native_id"] or row["url"]: row
+                                     for row in partial_rows + list(details.values())}.values())
+                if not enabled:
+                    error = RuntimeError(f"btg detail requests failed on {len(failed)}/{len(urls)} pages")
+                    error.rows = partial_rows
+                    raise error
                 errors.append(
                     f"sitemap: detalhes falharam em {len(failed)}/{len(urls)} páginas"
                 )
@@ -778,8 +799,18 @@ def fetch_btg():
             else:
                 return list(details.values())
     except Exception as error:  # noqa: BLE001 - via isolada, registrada abaixo
+        if not enabled:
+            if partial_rows:
+                failure = RuntimeError(f"btg: listagem incompleta; sitemap: {error}")
+                failure.rows = partial_rows
+                raise failure from error
+            raise
         errors.append(f"sitemap: {error}")
 
+    if not enabled:
+        failure = RuntimeError("btg: " + "; ".join(errors))
+        failure.rows = partial_rows
+        raise failure
     try:
         return _btg_browserless_rows()
     except BrowserlessUnavailable as error:
@@ -794,8 +825,9 @@ def fetch_btg():
     except RuntimeError as error:
         # Renderização parcial via Browserless: preserva o snapshot e
         # aproveita as linhas lidas (ou as do sitemap, se houver mais).
-        if partial_rows and len(partial_rows) > len(getattr(error, "rows", []) or []):
-            error.rows = partial_rows
+        if partial_rows:
+            error.rows = list({row["native_id"] or row["url"]: row
+                               for row in partial_rows + list(getattr(error, "rows", None) or [])}.values())
         raise
 
 TARGETS = (

@@ -449,6 +449,8 @@ def _browserless_endpoint():
         host == "browserless.io" or host.endswith(".browserless.io")
     ):
         raise ValueError("host não aprovado para Browserless")
+    if host not in _BROWSERLESS_LOCAL_HOSTS and parsed.scheme.casefold() != "https":
+        raise ValueError("endpoint Browserless remoto exige HTTPS")
     try:
         port = parsed.port
     except ValueError as error:
@@ -470,12 +472,17 @@ def _browserless_token():
     return token
 
 
+class _NoBrowserlessRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, "redirect refused", headers, fp)
+
+
 def _open_browserless(request, timeout):
-    return urllib.request.urlopen(request, timeout=timeout)
+    return urllib.request.build_opener(_NoBrowserlessRedirect()).open(request, timeout=timeout)
 
 
 def _reserve_browserless_call(source):
-    """Reserva uma chamada no orçamento compartilhado ou levanta indisponível."""
+    """Reserva chamada pelo tempo decorrido desde o início do orçamento compartilhado."""
     max_calls = _browserless_max_calls()
     time_budget = _browserless_time_budget_seconds()
     now = time.monotonic()
@@ -488,7 +495,7 @@ def _reserve_browserless_call(source):
                 reason="budget_exhausted",
                 health=_browserless_health_locked(source, "budget_exhausted"),
             )
-        if started is not None and elapsed >= time_budget:
+        if time_budget - elapsed < 5.0:
             raise BrowserlessUnavailable(
                 "orçamento de tempo Browserless esgotado nesta execução",
                 reason="time_budget_exhausted",
@@ -570,20 +577,26 @@ def browserless_content(
         timeout_seconds = max(
             float(timeout_seconds), wait_function_timeout_ms / 1000.0 + 15.0
         )
-    timeout_seconds = max(5.0, min(float(timeout_seconds), remaining or 5.0))
+    timeout_seconds = min(float(timeout_seconds), remaining)
 
+    # Divide o prazo do cliente entre navegação e esperas, com margem para
+    # transporte. O timeout do socket não garante cancelamento ou cobrança
+    # do serviço remoto após a desconexão.
+    remote_ms = max(1, int(timeout_seconds * 1000) - 500)
+    stages = 1 + bool(wait_selector) + bool(wait_function) + 1
+    stage_ms = max(1, remote_ms // stages)
     payload = {
         "url": url,
-        "waitForTimeout": _browserless_env_int("BROWSERLESS_WAIT_MS", 3000, 0, 15000),
-        "gotoOptions": {"waitUntil": "networkidle2"},
+        "waitForTimeout": min(_browserless_env_int("BROWSERLESS_WAIT_MS", 3000, 0, 15000), stage_ms),
+        "gotoOptions": {"waitUntil": "networkidle2", "timeout": stage_ms},
         "bestAttempt": True,
     }
     if wait_selector:
-        payload["waitForSelector"] = {"selector": wait_selector, "timeout": 30000}
+        payload["waitForSelector"] = {"selector": wait_selector, "timeout": min(30000, stage_ms)}
     if wait_function:
         payload["waitForFunction"] = {
             "fn": wait_function,
-            "timeout": int(wait_function_timeout_ms or 30000),
+            "timeout": min(int(wait_function_timeout_ms or 30000), stage_ms),
         }
     separator = "&" if "?" in endpoint else "?"
     target = f"{endpoint}{separator}{urllib.parse.urlencode({'token': token})}"

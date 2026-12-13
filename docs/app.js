@@ -394,8 +394,10 @@
     const thresholdMs = thresholdHours * 60 * 60 * 1000;
     const lastSuccessAt = data.source_last_success_at || {};
     const failureStartedAt = data.source_failure_started_at || {};
+    const pausedSources = new Set(data.paused_sources || []);
     if (!Number.isFinite(generatedAt)) return [];
     return (data.failed_sources || []).filter(source => {
+      if (pausedSources.has(source)) return false;
       const lastSuccess = Date.parse(String(lastSuccessAt[source] || ''));
       const failureStarted = Date.parse(String(failureStartedAt[source] || ''));
       const reference = Number.isFinite(lastSuccess) ? lastSuccess : failureStarted;
@@ -1646,7 +1648,13 @@
     const warningSources = sourceWarningSources(data);
     if (warningSources.length) {
       elements.sourceWarning.hidden = false;
-      elements.sourceWarning.textContent = `Alguns portais não responderam nesta atualização: ${warningSources.map(sourceLabel).join(', ')}. Resultados vistos recentemente podem ser preservados por até ${data.fresh_days || 3} dias.`;
+      // O alerta só aparece para fonte sem sucesso há pelo menos o
+      // limiar (24h) -- é acúmulo de falha, não necessariamente "nesta
+      // atualização". E a preservação de fonte falha ignora o recorte
+      // geral de fresh_days: a vaga fica até sair da janela normal de
+      // publicação (storage.export_snapshot).
+      const warningHours = Math.max(1, Number(data.source_warning_after_hours || 24));
+      elements.sourceWarning.textContent = `Alguns portais estão sem responder há pelo menos ${warningHours} horas: ${warningSources.map(sourceLabel).join(', ')}. As vagas já vistas desses portais continuam exibidas até saírem da janela normal de publicação.`;
     } else {
       elements.sourceWarning.hidden = true;
     }
