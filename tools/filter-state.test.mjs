@@ -47,6 +47,21 @@ assert.match(
   /paused_sources/,
   'Fontes pausadas de propósito não entram no alerta de indisponibilidade.'
 );
+assert.match(
+  app,
+  /sem responder há pelo menos/,
+  'O alerta deve dizer que a falha acumulou o limiar de horas, não que foi nesta atualização.'
+);
+assert.match(
+  app,
+  /janela normal de publicação/,
+  'A preservação de fonte falha vai até a janela de publicação, não até fresh_days.'
+);
+assert.doesNotMatch(
+  app,
+  /preservados por até/,
+  'A frase imprecisa de preservação por até 3 dias deve sair.'
+);
 
 console.log('Filtro sem seleção não gera chips fantasma.');
 
