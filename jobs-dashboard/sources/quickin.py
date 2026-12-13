@@ -305,7 +305,12 @@ def _fetch_detail(url, label, source="infovagas", detail_re=DETAIL_RE,
     return row
 
 
-def _fetch_board(board, source=None, company_override=""):
+# Boards validated live empty on 2026-12-12 (also allow_empty in the
+# seed): zero vacancies clears the source instead of failing it.
+ALLOW_EMPTY_BOARDS = frozenset({"indiq", "rhville", "voerh"})
+
+
+def _fetch_board(board, source=None, company_override="", allow_empty=False):
     source = source or board
     list_url = f"{BASE_URL}/{board}/jobs"
     detail_re = _detail_pattern(board)
@@ -361,6 +366,8 @@ def _fetch_board(board, source=None, company_override=""):
         links = _merge_links(links, rendered, detail_re)
 
     if not links:
+        if allow_empty:
+            return []
         detail = f": {catalog_error}" if catalog_error else ""
         raise RuntimeError(
             f"Quickin/{source} returned no public vacancy links{detail}"
@@ -394,12 +401,13 @@ def fetch_finayatech():
     return _fetch_board("finayatech", "finayatech", company_override="FinayaTech")
 
 
-def fetch_company(board, source=None, company=""):
+def fetch_company(board, source=None, company="", allow_empty=False):
     """Collect every public vacancy from one Quickin company board."""
     return _fetch_board(
         board,
         source=source or board,
         company_override=company,
+        allow_empty=allow_empty,
     )
 
 
@@ -720,9 +728,12 @@ def company_label(tenant):
     )
 
 
-def _make_company_fetcher(tenant, company, source=None):
+def _make_company_fetcher(tenant, company, source=None, allow_empty=False):
     def _fetch():
-        return fetch_company(tenant, source=source or tenant, company=company)
+        return fetch_company(
+            tenant, source=source or tenant, company=company,
+            allow_empty=allow_empty,
+        )
 
     safe_name = re.sub(r"[^a-z0-9_]+", "_", tenant.lower()).strip("_")
     _fetch.__name__ = f"fetch_{safe_name}"
@@ -735,7 +746,8 @@ def _load_boards():
 
     Seed format (jobs-dashboard/data/quickin_boards_seed.json), mirroring
     totvs_boards_seed.json: {"schema_version": 1, "boards": [{"board": slug,
-    "company": name, "source": optional registry name}, ...]}. Extra seed
+    "company": name, "source": optional registry name, "allow_empty": true
+    for boards validated live empty}, ...]}. Extra seed
     fields (board_title, jobs_at_discovery, validated_on, company_confirmed)
     are audit metadata from discovery and are ignored here. ``source`` is
     only set when the slug would collide with an existing/paused source
@@ -756,14 +768,21 @@ def _load_boards():
             source = str(entry.get("source") or slug).strip()
             if not slug or slug in boards or source in seen_sources:
                 continue
-            boards[slug] = {"company": company, "source": source}
+            config = {"company": company, "source": source}
+            if entry.get("allow_empty") or slug in ALLOW_EMPTY_BOARDS:
+                config["allow_empty"] = True
+            boards[slug] = config
             seen_sources.add(source)
         if boards:
             return boards
     except (OSError, ValueError, TypeError, AttributeError):
         pass
     return {
-        tenant: {"company": company_label(tenant), "source": tenant}
+        tenant: {
+            "company": company_label(tenant),
+            "source": tenant,
+            **({"allow_empty": True} if tenant in ALLOW_EMPTY_BOARDS else {}),
+        }
         for tenant in FALLBACK_TENANTS
     }
 
@@ -779,7 +798,10 @@ LAST_CATALOG_STATS = {}
 
 
 COMPANY_FETCHERS = {
-    config["source"]: _make_company_fetcher(board, config["company"], config["source"])
+    config["source"]: _make_company_fetcher(
+        board, config["company"], config["source"],
+        allow_empty=bool(config.get("allow_empty")),
+    )
     for board, config in QUICKIN_BOARDS.items()
 }
 
@@ -800,12 +822,13 @@ def fetch_all_company_boards(boards=None):
     """
     global LAST_CATALOG_FAILURES, LAST_CATALOG_STATS
     boards = QUICKIN_BOARDS if boards is None else boards
-    rows, failures, boards_ok = [], [], 0
+    rows, failures, boards_ok, boards_empty = [], [], 0, 0
     with ThreadPoolExecutor(max_workers=CATALOG_MAX_WORKERS) as pool:
         futures = {
             pool.submit(
                 fetch_company, board,
                 source=config["source"], company=config["company"],
+                allow_empty=bool(config.get("allow_empty")),
             ): board
             for board, config in boards.items()
         }
@@ -819,6 +842,8 @@ def fetch_all_company_boards(boards=None):
                 )
                 continue
             boards_ok += 1
+            if not board_rows:
+                boards_empty += 1
             rows.extend(board_rows)
     failures.sort(key=lambda failure: failure["board"])
     LAST_CATALOG_FAILURES = failures
@@ -826,6 +851,7 @@ def fetch_all_company_boards(boards=None):
         "boards_total": len(boards),
         "boards_ok": boards_ok,
         "boards_failed": len(failures),
+        "boards_empty": boards_empty,
         "catalog_jobs": len(rows),
     }
     print(

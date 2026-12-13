@@ -83,6 +83,9 @@ class CollectionTests(unittest.TestCase):
             "elerarenovaveis",
             "ericsson", "morganstanley", "paypal", "amdocs",
             "britishcouncil", "infineon", "nvidia",
+            # Vazios legítimos confirmados ao vivo em 2026-12-12.
+            "arcorbrasil", "bancooriginal", "entera", "indiq", "overlabs",
+            "rhville", "voerh",
         }
 
         self.assertEqual(

@@ -13,6 +13,7 @@ from sources import (  # noqa: E402
     abler,
     ats_boards,
     compleo,
+    convagas,
     eightfold,
     oracle_careers,
     quickin,
@@ -70,6 +71,10 @@ class PlatformTargetTests(unittest.TestCase):
         )
         self.assertTrue(sankhya_senior.MINDSIGHT_BOARD_CONFIGS["azify"]["paused"])
         self.assertTrue(sankhya_senior.MINDSIGHT_BOARD_CONFIGS["fiotec"]["allow_empty"])
+        self.assertTrue(sankhya_senior.MINDSIGHT_BOARD_CONFIGS["overlabs"]["allow_empty"])
+        for board in ("indiq", "rhville", "voerh"):
+            self.assertTrue(quickin.QUICKIN_BOARDS[board]["allow_empty"])
+        self.assertIn("entera", convagas.ALLOW_EMPTY_SOURCES)
         for test_slug in ("demoprodutos", "pilotomindsight", "sankhyateste"):
             self.assertNotIn(test_slug, sankhya_senior.MINDSIGHT_BOARD_CONFIGS)
         # TOTVS: seed externa com os 22 originais + 619 válidos da enumeração
@@ -167,6 +172,8 @@ class PlatformTargetTests(unittest.TestCase):
         self.assertIn("magalu", oracle_careers.SITES)
         self.assertIn("bancobmg", oracle_careers.SITES)
         self.assertTrue(oracle_careers.SITES["elerarenovaveis"]["allow_empty"])
+        self.assertTrue(oracle_careers.SITES["arcorbrasil"]["allow_empty"])
+        self.assertTrue(oracle_careers.SITES["bancooriginal"]["allow_empty"])
         # Segundo site Braskem (CX_1001) agrupado na mesma fonte:
         # sobreposição medida em 2026-12-12, 54 Ids comuns e 3
         # exclusivos BR, deduplicados por Id na coleta.
@@ -242,7 +249,7 @@ class PlatformTargetTests(unittest.TestCase):
             "badboard": {"company": "Bad", "source": "badboard"},
         }
 
-        def fake_fetch_company(board, source=None, company=""):
+        def fake_fetch_company(board, source=None, company="", allow_empty=False):
             if board == "badboard":
                 raise RuntimeError("boom")
             return [{"source": source, "company": company, "native_id": "okboard:1"}]
@@ -262,11 +269,13 @@ class PlatformTargetTests(unittest.TestCase):
             "fiotec": {"company": "Fiotec", "allow_empty": True},
         }
 
-        def fake_fetch_board(slug, company):
+        def fake_fetch_board(slug, company, allow_empty=False):
             if slug == "badboard":
                 raise RuntimeError("boom")
             if slug == "fiotec":
-                raise RuntimeError("Fiotec public feed returned no active vacancy cards")
+                # allow_empty válido retorna [] (não levanta mais).
+                assert allow_empty
+                return []
             if slug == "azify":
                 raise AssertionError("paused board must not be fetched")
             return [{"source": slug, "company": company, "native_id": "okboard:1"}]
@@ -560,6 +569,62 @@ class PlatformTargetTests(unittest.TestCase):
         with patch.object(ats_boards, "get_json", return_value=[]):
             with self.assertRaisesRegex(RuntimeError, "Lever/neon returned no vacancies"):
                 ats_boards.LEVER_BOARD_FETCHERS["neon"]()
+
+
+class AllowEmptyBoardsTests(unittest.TestCase):
+    """Vazios legítimos confirmados em 2026-12-12 (sem rede)."""
+
+    def test_mindsight_allow_empty_board_returns_no_rows(self):
+        markup = (
+            '<script id="__NEXT_DATA__" type="application/json">'
+            '{"props":{"pageProps":{"publicJobPostings":[]}}}'
+            "</script>"
+        )
+        with patch.object(sankhya_senior, "get_text", return_value=markup):
+            self.assertEqual(
+                sankhya_senior._fetch_mindsight_board(
+                    "overlabs", "Overlabs", allow_empty=True
+                ),
+                [],
+            )
+            with self.assertRaisesRegex(RuntimeError, "no active vacancy"):
+                sankhya_senior._fetch_mindsight_board("overlabs", "Overlabs")
+
+    def test_mindsight_missing_payload_is_not_empty(self):
+        markup = (
+            '<script id="__NEXT_DATA__" type="application/json">'
+            '{"props":{"pageProps":{}}}'
+            "</script>"
+        )
+        with patch.object(sankhya_senior, "get_text", return_value=markup):
+            with self.assertRaisesRegex(RuntimeError, "no active vacancy"):
+                sankhya_senior._fetch_mindsight_board(
+                    "overlabs", "Overlabs", allow_empty=True
+                )
+
+    def test_convagas_entera_empty_payload_returns_no_rows(self):
+        # Nuxt reference-array: root -> {company_name, job_positions: []}
+        markup = (
+            '<script id="__NUXT_DATA__" type="application/json">'
+            '[{"company_name":1,"job_positions":2},"ENTERA",[]]'
+            "</script>"
+        )
+        with patch.object(convagas, "get_text", return_value=markup):
+            self.assertEqual(
+                convagas._collect_board(
+                    "entera", "https://carreirasentera.convagas.com.br/"
+                ),
+                [],
+            )
+
+    def test_convagas_broken_payload_is_not_empty(self):
+        with patch.object(
+            convagas, "get_text", return_value="<html>sem payload</html>"
+        ):
+            with self.assertRaisesRegex(RuntimeError, "no public vacancy"):
+                convagas._collect_board(
+                    "entera", "https://carreirasentera.convagas.com.br/"
+                )
 
 
 if __name__ == "__main__":

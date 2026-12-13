@@ -53,6 +53,7 @@ FALLBACK_SITES = {
         "site_slug": "BancoOriginal",
         "locale": "pt-BR",
         "company": "Banco Original",
+        "allow_empty": True,
     },
     "braskem": {
         "host": "https://epiw.fa.la1.oraclecloud.com",
@@ -110,6 +111,7 @@ FALLBACK_SITES = {
         "site_slug": "NossasVagas",
         "locale": "pt-BR",
         "company": "Arcor Brasil",
+        "allow_empty": True,
     },
 }
 

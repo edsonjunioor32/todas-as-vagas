@@ -94,6 +94,13 @@ ALLOW_EMPTY_SOURCES = frozenset({
     # failing it or preserving a stale snapshot.
     "ericsson", "morganstanley", "paypal", "amdocs", "britishcouncil",
     "infineon", "nvidia",
+    # Boards validados ao vivo vazios em 2026-12-12 (investigação dos
+    # portais sem resposta): responderam 200 com catálogo vazio
+    # confirmado, então zero vagas limpa a fonte em vez de gerar
+    # UNEXPECTED_EMPTY e preservar snapshot velho. allow_empty também
+    # nas seeds Oracle/Mindsight/Quickin e no coletor Convagas.
+    "arcorbrasil", "bancooriginal", "entera", "indiq", "overlabs",
+    "rhville", "voerh",
 })
 NONEMPTY_SOURCES = frozenset(
     {name for name, _fetch in REGISTRY if name not in ALLOW_EMPTY_SOURCES}

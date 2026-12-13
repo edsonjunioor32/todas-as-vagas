@@ -30,6 +30,11 @@ NUXT_DATA_RE = re.compile(
 )
 
 
+# Boards validated live empty on 2026-12-12: a valid payload with zero
+# positions clears the source instead of failing it. A missing/broken
+# payload still raises, so format changes are never read as empty.
+ALLOW_EMPTY_SOURCES = frozenset({"entera"})
+
 TARGETS = (
     ("syos", "https://syos.convagas.com.br/?depto=CS"),
     ("copytec", "https://copytec.convagas.com.br/"),
@@ -164,6 +169,17 @@ def _fallback_records(markup):
     }
 
 
+def _has_empty_positions_payload(markup):
+    """True only when the Nuxt payload explicitly lists zero positions."""
+    root = _resolve_nuxt(markup)
+    if root is None:
+        return False
+    return any(
+        isinstance(value, dict) and value.get("job_positions") == []
+        for value in _walk(root)
+    )
+
+
 def _extract_positions(markup):
     company, records = _payload_positions(markup)
     if records:
@@ -232,6 +248,8 @@ def _collect_board(source, list_url):
     )
     company, records = _extract_positions(markup)
     if not records:
+        if source in ALLOW_EMPTY_SOURCES and _has_empty_positions_payload(markup):
+            return []
         parser = PublicPageParser()
         parser.feed(markup)
         if not any(DETAIL_RE.search(url) for url, _label in parser.anchors):
