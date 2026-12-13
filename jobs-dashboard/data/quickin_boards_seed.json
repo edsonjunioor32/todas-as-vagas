@@ -457,7 +457,8 @@
     },
     {
       "board": "rhville",
-      "company": "RH Ville"
+      "company": "RH Ville",
+      "allow_empty": true
     },
     {
       "board": "po2hc",
@@ -569,7 +570,8 @@
     },
     {
       "board": "indiq",
-      "company": "Indiq"
+      "company": "Indiq",
+      "allow_empty": true
     },
     {
       "board": "vagasconsultoria",
@@ -613,7 +615,8 @@
     },
     {
       "board": "voerh",
-      "company": "VOE RH"
+      "company": "VOE RH",
+      "allow_empty": true
     },
     {
       "board": "sapiens",

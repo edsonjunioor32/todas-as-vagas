@@ -224,32 +224,10 @@ jobs:
             catalog-collection-v1-${{ steps.collection-context.outputs.resume_key }}-
 
       - name: Restaurar banco histórico
-        id: jobs-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: jobs-dashboard/data/jobs.db
-          key: jobs-db-v1-${{ github.run_id }}
-          restore-keys: |
-            jobs-db-v1-
-
-      - name: Recuperar banco histórico de reserva
-        if: steps.jobs-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
-          if [ -f jobs-dashboard/data/jobs.db ]; then
-            echo "Banco histórico já está disponível."
-            exit 0
-          fi
-          git fetch --depth=1 --no-tags origin +refs/heads/history-data:refs/remotes/origin/history-data
-          mkdir -p jobs-dashboard/data
-          git archive origin/history-data data | tar -x -C jobs-dashboard
-          # history-data is compressed because GitHub rejects blobs above 100 MiB.
-          # This refresh validates the complete recovery path after the fix.
-          if [ -f jobs-dashboard/data/jobs.db.gz ]; then
-            gzip -dc jobs-dashboard/data/jobs.db.gz > jobs-dashboard/data/jobs.db
-          fi
-          test -s jobs-dashboard/data/jobs.db
+          python3 jobs-dashboard/history_data.py restore
 
       - name: Capturar fotografia anterior para proteção
         shell: bash
@@ -510,7 +488,7 @@ jobs:
             git worktree remove --force "$data_worktree" >/dev/null 2>&1 || true
           }
           trap cleanup EXIT
-          git fetch --depth=1 --no-tags origin +refs/heads/history-data:refs/remotes/origin/history-data
+          python3 jobs-dashboard/history_data.py check
           git worktree add --detach "$data_worktree" origin/history-data
           git -C "$data_worktree" switch -C history-data
           mkdir -p "$data_worktree/data"

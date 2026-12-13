@@ -1,4 +1,5 @@
 """Tests for the public Rippling ATS career-board collector (no network)."""
+import copy
 import json
 import sys
 import unittest
@@ -87,6 +88,47 @@ class RipplingTests(unittest.TestCase):
     def setUp(self):
         rippling.LAST_TRUNCATIONS.clear()
         rippling.LAST_LOCATION_STATS.clear()
+
+    def test_selects_only_requested_filtered_query(self):
+        markup = board_html("onerpm", [position(1)], 1)
+        prefix, suffix = markup.split('>', 1)
+        data = json.loads(suffix.rsplit('</script>', 1)[0])
+        queries = data['props']['pageProps']['dehydratedState']['queries']
+        decoy = copy.deepcopy(queries[0])
+        decoy['queryKey'][4]['country'] = 'US'
+        decoy['state']['data']['items'] = [position(2)]
+        queries.insert(0, decoy)
+        with patch.object(rippling, 'get_text', return_value=prefix + '>' + json.dumps(data) + '</script>'):
+            rows = rippling.fetch_onerpm()
+        self.assertEqual([row['native_id'] for row in rows], [uuid(1)])
+
+    def test_rejects_unverified_or_ambiguous_queries(self):
+        markup = board_html('sunco-lighting', [], 0)
+        prefix, suffix = markup.split('>', 1)
+        original = json.loads(suffix.rsplit('</script>', 1)[0])
+        for mutation in ('country', 'tenant', 'page', 'pageSize', 'duplicate', 'missing'):
+            with self.subTest(mutation=mutation):
+                data = copy.deepcopy(original)
+                queries = data['props']['pageProps']['dehydratedState']['queries']
+                key = queries[0]['queryKey']
+                if mutation == 'country': key[4]['country'] = 'US'
+                elif mutation == 'tenant': key[1] = 'other'
+                elif mutation == 'page': key[4]['page'] = 1
+                elif mutation == 'pageSize': key[4]['pageSize'] = 1
+                elif mutation == 'duplicate': queries.insert(0, copy.deepcopy(queries[0]))
+                else: del key[4]['country']
+                with patch.object(rippling, 'get_text', return_value=prefix + '>' + json.dumps(data) + '</script>'):
+                    with self.assertRaises(RuntimeError):
+                        rippling.fetch_sunco_lighting()
+
+    def test_invalid_foreign_item_fails_even_for_allow_empty(self):
+        foreign = [{'countryCode': 'US', 'country': 'United States'}]
+        for overrides in ({'id': 'invalid'}, {'name': ''}):
+            with self.subTest(overrides=overrides):
+                item = position(1, tenant='sunco-lighting', locations=foreign, **overrides)
+                with patch.object(rippling, 'get_text', return_value=board_html('sunco-lighting', [item], 1)):
+                    with self.assertRaisesRegex(RuntimeError, 'valid UUID or title'):
+                        rippling.fetch_sunco_lighting()
 
     def test_catalog_paginates_dedupes_and_normalizes(self):
         pages = [

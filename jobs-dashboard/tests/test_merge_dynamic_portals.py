@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 import json
+import gzip
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -39,6 +42,121 @@ def sample(source, native_id, *, published="2026-08-25", description=""):
 
 
 class PartialCatalogTests(unittest.TestCase):
+    def test_history_restore_replaces_stale_cache_and_failed_full_run_keeps_empty(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            remote, checkout = root / "remote.git", root / "checkout"
+            subprocess.run(["git", "init", "--bare", str(remote)], check=True, capture_output=True)
+            checkout.mkdir()
+            subprocess.run(["git", "init", str(checkout)], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(checkout), "remote", "add", "origin", str(remote)], check=True)
+            db, stale = root / "jobs.db", root / "stale.db"
+            conn = storage.connect(str(db))
+            storage.upsert(conn, [sample("indiq", "old"), sample("rhville", "old")], today="2026-08-25")
+            conn.close()
+            shutil.copyfile(db, stale)
+            snapshot, fit = root / "vagas.json", root / "fit.json"
+            snapshot.write_text(json.dumps({"count": 2, "failed_sources": [], "collected_source_counts": {}}), encoding="utf-8")
+            with patch.object(merge, "TARGET_NAMES", {"indiq", "rhville"}), patch.object(
+                merge, "OPTIONAL_EMPTY_SOURCES", set()
+            ), patch.object(storage, "local_today", return_value=date(2026, 8, 25)):
+                merge.merge_catalog([], {"indiq": 0}, db_path=db, json_path=snapshot, fit_path=fit, failed_sources=["rhville"])
+
+            def remote_git(*args, data=None):
+                return subprocess.run(["git", "--git-dir", str(remote), *args], input=data,
+                                      check=True, capture_output=True).stdout.decode().strip()
+
+            blob = remote_git("hash-object", "-w", "--stdin", data=gzip.compress(db.read_bytes()))
+            data_tree = remote_git("mktree", data=f"100644 blob {blob}\tjobs.db.gz\n".encode())
+            tree = remote_git("mktree", data=f"040000 tree {data_tree}\tdata\n".encode())
+            commit = remote_git("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                                "commit-tree", tree, "-m", "fixture")
+            remote_git("update-ref", "refs/heads/history-data", commit)
+            restored = checkout / "jobs.db"
+            shutil.copyfile(stale, restored)
+            marker = checkout / "history-sha"
+            helper = DASHBOARD / "history_data.py"
+            subprocess.run([sys.executable, str(helper), "restore", "--db", str(restored), "--marker", str(marker)], cwd=checkout, check=True)
+            conn = storage.connect(str(restored))
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM jobs WHERE source='indiq'").fetchone()[0], 1)
+            conn.close()
+            full_snapshot = root / "full.json"
+            metrics = [{"name": "indiq", "status": "falha", "jobs": 0, "dropped": 0},
+                       {"name": "rhville", "status": "ok", "jobs": 1, "dropped": 0}]
+            with patch.object(sys, "argv", ["pipeline.py"]), patch.object(pipeline, "ROOT", root), patch.object(
+                pipeline, "DB_PATH", restored
+            ), patch.object(pipeline, "JSON_PATH", full_snapshot), patch.object(
+                pipeline, "PAUSED_SOURCES", set()
+            ), patch.object(pipeline, "selected_registry", return_value=[("indiq", lambda: []), ("rhville", lambda: [])]), patch.object(
+                pipeline, "collect", return_value=([sample("rhville", "old")], ["indiq"], metrics)
+            ), patch.object(storage, "local_today", return_value=date(2026, 8, 25)), patch.object(
+                pipeline, "write_actions_summary"
+            ), patch.object(pipeline, "load_glassdoor_cache", return_value=None):
+                pipeline.main()
+            self.assertNotIn("https://example.com/indiq/old", json.loads(full_snapshot.read_text(encoding="utf-8"))["jobs"]["url"])
+            subprocess.run([sys.executable, str(helper), "check", "--marker", str(marker)], cwd=checkout, check=True, capture_output=True)
+            newer = remote_git("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                               "commit-tree", tree, "-m", "concurrent update")
+            remote_git("update-ref", "refs/heads/history-data", newer)
+            rejected = subprocess.run([sys.executable, str(helper), "check", "--marker", str(marker)], cwd=checkout, capture_output=True)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn(b"history-data mudou", rejected.stderr)
+            broken_blob = remote_git("hash-object", "-w", "--stdin", data=b"not gzip")
+            broken_data = remote_git("mktree", data=f"100644 blob {broken_blob}\tjobs.db.gz\n".encode())
+            broken_tree = remote_git("mktree", data=f"040000 tree {broken_data}\tdata\n".encode())
+            broken_commit = remote_git("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                                       "commit-tree", broken_tree, "-m", "invalid history")
+            remote_git("update-ref", "refs/heads/history-data", broken_commit)
+            before = restored.read_bytes()
+            invalid = subprocess.run([sys.executable, str(helper), "restore", "--db", str(restored), "--marker", str(marker)], cwd=checkout, capture_output=True)
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertEqual(restored.read_bytes(), before)
+            self.assertEqual(marker.read_text(encoding="ascii").strip(), commit)
+
+    def test_confirmed_allow_empty_is_collected_and_failed_empty_is_preserved(self):
+        targets = (("indiq", lambda: []), ("rhville", lambda: []))
+        metrics = [{"name": "indiq", "status": "vazio", "jobs": 0, "dropped": 0},
+                   {"name": "rhville", "status": "falha", "jobs": 0, "dropped": 0}]
+        with patch.object(merge, "TARGETS", targets), patch.object(merge, "TARGET_NAMES", {"indiq", "rhville"}), patch.object(
+            merge, "OPTIONAL_EMPTY_SOURCES", set()
+        ), patch.object(pipeline, "collect", return_value=([], ["rhville"], metrics)):
+            rows, counts, failed = merge.collect_rows()
+        self.assertEqual(rows, [])
+        self.assertEqual(counts, {"indiq": 0})
+        self.assertEqual(failed, ["rhville"])
+
+    def test_merge_accepts_confirmed_empty_and_preserves_feed_history(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            db, snapshot, fit = root / "jobs.db", root / "vagas.json", root / "fit.json"
+            conn = storage.connect(str(db))
+            storage.upsert(conn, [sample("indiq", "old"), sample("rhville", "old")], today="2026-08-25")
+            conn.close()
+            snapshot.write_text(json.dumps({"count": 2, "failed_sources": [], "collected_source_counts": {}}), encoding="utf-8")
+            with patch.object(merge, "TARGET_NAMES", {"indiq", "rhville", "experian"}), patch.object(
+                merge, "OPTIONAL_EMPTY_SOURCES", set()
+            ), patch.object(storage, "local_today", return_value=date(2026, 8, 25)):
+                merge.merge_catalog([], {"indiq": 0}, db_path=db, json_path=snapshot, fit_path=fit, failed_sources=["rhville"])
+                first = json.loads(snapshot.read_text(encoding="utf-8"))
+                self.assertEqual(first["jobs"]["url"], ["https://example.com/rhville/old"])
+                merge.merge_catalog([sample("experian", "new")], {"experian": 1}, db_path=db, json_path=snapshot, fit_path=fit, failed_sources=["indiq"])
+                second = json.loads(snapshot.read_text(encoding="utf-8"))
+                self.assertNotIn("https://example.com/indiq/old", second["jobs"]["url"])
+                merge.merge_catalog([sample("indiq", "new")], {"indiq": 1}, db_path=db, json_path=snapshot, fit_path=fit)
+                third = json.loads(snapshot.read_text(encoding="utf-8"))
+                self.assertIn("https://example.com/indiq/new", third["jobs"]["url"])
+                self.assertNotIn("https://example.com/indiq/old", third["jobs"]["url"])
+                merge.merge_catalog([sample("indiq", "old")], {"indiq": 1}, db_path=db, json_path=snapshot, fit_path=fit)
+                fourth = json.loads(snapshot.read_text(encoding="utf-8"))
+                self.assertIn("https://example.com/indiq/old", fourth["jobs"]["url"])
+            conn = storage.connect(str(db))
+            sources = {row[0] for row in conn.execute("SELECT source FROM jobs")}
+            uids = {row[0] for row in conn.execute("SELECT job_uid FROM jobs")}
+            conn.close()
+            self.assertEqual(sources, {"indiq", "rhville", "experian"})
+            self.assertTrue({"indiq:old", "indiq:new", "rhville:old"}.issubset(uids))
+            self.assertEqual(third["failed_sources"], ["rhville"])
+
     def test_old_only_feed_updates_history_without_hiding_cached_valid_job(self):
         rows = [sample("dbccompany", "old", published="2025-01-01")]
         with tempfile.TemporaryDirectory() as temporary:

@@ -183,13 +183,13 @@ def _board_url(config, page):
     return f"https://{BOARD_HOST}/{config['tenant']}/jobs?{query}"
 
 
-def _jobs_payload(markup, config):
+def _jobs_payload(markup, config, page):
     """Extract the ``job-posts`` page from the embedded Next.js JSON.
 
     The dehydrated state also carries ``locations``/``departments``
     queries with the same ``totalItems``/``items`` shape, so the jobs
-    query is selected by its query key; the structural fallback (items
-    carrying ``locations``) only runs if the key shape changes.
+    query is selected by its tenant, country and pagination query key.
+    Ambiguous or unverifiable keys fail rather than accepting another feed.
     """
     match = _NEXT_DATA_RE.search(markup or "")
     if not match:
@@ -213,7 +213,7 @@ def _jobs_payload(markup, config):
     queries = (
         (page_props.get("dehydratedState") or {}).get("queries") or []
     )
-    fallback = None
+    matches = []
     for query in queries:
         if not isinstance(query, dict):
             continue
@@ -225,15 +225,20 @@ def _jobs_payload(markup, config):
         if "totalItems" not in payload:
             continue
         query_key = query.get("queryKey") or []
-        if "job-posts" in query_key:
-            return payload
-        items = payload["items"]
-        if items and isinstance(items[0], dict) and "locations" in items[0]:
-            fallback = payload
-    if fallback is not None:
-        return fallback
+        if (not isinstance(query_key, list) or len(query_key) < 5
+                or query_key[:3] != ["board", config["tenant"], "job-posts"]
+                or not isinstance(query_key[4], dict)):
+            continue
+        filters = query_key[4]
+        if (filters.get("country") == "BR"
+                and type(filters.get("page")) is int and filters["page"] == page
+                and type(filters.get("pageSize")) is int
+                and filters["pageSize"] == PAGE_SIZE):
+            matches.append(payload)
+    if len(matches) == 1:
+        return matches[0]
     raise RuntimeError(
-        f"{config['company']} Rippling board has no job-posts query"
+        f"{config['company']} Rippling board has no unique verified job-posts query"
     )
 
 
@@ -376,7 +381,7 @@ def fetch_tenant(name):
         markup = get_text(
             _board_url(config, page), timeout=40, retries=4, backoff=3.0
         )
-        payload = _jobs_payload(markup, config)
+        payload = _jobs_payload(markup, config, page)
         items = payload["items"]
         try:
             count = int(payload.get("totalItems"))
@@ -437,6 +442,8 @@ def fetch_tenant(name):
             if not isinstance(item, dict):
                 fail("invalid_item", "returned a non-object position")
             identifier = str(item.get("id") or "").strip()
+            if not _UUID_RE.fullmatch(identifier) or not str(item.get("name") or "").strip():
+                fail("invalid_item", "returned a position without a valid UUID or title")
             if identifier and identifier in seen:
                 continue
             if identifier:
