@@ -261,7 +261,7 @@ class LinkedInPublicationConcurrencyTests(unittest.TestCase):
         baseline_start = collect_job.index(baseline_marker)
         collection_start = collect_job.index("- name: Executar coleta pública do LinkedIn")
         baseline_step = collect_job[baseline_start:collection_start]
-        self.assertIn("git fetch --depth=1 --no-tags origin main", baseline_step)
+        self.assertIn("git fetch --depth=1 --no-tags origin +refs/heads/main:refs/remotes/origin/main", baseline_step)
         self.assertIn(
             "git show origin/main:docs/data/linkedin_vagas.json > docs/data/linkedin_vagas.json",
             baseline_step,
