@@ -298,6 +298,7 @@ def _collect_source(index, name, fetch):
         source_health = (
             getattr(fetched, "greenhouse_health", None)
             or getattr(fetched, "smartrecruiters_health", None)
+            or getattr(fetched, "browserless_health", None)
         )
         fetched = list(fetched)
         valid, dropped = _validate_source_rows(name, fetched)
@@ -329,8 +330,10 @@ def _collect_source(index, name, fetch):
         source_health = (
             getattr(error, "greenhouse_health", None)
             or getattr(error, "smartrecruiters_health", None)
+            or getattr(error, "browserless_health", None)
             or getattr(partial, "greenhouse_health", None)
             or getattr(partial, "smartrecruiters_health", None)
+            or getattr(partial, "browserless_health", None)
         )
         valid_partial, dropped = _validate_source_rows(name, partial)
         detail = str(error)[:180]
@@ -432,6 +435,26 @@ def _write_checkpoint(checkpoint_dir, name, result):
             temporary.unlink(missing_ok=True)
 
 
+def _browserless_usage_text(source_metrics):
+    """``btg: ok, 1/50 chamadas, 12,3s`` por fonte que usou o Browserless."""
+    parts = []
+    for item in source_metrics or []:
+        health = item.get("health")
+        usage = health.get("browserless") if isinstance(health, dict) else None
+        if not isinstance(usage, dict):
+            continue
+        status = str(usage.get("status") or "desconhecido")
+        reason = str(usage.get("reason") or "")
+        label = status if not reason or reason == status else f"{status}/{reason}"
+        seconds = f"{float(usage.get('seconds') or 0):.1f}".replace(".", ",")
+        parts.append(
+            f"{item.get('name')}: {label}, "
+            f"{int(usage.get('calls') or 0)}/{int(usage.get('max_calls') or 0)} "
+            f"chamadas, {seconds}s"
+        )
+    return "; ".join(parts)
+
+
 def collect(registry, checkpoint_dir=None, persist_checkpoints=True):
     """Collect sources concurrently and resume completed sources from checkpoints.
 
@@ -492,6 +515,9 @@ def collect(registry, checkpoint_dir=None, persist_checkpoints=True):
             results[result["index"]] = result
             if persist_checkpoints:
                 _write_checkpoint(checkpoint_dir, result["name"], result)
+            browserless_usage = _browserless_usage_text([result])
+            if browserless_usage:
+                print(f"  [{result['name']:14}] Browserless: {browserless_usage}")
             if result["error"]:
                 category = source_errors.label(result.get("error_category"))
                 print(
@@ -709,6 +735,9 @@ def write_actions_summary(source_metrics, phases, total_jobs, failed, volume_ale
     detail_reuse = _detail_reuse_text(detail_stats)
     if detail_reuse:
         lines.append(f"- **Detalhes reaproveitados do cache:** {detail_reuse}")
+    browserless_usage = _browserless_usage_text(source_metrics)
+    if browserless_usage:
+        lines.append(f"- **Browserless (fallback BTG/The Muse):** {browserless_usage}")
     lines += [
         f"- **Fontes com queda de volume:** "
         f"{', '.join(a['source'] for a in volume_alerts) if volume_alerts else 'nenhuma'}",
