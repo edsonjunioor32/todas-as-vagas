@@ -91,6 +91,9 @@ FAILURE_TTL_DAYS: dict[str, int | None] = {
     "browserless_not_allowed": 0,
 }
 _FAILURE_REASONS = frozenset(FAILURE_TTL_DAYS)
+_SYSTEMIC_FAILURE_REASONS = frozenset({
+    "network_error", "omkar_unavailable", "resolver_error", "browserless_search_error",
+})
 
 
 def classify_failure(error: object) -> str:
@@ -180,8 +183,9 @@ def invalid_company_name(name: str) -> bool:
 def _fetch_rating(fetcher, profile, company_name, alternative, **kwargs):
     """Consulta pelo nome do catálogo e, sem nota, repete sem o sufixo jurídico.
 
-    A resposta da segunda tentativa só é aceita se o nome devolvido bater
-    exatamente (após normalização) com o nome original ou com o nome limpo.
+    O nome reduzido serve apenas para busca; a resposta deve corresponder
+    aos nomes já aprovados para a empresa original e trazer nome original
+    ou ID previamente conhecido como evidência da identidade.
     Retorna ``(resultado, usou_nome_limpo)``.
     """
     first_error = None
@@ -196,15 +200,22 @@ def _fetch_rating(fetcher, profile, company_name, alternative, **kwargs):
             raise first_error
         return result, False
     allowed = list(profile.get("company_names") or [company_name])
-    if alternative not in allowed:
-        allowed.append(alternative)
-    retry_profile = {"company_names": allowed, "scraper_company": alternative, "glassdoor_id": profile.get("glassdoor_id")}
+    retry_profile = {"company_names": allowed, "scraper_company": alternative,
+                     "glassdoor_id": profile.get("glassdoor_id"),
+                     "_include_verified_company_name": True}
     try:
         retry = fetcher(retry_profile, **kwargs)
     except GlassdoorError:
         retry = None
     if isinstance(retry, dict) and _rating(retry.get("rating")) is not None:
-        return retry, True
+        returned_name = retry.get("company_name")
+        expected_id = profile.get("glassdoor_id")
+        returned_id = retry.get("glassdoor_id")
+        name_matches = bool(returned_name and company_key(returned_name) == company_key(company_name))
+        id_matches = (isinstance(expected_id, int) and not isinstance(expected_id, bool)
+                      and expected_id > 0 and type(returned_id) is int and returned_id == expected_id)
+        if name_matches or id_matches:
+            return retry, True
     if first_error is not None:
         raise first_error
     return result, False
@@ -247,15 +258,14 @@ def _catalog_cache_metrics(
     failure_reason = str(source.get("failure_reason") or "").strip().casefold()
     if failure_reason not in _FAILURE_REASONS:
         failure_reason = resolution_reason if resolution_reason in _FAILURE_REASONS else None
-    # Grafias da mesma empresa (slogan/unidade/sufixo) ficam como aliases da
-    # entrada única, para o snapshot associar a nota a todas elas.
+    # Aliases legados só são seguros quando possuem a mesma chave exata.
     names: list[str] = []
     seen: set[str] = set()
     raw_names = source.get("company_names") if isinstance(source.get("company_names"), list) else []
     for candidate in [company_name, *(aliases or []), *raw_names]:
         text = str(candidate or "").strip()
         key = company_key(text)
-        if text and key and key not in seen:
+        if text and key == company_key(company_name) and key not in seen:
             seen.add(key)
             names.append(text)
     glassdoor_id = source.get("glassdoor_id")
@@ -293,11 +303,10 @@ def _identity_name(name: str) -> str:
 def _snapshot_company_candidates(
     snapshot: dict | None,
 ) -> list[tuple[str, str, int, int, tuple[str, ...], tuple[str, ...]]]:
-    """Candidatas deduplicadas por identidade, com vagas somadas por grafia.
+    """Agrupa somente grafias com a mesma chave normalizada exata.
 
-    "Empresa Ltda", "Empresa" e "Empresa - slogan" são uma candidata só,
-    com todas as grafias como aliases; o nome consultado é o de identidade.
-    Retorna (chave_identidade, nome, vagas, posição, grafias, chaves_grafias).
+    Remover sufixos ou trechos após hífen pode unir empresas diferentes.
+    Retorna (chave, nome, vagas, posição, grafias, chaves_grafias).
     """
     if not isinstance(snapshot, dict):
         return []
@@ -329,8 +338,8 @@ def _snapshot_company_candidates(
         variant_key = company_key(company_name)
         if not variant_key:
             continue
-        identity = _identity_name(company_name)
-        identity_key = company_key(identity)
+        identity = company_name
+        identity_key = variant_key
         if not identity_key:
             continue
         group = grouped.setdefault(
@@ -488,24 +497,37 @@ def update_catalog_cache(
     raw_catalog = cache.get("catalog_profiles")
     catalog_profiles = raw_catalog if isinstance(raw_catalog, dict) else {}
     cache["catalog_profiles"] = catalog_profiles
+    # Entradas ausentes também podem ser indexadas; elimine aliases legados
+    # que não correspondem à chave antes de devolver o cache.
+    for catalog_key, raw_entry in catalog_profiles.items():
+        if not isinstance(raw_entry, dict):
+            continue
+        names = raw_entry.get("company_names")
+        if not isinstance(names, list):
+            continue
+        raw_entry["company_names"] = [name for name in names if company_key(name) == catalog_key]
 
-    canonical_keys = set()
+    canonical_profiles = {}
     for profile in (cache.get("profiles") or {}).values():
         if not isinstance(profile, dict):
             continue
-        canonical_keys.update(
-            company_key(alias)
-            for alias in (profile.get("company_names") or [])
-            if company_key(alias)
-        )
+        for alias in profile.get("company_names") or []:
+            alias_key = company_key(alias)
+            if alias_key:
+                canonical_profiles[alias_key] = profile
 
     today = _local_date(now)
     current_date = today.isoformat()
     discovered: list[dict] = []
+    coverage_items: list[dict] = []
+    present_keys: set[str] = set()
     for key, company_name, job_count, source_position, variants, variant_keys in (
         _snapshot_company_candidates(snapshot)
     ):
-        if key in canonical_keys or any(vk in canonical_keys for vk in variant_keys):
+        present_keys.update((key, *variant_keys))
+        canonical = next((canonical_profiles[vk] for vk in (key, *variant_keys) if vk in canonical_profiles), None)
+        if canonical is not None:
+            coverage_items.append({"entry": canonical, "job_count": job_count})
             continue
         # Migra entrada legada gravada sob uma grafia para a chave de identidade.
         raw_entry = catalog_profiles.get(key)
@@ -531,7 +553,7 @@ def update_catalog_cache(
 
     # Poda: empresa fora do snapshot há mais de CACHE_PRUNE_ABSENT_DAYS sai
     # do cache; sem data de referência, carimba hoje e poda no prazo.
-    discovered_keys = {item["key"] for item in discovered}
+    discovered_keys = {item["key"] for item in discovered} | present_keys
     pruned = 0
     for key in list(catalog_profiles):
         if key in discovered_keys:
@@ -580,6 +602,7 @@ def update_catalog_cache(
         "time_budget_exhausted": False,
         "rate_limited_stop": False,
         "omkar_unavailable_stop": False,
+        "consecutive_failures_stop": False,
         "errors": {},
     }
     limit = min(max(1, int(batch_size)), MAX_CATALOG_BATCH_SIZE)
@@ -686,7 +709,7 @@ def update_catalog_cache(
     )
 
     selected = 0
-    consecutive_unavailable = 0
+    consecutive_failures = 0
     started = clock()
     for position, (item, is_refresh) in enumerate(ordered):
         if position < offset:
@@ -765,6 +788,11 @@ def update_catalog_cache(
             else:
                 summary["resolution_errors"] += 1
             summary["errors"][key] = _safe_error(resolution.get("reason") or resolution_status)
+            consecutive_failures = consecutive_failures + 1 if reason in _SYSTEMIC_FAILURE_REASONS else 0
+            if consecutive_failures >= 5:
+                summary["consecutive_failures_stop"] = True
+                summary["queued"] += len(ordered) - position - 1
+                break
             continue
         resolved_url = resolution.get("url")
         if resolved_url:
@@ -776,6 +804,7 @@ def update_catalog_cache(
                 _record_failure(entry, "resolver_error", today)
                 summary["resolution_errors"] += 1
                 summary["errors"][key] = _safe_error(error)
+                consecutive_failures = 0
                 continue
             entry["resolved_url"] = resolved_url
         summary["resolved"] += 1
@@ -838,7 +867,7 @@ def update_catalog_cache(
             entry["status"] = "matched"
             entry["failure_reason"] = None
             entry["next_attempt_date"] = None
-            consecutive_unavailable = 0
+            consecutive_failures = 0
             if attempt_source == "browserless":
                 summary["browserless_succeeded"] += 1
                 browserless_budget = max(0, browserless_budget - 1)
@@ -861,15 +890,13 @@ def update_catalog_cache(
                 summary["rate_limited_stop"] = True
                 summary["queued"] += len(ordered) - position - 1
                 break
-            if reason == "omkar_unavailable":
-                consecutive_unavailable += 1
-                if consecutive_unavailable >= 5 and summary["succeeded"] == 0:
-                    summary["omkar_unavailable_stop"] = True
-                    summary["queued"] += len(ordered) - position - 1
-                    break
-            else:
-                consecutive_unavailable = 0
-    coverage = _coverage_metrics(discovered)
+            consecutive_failures = consecutive_failures + 1 if reason in _SYSTEMIC_FAILURE_REASONS else 0
+            if consecutive_failures >= 5:
+                summary["consecutive_failures_stop"] = True
+                summary["omkar_unavailable_stop"] = reason == "omkar_unavailable"
+                summary["queued"] += len(ordered) - position - 1
+                break
+    coverage = _coverage_metrics(discovered + coverage_items)
     coverage["queue_eligible"] = summary["queue_eligible"]
     coverage["waiting_ttl"] = summary["waiting_ttl"]
     coverage["refresh_due"] = summary["refresh_due"]

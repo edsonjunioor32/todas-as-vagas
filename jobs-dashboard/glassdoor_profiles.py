@@ -128,7 +128,9 @@ def parse_public_profile(payload: bytes | str) -> dict:
     return {"rating": parsed_rating, "review_count": parsed_count}
 
 
-def parse_omkar_company_ratings(payload: bytes | str | dict, profile: dict) -> dict:
+def parse_omkar_company_ratings(
+    payload: bytes | str | dict, profile: dict, *, include_company_name: bool = False,
+) -> dict:
     """Extract only the approved company's overall rating from Omkar's API.
 
     The scraper exposes many review fields.  This integration deliberately
@@ -161,39 +163,57 @@ def parse_omkar_company_ratings(payload: bytes | str | dict, profile: dict) -> d
     country = company.get("country") or company.get("country_code") or company.get("countryCode")
     if country and company_key(country) not in {"br", "brazil", "brasil"}:
         raise ProfileDataUnavailable("scraper Glassdoor retornou empresa de outro país")
+    def normalize_id(value: object) -> int | None:
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, int):
+            return value if value > 0 else None
+        if isinstance(value, str) and re.fullmatch(r"[0-9]+", value.strip()):
+            parsed = int(value.strip())
+            return parsed if parsed > 0 else None
+        return None
+
+    identities = []
     returned_id = company.get("id")
-    expected_id = profile.get("glassdoor_id")
-    if expected_id is None and profile.get("url"):
-        match = re.search(r"(?:EI_IE|E)(\d+)\.htm", str(profile["url"]), re.IGNORECASE)
-        expected_id = int(match.group(1)) if match else None
-    if (
-        isinstance(returned_id, int) and not isinstance(returned_id, bool)
-        and isinstance(expected_id, int) and not isinstance(expected_id, bool)
-        and returned_id != expected_id
-    ):
-        raise ProfileDataUnavailable("scraper Glassdoor retornou perfil com ID diferente do aprovado")
-    returned_url = company.get("url") or payload.get("url")
-    if returned_url:
+    for value in (profile.get("glassdoor_id"), returned_id):
+        if value is not None:
+            normalized = normalize_id(value)
+            if normalized is None:
+                raise ProfileDataUnavailable("scraper Glassdoor retornou ID inválido")
+            identities.append(normalized)
+
+    for url in (profile.get("url"), company.get("url"), payload.get("url")):
+        if not url:
+            continue
         try:
-            canonical_company_profile_url(returned_url)
+            canonical = canonical_company_profile_url(url)
+            path = urllib.parse.unquote(urllib.parse.urlsplit(canonical).path)
+            match = re.search(r"-(?:EI_IE|E)([0-9]+)(?:[.,_%\-][^/]*)?\.htm$", path, re.IGNORECASE)
+            if not match:
+                raise ValueError("ID ausente na URL")
+            identities.append(int(match.group(1)))
         except (GlassdoorConfigurationError, TypeError, ValueError) as error:
             raise ProfileDataUnavailable(
                 "scraper Glassdoor retornou URL fora do perfil empresarial aprovado"
             ) from error
+    if identities and len(set(identities)) != 1:
+        raise ProfileDataUnavailable("scraper Glassdoor retornou perfil com ID diferente do aprovado")
     ratings = payload.get("ratings")
     rating = _rating(ratings.get("overall") if isinstance(ratings, dict) else None)
     if rating is None:
         raise ProfileDataUnavailable("scraper Glassdoor não retornou ratings.overall válido")
     review_count = _review_count(payload.get("reviews_count"))
-    if review_count is not None and review_count < MIN_REVIEW_COUNT:
+    if review_count is None or review_count < MIN_REVIEW_COUNT:
         raise ProfileDataUnavailable("scraper Glassdoor retornou nota sem avaliações publicadas")
     result = {
         "rating": rating,
         "review_count": review_count,
         "source": "omkar",
     }
-    if isinstance(returned_id, int) and not isinstance(returned_id, bool):
-        result["glassdoor_id"] = returned_id
+    if returned_id is not None:
+        result["glassdoor_id"] = normalize_id(returned_id)
+    if include_company_name:
+        result["company_name"] = returned_name
     return result
 
 
@@ -252,7 +272,9 @@ def fetch_omkar_profile(
         opener=opener,
         accept="application/json",
     )
-    return parse_omkar_company_ratings(body, profile)
+    return parse_omkar_company_ratings(
+        body, profile, include_company_name=profile.get("_include_verified_company_name") is True,
+    )
 
 
 def _robots_allowed(

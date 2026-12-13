@@ -190,6 +190,44 @@ class GlassdoorTests(unittest.TestCase):
                 {"company_names": ["Empresa Teste"], "url": manifest()["profiles"]["empresa-teste"]["url"]},
             )
 
+    def test_omkar_rejects_conflicting_profile_identities(self):
+        profile = {"company_names": ["Empresa Teste"],
+                   "url": "https://www.glassdoor.com.br/Overview/Working-at-Empresa-Teste-EI_IE1.11,24.htm"}
+        base = {"company": {"name": "Empresa Teste"}, "ratings": {"overall": 4.2},
+                "reviews_count": 1}
+        cases = [
+            ({"id": "2"}, {}),
+            ({"id": 2}, {}),
+            ({"url": "https://www.glassdoor.com.br/Reviews/Outra-Reviews-E2.htm"}, {}),
+            ({}, {"url": "https://www.glassdoor.com.br/Reviews/Outra-Reviews-E2.htm"}),
+        ]
+        for company_fields, payload_fields in cases:
+            with self.subTest(company_fields=company_fields, payload_fields=payload_fields):
+                body = {**base, **payload_fields, "company": {**base["company"], **company_fields}}
+                with self.assertRaises(glassdoor.ProfileDataUnavailable):
+                    glassdoor.parse_omkar_company_ratings(body, profile)
+        with self.assertRaises(glassdoor.ProfileDataUnavailable):
+            glassdoor.parse_omkar_company_ratings(base, {**profile, "glassdoor_id": "2"})
+
+    def test_omkar_accepts_matching_string_id_and_alternate_profile_url(self):
+        profile = {"company_names": ["Empresa Teste"], "glassdoor_id": "1",
+                   "url": "https://www.glassdoor.com.br/Overview/Working-at-Empresa-Teste-EI_IE1.11,24.htm"}
+        body = {"company": {"name": "Empresa Teste", "id": "1",
+                            "url": "https://www.glassdoor.com.br/Reviews/Empresa-Teste-Reviews-E1.htm"},
+                "ratings": {"overall": 4.2}, "reviews_count": 1}
+        self.assertEqual(glassdoor.parse_omkar_company_ratings(body, profile),
+                         {"rating": 4.2, "review_count": 1, "source": "omkar", "glassdoor_id": 1})
+
+    def test_omkar_rejects_missing_or_zero_reviews(self):
+        profile = {"company_names": ["Empresa Teste"]}
+        for count in (None, 0, "0", "invalid"):
+            with self.subTest(count=count):
+                body = {"company": {"name": "Empresa Teste"}, "ratings": {"overall": 4.2}}
+                if count is not None:
+                    body["reviews_count"] = count
+                with self.assertRaises(glassdoor.ProfileDataUnavailable):
+                    glassdoor.parse_omkar_company_ratings(body, profile)
+
     def test_fetch_profile_uses_local_omkar_ratings_endpoint(self):
         requests = []
 
