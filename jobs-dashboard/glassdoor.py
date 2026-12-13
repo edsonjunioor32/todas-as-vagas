@@ -48,12 +48,14 @@ from glassdoor_common import (  # noqa: F401 - API pública de glassdoor
     canonical_company_profile_url,
     canonical_profile_url,
     canonical_reference_url,
+    CACHE_PRUNE_ABSENT_DAYS,
     company_key,
     DEFAULT_BACKOFF_SECONDS,
     DEFAULT_CACHE_PATH,
     DEFAULT_CATALOG_BATCH_SIZE,
     DEFAULT_CATALOG_BROWSERLESS_MAX_CALLS,
     DEFAULT_CATALOG_PROFILE_DELAY_SECONDS,
+    DEFAULT_CATALOG_TIME_BUDGET_SECONDS,
     DEFAULT_MANIFEST_PATH,
     DEFAULT_MCP_MAX_CALLS,
     DEFAULT_MCP_QUERY_PATH,
@@ -76,7 +78,9 @@ from glassdoor_common import (  # noqa: F401 - API pública de glassdoor
     MAX_MCP_QUERIES,
     MAX_PROFILES,
     MAX_RESPONSE_BYTES,
+    MIN_REVIEW_COUNT,
     ProfileDataUnavailable,
+    RATED_REFRESH_TTL_DAYS,
     PROJECT_ROOT,
     SCHEMA_VERSION,
 )
@@ -111,6 +115,9 @@ from glassdoor_hasdata import (  # noqa: F401 - API pública de glassdoor
 )
 from glassdoor_catalog import (  # noqa: F401 - API pública de glassdoor
     _catalog_cache_metrics,
+    _coverage_metrics,
+    classify_failure,
+    FAILURE_TTL_DAYS,
     _snapshot_company_candidates,
     _snapshot_company_names,
     resolve_catalog_profile,
@@ -266,11 +273,13 @@ def align_cache(manifest: dict, raw_cache: dict | None) -> dict:
         if isinstance(raw_cache, dict)
         else ""
     )
+    coverage = raw_cache.get("coverage") if isinstance(raw_cache, dict) else None
     return {
         "schema_version": SCHEMA_VERSION,
         "generated_at": generated_at,
         "profiles": profiles,
         "catalog_profiles": catalog_profiles,
+        "coverage": coverage if isinstance(coverage, dict) else {},
     }
 
 
@@ -407,6 +416,7 @@ def write_cache(path: str | os.PathLike[str], cache: dict) -> None:
         "generated_at": str(cache.get("generated_at") or _utc_iso()),
         "profiles": cache.get("profiles") or {},
         "catalog_profiles": cache.get("catalog_profiles") or {},
+        "coverage": cache.get("coverage") or {},
     }
     temporary = output.with_name(f".{output.name}.{os.getpid()}.tmp")
     try:
@@ -503,6 +513,7 @@ def run_daily(
     catalog_offset: int = 0,
     catalog_profile_delay: float = DEFAULT_CATALOG_PROFILE_DELAY_SECONDS,
     catalog_browserless_max_calls: int = DEFAULT_CATALOG_BROWSERLESS_MAX_CALLS,
+    catalog_time_budget_seconds: float = DEFAULT_CATALOG_TIME_BUDGET_SECONDS,
     force: bool = False,
 ) -> dict:
     manifest = load_manifest(manifest_path)
@@ -557,6 +568,7 @@ def run_daily(
             backoff=backoff,
             profile_delay=catalog_profile_delay,
             catalog_browserless_max_calls=catalog_browserless_max_calls,
+            time_budget_seconds=catalog_time_budget_seconds,
             force=force,
         )
         catalog_summary["enabled"] = True
@@ -589,6 +601,7 @@ def run_daily(
         "hasdata_mcp": mcp_summary,
         "profiles": len(manifest.get("profiles") or {}),
         "catalog_profiles": len(cache.get("catalog_profiles") or {}),
+        "coverage": (catalog_summary.get("coverage") or cache.get("coverage") or {}),
         "snapshot_changed": snapshot_changed,
         "matched_jobs": matched,
     }
@@ -608,7 +621,7 @@ def _parser() -> argparse.ArgumentParser:
         "--catalog-batch-size",
         type=int,
         default=DEFAULT_CATALOG_BATCH_SIZE,
-        help="quantidade máxima de empresas novas consultadas por execução",
+        help="quantidade máxima de empresas do catálogo consultadas por execução",
     )
     parser.add_argument(
         "--catalog-offset",
@@ -627,6 +640,12 @@ def _parser() -> argparse.ArgumentParser:
         type=int,
         default=DEFAULT_CATALOG_BROWSERLESS_MAX_CALLS,
         help="máximo de fallbacks Browserless no lote; 0 mantém desativado",
+    )
+    parser.add_argument(
+        "--catalog-time-budget-seconds",
+        type=float,
+        default=DEFAULT_CATALOG_TIME_BUDGET_SECONDS,
+        help="orçamento de tempo do lote do catálogo; o restante fica na fila",
     )
     parser.add_argument(
         "--force",
@@ -653,6 +672,7 @@ def main(argv: list[str] | None = None) -> int:
             0,
             min(MAX_CATALOG_BROWSERLESS_MAX_CALLS, args.catalog_browserless_max_calls),
         ),
+        catalog_time_budget_seconds=max(0.0, args.catalog_time_budget_seconds),
         force=args.force,
     )
     print(
@@ -678,6 +698,39 @@ def main(argv: list[str] | None = None) -> int:
         f"{catalog.get('queued', 0)} na fila · "
         f"offset {catalog.get('offset', 0)}"
     )
+    coverage = result.get("coverage") or {}
+    if coverage:
+        print(
+            "Glassdoor cobertura: "
+            f"{coverage.get('companies_with_rating', 0)}/{coverage.get('companies_total', 0)} empresas "
+            f"({coverage.get('companies_coverage_pct', 0)}%) · "
+            f"{coverage.get('jobs_with_rating', 0)}/{coverage.get('jobs_total', 0)} vagas "
+            f"({coverage.get('jobs_coverage_pct', 0)}%) · "
+            f"fila elegível {coverage.get('queue_eligible', 0)} · "
+            f"aguardando TTL {coverage.get('waiting_ttl', 0)} · "
+            f"reconsulta vencida {coverage.get('refresh_due', 0)} · "
+            f"podadas {coverage.get('pruned', 0)} · "
+            f"ausências por causa {coverage.get('absence_by_reason', {})}"
+        )
+        step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if step_summary:
+            try:
+                with open(step_summary, "a", encoding="utf-8") as handle:
+                    handle.write(
+                        "## Cobertura Glassdoor\n\n"
+                        f"- Empresas com nota: {coverage.get('companies_with_rating', 0)}/"
+                        f"{coverage.get('companies_total', 0)} ({coverage.get('companies_coverage_pct', 0)}%)\n"
+                        f"- Vagas com nota: {coverage.get('jobs_with_rating', 0)}/"
+                        f"{coverage.get('jobs_total', 0)} ({coverage.get('jobs_coverage_pct', 0)}%)\n"
+                        f"- Tentadas/sucesso/falha: {coverage.get('attempted', 0)}/"
+                        f"{coverage.get('succeeded', 0)}/{coverage.get('failed', 0)}\n"
+                        f"- Fila elegível: {coverage.get('queue_eligible', 0)} · "
+                        f"aguardando TTL: {coverage.get('waiting_ttl', 0)} · "
+                        f"reconsulta vencida: {coverage.get('refresh_due', 0)}\n"
+                        f"- Ausências por causa: `{coverage.get('absence_by_reason', {})}`\n"
+                    )
+            except OSError:
+                pass
     for company_id, error in sorted((catalog.get("errors") or {}).items()):
         print(f"  [Glassdoor catálogo:{company_id}] aviso: {_safe_error(error)}")
     for profile_id, error in sorted(result["errors"].items()):

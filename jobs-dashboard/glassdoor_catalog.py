@@ -12,6 +12,7 @@ import time
 from datetime import (
     date,
     datetime,
+    timedelta,
 )
 
 from glassdoor_common import (
@@ -24,12 +25,14 @@ from glassdoor_common import (
     _review_count,
     _safe_error,
     _utc_iso,
+    CACHE_PRUNE_ABSENT_DAYS,
     canonical_company_profile_url,
     company_key,
     DEFAULT_BACKOFF_SECONDS,
     DEFAULT_CATALOG_BATCH_SIZE,
     DEFAULT_CATALOG_BROWSERLESS_MAX_CALLS,
     DEFAULT_CATALOG_PROFILE_DELAY_SECONDS,
+    DEFAULT_CATALOG_TIME_BUDGET_SECONDS,
     DEFAULT_RETRIES,
     DEFAULT_TIMEOUT_SECONDS,
     GlassdoorConfigurationError,
@@ -37,6 +40,7 @@ from glassdoor_common import (
     MAX_CATALOG_BROWSERLESS_MAX_CALLS,
     MAX_CATALOG_OFFSET,
     ProfileDataUnavailable,
+    RATED_REFRESH_TTL_DAYS,
 )
 from glassdoor_profiles import (
     _browserless_endpoint,
@@ -63,6 +67,67 @@ _INVALID_COMPANY_RE = re.compile(
     re.IGNORECASE,
 )
 MAX_COMPANY_NAME_LENGTH = 120
+
+# Cache negativo com TTL por causa: ausência definitiva não consome lote
+# toda semana, erro transitório volta em poucos dias e nome inválido nunca
+# consome consulta. ``None`` significa "não revisitar automaticamente".
+FAILURE_TTL_DAYS: dict[str, int | None] = {
+    "no_exact_profile": 60,
+    "multiple_exact_profiles": 60,
+    "different_company": 60,
+    "no_rating": 60,
+    "invalid_company_name": None,
+    "network_error": 3,
+    "rate_limited": 1,
+    "omkar_unavailable": 1,
+    "resolver_error": 3,
+    "browserless_search_error": 3,
+    "unknown_legacy": 7,
+    # Nem chegou a consultar: volta à fila na próxima execução.
+    "browserless_disabled": 0,
+    "browserless_misconfigured": 0,
+    "browserless_budget_exhausted": 0,
+    "resolver_not_configured": 0,
+    "browserless_not_allowed": 0,
+}
+_FAILURE_REASONS = frozenset(FAILURE_TTL_DAYS)
+_SYSTEMIC_FAILURE_REASONS = frozenset({
+    "network_error", "omkar_unavailable", "resolver_error", "browserless_search_error",
+})
+
+
+def classify_failure(error: object) -> str:
+    """Classifica a causa da ausência de nota para o TTL do cache negativo."""
+    code = getattr(error, "code", None)
+    message = str(error or "").casefold()
+    if code == 429 or "429" in message or "rate limit" in message or "too many requests" in message:
+        return "rate_limited"
+    if "omkar_glassdoor_endpoint ausente" in message or "endpoint omkar ausente" in message or "connection refused" in message or "connect" in message and "refused" in message:
+        return "omkar_unavailable"
+    if isinstance(error, (OSError, TimeoutError)) or "timed out" in message or "timeout" in message or (isinstance(code, int) and code >= 500):
+        return "network_error"
+    if "outro país" in message or "id diferente" in message or "empresa diferente" in message:
+        return "different_company"
+    if "sem avaliações" in message or "sem média" in message or "não retornou" in message or "sem rating" in message or "nome não confere" in message or "sem perfil" in message or "sem nota" in message:
+        return "no_rating"
+    return "network_error" if isinstance(error, Exception) and not isinstance(error, ProfileDataUnavailable) else "no_rating"
+
+
+def _parse_iso_date(value: object) -> date | None:
+    text = _iso_date(value)
+    return date.fromisoformat(text) if text else None
+
+
+def _next_attempt_date(reason: str | None, current: date) -> str | None:
+    ttl = FAILURE_TTL_DAYS.get(str(reason or ""), 7)
+    if ttl is None:
+        return None
+    return (current + timedelta(days=ttl)).isoformat()
+
+
+def _record_failure(entry: dict, reason: str, current: date) -> None:
+    entry["failure_reason"] = reason if reason in _FAILURE_REASONS else "network_error"
+    entry["next_attempt_date"] = _next_attempt_date(entry["failure_reason"], current)
 
 
 def legal_suffix_free(name: str) -> str | None:
@@ -118,8 +183,9 @@ def invalid_company_name(name: str) -> bool:
 def _fetch_rating(fetcher, profile, company_name, alternative, **kwargs):
     """Consulta pelo nome do catálogo e, sem nota, repete sem o sufixo jurídico.
 
-    A resposta da segunda tentativa só é aceita se o nome devolvido bater
-    exatamente (após normalização) com o nome original ou com o nome limpo.
+    O nome reduzido serve apenas para busca; a resposta deve corresponder
+    aos nomes já aprovados para a empresa original e trazer nome original
+    ou ID previamente conhecido como evidência da identidade.
     Retorna ``(resultado, usou_nome_limpo)``.
     """
     first_error = None
@@ -133,19 +199,33 @@ def _fetch_rating(fetcher, profile, company_name, alternative, **kwargs):
         if first_error is not None:
             raise first_error
         return result, False
-    retry_profile = {"company_names": [company_name, alternative], "scraper_company": alternative}
+    allowed = list(profile.get("company_names") or [company_name])
+    retry_profile = {"company_names": allowed, "scraper_company": alternative,
+                     "glassdoor_id": profile.get("glassdoor_id"),
+                     "_include_verified_company_name": True}
     try:
         retry = fetcher(retry_profile, **kwargs)
     except GlassdoorError:
         retry = None
     if isinstance(retry, dict) and _rating(retry.get("rating")) is not None:
-        return retry, True
+        returned_name = retry.get("company_name")
+        expected_id = profile.get("glassdoor_id")
+        returned_id = retry.get("glassdoor_id")
+        name_matches = bool(returned_name and company_key(returned_name) == company_key(company_name))
+        id_matches = (isinstance(expected_id, int) and not isinstance(expected_id, bool)
+                      and expected_id > 0 and type(returned_id) is int and returned_id == expected_id)
+        if name_matches or id_matches:
+            return retry, True
     if first_error is not None:
         raise first_error
     return result, False
 
 
-def _catalog_cache_metrics(raw: object, company_name: str) -> dict:
+def _catalog_cache_metrics(
+    raw: object,
+    company_name: str,
+    aliases: tuple[str, ...] | list[str] | None = None,
+) -> dict:
     """Normalize one automatically discovered catalog company entry."""
     source = raw if isinstance(raw, dict) else {}
     status = str(source.get("status") or "").strip().casefold()
@@ -175,26 +255,59 @@ def _catalog_cache_metrics(raw: object, company_name: str) -> dict:
         "invalid_company_name",
     }:
         resolution_reason = None
+    failure_reason = str(source.get("failure_reason") or "").strip().casefold()
+    if failure_reason not in _FAILURE_REASONS:
+        failure_reason = resolution_reason if resolution_reason in _FAILURE_REASONS else None
+    # Aliases legados só são seguros quando possuem a mesma chave exata.
+    names: list[str] = []
+    seen: set[str] = set()
+    raw_names = source.get("company_names") if isinstance(source.get("company_names"), list) else []
+    for candidate in [company_name, *(aliases or []), *raw_names]:
+        text = str(candidate or "").strip()
+        key = company_key(text)
+        if text and key == company_key(company_name) and key not in seen:
+            seen.add(key)
+            names.append(text)
+    glassdoor_id = source.get("glassdoor_id")
     return {
-        "company_names": [company_name],
+        "company_names": names or [company_name],
         "url": None,
         "resolved_url": resolved_url,
         "rating": _rating(source.get("rating")),
         "review_count": _review_count(source.get("review_count")),
         "checked_at": _iso_date(source.get("checked_at")),
         "last_attempted_date": _iso_date(source.get("last_attempted_date")),
+        "last_seen_date": _iso_date(source.get("last_seen_date")),
         "status": status,
         "resolution_status": resolution_status,
         "resolution_reason": resolution_reason,
         "resolution_checked_at": _iso_date(source.get("resolution_checked_at")),
         "resolution_source": resolution_source,
+        "failure_reason": failure_reason,
+        "next_attempt_date": _iso_date(source.get("next_attempt_date")),
+        "glassdoor_id": glassdoor_id if isinstance(glassdoor_id, int) and not isinstance(glassdoor_id, bool) else None,
+        "source": (
+            str(source.get("source") or "").strip().casefold()
+            if str(source.get("source") or "").strip().casefold()
+            in {"omkar", "direct", "browserless"}
+            else None
+        ),
     }
+
+
+def _identity_name(name: str) -> str:
+    """Nome de identidade: sem slogan/unidade final e sem sufixo jurídico."""
+    return alternative_company_name(name) or name
 
 
 def _snapshot_company_candidates(
     snapshot: dict | None,
-) -> list[tuple[str, str, int, int]]:
-    """Return company candidates with job counts and stable source positions."""
+) -> list[tuple[str, str, int, int, tuple[str, ...], tuple[str, ...]]]:
+    """Agrupa somente grafias com a mesma chave normalizada exata.
+
+    Remover sufixos ou trechos após hífen pode unir empresas diferentes.
+    Retorna (chave, nome, vagas, posição, grafias, chaves_grafias).
+    """
     if not isinstance(snapshot, dict):
         return []
     dictionaries = snapshot.get("dict") or {}
@@ -219,17 +332,39 @@ def _snapshot_company_candidates(
             if key:
                 job_counts[key] = job_counts.get(key, 0) + 1
 
-    candidates: dict[str, tuple[str, int]] = {}
+    grouped: dict[str, dict] = {}
     for position, raw_name in enumerate(raw_companies):
         company_name = str(raw_name or "").strip()
-        key = company_key(company_name)
-        if key and key not in candidates:
-            candidates[key] = (company_name, position)
+        variant_key = company_key(company_name)
+        if not variant_key:
+            continue
+        identity = company_name
+        identity_key = variant_key
+        if not identity_key:
+            continue
+        group = grouped.setdefault(
+            identity_key,
+            {"name": identity, "position": position, "variants": {}, "jobs": 0},
+        )
+        if variant_key not in group["variants"]:
+            group["variants"][variant_key] = company_name
+            group["jobs"] += job_counts.get(variant_key, 0)
+        # Nome exibido/consultado: a grafia de identidade mais curta.
+        if len(identity) < len(group["name"]):
+            group["name"] = identity
+        group["position"] = min(group["position"], position)
 
     return sorted(
         [
-            (key, company_name, job_counts.get(key, 0), position)
-            for key, (company_name, position) in candidates.items()
+            (
+                identity_key,
+                group["name"],
+                group["jobs"],
+                group["position"],
+                tuple(group["variants"].values()),
+                tuple(group["variants"].keys()),
+            )
+            for identity_key, group in grouped.items()
         ],
         key=lambda item: (item[0], item[3]),
     )
@@ -239,7 +374,8 @@ def _snapshot_company_names(snapshot: dict | None) -> list[tuple[str, str]]:
     """Return stable, deduplicated company names from a public snapshot."""
     return [
         (key, company_name)
-        for key, company_name, _job_count, _position in _snapshot_company_candidates(snapshot)
+        for key, company_name, _job_count, _position, _variants, _keys
+        in _snapshot_company_candidates(snapshot)
     ]
 
 
@@ -299,6 +435,34 @@ def resolve_catalog_profile(company_name: str, resolver=None) -> dict:
     }
 
 
+def _coverage_metrics(discovered: list[dict]) -> dict:
+    """Cobertura do catálogo: empresas e vagas com/sem nota, por causa."""
+    with_rating = [item for item in discovered if _rating(item["entry"].get("rating")) is not None]
+    without = [item for item in discovered if _rating(item["entry"].get("rating")) is None]
+    absence: dict[str, int] = {}
+    for item in without:
+        entry = item["entry"]
+        reason = (
+            entry.get("failure_reason")
+            or entry.get("resolution_reason")
+            or ("never_attempted" if not entry.get("last_attempted_date") else "unknown_legacy")
+        )
+        absence[str(reason)] = absence.get(str(reason), 0) + 1
+    jobs_total = sum(item["job_count"] for item in discovered)
+    jobs_with = sum(item["job_count"] for item in with_rating)
+    return {
+        "companies_total": len(discovered),
+        "companies_with_rating": len(with_rating),
+        "companies_without_rating": len(without),
+        "companies_coverage_pct": round(100 * len(with_rating) / len(discovered), 1) if discovered else 0.0,
+        "jobs_total": jobs_total,
+        "jobs_with_rating": jobs_with,
+        "jobs_without_rating": jobs_total - jobs_with,
+        "jobs_coverage_pct": round(100 * jobs_with / jobs_total, 1) if jobs_total else 0.0,
+        "absence_by_reason": dict(sorted(absence.items())),
+    }
+
+
 def update_catalog_cache(
     snapshot: dict,
     previous_cache: dict | None,
@@ -315,38 +479,99 @@ def update_catalog_cache(
     backoff: float = DEFAULT_BACKOFF_SECONDS,
     catalog_browserless_max_calls: int = DEFAULT_CATALOG_BROWSERLESS_MAX_CALLS,
     force: bool = False,
+    time_budget_seconds: float = DEFAULT_CATALOG_TIME_BUDGET_SECONDS,
+    clock=time.monotonic,
 ) -> tuple[dict, dict]:
-    """Refresh exact-match ratings in relevance-ordered resumable batches.
+    """Atualiza notas do catálogo em lote resumível priorizado por vagas.
 
-    Unrated companies never attempted come first, then the least recently
-    attempted; ties use job count (descending), normalized name and source
-    position. Without a URL resolver, companies are queried by name (Omkar). Existing
-    ratings remain in the cache and are not queried again. A catalog company is
-    resolved through the injected adapter or the explicit Browserless opt-in
-    before any scraper call; without either, catalog enrichment stays disabled
-    instead of inventing a URL. Browserless is enabled only within the explicit
-    per-batch budget.
+    Fila: empresas sem nota elegíveis pelo TTL da causa da ausência,
+    ordenadas por vagas + envelhecimento (dias de espera, teto de 60), para
+    quem falhou por rede não esperar atrás de todas as nunca-tentadas e
+    empresa pequena não ficar faminta. Até 1/4 do lote reconsulta notas
+    vencidas (TTL de ``RATED_REFRESH_TTL_DAYS``). Nome inválido/genérico não
+    consome lote. Em 429 o lote para; com a via principal fora do ar, o lote
+    para após falhas consecutivas em vez de envenenar a fila. Orçamento de
+    tempo impede estourar o workflow e perder a publicação.
     """
     cache = copy.deepcopy(previous_cache or {})
     raw_catalog = cache.get("catalog_profiles")
     catalog_profiles = raw_catalog if isinstance(raw_catalog, dict) else {}
     cache["catalog_profiles"] = catalog_profiles
+    # Entradas ausentes também podem ser indexadas; elimine aliases legados
+    # que não correspondem à chave antes de devolver o cache.
+    for catalog_key, raw_entry in catalog_profiles.items():
+        if not isinstance(raw_entry, dict):
+            continue
+        names = raw_entry.get("company_names")
+        if not isinstance(names, list):
+            continue
+        raw_entry["company_names"] = [name for name in names if company_key(name) == catalog_key]
 
-    canonical_keys = set()
+    canonical_profiles = {}
     for profile in (cache.get("profiles") or {}).values():
         if not isinstance(profile, dict):
             continue
-        canonical_keys.update(
-            company_key(alias)
-            for alias in (profile.get("company_names") or [])
-            if company_key(alias)
-        )
+        for alias in profile.get("company_names") or []:
+            alias_key = company_key(alias)
+            if alias_key:
+                canonical_profiles[alias_key] = profile
 
-    discovered = [
-        candidate
-        for candidate in _snapshot_company_candidates(snapshot)
-        if candidate[0] not in canonical_keys
-    ]
+    today = _local_date(now)
+    current_date = today.isoformat()
+    discovered: list[dict] = []
+    coverage_items: list[dict] = []
+    present_keys: set[str] = set()
+    for key, company_name, job_count, source_position, variants, variant_keys in (
+        _snapshot_company_candidates(snapshot)
+    ):
+        present_keys.update((key, *variant_keys))
+        canonical = next((canonical_profiles[vk] for vk in (key, *variant_keys) if vk in canonical_profiles), None)
+        if canonical is not None:
+            coverage_items.append({"entry": canonical, "job_count": job_count})
+            continue
+        # Migra entrada legada gravada sob uma grafia para a chave de identidade.
+        raw_entry = catalog_profiles.get(key)
+        for variant_key in variant_keys:
+            if variant_key != key and variant_key in catalog_profiles:
+                legacy = catalog_profiles.pop(variant_key)
+                if not isinstance(raw_entry, dict) or (
+                    _rating((raw_entry or {}).get("rating")) is None
+                    and _rating((legacy or {}).get("rating")) is not None
+                ):
+                    raw_entry = legacy
+        entry = _catalog_cache_metrics(raw_entry, company_name, aliases=variants)
+        entry["last_seen_date"] = current_date
+        catalog_profiles[key] = entry
+        discovered.append({
+            "key": key,
+            "company_name": company_name,
+            "job_count": job_count,
+            "position": source_position,
+            "variants": variants,
+            "entry": entry,
+        })
+
+    # Poda: empresa fora do snapshot há mais de CACHE_PRUNE_ABSENT_DAYS sai
+    # do cache; sem data de referência, carimba hoje e poda no prazo.
+    discovered_keys = {item["key"] for item in discovered} | present_keys
+    pruned = 0
+    for key in list(catalog_profiles):
+        if key in discovered_keys:
+            continue
+        entry = catalog_profiles[key] if isinstance(catalog_profiles[key], dict) else {}
+        reference = (
+            _parse_iso_date(entry.get("last_seen_date"))
+            or _parse_iso_date(entry.get("checked_at"))
+            or _parse_iso_date(entry.get("last_attempted_date"))
+        )
+        if reference is None:
+            if isinstance(catalog_profiles[key], dict):
+                catalog_profiles[key]["last_seen_date"] = current_date
+            continue
+        if (today - reference).days > CACHE_PRUNE_ABSENT_DAYS:
+            del catalog_profiles[key]
+            pruned += 1
+
     summary = {
         "discovered": len(discovered),
         "unrated": 0,
@@ -368,73 +593,144 @@ def update_catalog_cache(
         "queued": 0,
         "before_offset": 0,
         "offset": 0,
+        "batch_size": 0,
+        "queue_eligible": 0,
+        "waiting_ttl": 0,
+        "refresh_due": 0,
+        "refresh_attempted": 0,
+        "pruned": pruned,
+        "time_budget_exhausted": False,
+        "rate_limited_stop": False,
+        "omkar_unavailable_stop": False,
+        "consecutive_failures_stop": False,
         "errors": {},
     }
-    current_date = _local_date(now).isoformat()
     limit = min(max(1, int(batch_size)), MAX_CATALOG_BATCH_SIZE)
+    summary["batch_size"] = limit
     offset = min(max(0, int(catalog_offset)), MAX_CATALOG_OFFSET)
     summary["offset"] = offset
     browserless_budget = min(
         max(0, int(catalog_browserless_max_calls)),
         MAX_CATALOG_BROWSERLESS_MAX_CALLS,
     )
-    # Unit tests and callers that inject a fetcher may exercise the catalog
-    # loop without a URL resolver.  The production fetcher never takes this
-    # path: it remains disabled until an approved resolver is supplied.
     legacy_injected_fetcher = (
         resolver is None
         and fetcher is not fetch_profile
         and not browserless_enabled()
     )
 
-    pending: list[tuple[str, str, int, int, dict]] = []
-    for key, company_name, job_count, source_position in discovered:
-        entry = _catalog_cache_metrics(catalog_profiles.get(key), company_name)
-        catalog_profiles[key] = entry
+    def _eligible(item: dict) -> bool:
+        entry = item["entry"]
+        if force:
+            return True
+        if entry.get("last_attempted_date") == current_date:
+            return False
+        next_attempt = _parse_iso_date(entry.get("next_attempt_date"))
+        if next_attempt is not None:
+            return next_attempt <= today
+        if entry.get("failure_reason") == "invalid_company_name":
+            return False
+        last_attempted = _parse_iso_date(entry.get("last_attempted_date"))
+        if last_attempted is None:
+            return True
+        # Entrada legada sem next_attempt_date: aplica o TTL da causa (ou o
+        # prazo de legado desconhecido) a partir da última tentativa.
+        reason = entry.get("failure_reason") or "unknown_legacy"
+        ttl = FAILURE_TTL_DAYS.get(reason, 7)
+        if ttl is None:
+            return False
+        return last_attempted + timedelta(days=ttl) <= today
+
+    unrated: list[dict] = []
+    refresh: list[dict] = []
+    for item in discovered:
+        entry = item["entry"]
+        if invalid_company_name(item["company_name"]) and all(
+            invalid_company_name(variant) for variant in item["variants"]
+        ):
+            entry["status"] = "unavailable" if _rating(entry.get("rating")) is None else entry["status"]
+            entry["resolution_reason"] = "invalid_company_name"
+            _record_failure(entry, "invalid_company_name", today)
+            summary["invalid_names"] += 1
+            continue
         if _rating(entry.get("rating")) is not None:
             summary["preserved"] += 1
+            checked = _parse_iso_date(entry.get("checked_at"))
+            due = checked is None or (today - checked).days >= RATED_REFRESH_TTL_DAYS
+            if due:
+                summary["refresh_due"] += 1
+                if _eligible(item):
+                    refresh.append(item)
+                else:
+                    summary["waiting_ttl"] += 1
             continue
-        pending.append((key, company_name, job_count, source_position, entry))
+        summary["unrated"] += 1
+        if _eligible(item):
+            unrated.append(item)
+        else:
+            summary["waiting_ttl"] += 1
+            summary["skipped"] += 1
 
-    # Fila justa: empresas nunca tentadas primeiro, depois as tentadas há mais
-    # tempo; dentro do mesmo grupo, as com mais vagas. Antes, a ordem era só
-    # por vagas e as mesmas 100 empresas sem nota eram repetidas todo dia.
-    pending.sort(
+    def _wait_days(item: dict) -> int:
+        entry = item["entry"]
+        if entry.get("resolution_reason") in _NOT_REALLY_ATTEMPTED_REASONS:
+            return 60
+        last_attempted = _parse_iso_date(entry.get("last_attempted_date"))
+        if last_attempted is None:
+            return 60
+        return max(0, min(60, (today - last_attempted).days))
+
+    unrated.sort(
         key=lambda item: (
-            _queue_attempt_date(item[4]),
-            -item[2],
-            item[1].casefold(),
-            item[0],
-            item[3],
+            -(item["job_count"] + _wait_days(item)),
+            -item["job_count"],
+            _queue_attempt_date(item["entry"]),
+            item["company_name"].casefold(),
+            item["key"],
+            item["position"],
         )
     )
-    summary["unrated"] = len(pending)
-    selected = 0
+    refresh.sort(
+        key=lambda item: (
+            item["entry"].get("checked_at") or "",
+            -item["job_count"],
+            item["company_name"].casefold(),
+            item["key"],
+        )
+    )
+    summary["queue_eligible"] = len(unrated) + len(refresh)
+    # Até 1/4 do lote para reconsulta; o restante é descoberta.
+    refresh_quota = (max(1, limit // 4) if limit >= 4 else 0) if unrated and refresh else limit
+    ordered = (
+        [(item, False) for item in unrated[: max(0, limit - refresh_quota)]]
+        + [(item, True) for item in refresh[:refresh_quota]]
+        + [(item, False) for item in unrated[max(0, limit - refresh_quota):]]
+        + [(item, True) for item in refresh[refresh_quota:]]
+    )
 
-    for position, (key, company_name, _job_count, _source_position, entry) in enumerate(pending):
+    selected = 0
+    consecutive_failures = 0
+    started = clock()
+    for position, (item, is_refresh) in enumerate(ordered):
         if position < offset:
             summary["before_offset"] += 1
             continue
-        if not force and (
-            entry.get("last_attempted_date") == current_date
-            or entry.get("checked_at") == current_date
-        ):
-            summary["skipped"] += 1
-            continue
-        if invalid_company_name(company_name):
-            # Não gasta consulta nem vaga do lote com texto que não é empresa.
-            entry["status"] = "unavailable"
-            entry["last_attempted_date"] = current_date
-            entry["resolution_reason"] = "invalid_company_name"
-            summary["invalid_names"] += 1
-            continue
         if selected >= limit:
+            summary["queued"] += 1
+            continue
+        if selected and time_budget_seconds and clock() - started > float(time_budget_seconds):
+            summary["time_budget_exhausted"] = True
             summary["queued"] += 1
             continue
         if selected and profile_delay > 0:
             sleeper(profile_delay)
         selected += 1
         summary["attempted"] += 1
+        if is_refresh:
+            summary["refresh_attempted"] += 1
+        key = item["key"]
+        company_name = item["company_name"]
+        entry = item["entry"]
         entry["last_attempted_date"] = current_date
         resolved_url = None
         cached_url = entry.get("resolved_url")
@@ -444,19 +740,12 @@ def update_catalog_cache(
             except (GlassdoorConfigurationError, TypeError, ValueError):
                 resolved_url = None
         if resolved_url:
-            resolution = {
-                "status": "matched",
-                "url": resolved_url,
-                "source": "cache",
-            }
+            resolution = {"status": "matched", "url": resolved_url, "source": "cache"}
         elif legacy_injected_fetcher:
             resolution = {"status": "matched", "url": None, "source": "injected"}
         elif resolver is not None:
             resolution = resolve_catalog_profile(company_name, resolver)
         elif omkar_enabled() or not browserless_enabled():
-            # Com Omkar ativo (ou sem Browserless), prioriza a consulta pelo
-            # nome no Omkar, que exige correspondência exata e não consome
-            # cota do Browserless.
             resolution = {"status": "matched", "url": None, "source": "name"}
         elif browserless_budget <= 0:
             resolution = {
@@ -486,7 +775,10 @@ def update_catalog_cache(
         entry["resolution_reason"] = resolution.get("reason")
         entry["resolution_source"] = resolution.get("source")
         if resolution_status != "matched":
-            entry["status"] = "unavailable"
+            if _rating(entry.get("rating")) is None:
+                entry["status"] = "unavailable"
+            reason = str(resolution.get("reason") or "resolver_error")
+            _record_failure(entry, reason if reason in _FAILURE_REASONS else "resolver_error", today)
             if resolution_status == "missing":
                 summary["resolution_missing"] += 1
             elif resolution_status == "ambiguous":
@@ -495,24 +787,31 @@ def update_catalog_cache(
                 summary["resolution_disabled"] += 1
             else:
                 summary["resolution_errors"] += 1
-            summary["errors"][key] = _safe_error(
-                resolution.get("reason") or resolution_status
-            )
+            summary["errors"][key] = _safe_error(resolution.get("reason") or resolution_status)
+            consecutive_failures = consecutive_failures + 1 if reason in _SYSTEMIC_FAILURE_REASONS else 0
+            if consecutive_failures >= 5:
+                summary["consecutive_failures_stop"] = True
+                summary["queued"] += len(ordered) - position - 1
+                break
             continue
         resolved_url = resolution.get("url")
         if resolved_url:
             try:
                 resolved_url = canonical_company_profile_url(resolved_url)
             except (GlassdoorConfigurationError, TypeError, ValueError) as error:
-                entry["status"] = "unavailable"
+                if _rating(entry.get("rating")) is None:
+                    entry["status"] = "unavailable"
+                _record_failure(entry, "resolver_error", today)
                 summary["resolution_errors"] += 1
                 summary["errors"][key] = _safe_error(error)
+                consecutive_failures = 0
                 continue
             entry["resolved_url"] = resolved_url
         summary["resolved"] += 1
         profile = {
-            "company_names": [company_name],
+            "company_names": list(entry["company_names"]),
             "scraper_company": company_name,
+            "glassdoor_id": entry.get("glassdoor_id"),
         }
         if resolved_url:
             profile["url"] = resolved_url
@@ -524,6 +823,11 @@ def update_catalog_cache(
                 except GlassdoorConfigurationError:
                     fallback_enabled = False
             profile["browserless_fallback"] = fallback_enabled
+        # Segunda tentativa com a grafia mais longa (razão social/unidade),
+        # ainda exigindo correspondência exata com um alias permitido.
+        alternative = max(item["variants"], key=len, default=None)
+        if alternative and company_key(alternative) == company_key(company_name):
+            alternative = alternative_company_name(company_name)
         attempt_source = ""
         failure_counted = False
         try:
@@ -531,7 +835,7 @@ def update_catalog_cache(
                 fetcher,
                 profile,
                 company_name,
-                alternative_company_name(company_name),
+                alternative,
                 timeout=timeout,
                 retries=retries,
                 backoff=backoff,
@@ -555,14 +859,24 @@ def update_catalog_cache(
             entry["rating"] = rating
             if count is not None:
                 entry["review_count"] = count
+            if isinstance(result.get("glassdoor_id"), int):
+                entry["glassdoor_id"] = result["glassdoor_id"]
+            if attempt_source in {"omkar", "direct", "browserless"}:
+                entry["source"] = attempt_source
             entry["checked_at"] = current_date
             entry["status"] = "matched"
+            entry["failure_reason"] = None
+            entry["next_attempt_date"] = None
+            consecutive_failures = 0
             if attempt_source == "browserless":
                 summary["browserless_succeeded"] += 1
                 browserless_budget = max(0, browserless_budget - 1)
             summary["succeeded"] += 1
         except Exception as error:  # one optional company never blocks the catalog
-            entry["status"] = "unavailable"
+            if _rating(entry.get("rating")) is None:
+                entry["status"] = "unavailable"
+            reason = classify_failure(error)
+            _record_failure(entry, reason, today)
             summary["failed"] += 1
             if not failure_counted:
                 if getattr(error, "fallback_attempted", False):
@@ -571,5 +885,29 @@ def update_catalog_cache(
                 elif attempt_source != "browserless":
                     summary["omkar_failed"] += 1
             summary["errors"][key] = _safe_error(error)
+            if reason == "rate_limited":
+                # Respeita o rate-limit: para o lote, resto fica na fila.
+                summary["rate_limited_stop"] = True
+                summary["queued"] += len(ordered) - position - 1
+                break
+            consecutive_failures = consecutive_failures + 1 if reason in _SYSTEMIC_FAILURE_REASONS else 0
+            if consecutive_failures >= 5:
+                summary["consecutive_failures_stop"] = True
+                summary["omkar_unavailable_stop"] = reason == "omkar_unavailable"
+                summary["queued"] += len(ordered) - position - 1
+                break
+    coverage = _coverage_metrics(discovered + coverage_items)
+    coverage["queue_eligible"] = summary["queue_eligible"]
+    coverage["waiting_ttl"] = summary["waiting_ttl"]
+    coverage["refresh_due"] = summary["refresh_due"]
+    coverage["attempted"] = summary["attempted"]
+    coverage["succeeded"] = summary["succeeded"]
+    coverage["failed"] = summary["failed"]
+    coverage["queued"] = summary["queued"]
+    coverage["pruned"] = pruned
+    coverage["generated_at"] = _utc_iso(now)
+    summary["coverage"] = coverage
+    cache["coverage"] = coverage
     cache["generated_at"] = _utc_iso(now)
     return cache, summary
+

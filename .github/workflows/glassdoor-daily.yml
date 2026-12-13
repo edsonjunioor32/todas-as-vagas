@@ -11,7 +11,7 @@ on:
       catalog_batch_size:
         description: "Máximo de empresas novas do catálogo nesta execução"
         required: false
-        default: 100
+        default: 400
         type: number
       catalog_offset:
         description: "Posição inicial do lote no catálogo ordenado (use com force_refresh)"
@@ -120,7 +120,7 @@ jobs:
           BROWSERLESS_ENDPOINT: ${{ vars.BROWSERLESS_ENDPOINT || 'http://127.0.0.1:3000/chromium/content' }}
           BROWSERLESS_TOKEN: ${{ secrets.BROWSERLESS_TOKEN }}
           INPUT_FORCE_REFRESH: ${{ inputs.force_refresh }}
-          INPUT_CATALOG_BATCH_SIZE: ${{ inputs.catalog_batch_size || '100' }}
+          INPUT_CATALOG_BATCH_SIZE: ${{ inputs.catalog_batch_size || '400' }}
           INPUT_CATALOG_OFFSET: ${{ inputs.catalog_offset || '0' }}
           INPUT_CATALOG_BROWSERLESS_MAX_CALLS: ${{ inputs.catalog_browserless_max_calls || '0' }}
         run: |
@@ -128,7 +128,7 @@ jobs:
           if [[ "${INPUT_FORCE_REFRESH:-}" == "true" ]]; then
             extra_args+=(--force)
           fi
-          catalog_batch_size="${INPUT_CATALOG_BATCH_SIZE:-100}"
+          catalog_batch_size="${INPUT_CATALOG_BATCH_SIZE:-400}"
           catalog_offset="${INPUT_CATALOG_OFFSET:-0}"
           catalog_browserless_max_calls="${INPUT_CATALOG_BROWSERLESS_MAX_CALLS:-0}"
           if [[ "$catalog_browserless_max_calls" != "0" && -z "${BROWSERLESS_TOKEN:-}" ]]; then

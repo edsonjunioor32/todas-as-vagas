@@ -25,18 +25,45 @@ Exemplo de entrada aprovada (substitua a URL pelo perfil público correto e vali
 
 ## Cobertura de todas as empresas do catálogo
 
-Além dos perfis canônicos, o workflow consulta os nomes únicos presentes em
+Além dos perfis canônicos, o workflow consulta as empresas presentes em
 `public-data/data/vagas.json` por meio do scraper local fixado no commit
-aprovado. A descoberta é resumível e limitada por execução (`100` empresas
-por padrão, ajustável manualmente até `1000`), para não transformar uma
-execução diária em uma rajada de chamadas ou exceder o tempo do runner.
+aprovado. Somente nomes com a mesma chave normalizada exata são agrupados,
+com suas vagas somadas. Sufixos jurídicos, slogans ou unidades distintos não
+são considerados prova de identidade e permanecem em entradas separadas;
+aliases legados com chave diferente são removidos do cache automático. A descoberta é resumível e limitada por execução
+(`400` empresas por padrão, ajustável manualmente até `1000`, com orçamento
+de tempo de 25 minutos por lote), para não transformar uma execução diária
+em uma rajada de chamadas ou exceder o tempo do runner. Em HTTP 429 o lote
+para; se a via principal estiver fora do ar, o lote para após falhas
+sistêmicas consecutivas (cinco) em vez de marcar a fila inteira como ausente.
+Ausências normais de perfil ou nota não contam para essa parada.
 
-Cada nome do catálogo é enviado como seu único alias permitido. A resposta só
-é aceita quando o nome retornado pelo Glassdoor coincide exatamente, após a
-normalização de acentos, caixa e pontuação. O resultado de outra empresa,
-uma resposta ambígua ou uma ausência de média fica como indisponível e não é
-publicado. A rotina preserva a última nota válida quando uma nova tentativa
-falha.
+A fila é priorizada por número de vagas mais envelhecimento (dias de espera,
+com teto), respeitando o TTL do cache negativo por causa: ausência
+definitiva ou ambígua revisita em 60 dias, erro de rede em 3 dias, 429 ou
+via fora do ar em 1 dia e nome genérico/inválido (por exemplo "Página de
+Carreira" ou "Trabalhe Conosco") nunca consome consulta. A causa e a
+próxima data de tentativa ficam gravadas no cache. Nota já capturada é
+reconsultada após 30 dias (até 1/4 do lote), para não congelar, e entradas
+de empresas fora do snapshot há mais de 90 dias são podadas.
+
+Cada execução publica métricas de cobertura no log, no resumo do workflow
+e no campo `coverage` do cache: empresas e vagas com/sem nota, percentuais,
+ausências por causa, fila elegível, aguardando TTL, reconsultas vencidas e
+podadas.
+
+A resposta só é aceita quando o nome retornado pelo Glassdoor coincide
+exatamente com um alias permitido, após a normalização de acentos, caixa e
+pontuação. Quando a fonte expõe país, ID do perfil ou URL, divergência
+rejeita a nota; nota sem avaliações publicadas também não é aceita. Não há
+fuzzy match publicando nota. Uma segunda busca pode usar nome reduzido, mas
+a nota só é aceita com o nome original confirmado ou um ID previamente
+conhecido correspondente; o nome reduzido não se torna alias autorizado. O resultado de outra empresa, uma resposta
+ambígua ou uma ausência de média fica como indisponível e não é publicado.
+A rotina preserva a última nota válida quando uma nova tentativa falha. A
+via principal tem retry limitado com backoff em erro transitório e, para
+perfis canônicos com URL aprovada, cai para a leitura direta da página
+pública se o scraper local não responder.
 
 Empresas descobertas sem URL canônica validada podem exibir a média e a
 quantidade de avaliações, mas não recebem um link inventado. O link só é
@@ -111,7 +138,7 @@ retornar o valor numérico zero.
 ## Limitações operacionais
 
 - A rotina diária é independente da coleta principal: perfis canônicos são consultados sequencialmente e empresas novas entram em lotes resumíveis, com no máximo uma tentativa lógica por empresa em cada data local.
-- `workflow_dispatch` aceita `catalog_batch_size` para acelerar uma recuperação controlada; a agenda diária permanece com o limite padrão de `100` empresas novas.
+- `workflow_dispatch` aceita `catalog_batch_size` para acelerar uma recuperação controlada; a agenda diária usa o limite padrão de `400` empresas, com orçamento de tempo do lote.
 - `robots.txt` é consultado antes da página; bloqueio, timeout, HTTP não permitido ou falha de parser não removem vagas nem apagam o último valor válido.
 - Mesmo quando a leitura é bloqueada, o link canônico aprovado pode continuar sendo exibido; a nota só aparece depois de uma leitura estruturada bem-sucedida.
 - Uma verificação visual pelo navegador automatizado também pode encontrar a proteção "Humans only"/Cloudflare; esse desafio não deve ser contornado automaticamente.

@@ -104,7 +104,8 @@ class GlassdoorTests(unittest.TestCase):
                 return Response(b"User-agent: *\nAllow: /\n")
             if "3000/chromium/content" in request.full_url:
                 return Response(rendered)
-            raise AssertionError(request.full_url)
+            # Leitura direta do perfil canônico falha; Browserless é o próximo fallback.
+            raise urllib.error.HTTPError(request.full_url, 403, "bloqueado", {}, None)
 
         profile = {
             "company_names": ["Cresol"],
@@ -129,9 +130,10 @@ class GlassdoorTests(unittest.TestCase):
                 opener=opener,
             )
         self.assertEqual(result, {"rating": 4.7, "review_count": 1087, "source": "browserless"})
-        self.assertEqual(len(requests), 3)
-        self.assertIn("token=test-token", requests[2][0])
-        self.assertEqual(json.loads(requests[2][1].decode("utf-8"))["url"], profile["url"])
+        # Omkar, robots, leitura direta, robots, Browserless.
+        self.assertEqual(len(requests), 5)
+        self.assertIn("token=test-token", requests[4][0])
+        self.assertEqual(json.loads(requests[4][1].decode("utf-8"))["url"], profile["url"])
 
     def test_browserless_fallback_requires_explicit_profile_opt_in(self):
         calls = []
@@ -153,9 +155,12 @@ class GlassdoorTests(unittest.TestCase):
                 "BROWSERLESS_TOKEN": "test-token",
             },
         ):
-            with self.assertRaises(urllib.error.HTTPError):
+            # Sem opt-in, Browserless não é chamado; a leitura direta do
+            # perfil canônico é tentada e também falha neste opener.
+            with self.assertRaises(glassdoor.GlassdoorFetchError):
                 glassdoor.fetch_profile(profile, timeout=7, retries=1, opener=opener)
-        self.assertEqual(len(calls), 1)
+        self.assertTrue(any("18081/companies/ratings" in url for url in calls))
+        self.assertFalse(any("3000/chromium" in url for url in calls))
 
     def test_parse_omkar_company_ratings_reads_only_overall_rating(self):
         body = {
@@ -170,7 +175,7 @@ class GlassdoorTests(unittest.TestCase):
         }
         self.assertEqual(
             glassdoor.parse_omkar_company_ratings(body, profile),
-            {"rating": 4.0, "review_count": 245, "source": "omkar"},
+            {"rating": 4.0, "review_count": 245, "source": "omkar", "glassdoor_id": 8990981},
         )
 
     def test_parse_omkar_company_ratings_rejects_wrong_company(self):
@@ -184,6 +189,44 @@ class GlassdoorTests(unittest.TestCase):
                 body,
                 {"company_names": ["Empresa Teste"], "url": manifest()["profiles"]["empresa-teste"]["url"]},
             )
+
+    def test_omkar_rejects_conflicting_profile_identities(self):
+        profile = {"company_names": ["Empresa Teste"],
+                   "url": "https://www.glassdoor.com.br/Overview/Working-at-Empresa-Teste-EI_IE1.11,24.htm"}
+        base = {"company": {"name": "Empresa Teste"}, "ratings": {"overall": 4.2},
+                "reviews_count": 1}
+        cases = [
+            ({"id": "2"}, {}),
+            ({"id": 2}, {}),
+            ({"url": "https://www.glassdoor.com.br/Reviews/Outra-Reviews-E2.htm"}, {}),
+            ({}, {"url": "https://www.glassdoor.com.br/Reviews/Outra-Reviews-E2.htm"}),
+        ]
+        for company_fields, payload_fields in cases:
+            with self.subTest(company_fields=company_fields, payload_fields=payload_fields):
+                body = {**base, **payload_fields, "company": {**base["company"], **company_fields}}
+                with self.assertRaises(glassdoor.ProfileDataUnavailable):
+                    glassdoor.parse_omkar_company_ratings(body, profile)
+        with self.assertRaises(glassdoor.ProfileDataUnavailable):
+            glassdoor.parse_omkar_company_ratings(base, {**profile, "glassdoor_id": "2"})
+
+    def test_omkar_accepts_matching_string_id_and_alternate_profile_url(self):
+        profile = {"company_names": ["Empresa Teste"], "glassdoor_id": "1",
+                   "url": "https://www.glassdoor.com.br/Overview/Working-at-Empresa-Teste-EI_IE1.11,24.htm"}
+        body = {"company": {"name": "Empresa Teste", "id": "1",
+                            "url": "https://www.glassdoor.com.br/Reviews/Empresa-Teste-Reviews-E1.htm"},
+                "ratings": {"overall": 4.2}, "reviews_count": 1}
+        self.assertEqual(glassdoor.parse_omkar_company_ratings(body, profile),
+                         {"rating": 4.2, "review_count": 1, "source": "omkar", "glassdoor_id": 1})
+
+    def test_omkar_rejects_missing_or_zero_reviews(self):
+        profile = {"company_names": ["Empresa Teste"]}
+        for count in (None, 0, "0", "invalid"):
+            with self.subTest(count=count):
+                body = {"company": {"name": "Empresa Teste"}, "ratings": {"overall": 4.2}}
+                if count is not None:
+                    body["reviews_count"] = count
+                with self.assertRaises(glassdoor.ProfileDataUnavailable):
+                    glassdoor.parse_omkar_company_ratings(body, profile)
 
     def test_fetch_profile_uses_local_omkar_ratings_endpoint(self):
         requests = []
@@ -887,8 +930,8 @@ class GlassdoorTests(unittest.TestCase):
                     "company_names": ["Empresa Nova"],
                     "rating": None,
                     "review_count": 18,
-                    "checked_at": "2026-11-11",
-                    "last_attempted_date": "2026-11-11",
+                    "checked_at": "2026-11-04",
+                    "last_attempted_date": "2026-11-04",
                 }
             },
         }
@@ -909,7 +952,7 @@ class GlassdoorTests(unittest.TestCase):
         self.assertEqual(summary["failed"], 1)
         self.assertIsNone(entry["rating"])
         self.assertEqual(entry["review_count"], 18)
-        self.assertEqual(entry["checked_at"], "2026-11-11")
+        self.assertEqual(entry["checked_at"], "2026-11-04")
         self.assertEqual(entry["last_attempted_date"], "2026-11-12")
 
     def test_enrich_snapshot_uses_nulls_for_unconfigured_companies(self):
