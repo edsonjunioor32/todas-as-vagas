@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """Regression tests for the configured dynamic portal adapters."""
 import json
+import os
 import sys
 import tempfile
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 
 DASHBOARD = Path(__file__).resolve().parents[1]
@@ -30,10 +31,12 @@ from sources import (  # noqa: E402
     journy,
     heineken,
     skeelo,
+    themuse,
     wellfound,
     workable,
     workable_brazil,
 )
+from sources import _rendered as rendered_source  # noqa: E402
 import pipeline  # noqa: E402
 import storage  # noqa: E402
 
@@ -1208,6 +1211,315 @@ class EYTechEYTests(unittest.TestCase):
             row["url"],
             "https://careers.ey.com/ey/job/Sao-Paulo-Analista-de-Dados-SP/1435864233/",
         )
+
+
+class BrowserlessFallbackSourceTests(unittest.TestCase):
+    """BTG e The Muse: via direta primeiro, Browserless só no fallback."""
+
+    def setUp(self):
+        enabled = patch.dict(os.environ, {"BROWSERLESS_SOURCES_ENABLED": "true"})
+        enabled.start()
+        self.addCleanup(enabled.stop)
+
+    _HEALTH = {
+        "source": "btg",
+        "status": "ok",
+        "reason": "",
+        "calls": 1,
+        "total_calls": 1,
+        "max_calls": 50,
+        "seconds": 1.0,
+        "time_budget_seconds": 300,
+    }
+
+    def _btg_markup(self, total=1):
+        return f"""
+        <div class="vacancies-found">{total} vagas encontradas</div>
+        <div class="card-job">
+          <h3><a href="/vagas/tech-data/analista-de-dados/6007277004">
+            Analista de Dados
+          </a></h3>
+          <p class="subtitle">São Paulo</p>
+        </div>
+        """
+
+    def test_btg_browserless_requires_total_and_counts_before_brazil_filter(self):
+        source = requested_portals_28082026
+        missing = self._btg_markup().replace('1 vagas encontradas', 'vagas')
+        foreign = self._btg_markup().replace('6007277004', '6007277005').replace('São Paulo', 'London, United Kingdom')
+        duplicate = self._btg_markup(total=2) + self._btg_markup().replace('<div class="vacancies-found">1 vagas encontradas</div>', '')
+        for markup in (missing, self._btg_markup(total=2), duplicate):
+            with self.subTest(markup=markup), patch.object(source, "browserless_content", return_value=(markup, self._HEALTH)):
+                with self.assertRaises(RuntimeError) as caught:
+                    source._btg_browserless_rows()
+                self.assertEqual(len(caught.exception.rows), 1)
+        complete = self._btg_markup(total=2) + foreign.replace('<div class="vacancies-found">1 vagas encontradas</div>', '')
+        with patch.object(source, "browserless_content", return_value=(complete, self._HEALTH)):
+            rows = source._btg_browserless_rows()
+        self.assertEqual([row['native_id'] for row in rows], ['6007277004'])
+
+    def test_disabled_btg_stops_on_listing_error_without_sitemap(self):
+        source = requested_portals_28082026
+        with patch.dict(os.environ, {"BROWSERLESS_SOURCES_ENABLED": "false"}), patch.object(
+            source, "_btg_rendered_rows", side_effect=RuntimeError("render failed")
+        ), patch.object(source, "get_text", side_effect=RuntimeError("listing failed")) as request, patch.object(
+            source, "browserless_content"
+        ) as browser:
+            with self.assertRaisesRegex(RuntimeError, "listing failed"):
+                source.fetch_btg()
+        self.assertEqual(request.call_count, 1)
+        browser.assert_not_called()
+
+    def test_btg_local_render_missing_or_incomplete_total_preserves_partial_failure(self):
+        source = requested_portals_28082026
+        item = {"href": "https://carreiras.btgpactual.com/vagas/tech/analista/6007277004",
+                "title": "Analista de Dados", "location": "São Paulo", "raw": ""}
+        for total, flag in ((0, "false"), (2, "false"), (0, "true"), (2, "true")):
+            with self.subTest(total=total, flag=flag), patch.dict(os.environ, {"BROWSERLESS_SOURCES_ENABLED": flag}), patch.object(
+                source, "_configured_int", return_value=1
+            ), patch.object(source, "_new_btg_driver", return_value=MagicMock()), patch.object(
+                source, "_btg_rendered_items", return_value={"total": total, "rows": [item]}
+            ), patch.object(source.time, "monotonic", side_effect=[0, 0, 2]), patch.object(
+                source.time, "sleep"
+            ), patch.object(rendered_source, "_close_driver"), patch.object(
+                source, "get_text", side_effect=RuntimeError("listing failed")
+            ), patch.object(source, "browserless_content", side_effect=rendered_source.BrowserlessUnavailable(
+                "not available", reason="misconfigured", health={"status": "misconfigured"}
+            )) as browser:
+                result = pipeline._collect_source(0, "btg", source.fetch_btg)
+            self.assertTrue(result["error"])
+            self.assertEqual([row["native_id"] for row in result["rows"]], ["6007277004"])
+            if flag == "false":
+                browser.assert_not_called()
+
+    def test_btg_local_render_with_confirmed_total_succeeds(self):
+        source = requested_portals_28082026
+        item = {"href": "https://carreiras.btgpactual.com/vagas/tech/analista/6007277004",
+                "title": "Analista de Dados", "location": "São Paulo", "raw": ""}
+        with patch.object(source, "_new_btg_driver", return_value=MagicMock()), patch.object(
+            source, "_btg_rendered_items", return_value={"total": 1, "rows": [item]}
+        ), patch.object(rendered_source, "_close_driver"):
+            rows = source._btg_rendered_rows()
+        self.assertEqual([row["native_id"] for row in rows], ["6007277004"])
+
+    def test_btg_local_render_waits_until_total_appears(self):
+        source = requested_portals_28082026
+        item = {"href": "https://carreiras.btgpactual.com/vagas/tech/analista/6007277004",
+                "title": "Analista de Dados", "location": "São Paulo", "raw": ""}
+        with patch.object(source, "_new_btg_driver", return_value=MagicMock()), patch.object(
+            source, "_btg_rendered_items", side_effect=[{"total": 0, "rows": [item]}, {"total": 1, "rows": [item]}]
+        ) as items, patch.object(source.time, "sleep"), patch.object(rendered_source, "_close_driver"):
+            rows = source._btg_rendered_rows()
+        self.assertEqual([row["native_id"] for row in rows], ["6007277004"])
+        self.assertEqual(items.call_count, 2)
+
+    def test_btg_partial_direct_listing_remains_failed_without_browserless(self):
+        source = requested_portals_28082026
+        for flag in ("false", "true"):
+            with self.subTest(flag=flag), patch.dict(os.environ, {"BROWSERLESS_SOURCES_ENABLED": flag}), patch.object(
+                source, "_btg_rendered_rows", side_effect=RuntimeError("render failed")
+            ), patch.object(source, "get_text", side_effect=[self._btg_markup(total=2), RuntimeError("sitemap failed")]), patch.object(
+                source, "browserless_content", side_effect=rendered_source.BrowserlessUnavailable(
+                    "not available", reason="misconfigured", health={"status": "misconfigured"}
+                )
+            ) as browser:
+                result = pipeline._collect_source(0, "btg", source.fetch_btg)
+            self.assertTrue(result["error"])
+            self.assertEqual([row["native_id"] for row in result["rows"]], ["6007277004"])
+            with tempfile.TemporaryDirectory() as directory:
+                conn = storage.connect(str(Path(directory) / "history.db"))
+                old = dict(result["rows"][0], native_id="6007277009",
+                           url="https://carreiras.btgpactual.com/vagas/old/6007277009",
+                           published_date="2026-08-25")
+                new = dict(result["rows"][0], published_date="2026-08-25")
+                storage.upsert(conn, [old, new], today="2026-08-25")
+                output = Path(directory) / "snapshot.json"
+                storage.export_snapshot(conn, str(output), today="2026-08-25", failed_sources=["btg"])
+                conn.close()
+                urls = json.loads(output.read_text(encoding="utf-8"))["jobs"]["url"]
+                self.assertIn(old["url"], urls)
+                self.assertIn(new["url"], urls)
+            if flag == "false":
+                browser.assert_not_called()
+
+    def test_btg_complete_direct_listing_succeeds_with_flag_disabled(self):
+        source = requested_portals_28082026
+        with patch.dict(os.environ, {"BROWSERLESS_SOURCES_ENABLED": "false"}), patch.object(
+            source, "_btg_rendered_rows", side_effect=RuntimeError("render failed")
+        ), patch.object(source, "get_text", return_value=self._btg_markup()), patch.object(
+            source, "browserless_content"
+        ) as browser:
+            result = pipeline._collect_source(0, "btg", source.fetch_btg)
+        self.assertEqual(result["error"], "")
+        self.assertEqual(len(result["rows"]), 1)
+        browser.assert_not_called()
+
+    def test_disabled_themuse_discards_partial_direct_pages(self):
+        payload = self._themuse_payload()
+        payload['page_count'] = 2
+        with patch.dict(os.environ, {"BROWSERLESS_SOURCES_ENABLED": "false"}), patch.object(
+            themuse, "get_json", side_effect=[payload, RuntimeError("page failed")]
+        ), patch.object(themuse.time, "sleep"), patch.object(themuse, "browserless_content") as browser:
+            result = pipeline._collect_source(0, "themuse", themuse.fetch)
+        self.assertEqual(result['rows'], [])
+        self.assertIn('page failed', result['error'])
+        browser.assert_not_called()
+
+    def test_btg_falls_back_to_browserless_after_direct_failures(self):
+        with patch.object(
+            requested_portals_28082026,
+            "_btg_rendered_rows",
+            side_effect=RuntimeError("HTTP Error 403: Access Denied"),
+        ), patch.object(
+            requested_portals_28082026,
+            "get_text",
+            side_effect=RuntimeError("HTTP Error 403: Access Denied"),
+        ), patch.object(
+            requested_portals_28082026,
+            "browserless_content",
+            return_value=(self._btg_markup(), dict(self._HEALTH)),
+        ) as browserless:
+            rows = requested_portals_28082026.fetch_btg()
+        self.assertEqual([row["native_id"] for row in rows], ["6007277004"])
+        self.assertEqual(rows.browserless_health["browserless"]["calls"], 1)
+        self.assertEqual(browserless.call_args.kwargs["source"], "btg")
+
+    def test_btg_partial_browserless_render_preserves_snapshot(self):
+        with patch.object(
+            requested_portals_28082026,
+            "_btg_rendered_rows",
+            side_effect=RuntimeError("bloqueio"),
+        ), patch.object(
+            requested_portals_28082026,
+            "get_text",
+            side_effect=RuntimeError("HTTP Error 403: Access Denied"),
+        ), patch.object(
+            requested_portals_28082026,
+            "browserless_content",
+            return_value=(self._btg_markup(total=216), dict(self._HEALTH)),
+        ):
+            with self.assertRaises(RuntimeError) as caught:
+                requested_portals_28082026.fetch_btg()
+        self.assertIn("1/216", str(caught.exception))
+        self.assertEqual(len(caught.exception.rows), 1)
+        self.assertIn("browserless", caught.exception.browserless_health)
+
+    def test_btg_without_browserless_keeps_direct_failure(self):
+        unavailable = rendered_source.BrowserlessUnavailable(
+            "fallback Browserless desativado",
+            reason="disabled",
+            health=dict(self._HEALTH, status="disabled", reason="disabled", calls=0),
+        )
+        with patch.object(
+            requested_portals_28082026,
+            "_btg_rendered_rows",
+            side_effect=RuntimeError("bloqueio"),
+        ), patch.object(
+            requested_portals_28082026,
+            "get_text",
+            side_effect=RuntimeError("HTTP Error 403: Access Denied"),
+        ), patch.object(
+            requested_portals_28082026,
+            "browserless_content",
+            side_effect=unavailable,
+        ):
+            with self.assertRaises(RuntimeError) as caught:
+                requested_portals_28082026.fetch_btg()
+        self.assertIn("403", str(caught.exception))
+        self.assertIn("disabled", str(caught.exception))
+        self.assertEqual(
+            caught.exception.browserless_health["browserless"]["reason"],
+            "disabled",
+        )
+
+    def _themuse_payload(self):
+        return {
+            "page": 0,
+            "page_count": 1,
+            "results": [
+                {
+                    "id": 12345,
+                    "name": "Software Engineer",
+                    "company": {"name": "Example"},
+                    "locations": [{"name": "Remote / Flexible"}],
+                    "levels": [{"name": "Mid Level"}],
+                    "categories": [{"name": "Software Engineering"}],
+                    "refs": {
+                        "landing_page": "https://www.themuse.com/jobs/example/12345"
+                    },
+                    "publication_date": "2026-12-12T00:00:00Z",
+                    "contents": "<p>Build &amp; ship.</p>",
+                }
+            ],
+        }
+
+    def test_themuse_falls_back_to_browserless_after_cloudflare_403(self):
+        markup = (
+            "<html><body><pre>"
+            + json.dumps(self._themuse_payload())
+            + "</pre></body></html>"
+        )
+        health = dict(self._HEALTH, source="themuse")
+        with patch.object(
+            themuse,
+            "get_json",
+            side_effect=RuntimeError("HTTP Error 403: Just a moment..."),
+        ), patch.object(
+            themuse, "browserless_content", return_value=(markup, health)
+        ) as browserless:
+            rows = themuse.fetch()
+        self.assertEqual([row["native_id"] for row in rows], ["12345"])
+        self.assertEqual(rows[0]["levels"], ["Mid Level"])
+        self.assertEqual(rows[0]["categories"], ["Software Engineering"])
+        self.assertEqual(rows.browserless_health["browserless"]["status"], "ok")
+        self.assertEqual(browserless.call_count, 1)
+
+    def test_themuse_direct_success_never_calls_browserless(self):
+        with patch.object(
+            themuse, "get_json", return_value=self._themuse_payload()
+        ), patch.object(themuse, "browserless_content") as browserless:
+            rows = themuse.fetch()
+        self.assertEqual(len(rows), 1)
+        browserless.assert_not_called()
+
+    def test_themuse_without_browserless_keeps_direct_failure(self):
+        unavailable = rendered_source.BrowserlessUnavailable(
+            "fallback Browserless desativado",
+            reason="disabled",
+            health=dict(
+                self._HEALTH,
+                source="themuse",
+                status="disabled",
+                reason="disabled",
+                calls=0,
+            ),
+        )
+        with patch.object(
+            themuse,
+            "get_json",
+            side_effect=RuntimeError("HTTP Error 403: Just a moment..."),
+        ), patch.object(
+            themuse, "browserless_content", side_effect=unavailable
+        ):
+            with self.assertRaises(RuntimeError) as caught:
+                themuse.fetch()
+        self.assertIn("403", str(caught.exception))
+        self.assertEqual(
+            caught.exception.browserless_health["browserless"]["reason"],
+            "disabled",
+        )
+
+    def test_pipeline_summary_reports_browserless_usage(self):
+        metrics = [
+            {
+                "name": "btg",
+                "health": {"browserless": dict(self._HEALTH)},
+            },
+            {"name": "themuse", "health": None},
+        ]
+        text = pipeline._browserless_usage_text(metrics)
+        self.assertIn("btg: ok, 1/50 chamadas", text)
+        self.assertNotIn("themuse", text)
 
 
 if __name__ == "__main__":

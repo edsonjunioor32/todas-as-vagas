@@ -1,10 +1,21 @@
 # -*- coding: utf-8 -*-
-"""Small Selenium helpers for public career pages rendered by JavaScript."""
+"""Renderização de páginas públicas: Chromium local e fallback Browserless.
+
+O Browserless é usado apenas como renderizador de página pública quando a
+via direta de uma fonte aprovada (hoje BTG e The Muse) falha. Não há login,
+cookies de sessão, resolução de CAPTCHA nem rotação de identidade: se a
+página renderizada entregar desafio/bloqueio, a falha é registrada e a
+fonte preserva a última coleta, sem nova tentativa.
+"""
+import json
 import os
 import re
 import shutil
 import threading
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 
 
 def _existing_executable(candidates):
@@ -307,3 +318,349 @@ def rendered_paginated_links(
         return list(collected.items())
     finally:
         _close_driver(driver)
+
+
+# ---------------------------------------------------------------------------
+# Fallback Browserless (renderização remota orçamentada)
+#
+# Reusa a configuração já existente para o Glassdoor (BROWSERLESS_ENDPOINT,
+# BROWSERLESS_TOKEN e BROWSERLESS_WAIT_MS, com a mesma validação de host e
+# caminho), mas com interruptor próprio desligado por padrão:
+# BROWSERLESS_SOURCES_ENABLED. O orçamento é compartilhado entre as fontes
+# aprovadas na mesma execução (chamadas e tempo), para o custo ficar
+# limitado mesmo se BTG e The Muse falharem na via direta ao mesmo tempo.
+_BROWSERLESS_ENABLED_VALUES = {"1", "true", "yes", "on"}
+_BROWSERLESS_LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+_BROWSERLESS_BLOCKED_CODES = frozenset({401, 403, 407, 429, 451})
+_BROWSERLESS_CHALLENGE_MARKERS = (
+    "just a moment...",
+    "cf-chl-",
+    "challenges.cloudflare.com",
+    "access denied",
+    "pardon our interruption",
+)
+MAX_BROWSERLESS_RESPONSE_BYTES = 8 * 1024 * 1024
+DEFAULT_BROWSERLESS_MAX_CALLS = 50
+MAX_BROWSERLESS_MAX_CALLS = 100
+DEFAULT_BROWSERLESS_TIME_BUDGET_SECONDS = 300
+MAX_BROWSERLESS_TIME_BUDGET_SECONDS = 900
+
+_BROWSERLESS_LOCK = threading.Lock()
+_BROWSERLESS_STATE = {
+    "calls": 0,
+    "by_source": {},
+    "seconds_by_source": {},
+    "started": None,
+}
+
+
+class BrowserlessUnavailable(RuntimeError):
+    """Fallback Browserless indisponível, bloqueado ou sem orçamento."""
+
+    def __init__(self, message, *, reason, health):
+        super().__init__(message)
+        self.reason = reason
+        self.health = health
+        self.browserless_health = {"browserless": health}
+
+
+class BrowserlessRows(list):
+    """Linhas coletadas via Browserless, com o uso registrado para a saúde."""
+
+    def __init__(self, rows, health):
+        super().__init__(rows)
+        self.browserless_health = {"browserless": health}
+
+
+def _browserless_env_int(name, default, minimum, maximum):
+    try:
+        value = int(os.environ.get(name) or default)
+    except (TypeError, ValueError):
+        value = default
+    return min(maximum, max(minimum, value))
+
+
+def browserless_sources_enabled():
+    """Interruptor próprio das fontes, desligado por padrão (como no Glassdoor)."""
+    return (
+        str(os.environ.get("BROWSERLESS_SOURCES_ENABLED", "false"))
+        .strip()
+        .casefold()
+        in _BROWSERLESS_ENABLED_VALUES
+    )
+
+
+def _browserless_max_calls():
+    return _browserless_env_int(
+        "BROWSERLESS_SOURCES_MAX_CALLS",
+        DEFAULT_BROWSERLESS_MAX_CALLS,
+        0,
+        MAX_BROWSERLESS_MAX_CALLS,
+    )
+
+
+def _browserless_time_budget_seconds():
+    return _browserless_env_int(
+        "BROWSERLESS_SOURCES_TIME_BUDGET_SECONDS",
+        DEFAULT_BROWSERLESS_TIME_BUDGET_SECONDS,
+        0,
+        MAX_BROWSERLESS_TIME_BUDGET_SECONDS,
+    )
+
+
+def reset_browserless_budget():
+    """Zera o orçamento compartilhado (testes e nova execução no processo)."""
+    with _BROWSERLESS_LOCK:
+        _BROWSERLESS_STATE["calls"] = 0
+        _BROWSERLESS_STATE["by_source"] = {}
+        _BROWSERLESS_STATE["seconds_by_source"] = {}
+        _BROWSERLESS_STATE["started"] = None
+
+
+def _browserless_health(source, status, reason=""):
+    with _BROWSERLESS_LOCK:
+        calls = int(_BROWSERLESS_STATE["by_source"].get(source, 0))
+        total_calls = int(_BROWSERLESS_STATE["calls"])
+        seconds = float(_BROWSERLESS_STATE["seconds_by_source"].get(source, 0.0))
+    return {
+        "source": source,
+        "status": status,
+        "reason": reason,
+        "calls": calls,
+        "total_calls": total_calls,
+        "max_calls": _browserless_max_calls(),
+        "seconds": round(seconds, 1),
+        "time_budget_seconds": _browserless_time_budget_seconds(),
+    }
+
+
+def _browserless_endpoint():
+    """Mesma validação anti-SSRF do Glassdoor: host e caminho aprovados."""
+    raw = str(os.environ.get("BROWSERLESS_ENDPOINT") or "").strip().rstrip("/")
+    if not raw:
+        raise ValueError("BROWSERLESS_ENDPOINT ausente")
+    parsed = urllib.parse.urlsplit(raw)
+    host = (parsed.hostname or "").casefold()
+    if parsed.scheme.casefold() not in {"http", "https"} or not host:
+        raise ValueError("endpoint Browserless deve usar HTTP(S)")
+    if parsed.username or parsed.password:
+        raise ValueError("endpoint Browserless não pode conter credenciais")
+    if host not in _BROWSERLESS_LOCAL_HOSTS and not (
+        host == "browserless.io" or host.endswith(".browserless.io")
+    ):
+        raise ValueError("host não aprovado para Browserless")
+    if host not in _BROWSERLESS_LOCAL_HOSTS and parsed.scheme.casefold() != "https":
+        raise ValueError("endpoint Browserless remoto exige HTTPS")
+    try:
+        port = parsed.port
+    except ValueError as error:
+        raise ValueError("porta inválida no endpoint Browserless") from error
+    if port is not None and host not in _BROWSERLESS_LOCAL_HOSTS:
+        raise ValueError("endpoint Browserless remoto não pode informar porta")
+    path = parsed.path.rstrip("/")
+    if not (path.endswith("/content") or path.endswith("/chromium/content")):
+        raise ValueError(
+            "endpoint Browserless deve terminar em /content ou /chromium/content"
+        )
+    return raw
+
+
+def _browserless_token():
+    token = str(os.environ.get("BROWSERLESS_TOKEN") or "").strip()
+    if not token:
+        raise ValueError("BROWSERLESS_TOKEN ausente")
+    return token
+
+
+class _NoBrowserlessRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, "redirect refused", headers, fp)
+
+
+def _open_browserless(request, timeout):
+    return urllib.request.build_opener(_NoBrowserlessRedirect()).open(request, timeout=timeout)
+
+
+def _reserve_browserless_call(source):
+    """Reserva chamada pelo tempo decorrido desde o início do orçamento compartilhado."""
+    max_calls = _browserless_max_calls()
+    time_budget = _browserless_time_budget_seconds()
+    now = time.monotonic()
+    with _BROWSERLESS_LOCK:
+        started = _BROWSERLESS_STATE["started"]
+        elapsed = 0.0 if started is None else now - started
+        if _BROWSERLESS_STATE["calls"] >= max_calls:
+            raise BrowserlessUnavailable(
+                "orçamento de chamadas Browserless esgotado nesta execução",
+                reason="budget_exhausted",
+                health=_browserless_health_locked(source, "budget_exhausted"),
+            )
+        if time_budget - elapsed < 5.0:
+            raise BrowserlessUnavailable(
+                "orçamento de tempo Browserless esgotado nesta execução",
+                reason="time_budget_exhausted",
+                health=_browserless_health_locked(source, "time_budget_exhausted"),
+            )
+        if started is None:
+            _BROWSERLESS_STATE["started"] = now
+            elapsed = 0.0
+        _BROWSERLESS_STATE["calls"] += 1
+        by_source = _BROWSERLESS_STATE["by_source"]
+        by_source[source] = int(by_source.get(source, 0)) + 1
+        remaining = max(0.0, time_budget - elapsed)
+    return remaining
+
+
+def _browserless_health_locked(source, status, reason=""):
+    """Health snapshot com o lock já tomado (uso interno da reserva)."""
+    return {
+        "source": source,
+        "status": status,
+        "reason": reason or status,
+        "calls": int(_BROWSERLESS_STATE["by_source"].get(source, 0)),
+        "total_calls": int(_BROWSERLESS_STATE["calls"]),
+        "max_calls": _browserless_max_calls(),
+        "seconds": round(
+            float(_BROWSERLESS_STATE["seconds_by_source"].get(source, 0.0)), 1
+        ),
+        "time_budget_seconds": _browserless_time_budget_seconds(),
+    }
+
+
+def _record_browserless_seconds(source, seconds):
+    with _BROWSERLESS_LOCK:
+        by_source = _BROWSERLESS_STATE["seconds_by_source"]
+        by_source[source] = float(by_source.get(source, 0.0)) + seconds
+
+
+def browserless_content(
+    url,
+    *,
+    source,
+    wait_selector=None,
+    wait_function=None,
+    wait_function_timeout_ms=None,
+    timeout_seconds=None,
+):
+    """Renderiza uma URL pública via Browserless Content API (uma tentativa).
+
+    Retorna ``(html, health)``. Levanta ``BrowserlessUnavailable`` com
+    ``reason`` em {disabled, misconfigured, budget_exhausted,
+    time_budget_exhausted, blocked, browserless_http_error,
+    browserless_unavailable, invalid_content} quando o fallback não pode
+    entregar a página — inclusive quando o portal responde desafio/bloqueio
+    mesmo renderizado (``X-Response-Code`` ou marcador de desafio), caso em
+    que não há nova tentativa.
+    """
+    if not browserless_sources_enabled():
+        raise BrowserlessUnavailable(
+            "fallback Browserless desativado (BROWSERLESS_SOURCES_ENABLED)",
+            reason="disabled",
+            health=_browserless_health(source, "disabled", "disabled"),
+        )
+    try:
+        endpoint = _browserless_endpoint()
+        token = _browserless_token()
+    except ValueError as error:
+        raise BrowserlessUnavailable(
+            f"fallback Browserless mal configurado: {error}",
+            reason="misconfigured",
+            health=_browserless_health(source, "misconfigured", "misconfigured"),
+        ) from error
+
+    remaining = _reserve_browserless_call(source)
+    if timeout_seconds is None:
+        timeout_seconds = _browserless_env_int(
+            "BROWSERLESS_SOURCES_TIMEOUT_SECONDS", 60, 5, 120
+        )
+    if wait_function_timeout_ms:
+        timeout_seconds = max(
+            float(timeout_seconds), wait_function_timeout_ms / 1000.0 + 15.0
+        )
+    timeout_seconds = min(float(timeout_seconds), remaining)
+
+    # Divide o prazo do cliente entre navegação e esperas, com margem para
+    # transporte. O timeout do socket não garante cancelamento ou cobrança
+    # do serviço remoto após a desconexão.
+    remote_ms = max(1, int(timeout_seconds * 1000) - 500)
+    stages = 1 + bool(wait_selector) + bool(wait_function) + 1
+    stage_ms = max(1, remote_ms // stages)
+    payload = {
+        "url": url,
+        "waitForTimeout": min(_browserless_env_int("BROWSERLESS_WAIT_MS", 3000, 0, 15000), stage_ms),
+        "gotoOptions": {"waitUntil": "networkidle2", "timeout": stage_ms},
+        "bestAttempt": True,
+    }
+    if wait_selector:
+        payload["waitForSelector"] = {"selector": wait_selector, "timeout": min(30000, stage_ms)}
+    if wait_function:
+        payload["waitForFunction"] = {
+            "fn": wait_function,
+            "timeout": min(int(wait_function_timeout_ms or 30000), stage_ms),
+        }
+    separator = "&" if "?" in endpoint else "?"
+    target = f"{endpoint}{separator}{urllib.parse.urlencode({'token': token})}"
+    request = urllib.request.Request(
+        target,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "User-Agent": "TodasAsVagasBrowserless/1.0 (+public-catalog)",
+            "Accept": "text/html,application/xhtml+xml",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    started = time.monotonic()
+    try:
+        with _open_browserless(request, timeout=timeout_seconds) as response:
+            body = response.read(MAX_BROWSERLESS_RESPONSE_BYTES + 1)
+            headers = getattr(response, "headers", None)
+            site_code = ""
+            if headers is not None and hasattr(headers, "get"):
+                site_code = str(headers.get("X-Response-Code") or "").strip()
+    except urllib.error.HTTPError as error:
+        _record_browserless_seconds(source, time.monotonic() - started)
+        raise BrowserlessUnavailable(
+            f"Browserless respondeu HTTP {error.code} ao renderizar {source}",
+            reason="browserless_http_error",
+            health=_browserless_health(
+                source, "error", "browserless_http_error"
+            ),
+        ) from error
+    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        _record_browserless_seconds(source, time.monotonic() - started)
+        raise BrowserlessUnavailable(
+            f"Browserless indisponível ao renderizar {source}: "
+            f"{type(error).__name__}",
+            reason="browserless_unavailable",
+            health=_browserless_health(
+                source, "error", "browserless_unavailable"
+            ),
+        ) from error
+    _record_browserless_seconds(source, time.monotonic() - started)
+
+    if len(body) > MAX_BROWSERLESS_RESPONSE_BYTES:
+        raise BrowserlessUnavailable(
+            f"página renderizada de {source} excedeu "
+            f"{MAX_BROWSERLESS_RESPONSE_BYTES} bytes",
+            reason="invalid_content",
+            health=_browserless_health(source, "error", "invalid_content"),
+        )
+    text = body.decode("utf-8", "replace")
+    try:
+        site_status = int(site_code)
+    except (TypeError, ValueError):
+        site_status = 0
+    lowered = text[:50000].casefold()
+    challenge = len(text) < 50000 and any(
+        marker in lowered for marker in _BROWSERLESS_CHALLENGE_MARKERS
+    )
+    if site_status in _BROWSERLESS_BLOCKED_CODES or challenge:
+        detail = f"HTTP {site_status}" if site_status else "desafio anti-robô"
+        raise BrowserlessUnavailable(
+            f"portal respondeu {detail} mesmo renderizado via Browserless "
+            f"({source}); falha isolada registrada sem nova tentativa",
+            reason="blocked",
+            health=_browserless_health(source, "blocked", "blocked"),
+        )
+    return text, _browserless_health(source, "ok")
