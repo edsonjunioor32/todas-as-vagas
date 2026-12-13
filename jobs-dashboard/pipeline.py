@@ -94,6 +94,13 @@ ALLOW_EMPTY_SOURCES = frozenset({
     # failing it or preserving a stale snapshot.
     "ericsson", "morganstanley", "paypal", "amdocs", "britishcouncil",
     "infineon", "nvidia",
+    # Boards validados ao vivo vazios em 2026-12-12 (investigação dos
+    # portais sem resposta): responderam 200 com catálogo vazio
+    # confirmado, então zero vagas limpa a fonte em vez de gerar
+    # UNEXPECTED_EMPTY e preservar snapshot velho. allow_empty também
+    # nas seeds Oracle/Mindsight/Quickin e no coletor Convagas.
+    "arcorbrasil", "bancooriginal", "entera", "indiq", "overlabs",
+    "rhville", "voerh",
 })
 NONEMPTY_SOURCES = frozenset(
     {name for name, _fetch in REGISTRY if name not in ALLOW_EMPTY_SOURCES}
@@ -786,7 +793,6 @@ def main(before_persist=None):
         checkpoint_dir=os.environ.get(CHECKPOINT_ENV, "").strip(),
         persist_checkpoints=not args.dry_run,
     )
-    preserved_sources = sources_to_preserve(failed)
     phases["Coleta das fontes"] = time.perf_counter() - stage_started
     stage_started = time.perf_counter()
     rows = normalize_market(rows)
@@ -881,18 +887,32 @@ def main(before_persist=None):
         )
     else:
         storage.upsert(conn, rows, today=collection_today)
+    successful_metrics = [metric for metric in source_metrics
+                          if metric.get("name") not in failed
+                          and metric.get("status") in ("ok", "vazio")
+                          and metric.get("dropped") == 0]
+    storage.reconcile_snapshot_suppression(
+        conn,
+        {metric["name"] for metric in successful_metrics
+         if metric.get("name") in ALLOW_EMPTY_SOURCES and metric.get("jobs") == 0},
+        rows,
+        {metric["name"] for metric in successful_metrics},
+    )
     if "smartrecruiters_brazil" in selected_sources:
         # Seed state is written only now, after the vacancies are stored;
         # dry-run returned above and never reaches this point.
         persist_smartrecruiters_seed(source_metrics)
     # Health is tracked per source, separately from row retention. Paused
-    # sources are also marked as unavailable so the UI waits the same 24 full
-    # hours before showing a warning for them.
+    # sources were not attempted on purpose: they are not failures, must
+    # not enter failed_sources or the outage warning, and any stale
+    # failure timestamp from before the pause is cleared. Their stored
+    # rows stay preserved through paused_sources in export_snapshot.
     storage.update_source_health(
         conn,
-        attempted_sources=set(selected_sources) | set(PAUSED_SOURCES),
-        failed_sources=set(failed) | set(PAUSED_SOURCES),
+        attempted_sources=set(selected_sources),
+        failed_sources=set(failed),
         observed_at=storage.utc_now_iso(),
+        paused_sources=set(PAUSED_SOURCES),
     )
     # Silent degradation: a source that "succeeds" with far fewer jobs than
     # its recent median. Compared before recording this run's sample.
@@ -1016,7 +1036,7 @@ def main(before_persist=None):
             f"({vacuum_result['freelist_ratio']:.1%})"
         )
     after = conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
-    snapshot_failed_sources = sorted(set(preserved_sources) | set(failed))
+    snapshot_failed_sources = sorted(set(failed) - set(PAUSED_SOURCES))
     count, size_mb = storage.export_snapshot(
         conn,
         str(JSON_PATH),
@@ -1027,6 +1047,7 @@ def main(before_persist=None):
         source_counts=dict(sorted(counts.items())),
         active_feed_sources=active_feed_sources,
         failed_sources=snapshot_failed_sources,
+        paused_sources=sorted(PAUSED_SOURCES),
         glassdoor_cache=load_glassdoor_cache(),
         selected_sources=selected_sources if is_partial else None,
     )

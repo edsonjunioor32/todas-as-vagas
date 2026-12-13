@@ -22,7 +22,8 @@
       "site_slug": "BancoOriginal",
       "locale": "pt-BR",
       "company": "Banco Original",
-      "company_confirmed": true
+      "company_confirmed": true,
+      "allow_empty": true
     },
     {
       "board": "braskem",
@@ -103,7 +104,8 @@
       "site_slug": "NossasVagas",
       "locale": "pt-BR",
       "company": "Arcor Brasil",
-      "company_confirmed": true
+      "company_confirmed": true,
+      "allow_empty": true
     },
     {
       "board": "braskem-cx1001",

@@ -2,6 +2,7 @@ import os
 import json
 import sys
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -46,6 +47,54 @@ class RecrutAiSourceTests(unittest.TestCase):
         )
         with patch.object(recrut_ai, "_listing_links", return_value=[]):
             self.assertEqual(recrut_ai._fetch_tenant(config), [])
+
+    def test_board_404_fails_fast_without_browser(self):
+        error = urllib.error.HTTPError(
+            "https://bravante.jobs.recrut.ai/", 404, "Not Found", {}, None
+        )
+        with (
+            patch.object(recrut_ai, "get_text", side_effect=error),
+            patch.object(recrut_ai, "rendered_paginated_links") as browser,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 404"):
+                recrut_ai._fetch_tenant({
+                    "source": "bravante", "company": "Grupo Bravante",
+                    "urls": ("https://bravante.jobs.recrut.ai/",),
+                })
+            # 404 não é vazio legítimo nem para board allow_empty.
+            with self.assertRaisesRegex(RuntimeError, "HTTP 404"):
+                recrut_ai._fetch_tenant({
+                    "source": "clin", "company": "Clin",
+                    "allow_empty": True,
+                    "urls": ("https://clin.jobs.recrut.ai/",),
+                })
+        browser.assert_not_called()
+
+    def test_tenant_with_second_url_survives_first_404(self):
+        from sources._errors import SourceFormatError
+
+        config = {
+            "source": "savegnago", "company": "Grupo Savegnago",
+            "urls": (
+                "https://example.jobs.recrut.ai/",
+                "https://example.jobs.recrut.ai/loja/",
+            ),
+        }
+        with (
+            patch.object(
+                recrut_ai, "_listing_links",
+                side_effect=[
+                    SourceFormatError("HTTP 404"),
+                    [("https://example.jobs.recrut.ai/job/ABC123", "")],
+                ],
+            ),
+            patch.object(
+                recrut_ai, "_parse_detail",
+                return_value={"native_id": "ABC123", "title": "Vaga"},
+            ),
+        ):
+            rows = recrut_ai._fetch_tenant(config)
+        self.assertEqual([row["native_id"] for row in rows], ["ABC123"])
 
     def test_catalogs_are_parallel_and_failures_are_isolated(self):
         tenants = (

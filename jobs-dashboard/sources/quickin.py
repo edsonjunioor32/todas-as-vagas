@@ -4,12 +4,14 @@ import html
 import json
 import os
 import re
+import urllib.error
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urljoin, urlparse
 
 from . import _detail_cache as detail_cache
 from ._common import iso_date, job, strip_html, work_model_label
+from ._errors import SourceFormatError
 from ._http import get_text
 from ._html import PublicPageParser, job_posting
 from ._rendered import rendered_paginated_links
@@ -26,8 +28,10 @@ QUICKIN_PAGE_SIZE = 10
 CATALOG_MAX_WORKERS = max(1, min(16, int(os.environ.get("QUICKIN_CATALOG_WORKERS", "5"))))
 SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "quickin_boards_seed.json"
 DETAIL_RE = re.compile(r"/infovagas/jobs/([a-z0-9]{12,})(?:[/?#]|$)", re.I)
-
-
+NUXT_DATA_RE = re.compile(
+    r'<script[^>]+id=["\']__NUXT_DATA__["\'][^>]*>([\s\S]*?)</script>',
+    re.I,
+)
 def _detail_pattern(board):
     return re.compile(
         rf"/{re.escape(board)}/jobs/([a-z0-9]{{12,}})(?:[/?#]|$)",
@@ -305,7 +309,99 @@ def _fetch_detail(url, label, source="infovagas", detail_re=DETAIL_RE,
     return row
 
 
-def _fetch_board(board, source=None, company_override=""):
+# Boards validated live empty on 2026-12-12 (also allow_empty in the
+# seed): zero vacancies clears the source instead of failing it.
+ALLOW_EMPTY_BOARDS = frozenset({"indiq", "rhville", "voerh"})
+
+
+def _resolve_nuxt(markup):
+    """Resolve Nuxt's compact reference-array payload into Python values."""
+    match = NUXT_DATA_RE.search(markup or "")
+    if not match:
+        return None
+    try:
+        payload = json.loads(html.unescape(match.group(1)))
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(payload, list):
+        return None
+    memo = {}
+    visiting = set()
+    wrappers = {"Reactive", "ShallowReactive", "Set"}
+
+    def resolve_index(index):
+        if not isinstance(index, int) or isinstance(index, bool):
+            return index
+        if index < 0 or index >= len(payload):
+            return index
+        if index in memo:
+            return memo[index]
+        if index in visiting:
+            return None
+        visiting.add(index)
+        entry = payload[index]
+        # Devalue semantics: references live inside containers; a stored
+        # primitive entry (e.g. total=0 or total=7) is the literal value,
+        # never another reference to follow.
+        value = resolve(entry) if isinstance(entry, (dict, list)) else entry
+        visiting.remove(index)
+        memo[index] = value
+        return value
+
+    def resolve(value):
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, int):
+            return resolve_index(value)
+        if isinstance(value, list):
+            if value and value[0] in wrappers:
+                return [resolve(item) for item in value[1:]]
+            return [resolve(item) for item in value]
+        if isinstance(value, dict):
+            return {key: resolve(item) for key, item in value.items()}
+        return value
+
+    return resolve_index(0)
+
+
+def _walk_payload(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from _walk_payload(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _walk_payload(child)
+
+
+def _confirmed_empty_catalog(markup):
+    """True only when the Nuxt payload confirms docs=[] and total=0.
+
+    The static HTML never carries vacancy links, so without this check an
+    empty (or dead) board burned up to 120s of rendered Chromium just to
+    confirm there was nothing there. Anything ambiguous -- no payload,
+    a non-empty docs list, a positive total, nested or conflicting catalogs --
+    returns False and the caller keeps the rendered path; an empty render
+    without authoritative confirmation is a failure.
+    """
+    root = _resolve_nuxt(markup)
+    if root is None:
+        try:
+            root = json.loads(markup or "")
+        except (TypeError, ValueError):
+            return False
+    if not isinstance(root, dict) or root.get("docs") != []:
+        return False
+    total = root.get("total")
+    if type(total) is not int or total != 0:
+        return False
+    return not any(
+        value is not root and ("docs" in value or "total" in value)
+        for value in _walk_payload(root) if isinstance(value, dict)
+    )
+
+
+def _fetch_board(board, source=None, company_override="", allow_empty=False):
     source = source or board
     list_url = f"{BASE_URL}/{board}/jobs"
     detail_re = _detail_pattern(board)
@@ -320,12 +416,34 @@ def _fetch_board(board, source=None, company_override=""):
             timeout=45,
             retries=3,
         )
+    except urllib.error.HTTPError as error:
+        if error.code in (404, 410):
+            # Board encerrado/movido: falhar rápido, sem queimar até 120s
+            # de Chromium renderizando uma página que não existe. Não é
+            # vazio legítimo, nem mesmo para boards allow_empty.
+            raise SourceFormatError(
+                f"Quickin/{source} board respondeu HTTP {error.code}"
+                " (board encerrado ou movido); sem renderização"
+            ) from error
+        first_markup = ""
+        catalog_error = error
     except Exception as error:
         first_markup = ""
         catalog_error = error
 
     links, page_links = _catalog_page(first_markup, board, detail_re)
     first_page_count = len(links)
+
+    # Board vazio confirmado pelo payload Nuxt (docs=[]/total=0): não
+    # renderizar Chromium só para confirmar o vazio. allow_empty limpa a
+    # fonte; os demais falham rápido, preservando o snapshot anterior.
+    if not links and _confirmed_empty_catalog(first_markup):
+        if allow_empty:
+            return []
+        raise RuntimeError(
+            f"Quickin/{source} returned no public vacancy links"
+            " (payload Nuxt confirma catálogo vazio: docs=[]/total=0)"
+        )
 
     # Keep the cheap HTTP path when the board exposes real page links in HTML.
     # Do not fabricate ?page=N URLs: Quickin's current UI does not guarantee
@@ -394,12 +512,13 @@ def fetch_finayatech():
     return _fetch_board("finayatech", "finayatech", company_override="FinayaTech")
 
 
-def fetch_company(board, source=None, company=""):
+def fetch_company(board, source=None, company="", allow_empty=False):
     """Collect every public vacancy from one Quickin company board."""
     return _fetch_board(
         board,
         source=source or board,
         company_override=company,
+        allow_empty=allow_empty,
     )
 
 
@@ -720,9 +839,12 @@ def company_label(tenant):
     )
 
 
-def _make_company_fetcher(tenant, company, source=None):
+def _make_company_fetcher(tenant, company, source=None, allow_empty=False):
     def _fetch():
-        return fetch_company(tenant, source=source or tenant, company=company)
+        return fetch_company(
+            tenant, source=source or tenant, company=company,
+            allow_empty=allow_empty,
+        )
 
     safe_name = re.sub(r"[^a-z0-9_]+", "_", tenant.lower()).strip("_")
     _fetch.__name__ = f"fetch_{safe_name}"
@@ -735,7 +857,8 @@ def _load_boards():
 
     Seed format (jobs-dashboard/data/quickin_boards_seed.json), mirroring
     totvs_boards_seed.json: {"schema_version": 1, "boards": [{"board": slug,
-    "company": name, "source": optional registry name}, ...]}. Extra seed
+    "company": name, "source": optional registry name, "allow_empty": true
+    for boards validated live empty}, ...]}. Extra seed
     fields (board_title, jobs_at_discovery, validated_on, company_confirmed)
     are audit metadata from discovery and are ignored here. ``source`` is
     only set when the slug would collide with an existing/paused source
@@ -756,14 +879,21 @@ def _load_boards():
             source = str(entry.get("source") or slug).strip()
             if not slug or slug in boards or source in seen_sources:
                 continue
-            boards[slug] = {"company": company, "source": source}
+            config = {"company": company, "source": source}
+            if entry.get("allow_empty") or slug in ALLOW_EMPTY_BOARDS:
+                config["allow_empty"] = True
+            boards[slug] = config
             seen_sources.add(source)
         if boards:
             return boards
     except (OSError, ValueError, TypeError, AttributeError):
         pass
     return {
-        tenant: {"company": company_label(tenant), "source": tenant}
+        tenant: {
+            "company": company_label(tenant),
+            "source": tenant,
+            **({"allow_empty": True} if tenant in ALLOW_EMPTY_BOARDS else {}),
+        }
         for tenant in FALLBACK_TENANTS
     }
 
@@ -779,7 +909,10 @@ LAST_CATALOG_STATS = {}
 
 
 COMPANY_FETCHERS = {
-    config["source"]: _make_company_fetcher(board, config["company"], config["source"])
+    config["source"]: _make_company_fetcher(
+        board, config["company"], config["source"],
+        allow_empty=bool(config.get("allow_empty")),
+    )
     for board, config in QUICKIN_BOARDS.items()
 }
 
@@ -800,12 +933,13 @@ def fetch_all_company_boards(boards=None):
     """
     global LAST_CATALOG_FAILURES, LAST_CATALOG_STATS
     boards = QUICKIN_BOARDS if boards is None else boards
-    rows, failures, boards_ok = [], [], 0
+    rows, failures, boards_ok, boards_empty = [], [], 0, 0
     with ThreadPoolExecutor(max_workers=CATALOG_MAX_WORKERS) as pool:
         futures = {
             pool.submit(
                 fetch_company, board,
                 source=config["source"], company=config["company"],
+                allow_empty=bool(config.get("allow_empty")),
             ): board
             for board, config in boards.items()
         }
@@ -819,6 +953,8 @@ def fetch_all_company_boards(boards=None):
                 )
                 continue
             boards_ok += 1
+            if not board_rows:
+                boards_empty += 1
             rows.extend(board_rows)
     failures.sort(key=lambda failure: failure["board"])
     LAST_CATALOG_FAILURES = failures
@@ -826,6 +962,7 @@ def fetch_all_company_boards(boards=None):
         "boards_total": len(boards),
         "boards_ok": boards_ok,
         "boards_failed": len(failures),
+        "boards_empty": boards_empty,
         "catalog_jobs": len(rows),
     }
     print(

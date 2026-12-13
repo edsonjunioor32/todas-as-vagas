@@ -4,12 +4,14 @@ import html
 import json
 import os
 import re
+import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from . import _detail_cache as detail_cache
 from ._common import iso_date, job, strip_html
+from ._errors import SourceFormatError
 from ._html import PublicPageParser, job_posting
 from ._http import get_text
 from ._rendered import rendered_paginated_links
@@ -152,6 +154,15 @@ def _listing_links(url):
         links = _static_links(url, markup)
         if links:
             return links
+    except urllib.error.HTTPError as error:
+        if error.code in (404, 410):
+            # Board encerrado/movido: falhar rápido, sem renderizar
+            # Chromium numa página inexistente. Não é vazio legítimo,
+            # nem mesmo para boards allow_empty.
+            raise SourceFormatError(
+                f"Recrut.AI board respondeu HTTP {error.code}"
+                f" em {url} (board encerrado ou movido); sem renderização"
+            ) from error
     except Exception:
         pass
     return rendered_paginated_links(
@@ -301,11 +312,21 @@ def _parse_detail(source, fallback_company, url, fallback_text=""):
 
 def _fetch_tenant(config):
     links = {}
+    listing_errors = []
     for listing_url in config["urls"]:
-        for href, label in _listing_links(listing_url):
+        try:
+            found = _listing_links(listing_url)
+        except SourceFormatError as error:
+            # Outra URL do mesmo tenant ainda pode responder; só é
+            # fail-fast do tenant se todas responderem 404/410.
+            listing_errors.append(error)
+            continue
+        for href, label in found:
             canonical = _canonical_url(href, listing_url)
             if canonical:
                 links.setdefault(canonical, label)
+    if not links and listing_errors and len(listing_errors) == len(config["urls"]):
+        raise listing_errors[0]
     if not links:
         if config.get("allow_empty"):
             return []
