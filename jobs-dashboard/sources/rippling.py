@@ -34,8 +34,9 @@ import os
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from pathlib import Path
 from urllib.parse import urlencode, urlsplit
+
+import snapshot_contract
 
 from ._common import is_brazil_location, job, work_model_label
 from ._http import get_text
@@ -45,15 +46,13 @@ BOARD_HOST = "ats.rippling.com"
 PAGE_SIZE = 100
 MAX_POSITIONS = 5000
 # Tenants com coletor próprio nunca entram na seed genérica.
-EXCLUDED_TENANTS = frozenset({"skeelo"})
+EXCLUDED_TENANTS = snapshot_contract.EXCLUDED_TENANTS
 
-SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "rippling_boards_seed.json"
+SEED_PATH = snapshot_contract.RIPPLING_SEED_PATH
 CATALOG_MAX_WORKERS = max(
     1, min(16, int(os.environ.get("RIPPLING_CATALOG_WORKERS", "4")))
 )
 
-_TENANT_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
-_SOURCE_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _UUID_RE = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
     re.I,
@@ -63,89 +62,11 @@ _NEXT_DATA_RE = re.compile(
     re.S,
 )
 
-# Fallback usado só se a seed externa estiver ausente/inválida/vazia:
-# os mesmos 21 tenants validados, sem os metadados de auditoria.
-# (source, tenant, company, allow_empty)
-_FALLBACK_ROWS = (
-    ("g-mining-services", "g-mining-services_pt", "G Mining Services", False),
-    ("onerpm", "onerpm", "ONErpm", False),
-    ("perle", "perle", "Perle", False),
-    ("quartile", "careers-quartile", "Quartile", False),
-    ("accommodations-plus-international",
-     "accommodations-plus-international",
-     "Accommodations Plus International", False),
-    ("latitudesh", "latitudesh-jobs", "Latitude.sh", False),
-    ("eurasia-group", "eurasia-group", "Eurasia Group", False),
-    ("oneclick-code", "oneclick-code-careers", "OneClick Code", False),
-    ("selfpublishingcom", "selfpublishingcom-careers",
-     "selfpublishing.com", False),
-    ("terradot", "terradot-careers", "Terradot", False),
-    ("hilbert", "hilbert", "Hilbert", False),
-    ("must-university", "must-university", "MUST University", False),
-    ("commandlink", "commandlink", "CommandLink", False),
-    ("onfleet", "onfleet-careers", "Onfleet", False),
-    ("sunco-lighting", "sunco-lighting", "SUNCO", True),
-    ("caliza", "caliza", "Caliza Financial Technologies", True),
-    ("wingz", "wingz-international", "Wingz", True),
-    ("argyle", "argyle", "Argyle", True),
-    ("rallyware", "rallyware-careers", "Rallyware", True),
-    ("well-done-chemical", "well-done-chemical-llc",
-     "Well Done Chemical", True),
-    ("ip-house", "ip-house", "IP House", True),
-)
-FALLBACK_TENANTS = {
-    source: {
-        "tenant": tenant,
-        "company": company,
-        "allow_empty": allow_empty,
-    }
-    for source, tenant, company, allow_empty in _FALLBACK_ROWS
-}
+FALLBACK_TENANTS = snapshot_contract.FALLBACK_TENANTS
 
 
 def _load_tenants():
-    """Load tenants from the external seed, keyed by source name.
-
-    Extra seed fields (jobs_at_discovery, validated_on and the
-    excluded/pending lists) are audit metadata from discovery and are
-    ignored here. Tenants validated with only 1 Brazilian vacancy
-    carry ``allow_empty`` so a week with no Brazilian vacancy clears
-    the source instead of failing it. ``skeelo`` is refused even if it
-    is added to the seed by mistake: it already has its own source.
-    """
-    try:
-        with open(SEED_PATH, encoding="utf-8") as handle:
-            entries = json.load(handle).get("boards") or []
-        tenants = {}
-        seen_tenants = set()
-        for entry in entries:
-            if not isinstance(entry, dict):
-                continue
-            board = str(entry.get("board") or "").strip()
-            source = str(entry.get("source") or board).strip()
-            tenant = str(entry.get("tenant") or board).strip()
-            company = str(entry.get("company") or "").strip()
-            if not board or board in seen_tenants or source in tenants:
-                continue
-            if tenant in seen_tenants or tenant in EXCLUDED_TENANTS:
-                continue
-            if not _SOURCE_RE.match(source) or not _TENANT_RE.match(tenant):
-                continue
-            if not company:
-                continue
-            seen_tenants.add(board)
-            seen_tenants.add(tenant)
-            tenants[source] = {
-                "tenant": tenant,
-                "company": company,
-                "allow_empty": bool(entry.get("allow_empty")),
-            }
-        if not tenants:
-            raise ValueError("empty seed")
-        return tenants
-    except (OSError, ValueError, TypeError, AttributeError):
-        return {name: dict(config) for name, config in FALLBACK_TENANTS.items()}
-
+    return snapshot_contract.load_rippling_tenants(SEED_PATH)
 
 TENANTS = _load_tenants()
 
