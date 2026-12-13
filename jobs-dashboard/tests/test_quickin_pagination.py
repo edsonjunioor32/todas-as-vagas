@@ -132,6 +132,12 @@ class QuickinPaginationTests(unittest.TestCase):
         self.assertFalse(quickin._confirmed_empty_catalog(
             self._nuxt_markup('[{"docs":1,"total":2},[],3]')
         ))
+        # total literal pequeno é valor, não referência para outro índice.
+        self.assertFalse(quickin._confirmed_empty_catalog(
+            self._nuxt_markup(
+                '[{"docs":1,"total":2},[],7,"a","b","c","d","e"]'
+            )
+        ))
         self.assertFalse(quickin._confirmed_empty_catalog("<html></html>"))
         self.assertTrue(quickin._confirmed_empty_catalog(
             '{"docs":[],"total":0}'

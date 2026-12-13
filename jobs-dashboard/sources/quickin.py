@@ -349,7 +349,11 @@ def _resolve_nuxt(markup):
         if index in visiting:
             return None
         visiting.add(index)
-        value = resolve(payload[index])
+        entry = payload[index]
+        # Devalue semantics: references live inside containers; a stored
+        # primitive entry (e.g. total=0 or total=7) is the literal value,
+        # never another reference to follow.
+        value = resolve(entry) if isinstance(entry, (dict, list)) else entry
         visiting.remove(index)
         memo[index] = value
         return value
