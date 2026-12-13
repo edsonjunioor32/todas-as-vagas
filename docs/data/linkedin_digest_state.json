@@ -367,9 +367,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-12T08:03:03.032527-03:00",
       "urn": "urn:li:share:7537472076425662464"
+    },
+    {
+      "date": "2026-12-13",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-13T08:03:13.440609-03:00",
+      "urn": "urn:li:share:7537834507983368192"
     }
   ],
-  "last_morning_posted_date": "2026-12-12",
+  "last_morning_posted_date": "2026-12-13",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1086,7 +1093,19 @@
     "https://terra.gupy.io/job/eyjqb2jjzci6mtmwmtkwotesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://gigamais.inhire.app/vagas/a68e9ebd-484c-4cfa-a722-73315084aa0e/gerente-executivo-de-gestao-da-base-marketing",
     "https://amaggi.inhire.app/vagas/cfe97885-ec77-4157-abaf-0b6adc8fae88/analista-compras-jr",
-    "https://jobs.quickin.io/bigdutchman/jobs/6afc98c4b2ea600013918cf5"
+    "https://jobs.quickin.io/bigdutchman/jobs/6afc98c4b2ea600013918cf5",
+    "https://praso.inhire.app/vagas/1416e4f6-269e-46ed-8b93-0ee083c40476/executivo-de-vendas-natal-rn",
+    "https://orthopride.gupy.io/job/eyjqb2jjzci6mtmwmjuwnzisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://rondolog.gupy.io/job/eyjqb2jjzci6mtmwmjuyotysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://imediatonexway.gupy.io/job/eyjqb2jjzci6mtmwmjmwndmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://ibyte.gupy.io/job/eyjqb2jjzci6mtmwmjuxnzmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://akadseguros.inhire.app/vagas/e20e61ac-e7b8-4cb9-acda-14c41d8d73ab/engenheiro-a-de-software-senior",
+    "https://jobs.quickin.io/pesseti/jobs/6b1ca6518792a70013b237f9",
+    "https://aurengrowth.inhire.app/vagas/7bc54093-6310-4678-b62a-616c3c116da1/head-de-dados-analytics-e-mensuracao",
+    "https://gigamais.inhire.app/vagas/2d78f651-92ac-44b6-9602-338193f67b5e/analista-de-trade-marketing-senior",
+    "https://www.infojobs.com.br/vaga-de-gerente-comercial-marketing-em-sao-paulo__12303518.aspx",
+    "https://grupolos.inhire.app/vagas/9d9742a6-65a8-4626-bcd7-e90a42b70eb4/analista-de-logistica",
+    "https://arterisestagiarioseaprendizes.gupy.io/job/eyjqb2jjzci6mtmwmtiwmtasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1791,6 +1810,18 @@
     "terra:consultora marketing digital  ",
     "giga:gerente executivo de gestão da",
     "amaggi:analista compras jr",
-    "big dutchman:estagiário de compras"
+    "big dutchman:estagiário de compras",
+    "praso:executivo de vendas  natalrn",
+    "orthopride:auxiliar de vendas estágio são",
+    "rondolog transportes:assistente administrativo  diu",
+    "imediato:analista de recursos humanos",
+    "ibyte  get:técnico de suporte de informát",
+    "akad seguros:engenheiroa de software  sênio",
+    "pesseti consultoria:analista pleno de relacionamen",
+    "auren growth:head de dados analytics e mens",
+    "giga:analista de trade marketing se",
+    "gs consultoria comercial:gerente comercial e marketing",
+    "grupo los:analista de logistica",
+    "arteris estagiários e apr:estagiario  engenharia civil p"
   ]
 }
