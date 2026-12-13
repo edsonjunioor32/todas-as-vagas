@@ -41,6 +41,8 @@ PARTIAL_CATALOG_HISTORY_EXTRA_RETENTION_DAYS = 30
 # original release date. This source-specific exception is shared by the
 # collector and the snapshot validator so the same active-feed rule is used
 # end to end.
+RIPPLING_SOURCES = frozenset(snapshot_contract.load_rippling_tenants())
+
 ACTIVE_PUBLIC_FEED_SOURCES = {
     "acegaming",
     "addvisor",
@@ -220,7 +222,7 @@ ACTIVE_PUBLIC_FEED_SOURCES = {
     "weemais",
     "workrequest",
     "yukaline",
-}
+} | RIPPLING_SOURCES
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -256,6 +258,10 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE INDEX IF NOT EXISTS idx_jobs_dedupe ON jobs(dedupe_key);
 CREATE INDEX IF NOT EXISTS idx_jobs_seen ON jobs(last_seen_date);
 CREATE INDEX IF NOT EXISTS idx_jobs_source ON jobs(source);
+CREATE TABLE IF NOT EXISTS rippling_first_seen (
+    job_uid TEXT PRIMARY KEY,
+    first_seen_date TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS snapshot_suppressed_jobs (
     job_uid TEXT PRIMARY KEY
 );
@@ -359,6 +365,14 @@ def connect(db_path):
     for name, definition in MIGRATION_COLUMNS.items():
         if name not in existing:
             conn.execute(f"ALTER TABLE jobs ADD COLUMN {name} {definition}")
+    placeholders = ', '.join('?' for _ in RIPPLING_SOURCES)
+    if placeholders:
+        conn.execute(
+            f"INSERT OR IGNORE INTO rippling_first_seen (job_uid, first_seen_date) "
+            f"SELECT job_uid, first_seen_date FROM jobs WHERE source IN ({placeholders}) "
+            "AND first_seen_date IS NOT NULL AND first_seen_date <> ''",
+            tuple(sorted(RIPPLING_SOURCES)),
+        )
     conn.commit()
     return conn
 
@@ -557,10 +571,14 @@ def reconcile_snapshot_suppression(conn, empty_sources, observed_rows, healthy_s
 
 def upsert(conn, jobs, today=None):
     today = today or local_today().isoformat()
+    rippling_observations = []
 
     def values():
         for item in jobs:
             uid = f"{item['source']}:{item['native_id'] or item['url']}"
+            rippling_uid = uid if item['source'] in RIPPLING_SOURCES else None
+            if rippling_uid:
+                rippling_observations.append((uid, today))
             skills = " · ".join(dict.fromkeys(item.get("skills") or []))[:500]
             contracts = " · ".join(dict.fromkeys(item.get("contract_types") or []))[:240]
             yield (
@@ -568,7 +586,7 @@ def upsert(conn, jobs, today=None):
                 item.get("seniority", ""), item.get("work_model", ""), item.get("city", ""),
                 item.get("state", ""), item.get("country", ""), item.get("market", ""),
                 item.get("salary_min"), item.get("salary_max"), item.get("salary_currency"),
-                item.get("published_date", ""), item.get("expires_date", ""), today, today,
+                item.get("published_date", ""), item.get("expires_date", ""), rippling_uid, today, today,
                 item.get("url", ""), skills, contracts, int(bool(item.get("pcd"))),
                 int(bool(item.get("blind_selection"))), "",
                 dedupe_key(item["title"], item["company"]),
@@ -583,7 +601,7 @@ def upsert(conn, jobs, today=None):
             published_date, expires_date, first_seen_date, last_seen_date, url,
             skills, contract_types, pcd, blind_selection, description, dedupe_key,
             source_status, source_type, source_publication_type
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,COALESCE((SELECT first_seen_date FROM rippling_first_seen WHERE job_uid = ?), ?),?,?,?,?,?,?,?,?,?,?,?)
         ON CONFLICT(job_uid) DO UPDATE SET
             last_seen_date=excluded.last_seen_date,
             title=excluded.title, company=excluded.company, area=excluded.area,
@@ -602,6 +620,10 @@ def upsert(conn, jobs, today=None):
             source_type=excluded.source_type,
             source_publication_type=excluded.source_publication_type
     """, values())
+    conn.executemany(
+        "INSERT OR IGNORE INTO rippling_first_seen (job_uid, first_seen_date) VALUES (?, ?)",
+        rippling_observations,
+    )
     conn.commit()
 
 

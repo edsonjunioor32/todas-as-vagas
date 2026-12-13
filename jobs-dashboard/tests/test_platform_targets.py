@@ -18,6 +18,7 @@ from sources import (  # noqa: E402
     oracle_careers,
     quickin,
     recrut_ai,
+    rippling,
     requested_portals_03092026,
     requested_portals_27082026,
     requested_portals_29082026,
@@ -218,6 +219,30 @@ class PlatformTargetTests(unittest.TestCase):
              "britishcouncil", "infineon", "nvidia"},
         )
         self.assertIs(eightfold.fetch_vale, eightfold.FETCHERS["vale"])
+        # Rippling: seed externa com 21 tenants novos validados da
+        # enumeração de 2026-12-12 (77 vagas BR); tenants de 1 vaga BR
+        # são allow_empty; skeelo fica fora por já ter fonte própria.
+        self.assertEqual(len(rippling.TENANTS), 21)
+        self.assertEqual(len(rippling.FALLBACK_TENANTS), 21)
+        self.assertEqual(len(rippling.TARGETS), 21)
+        self.assertEqual(
+            [name for name, _ in rippling.TARGETS], list(rippling.TENANTS)
+        )
+        self.assertNotIn("skeelo", rippling.TENANTS)
+        self.assertEqual(
+            rippling.TENANTS["g-mining-services"]["tenant"],
+            "g-mining-services_pt",
+        )
+        self.assertEqual(
+            {name for name, c in rippling.TENANTS.items()
+             if c["allow_empty"]},
+            {"sunco-lighting", "caliza", "wingz", "argyle", "rallyware",
+             "well-done-chemical", "ip-house"},
+        )
+        self.assertIs(
+            rippling.fetch_g_mining_services,
+            rippling.FETCHERS["g-mining-services"],
+        )
 
     def test_totvs_catalogs_are_parallel_and_failures_are_isolated(self):
         boards = {
@@ -482,7 +507,7 @@ class PlatformTargetTests(unittest.TestCase):
     def test_registry_keeps_every_source_name_once_and_uses_platform_fetchers(self):
         names = [name for name, _ in REGISTRY]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(REGISTRY), 868)
+        self.assertEqual(len(REGISTRY), 889)
         registry = dict(REGISTRY)
         expectations = (
             (WORKDAY_SOURCES, workday.FETCHERS),
@@ -491,6 +516,8 @@ class PlatformTargetTests(unittest.TestCase):
             (["providerit", "beq", "emphasys"], compleo.BOARD_FETCHERS),
             (["pontotel", "grupolev", "true"], sankhya_senior.MINDSIGHT_FETCHERS),
             (["vale", "coca-colafemsa", "arcadis"], eightfold.FETCHERS),
+            (["g-mining-services", "onerpm", "quartile"],
+             rippling.FETCHERS),
         )
         for sources, fetchers in expectations:
             for name in sources:

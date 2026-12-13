@@ -30,6 +30,7 @@ from sources import (
     requested_portals_27082026,
     requested_portals_28082026,
     requested_portals_29082026,
+    rippling,
     sankhya_senior,
     skeelo,
     smartrecruiters_brazil,
@@ -74,6 +75,10 @@ VALIDATION_ONLY_TARGETS: tuple[TargetEntry, ...] = (
     ("pwc", pwc.fetch),
     ("journy", journy.fetch),
     ("skeelo", skeelo.fetch),
+    # Rippling genérico: um target por tenant da seed, validado no
+    # smoke dinâmico como a Skeelo (mesma plataforma, fonte própria);
+    # a coleta diária é pelo registro geral/pipeline.
+) + rippling.TARGETS + (
     ("heineken", heineken.fetch),
     ("wellfound", wellfound.fetch),
     ("recargapay", workable.fetch),
@@ -92,6 +97,13 @@ VALIDATION_SOURCES: tuple[TargetEntry, ...] = (
 # Fontes registradas sem vagas ativas no momento: permanecem monitoradas pelo
 # pipeline geral, mas não devem bloquear smoke tests ou merges parciais.
 OPTIONAL_EMPTY_SOURCES: frozenset[str] = frozenset({"fiotec", "saleco"})
+
+# Fontes allow_empty do validador: tenants Rippling validados com só
+# 1 vaga BR podem zerar legitimamente; o smoke registra 0 vagas em vez
+# de falhar (diferente de OPTIONAL_EMPTY_SOURCES, que nem executa).
+VALIDATION_ALLOW_EMPTY_SOURCES: frozenset[str] = frozenset(
+    name for name, config in rippling.TENANTS.items() if config["allow_empty"]
+)
 
 
 def parse_source_names(raw: str | None) -> list[str] | None:
