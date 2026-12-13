@@ -15,6 +15,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 from ._common import is_brazil_location, job, strip_html, work_model_label
 from ._http import get_text
+from ._rendered import BrowserlessRows, BrowserlessUnavailable, browserless_content
 
 
 LUZA_URL = "https://www.careers-page.com/luza-group"
@@ -626,50 +627,176 @@ def _btg_rendered_rows():
         _close_driver(driver)
 
 
+# Espera renderizada do BTG via Browserless: rola a página pública e aciona
+# o mesmo controle público de continuação ("carregar mais vagas") que o
+# Chromium local já aciona, até expor o total anunciado ou esgotar as
+# tentativas. Sem login, cookies ou resolução de desafio: se o Akamai
+# entregar bloqueio mesmo renderizado, browserless_content registra a
+# falha isolada e a última coleta é preservada pelo pipeline.
+_BTG_BROWSERLESS_WAIT_FUNCTION = r"""
+async () => {
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const uniqueCards = () => {
+    const ids = new Set();
+    for (const anchor of document.querySelectorAll("a[href]")) {
+      const match = (anchor.href || "").match(/\/vagas\/[^?#]*\/(\d{6,})(?:[?#]|$)/)
+        || (anchor.href || "").match(/[?&]gh_jid=(\d{6,})/);
+      if (match) ids.add(match[1]);
+    }
+    return ids.size;
+  };
+  const announcedTotal = () => {
+    const text = (document.querySelector(".vacancies-found") || {}).innerText || "";
+    const match = text.match(/([\d.]+)\s+vagas encontradas/i);
+    return match ? Number(match[1].replace(/\./g, "")) : 0;
+  };
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const total = announcedTotal();
+    if (total && uniqueCards() >= total) return true;
+    window.scrollTo(0, document.body.scrollHeight);
+    const candidate = Array.from(
+      document.querySelectorAll("button, a, [role='button']")
+    ).find(node => {
+      const label = ((node.innerText || node.textContent || "") + " "
+        + (node.getAttribute("aria-label") || "")).replace(/\s+/g, " ").trim();
+      return !node.disabled
+        && /(?:carregar|mostrar|exibir|load|show).{0,24}(?:mais|more|vaga|vagas|resultado|result)/i.test(label);
+    });
+    if (!candidate) {
+      await sleep(1000);
+      if (!total) return uniqueCards() > 0;
+      continue;
+    }
+    candidate.click();
+    await sleep(1500);
+  }
+  return true;
+}
+"""
+
+
+def _btg_announced_total(markup):
+    match = re.search(r"([\d.]+)\s+vagas encontradas", strip_html(markup), re.I)
+    if not match:
+        return 0
+    try:
+        return int(match.group(1).replace(".", ""))
+    except ValueError:
+        return 0
+
+
+def _btg_browserless_rows():
+    """Último recurso do BTG: página pública renderizada via Browserless."""
+    markup, health = browserless_content(
+        BTG_URL,
+        source="btg",
+        wait_selector=".card-job",
+        wait_function=_BTG_BROWSERLESS_WAIT_FUNCTION,
+        wait_function_timeout_ms=(
+            _configured_int("BTG_RENDER_TIMEOUT", 90, maximum=120) * 1000
+        ),
+    )
+    unique = {}
+    for row in _btg_listing_rows(markup):
+        unique[row["native_id"] or row["url"]] = row
+    rows = list(unique.values())
+    if not rows:
+        raise BrowserlessUnavailable(
+            "BTG renderizado via Browserless sem cards públicos de vagas",
+            reason="invalid_content",
+            health=dict(health, status="error", reason="invalid_content"),
+        )
+    total = _btg_announced_total(markup)
+    if total and len(rows) < total:
+        # Parcial não vira sucesso: o pipeline preserva a última coleta e
+        # ainda aproveita as linhas lidas, como no renderizado local.
+        error = RuntimeError(
+            f"BTG via Browserless renderizou {len(rows)}/{total} cards de vagas"
+        )
+        error.rows = rows
+        error.browserless_health = {"browserless": health}
+        raise error
+    return BrowserlessRows(rows, health)
+
+
 def fetch_btg():
-    rendered_error = None
+    """BTG: vias diretas primeiro; Browserless orçamentado só no fim.
+
+    Cada via direta (Chromium local, listagem e sitemap+detalhes) falha de
+    forma isolada e registrada — antes, um 403 Akamai na listagem impedia
+    até a tentativa do sitemap. Se todas falharem, a página pública é
+    renderizada via Browserless; sem Browserless configurado, o erro
+    combinado preserva a última coleta pelo pipeline, como hoje.
+    """
+    errors = []
+    partial_rows = []
     try:
         rows = _btg_rendered_rows()
         if rows:
             return rows
-    except Exception as error:
-        rendered_error = error
+        errors.append("renderizado local sem cards")
+    except Exception as error:  # noqa: BLE001 - via isolada, registrada abaixo
+        errors.append(f"renderizado local: {error}")
 
-    listing = get_text(BTG_URL, timeout=45, retries=3)
-    rows = _btg_listing_rows(listing)
-    if rows:
-        unique = {row["native_id"] or row["url"]: row for row in rows}
-        return list(unique.values())
+    try:
+        listing = get_text(BTG_URL, timeout=45, retries=3)
+        rows = _btg_listing_rows(listing)
+        if rows:
+            unique = {row["native_id"] or row["url"]: row for row in rows}
+            return list(unique.values())
+        errors.append(f"listagem sem cards ({len(listing)} bytes)")
+    except Exception as error:  # noqa: BLE001 - via isolada, registrada abaixo
+        errors.append(f"listagem: {error}")
 
-    sitemap = get_text(BTG_SITEMAP_URL, timeout=45, retries=3)
-    urls = _sitemap_urls(sitemap)
-    if not urls:
-        detail = f"; rendered: {rendered_error}" if rendered_error else ""
-        raise RuntimeError(f"btg returned no public vacancy cards or sitemap URLs (listing={len(listing)} bytes, sitemap={len(sitemap)} bytes{detail})")
+    try:
+        sitemap = get_text(BTG_SITEMAP_URL, timeout=45, retries=3)
+        urls = _sitemap_urls(sitemap)
+        if not urls:
+            errors.append(f"sitemap sem URLs de vagas ({len(sitemap)} bytes)")
+        else:
+            workers = _configured_int("BTG_WORKERS", 8, maximum=12)
+            details, failed = {}, []
+            with ThreadPoolExecutor(max_workers=workers) as executor:
+                futures = {
+                    executor.submit(_btg_detail_fetch, url): url for url in urls
+                }
+                for future in as_completed(futures):
+                    url = futures[future]
+                    try:
+                        row = future.result()
+                        if row:
+                            details[row["native_id"] or row["url"]] = row
+                    except Exception:
+                        failed.append(url)
+            if failed:
+                partial_rows = list(details.values())
+                errors.append(
+                    f"sitemap: detalhes falharam em {len(failed)}/{len(urls)} páginas"
+                )
+            elif not details:
+                errors.append("sitemap sem vagas brasileiras utilizáveis")
+            else:
+                return list(details.values())
+    except Exception as error:  # noqa: BLE001 - via isolada, registrada abaixo
+        errors.append(f"sitemap: {error}")
 
-    workers = _configured_int("BTG_WORKERS", 8, maximum=12)
-    details, failed = {}, []
-    with ThreadPoolExecutor(max_workers=workers) as executor:
-        futures = {executor.submit(_btg_detail_fetch, url): url for url in urls}
-        for future in as_completed(futures):
-            url = futures[future]
-            try:
-                row = future.result()
-                if row:
-                    details[row["native_id"] or row["url"]] = row
-            except Exception:
-                failed.append(url)
-
-    if failed:
-        error = RuntimeError(
-            f"btg detail requests failed on {len(failed)}/{len(urls)} pages"
+    try:
+        return _btg_browserless_rows()
+    except BrowserlessUnavailable as error:
+        combined = RuntimeError(
+            "btg: vias diretas falharam ("
+            + "; ".join(errors)
+            + f"); Browserless indisponível ({error.reason}): {error}"
         )
-        error.rows = list(details.values())
-        raise error
-    if not details:
-        raise RuntimeError("btg sitemap contained no usable Brazil vacancies")
-    return list(details.values())
-
+        combined.rows = partial_rows
+        combined.browserless_health = error.browserless_health
+        raise combined from error
+    except RuntimeError as error:
+        # Renderização parcial via Browserless: preserva o snapshot e
+        # aproveita as linhas lidas (ou as do sitemap, se houver mais).
+        if partial_rows and len(partial_rows) > len(getattr(error, "rows", []) or []):
+            error.rows = partial_rows
+        raise
 
 TARGETS = (
     ("btg", fetch_btg),
