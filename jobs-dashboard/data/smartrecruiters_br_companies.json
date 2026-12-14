@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T15:34:56.435075+00:00",
+  "generated_at": "2026-12-14T19:39:43.678774+00:00",
   "source": "sonda multi-keyword (21 keywords) validada ao vivo em 2026-12-12; seed acumulativa: coleta seed + descoberta do ciclo, empresa so sai com evidencia",
-  "company_count": 60,
+  "company_count": 64,
   "companies": [
     {
       "identifier": "Accor",
@@ -95,6 +95,11 @@
       "brazil_jobs": 82
     },
     {
+      "identifier": "DigitalVirgo",
+      "company": "DigitalVirgo",
+      "brazil_jobs": 2
+    },
+    {
       "identifier": "EgisGroup",
       "company": "Egis Group",
       "brazil_jobs": 52
@@ -180,6 +185,11 @@
       "brazil_jobs": 7
     },
     {
+      "identifier": "LinkedIn3",
+      "company": "LinkedIn3",
+      "brazil_jobs": 3
+    },
+    {
       "identifier": "LouisDreyfusCompany",
       "company": "Louis Dreyfus Company",
       "brazil_jobs": 112
@@ -208,6 +218,11 @@
       "identifier": "NETZSCHGroup",
       "company": "NETZSCH Group",
       "brazil_jobs": 5
+    },
+    {
+      "identifier": "NielsenIQ",
+      "company": "NielsenIQ",
+      "brazil_jobs": 10
     },
     {
       "identifier": "O-I",
@@ -288,6 +303,11 @@
       "identifier": "VeoliaEnvironnementSA",
       "company": "Veolia Environnement SA",
       "brazil_jobs": 18
+    },
+    {
+      "identifier": "VESTASWINDSYSTEMSAS1",
+      "company": "VESTASWINDSYSTEMSAS1",
+      "brazil_jobs": 2
     },
     {
       "identifier": "WireCoWorldGroup",
