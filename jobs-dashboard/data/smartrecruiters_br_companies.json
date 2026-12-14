@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T18:21:41.816780+00:00",
+  "generated_at": "2026-12-14T15:34:56.435075+00:00",
   "source": "sonda multi-keyword (21 keywords) validada ao vivo em 2026-12-12; seed acumulativa: coleta seed + descoberta do ciclo, empresa so sai com evidencia",
-  "company_count": 59,
+  "company_count": 60,
   "companies": [
     {
       "identifier": "Accor",
@@ -293,6 +293,11 @@
       "identifier": "WireCoWorldGroup",
       "company": "WireCo WorldGroup",
       "brazil_jobs": 1
+    },
+    {
+      "identifier": "Wise",
+      "company": "Wise",
+      "brazil_jobs": 35
     },
     {
       "identifier": "WorldWildlifeFundInc1",
