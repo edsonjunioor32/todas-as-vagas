@@ -84,6 +84,10 @@ from glassdoor_common import (  # noqa: F401 - API pública de glassdoor
     RATED_REFRESH_TTL_DAYS,
     PROJECT_ROOT,
     SCHEMA_VERSION,
+    SYSTEMIC_FAILURE_STREAK_LIMIT,
+    SYSTEMIC_PROBE_BASE_DELAY_SECONDS,
+    SYSTEMIC_PROBE_MAX_ATTEMPTS,
+    SYSTEMIC_PROBE_MAX_DELAY_SECONDS,
 )
 from glassdoor_profiles import (  # noqa: F401 - API pública de glassdoor
     _browserless_endpoint,
@@ -428,6 +432,24 @@ def write_cache(path: str | os.PathLike[str], cache: dict) -> None:
         os.replace(temporary, output)
     finally:
         temporary.unlink(missing_ok=True)
+    # Métrica de cobertura em arquivo pequeno ao lado do cache, para
+    # acompanhar a evolução sem abrir o cache inteiro. A publicação em
+    # public-data depende de o workflow copiar este arquivo (pendência
+    # declarada no PR; a integração não edita workflow).
+    coverage = cache.get("coverage") or {}
+    if coverage:
+        coverage_output = output.with_name("glassdoor_coverage.json")
+        coverage_temporary = coverage_output.with_name(
+            f".{coverage_output.name}.{os.getpid()}.tmp"
+        )
+        try:
+            coverage_temporary.write_text(
+                json.dumps(coverage, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            os.replace(coverage_temporary, coverage_output)
+        finally:
+            coverage_temporary.unlink(missing_ok=True)
 
 
 def enrich_snapshot(payload: dict, cache: dict | None, *, generated_at: str | None = None) -> tuple[dict, int]:
@@ -518,6 +540,10 @@ def run_daily(
     catalog_profile_delay: float = DEFAULT_CATALOG_PROFILE_DELAY_SECONDS,
     catalog_browserless_max_calls: int = DEFAULT_CATALOG_BROWSERLESS_MAX_CALLS,
     catalog_time_budget_seconds: float = DEFAULT_CATALOG_TIME_BUDGET_SECONDS,
+    systemic_failure_limit: int = SYSTEMIC_FAILURE_STREAK_LIMIT,
+    systemic_probe_attempts: int = SYSTEMIC_PROBE_MAX_ATTEMPTS,
+    systemic_probe_base_delay_seconds: float = SYSTEMIC_PROBE_BASE_DELAY_SECONDS,
+    systemic_probe_max_delay_seconds: float = SYSTEMIC_PROBE_MAX_DELAY_SECONDS,
     force: bool = False,
 ) -> dict:
     manifest = load_manifest(manifest_path)
@@ -573,6 +599,10 @@ def run_daily(
             profile_delay=catalog_profile_delay,
             catalog_browserless_max_calls=catalog_browserless_max_calls,
             time_budget_seconds=catalog_time_budget_seconds,
+            systemic_failure_limit=systemic_failure_limit,
+            systemic_probe_attempts=systemic_probe_attempts,
+            systemic_probe_base_delay_seconds=systemic_probe_base_delay_seconds,
+            systemic_probe_max_delay_seconds=systemic_probe_max_delay_seconds,
             force=force,
         )
         catalog_summary["enabled"] = True
@@ -652,6 +682,30 @@ def _parser() -> argparse.ArgumentParser:
         help="orçamento de tempo do lote do catálogo; o restante fica na fila",
     )
     parser.add_argument(
+        "--catalog-systemic-failure-limit",
+        type=int,
+        default=SYSTEMIC_FAILURE_STREAK_LIMIT,
+        help="falhas sistêmicas consecutivas que disparam pausa e sondagem do lote",
+    )
+    parser.add_argument(
+        "--catalog-systemic-probe-attempts",
+        type=int,
+        default=SYSTEMIC_PROBE_MAX_ATTEMPTS,
+        help="sondagens da via após a pausa antes de encerrar o lote",
+    )
+    parser.add_argument(
+        "--catalog-systemic-probe-base-delay-seconds",
+        type=float,
+        default=SYSTEMIC_PROBE_BASE_DELAY_SECONDS,
+        help="espera inicial da pausa sistêmica; dobra a cada sondagem",
+    )
+    parser.add_argument(
+        "--catalog-systemic-probe-max-delay-seconds",
+        type=float,
+        default=SYSTEMIC_PROBE_MAX_DELAY_SECONDS,
+        help="teto da espera entre sondagens da via",
+    )
+    parser.add_argument(
         "--force",
         action="store_true",
         help="refaz a consulta dos perfis mesmo quando já houve tentativa hoje",
@@ -677,6 +731,14 @@ def main(argv: list[str] | None = None) -> int:
             min(MAX_CATALOG_BROWSERLESS_MAX_CALLS, args.catalog_browserless_max_calls),
         ),
         catalog_time_budget_seconds=max(0.0, args.catalog_time_budget_seconds),
+        systemic_failure_limit=max(1, args.catalog_systemic_failure_limit),
+        systemic_probe_attempts=max(0, min(10, args.catalog_systemic_probe_attempts)),
+        systemic_probe_base_delay_seconds=max(
+            0.0, args.catalog_systemic_probe_base_delay_seconds
+        ),
+        systemic_probe_max_delay_seconds=max(
+            0.0, args.catalog_systemic_probe_max_delay_seconds
+        ),
         force=args.force,
     )
     print(
@@ -716,6 +778,25 @@ def main(argv: list[str] | None = None) -> int:
             f"podadas {coverage.get('pruned', 0)} · "
             f"ausências por causa {coverage.get('absence_by_reason', {})}"
         )
+        print(
+            "Glassdoor lote: "
+            f"pedido {coverage.get('batch_size_requested', 0)} · "
+            f"efetivo {coverage.get('batch_size', 0)} · "
+            f"tentadas {coverage.get('attempted', 0)} · "
+            f"motivo de parada {coverage.get('stop_reason', 'completed')} · "
+            f"pausas {coverage.get('systemic_pauses', 0)} · "
+            f"sondagens {coverage.get('systemic_probes', 0)} · "
+            f"recuperações {coverage.get('systemic_probe_recoveries', 0)} · "
+            f"espera sistêmica {coverage.get('systemic_pause_seconds', 0)}s · "
+            f"indisponibilidade marcada {coverage.get('provider_unavailable_marked', 0)} · "
+            f"falhas consecutivas finais {coverage.get('consecutive_failures_final', 0)} "
+            f"({coverage.get('consecutive_failure_reason')}) · "
+            f"duração do laço {coverage.get('duration_seconds', 0)}s · "
+            f"flags time_budget={coverage.get('time_budget_exhausted', False)} "
+            f"rate_limited={coverage.get('rate_limited_stop', False)} "
+            f"omkar_unavailable={coverage.get('omkar_unavailable_stop', False)} "
+            f"consecutive_failures={coverage.get('consecutive_failures_stop', False)}"
+        )
         step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
         if step_summary:
             try:
@@ -732,6 +813,22 @@ def main(argv: list[str] | None = None) -> int:
                         f"aguardando TTL: {coverage.get('waiting_ttl', 0)} · "
                         f"reconsulta vencida: {coverage.get('refresh_due', 0)}\n"
                         f"- Ausências por causa: `{coverage.get('absence_by_reason', {})}`\n"
+                        f"- Lote pedido/efetivo: {coverage.get('batch_size_requested', 0)}/"
+                        f"{coverage.get('batch_size', 0)} · motivo de parada: "
+                        f"{coverage.get('stop_reason', 'completed')} · duração do laço: "
+                        f"{coverage.get('duration_seconds', 0)}s\n"
+                        f"- Pausa sistêmica: pausas {coverage.get('systemic_pauses', 0)} · "
+                        f"sondagens {coverage.get('systemic_probes', 0)} · recuperações "
+                        f"{coverage.get('systemic_probe_recoveries', 0)} · espera "
+                        f"{coverage.get('systemic_pause_seconds', 0)}s · empresas marcadas "
+                        f"indisponibilidade {coverage.get('provider_unavailable_marked', 0)}\n"
+                        f"- Falhas consecutivas finais: "
+                        f"{coverage.get('consecutive_failures_final', 0)} "
+                        f"({coverage.get('consecutive_failure_reason')}) · flags: "
+                        f"time_budget={coverage.get('time_budget_exhausted', False)}, "
+                        f"rate_limited={coverage.get('rate_limited_stop', False)}, "
+                        f"omkar_unavailable={coverage.get('omkar_unavailable_stop', False)}, "
+                        f"consecutive_failures={coverage.get('consecutive_failures_stop', False)}\n"
                     )
             except OSError:
                 pass

@@ -41,6 +41,10 @@ from glassdoor_common import (
 )
 
 
+class MalformedProfilePayload(GlassdoorError):
+    """A resposta do provedor não pode ser interpretada como ausência de nota."""
+
+
 class _PublicProfileParser(HTMLParser):
     """Read only structured public metadata; visible prose is ignored."""
 
@@ -144,9 +148,9 @@ def parse_omkar_company_ratings(
         try:
             payload = json.loads(payload)
         except (TypeError, ValueError, json.JSONDecodeError) as error:
-            raise ProfileDataUnavailable("scraper Glassdoor retornou JSON inválido") from error
+            raise MalformedProfilePayload("scraper Glassdoor retornou JSON inválido") from error
     if not isinstance(payload, dict):
-        raise ProfileDataUnavailable("scraper Glassdoor retornou payload inválido")
+        raise MalformedProfilePayload("scraper Glassdoor retornou payload inválido")
 
     company = payload.get("company")
     returned_name = company.get("name") if isinstance(company, dict) else None
@@ -744,10 +748,12 @@ def fetch_profile(
                 opener=opener,
             )
         except Exception as direct_error:  # noqa: BLE001 - fronteira do fallback direto; combinado e propagado
-            primary_error = GlassdoorFetchError(
+            combined_error = GlassdoorFetchError(
                 f"via principal falhou ({primary_error}); "
                 f"leitura direta falhou ({direct_error})"
             )
+            combined_error.primary_error = primary_error
+            primary_error = combined_error
     if not use_fallback:
         raise primary_error  # type: ignore[misc]
     try:
@@ -756,5 +762,6 @@ def fetch_profile(
         combined_error = GlassdoorFetchError(
             f"fonte primária falhou ({primary_error}); fallback Browserless falhou ({fallback_error})"
         )
+        combined_error.primary_error = primary_error
         combined_error.fallback_attempted = True
         raise combined_error from fallback_error

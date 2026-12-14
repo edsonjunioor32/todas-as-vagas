@@ -176,6 +176,10 @@ jobs:
           cp -r docs/data/portal-details "$data_worktree/data/portal-details"
           cp jobs-dashboard/data/glassdoor_cache.json "$data_worktree/data/glassdoor_cache.json"
           git -C "$data_worktree" add -A data/vagas.json data/portal-index.json data/portal-details data/glassdoor_cache.json
+          if [[ -s jobs-dashboard/data/glassdoor_coverage.json ]]; then
+            cp jobs-dashboard/data/glassdoor_coverage.json "$data_worktree/data/glassdoor_coverage.json"
+            git -C "$data_worktree" add data/glassdoor_coverage.json
+          fi
           if git -C "$data_worktree" diff --cached --quiet; then
             echo "Snapshot e cache Glassdoor já estão atualizados."
           else
