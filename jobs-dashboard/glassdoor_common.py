@@ -41,6 +41,14 @@ DEFAULT_CATALOG_BATCH_SIZE = 400
 # para de selecionar empresas novas antes de estourar o timeout do workflow
 # (45 min) e perder a publicação do dia; o restante fica na fila.
 DEFAULT_CATALOG_TIME_BUDGET_SECONDS = 25 * 60
+# Trava de falhas sistêmicas do lote: ao atingir a sequência, o lote pausa
+# com backoff crescente e sonda a via com a próxima empresa da fila, em vez
+# de encerrar de vez (em 2026-12-12 isso cortou um lote de 800 em 446
+# tentativas num job de 8m16s). Só encerra se as sondagens também falharem.
+SYSTEMIC_FAILURE_STREAK_LIMIT = 5
+SYSTEMIC_PROBE_MAX_ATTEMPTS = 3
+SYSTEMIC_PROBE_BASE_DELAY_SECONDS = 30.0
+SYSTEMIC_PROBE_MAX_DELAY_SECONDS = 120.0
 # Nota já capturada é reconsultada após este prazo, para não congelar.
 RATED_REFRESH_TTL_DAYS = 30
 # Entrada de empresa fora do snapshot é podada após este prazo de ausência.

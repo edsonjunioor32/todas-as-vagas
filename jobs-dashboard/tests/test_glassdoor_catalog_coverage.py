@@ -12,6 +12,7 @@ sys.path.insert(0, str(DASHBOARD))
 
 import glassdoor  # noqa: E402
 import glassdoor_catalog  # noqa: E402
+import glassdoor_profiles  # noqa: E402
 
 SNAPSHOT = {
     "count": 4,
@@ -229,7 +230,156 @@ class LargestCompaniesManifestTests(unittest.TestCase):
 
 
 class TtlQueueRefreshMetricsTests(unittest.TestCase):
-    def _run(self, snapshot, catalog_profiles, batch_size, fetch, now=None):
+    def test_malformed_omkar_payload_retries_after_seven_days(self):
+        snapshot = {"dict": {"company": ["Empresa"]}, "jobs": {"cmp": [0]}}
+        for payload in ("{invalid", "[]"):
+            with self.subTest(payload=payload):
+                def fetch(profile, **_kwargs):
+                    return glassdoor.parse_omkar_company_ratings(payload, profile)
+
+                updated, summary = self._run(snapshot, {}, 1, fetch)
+                entry = updated["catalog_profiles"]["empresa"]
+                self.assertEqual(entry["failure_reason"], "unexpected_error")
+                self.assertEqual(entry["next_attempt_date"], "2026-12-19")
+                self.assertFalse(summary["consecutive_failures_stop"])
+
+    def test_inconclusive_probes_do_not_count_as_recovery(self):
+        names = [f"Empresa {i}" for i in range(12)]
+        snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(12))}}
+        calls, delays = [], []
+
+        def fetch(profile, **_kwargs):
+            calls.append(profile["scraper_company"])
+            if len(calls) <= 5:
+                raise TimeoutError("timed out")
+            raise ValueError("parser quebrou")
+
+        updated, summary = self._run(snapshot, {}, 12, fetch, sleeper=delays.append)
+        self.assertEqual(summary["attempted"], 8)
+        self.assertEqual(summary["queued"], 4)
+        self.assertEqual(delays, [30.0, 60.0, 120.0])
+        self.assertEqual(summary["systemic_probes"], 3)
+        self.assertEqual(summary["systemic_probe_recoveries"], 0)
+        self.assertTrue(summary["consecutive_failures_stop"])
+        reasons = [entry.get("failure_reason") for entry in updated["catalog_profiles"].values()]
+        self.assertEqual(reasons.count("provider_unavailable"), 5)
+        self.assertEqual(reasons.count("unexpected_error"), 3)
+
+    def test_malformed_primary_survives_failed_direct_fallback(self):
+        profile = {"company_names": ["Empresa"], "scraper_company": "Empresa",
+                   "url": "https://www.glassdoor.com.br/Overview/Working-at-Empresa-EI_IE123.11,18.htm"}
+        with (patch.dict(os.environ, {"OMKAR_GLASSDOOR_ENABLED": "true"}),
+              patch.object(glassdoor_profiles, "fetch_omkar_profile",
+                           side_effect=glassdoor_profiles.MalformedProfilePayload("JSON inválido")),
+              patch.object(glassdoor_profiles, "_fetch_direct_profile",
+                           side_effect=TimeoutError("timed out"))):
+            with self.assertRaises(glassdoor.GlassdoorError) as caught:
+                glassdoor_profiles.fetch_profile(profile, retries=1)
+        self.assertEqual(glassdoor_catalog.classify_failure(caught.exception), "unexpected_error")
+
+    def test_unverified_no_rating_during_probe_is_inconclusive(self):
+        names = [f"Empresa {i}" for i in range(9)]
+        snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(9))}}
+        calls = []
+
+        def fetch(_profile, **_kwargs):
+            calls.append(1)
+            if len(calls) <= 5:
+                raise TimeoutError("timed out")
+            raise glassdoor.ProfileDataUnavailable("sem nota")
+
+        updated, summary = self._run(snapshot, {}, 9, fetch)
+        self.assertEqual(summary["attempted"], 8)
+        self.assertEqual(summary["systemic_probe_recoveries"], 0)
+        self.assertEqual(sum(e.get("failure_reason") == "no_rating"
+                             for e in updated["catalog_profiles"].values()), 3)
+
+    def test_rate_limit_during_probe_stops_and_requeues_outage_entries(self):
+        names = [f"Empresa {i}" for i in range(9)]
+        snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(9))}}
+        calls = []
+
+        def fetch(_profile, **_kwargs):
+            calls.append(1)
+            if len(calls) <= 5:
+                raise TimeoutError("timed out")
+            raise RuntimeError("HTTP 429 too many requests")
+
+        updated, summary = self._run(snapshot, {}, 9, fetch)
+        self.assertEqual(summary["stop_reason"], "rate_limited")
+        self.assertEqual(summary["systemic_probes"], 1)
+        self.assertEqual(summary["systemic_probe_recoveries"], 0)
+        reasons = [entry.get("failure_reason") for entry in updated["catalog_profiles"].values()]
+        self.assertEqual(reasons.count("provider_unavailable"), 5)
+        self.assertEqual(reasons.count("rate_limited"), 1)
+
+    def test_budget_prevents_probe_without_counting_one(self):
+        names = [f"Empresa {i}" for i in range(9)]
+        snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(9))}}
+
+        def fetch(_profile, **_kwargs):
+            raise TimeoutError("timed out")
+
+        updated, summary = self._run(snapshot, {}, 9, fetch,
+                                     clock=lambda: 0, time_budget_seconds=20)
+        self.assertEqual(summary["attempted"], 5)
+        self.assertEqual(summary["systemic_probes"], 0)
+        self.assertEqual(summary["stop_reason"], "time_budget")
+        self.assertEqual(summary["provider_unavailable_marked"], 5)
+        self.assertEqual(sum(e.get("failure_reason") == "provider_unavailable"
+                             for e in updated["catalog_profiles"].values()), 5)
+
+    def test_budget_expires_during_profile_delay_before_probe(self):
+        names = [f"Empresa {i}" for i in range(9)]
+        snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(9))}}
+        now = [0.0]
+        calls = []
+
+        def fetch(profile, **_kwargs):
+            calls.append(profile["scraper_company"])
+            raise TimeoutError("timed out")
+
+        def sleep(seconds):
+            now[0] += seconds
+
+        updated, summary = self._run(
+            snapshot, {}, 9, fetch, clock=lambda: now[0], sleeper=sleep,
+            profile_delay=1, time_budget_seconds=34.5,
+        )
+        self.assertEqual(len(calls), 5)
+        self.assertEqual(summary["attempted"], 5)
+        self.assertEqual(summary["stop_reason"], "time_budget")
+        self.assertTrue(summary["time_budget_exhausted"])
+        self.assertEqual(summary["systemic_pauses"], 1)
+        self.assertEqual(summary["systemic_probes"], 0)
+        self.assertEqual(summary["queued"], 4)
+        self.assertEqual(summary["provider_unavailable_marked"], 5)
+        self.assertEqual(sum(e.get("failure_reason") == "provider_unavailable"
+                             for e in updated["catalog_profiles"].values()), 5)
+
+    def test_budget_expires_during_pause_without_counting_probe(self):
+        names = [f"Empresa {i}" for i in range(9)]
+        snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(9))}}
+        now = [0.0]
+
+        def fetch(_profile, **_kwargs):
+            raise TimeoutError("timed out")
+
+        def sleep(_seconds):
+            now[0] += 31
+
+        updated, summary = self._run(snapshot, {}, 9, fetch, clock=lambda: now[0],
+                                     sleeper=sleep, time_budget_seconds=30)
+        self.assertEqual(summary["stop_reason"], "time_budget")
+        self.assertEqual(summary["systemic_probes"], 0)
+        self.assertEqual(summary["queued"], 4)
+        self.assertEqual(summary["provider_unavailable_marked"], 5)
+        self.assertEqual(sum(e.get("failure_reason") == "provider_unavailable"
+                             for e in updated["catalog_profiles"].values()), 5)
+
+    def _run(self, snapshot, catalog_profiles, batch_size, fetch, now=None, **kwargs):
+        kwargs.setdefault("sleeper", lambda _seconds: None)
+        kwargs.setdefault("profile_delay", 0)
         with patch.dict(os.environ, NO_BROWSERLESS):
             return glassdoor.update_catalog_cache(
                 snapshot,
@@ -237,8 +387,7 @@ class TtlQueueRefreshMetricsTests(unittest.TestCase):
                 now=now or datetime(2026, 12, 12, 8, 0),
                 batch_size=batch_size,
                 fetcher=fetch,
-                sleeper=lambda _s: None,
-                profile_delay=0,
+                **kwargs,
             )
 
     def test_definitive_absence_waits_ttl_transient_returns(self):
@@ -361,7 +510,7 @@ class TtlQueueRefreshMetricsTests(unittest.TestCase):
         self.assertEqual(summary["coverage"]["jobs_total"], 3)
         self.assertEqual(summary["coverage"]["jobs_with_rating"], 3)
 
-    def test_five_consecutive_outages_stop_even_after_success(self):
+    def test_consecutive_outages_pause_probe_then_stop(self):
         names = [f"Empresa {i}" for i in range(8)]
         snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(8))}}
         calls = []
@@ -370,20 +519,28 @@ class TtlQueueRefreshMetricsTests(unittest.TestCase):
             if len(calls) == 1:
                 return {"rating": 4.0}
             raise RuntimeError("connection refused")
-        _updated, summary = self._run(snapshot, {}, 10, fetch)
-        self.assertEqual(len(calls), 6)
+        updated, summary = self._run(snapshot, {}, 10, fetch)
+        # 1 sucesso + 5 quedas disparam pausa/sondagem; as 2 restantes são
+        # sondadas e, sem recuperação, o lote encerra por indisponibilidade.
+        self.assertEqual(len(calls), 8)
         self.assertTrue(summary["omkar_unavailable_stop"])
-        self.assertEqual(summary["queued"], 2)
+        self.assertTrue(summary["consecutive_failures_stop"])
+        self.assertEqual(summary["stop_reason"], "systemic_outage")
+        self.assertEqual(summary["queued"], 0)
+        marked = [e for e in updated["catalog_profiles"].values()
+                  if e.get("failure_reason") == "provider_unavailable"]
+        self.assertEqual(len(marked), 7)
+        self.assertTrue(all(e["next_attempt_date"] == "2026-12-12" for e in marked))
 
-    def test_five_general_failures_stop_batch(self):
+    def test_systemic_failures_probe_then_stop_batch(self):
         names = [f"Empresa {i}" for i in range(7)]
         snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(7))}}
         def fetch(_profile, **_kwargs):
             raise TimeoutError("timed out")
         _updated, summary = self._run(snapshot, {}, 10, fetch)
-        self.assertEqual(summary["attempted"], 5)
+        self.assertEqual(summary["attempted"], 7)
         self.assertTrue(summary["consecutive_failures_stop"])
-        self.assertEqual(summary["queued"], 2)
+        self.assertEqual(summary["queued"], 0)
 
     def test_legacy_aliases_are_removed_even_for_absent_entries(self):
         snapshot = {"dict": {"company": ["Empresa"]}, "jobs": {"cmp": [0]}}
@@ -501,6 +658,117 @@ class TtlQueueRefreshMetricsTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertTrue(summary["rate_limited_stop"])
         self.assertEqual(summary["queued"], 1)
+
+    def test_pause_and_probe_resumes_when_provider_returns(self):
+        names = [f"Empresa {i}" for i in range(9)]
+        snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(9))}}
+        calls = []
+        delays = []
+        def fetch(profile, **kwargs):
+            calls.append(profile["scraper_company"])
+            if len(calls) <= 5:
+                raise TimeoutError("timed out")
+            return {"rating": 4.0, "review_count": 9, "source": "omkar"}
+        updated, summary = self._run(
+            snapshot, {}, 800, fetch, sleeper=delays.append)
+        self.assertEqual(summary["attempted"], 9)
+        self.assertEqual(summary["succeeded"], 4)
+        self.assertEqual(summary["systemic_pauses"], 1)
+        self.assertEqual(summary["systemic_probes"], 1)
+        self.assertEqual(summary["systemic_probe_recoveries"], 1)
+        self.assertFalse(summary["consecutive_failures_stop"])
+        self.assertEqual(summary["stop_reason"], "completed")
+        self.assertIn(30.0, delays)
+        # Atingidas na indisponibilidade transitória voltam na próxima
+        # execução (TTL 0), sem o TTL de 3 dias do erro isolado.
+        marked = [e for e in updated["catalog_profiles"].values()
+                  if e.get("failure_reason") == "provider_unavailable"]
+        self.assertEqual(len(marked), 5)
+        self.assertTrue(all(e["next_attempt_date"] == "2026-12-12" for e in marked))
+        coverage = summary["coverage"]
+        self.assertEqual(coverage["batch_size_requested"], 800)
+        self.assertEqual(coverage["batch_size"], 800)
+        self.assertEqual(coverage["stop_reason"], "completed")
+        self.assertEqual(coverage["systemic_probe_recoveries"], 1)
+        self.assertGreaterEqual(coverage["duration_seconds"], 0)
+
+    def test_probes_exhausted_stop_with_backoff_and_short_ttl(self):
+        names = [f"Empresa {i}" for i in range(12)]
+        snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(12))}}
+        delays = []
+        def fetch(_profile, **_kwargs):
+            raise TimeoutError("timed out")
+        updated, summary = self._run(
+            snapshot, {}, 800, fetch, sleeper=delays.append)
+        # 5 da sequência + 3 sondagens; o restante fica na fila.
+        self.assertEqual(summary["attempted"], 8)
+        self.assertEqual(summary["queued"], 4)
+        self.assertEqual(summary["systemic_pauses"], 3)
+        self.assertEqual(summary["systemic_probes"], 3)
+        self.assertEqual(summary["systemic_probe_recoveries"], 0)
+        self.assertEqual(delays, [30.0, 60.0, 120.0])
+        self.assertTrue(summary["consecutive_failures_stop"])
+        self.assertEqual(summary["stop_reason"], "systemic_outage")
+        self.assertEqual(summary["consecutive_failures_final"], 8)
+        self.assertEqual(summary["consecutive_failure_reason"], "network_error")
+        marked = [e for e in updated["catalog_profiles"].values()
+                  if e.get("failure_reason") == "provider_unavailable"]
+        self.assertEqual(len(marked), 8)
+        self.assertTrue(all(e["next_attempt_date"] == "2026-12-12" for e in marked))
+        coverage = summary["coverage"]
+        self.assertEqual(coverage["batch_size_requested"], 800)
+        self.assertTrue(coverage["consecutive_failures_stop"])
+        self.assertFalse(coverage["time_budget_exhausted"])
+        self.assertFalse(coverage["rate_limited_stop"])
+
+    def test_generic_errors_do_not_trip_systemic_breaker(self):
+        self.assertEqual(
+            glassdoor_catalog.classify_failure(ValueError("payload inválido")),
+            "unexpected_error")
+        self.assertEqual(
+            glassdoor_catalog.classify_failure(RuntimeError("parser quebrou")),
+            "unexpected_error")
+        self.assertEqual(
+            glassdoor_catalog.classify_failure(
+                glassdoor.GlassdoorConfigurationError("BROWSERLESS_TOKEN ausente")),
+            "unexpected_error")
+        self.assertEqual(
+            glassdoor_catalog.classify_failure(TimeoutError("timed out")),
+            "network_error")
+        self.assertEqual(
+            glassdoor_catalog.classify_failure(ConnectionError("connection reset")),
+            "network_error")
+        names = [f"Empresa {i}" for i in range(7)]
+        snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(7))}}
+        def fetch(_profile, **_kwargs):
+            raise RuntimeError("parser quebrou")
+        updated, summary = self._run(snapshot, {}, 10, fetch)
+        self.assertEqual(summary["attempted"], 7)
+        self.assertFalse(summary["consecutive_failures_stop"])
+        self.assertEqual(summary["systemic_pauses"], 0)
+        reasons = {e.get("failure_reason")
+                   for e in updated["catalog_profiles"].values()}
+        self.assertEqual(reasons, {"unexpected_error"})
+        next_dates = {e.get("next_attempt_date")
+                      for e in updated["catalog_profiles"].values()}
+        self.assertEqual(next_dates, {"2026-12-19"})
+
+    def test_write_cache_also_writes_small_coverage_file(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_path = Path(tmp) / "glassdoor_cache.json"
+            glassdoor.write_cache(cache_path, {
+                "generated_at": "2026-12-12T00:00:00+00:00",
+                "profiles": {},
+                "catalog_profiles": {},
+                "coverage": {"companies_with_rating": 4804, "stop_reason": "completed"},
+            })
+            coverage_path = Path(tmp) / "glassdoor_coverage.json"
+            self.assertTrue(coverage_path.exists())
+            payload = json.loads(coverage_path.read_text(encoding="utf-8"))
+            self.assertEqual(payload["companies_with_rating"], 4804)
+            self.assertEqual(payload["stop_reason"], "completed")
 
 
 class AntiHomonymAndFallbackTests(unittest.TestCase):

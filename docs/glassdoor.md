@@ -34,9 +34,15 @@ aliases legados com chave diferente são removidos do cache automático. A desco
 (`400` empresas por padrão, ajustável manualmente até `1000`, com orçamento
 de tempo de 25 minutos por lote), para não transformar uma execução diária
 em uma rajada de chamadas ou exceder o tempo do runner. Em HTTP 429 o lote
-para; se a via principal estiver fora do ar, o lote para após falhas
-sistêmicas consecutivas (cinco) em vez de marcar a fila inteira como ausente.
-Ausências normais de perfil ou nota não contam para essa parada.
+para. Ao atingir cinco falhas sistêmicas consecutivas, o lote pausa com
+backoff crescente (30s, 60s, 120s) e sonda a via com a próxima empresa da
+fila; só encerra se as três sondagens também falharem. As empresas atingidas
+durante a indisponibilidade confirmada (ou transitória, com recuperação após
+a pausa) são marcadas `provider_unavailable` com TTL 0 e voltam à fila na
+próxima execução, sem o TTL de 3 dias do erro de rede isolado. Erro genérico
+de parsing/configuração é `unexpected_error` (TTL de 7 dias) e não alimenta
+essa trava; `network_error` é só timeout, conexão comprovada ou HTTP 5xx.
+Ausências normais de perfil ou nota também não contam para a parada.
 
 A fila é priorizada por número de vagas mais envelhecimento (dias de espera,
 com teto), respeitando o TTL do cache negativo por causa: ausência
@@ -50,7 +56,13 @@ de empresas fora do snapshot há mais de 90 dias são podadas.
 Cada execução publica métricas de cobertura no log, no resumo do workflow
 e no campo `coverage` do cache: empresas e vagas com/sem nota, percentuais,
 ausências por causa, fila elegível, aguardando TTL, reconsultas vencidas e
-podadas.
+podadas. O resumo também publica o diagnóstico do lote — lote
+pedido/efetivo, motivo de parada, pausas/sondagens/recuperações, espera
+sistêmica, empresas marcadas por indisponibilidade, falhas consecutivas
+finais com causa, duração do laço e flags de parada — e a mesma métrica é
+gravada em `glassdoor_coverage.json` ao lado do cache, para acompanhamento
+sem abrir o cache inteiro; publicar esse arquivo em `public-data` depende de
+o workflow copiá-lo junto do cache.
 
 A resposta só é aceita quando o nome retornado pelo Glassdoor coincide
 exatamente com um alias permitido, após a normalização de acentos, caixa e

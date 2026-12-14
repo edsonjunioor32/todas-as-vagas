@@ -41,8 +41,13 @@ from glassdoor_common import (
     MAX_CATALOG_OFFSET,
     ProfileDataUnavailable,
     RATED_REFRESH_TTL_DAYS,
+    SYSTEMIC_FAILURE_STREAK_LIMIT,
+    SYSTEMIC_PROBE_BASE_DELAY_SECONDS,
+    SYSTEMIC_PROBE_MAX_ATTEMPTS,
+    SYSTEMIC_PROBE_MAX_DELAY_SECONDS,
 )
 from glassdoor_profiles import (
+    MalformedProfilePayload,
     _browserless_endpoint,
     _browserless_token,
     browserless_enabled,
@@ -82,6 +87,13 @@ FAILURE_TTL_DAYS: dict[str, int | None] = {
     "omkar_unavailable": 1,
     "resolver_error": 3,
     "browserless_search_error": 3,
+    # Indisponibilidade sistêmica confirmada (pausa + sondagens sem sucesso,
+    # ou recuperação após a pausa): a empresa não falhou sozinha, volta à
+    # fila na próxima execução, sem o TTL de 3 dias do erro de rede isolado.
+    "provider_unavailable": 0,
+    # Erro genérico de parsing/configuração: não é rede, não alimenta a
+    # trava sistêmica e revisita em uma semana.
+    "unexpected_error": 7,
     "unknown_legacy": 7,
     # Nem chegou a consultar: volta à fila na próxima execução.
     "browserless_disabled": 0,
@@ -96,21 +108,54 @@ _SYSTEMIC_FAILURE_REASONS = frozenset({
 })
 
 
+_NETWORK_ERROR_MARKERS = (
+    "timed out",
+    "timeout",
+    "connection reset",
+    "connection aborted",
+    "temporary failure in name resolution",
+    "name or service not known",
+    "network is unreachable",
+    "remote end closed",
+    "eof occurred",
+    "bad gateway",
+    "service unavailable",
+    "gateway timeout",
+)
+
+
 def classify_failure(error: object) -> str:
-    """Classifica a causa da ausência de nota para o TTL do cache negativo."""
+    """Classifica a causa da ausência de nota para o TTL do cache negativo.
+
+    ``network_error`` é estreito de propósito: só timeout, erro de conexão
+    comprovado, HTTP 5xx ou marcador inequívoco de rede. Exceção genérica
+    de parsing/configuração vira ``unexpected_error`` e não alimenta a
+    trava de falhas sistêmicas consecutivas.
+    """
+    if isinstance(error, MalformedProfilePayload):
+        return "unexpected_error"
     code = getattr(error, "code", None)
     message = str(error or "").casefold()
     if code == 429 or "429" in message or "rate limit" in message or "too many requests" in message:
         return "rate_limited"
-    if "omkar_glassdoor_endpoint ausente" in message or "endpoint omkar ausente" in message or "connection refused" in message or "connect" in message and "refused" in message:
+    original = error
+    while getattr(original, "primary_error", None) is not None:
+        original = original.primary_error
+        if isinstance(original, MalformedProfilePayload):
+            return "unexpected_error"
+    if "omkar_glassdoor_endpoint ausente" in message or "endpoint omkar ausente" in message or "connection refused" in message:
         return "omkar_unavailable"
-    if isinstance(error, (OSError, TimeoutError)) or "timed out" in message or "timeout" in message or (isinstance(code, int) and code >= 500):
-        return "network_error"
     if "outro país" in message or "id diferente" in message or "empresa diferente" in message:
         return "different_company"
     if "sem avaliações" in message or "sem média" in message or "não retornou" in message or "sem rating" in message or "nome não confere" in message or "sem perfil" in message or "sem nota" in message:
         return "no_rating"
-    return "network_error" if isinstance(error, Exception) and not isinstance(error, ProfileDataUnavailable) else "no_rating"
+    if isinstance(error, (TimeoutError, ConnectionError)) or (isinstance(code, int) and code >= 500):
+        return "network_error"
+    if any(marker in message for marker in _NETWORK_ERROR_MARKERS):
+        return "network_error"
+    if isinstance(error, ProfileDataUnavailable):
+        return "no_rating"
+    return "unexpected_error"
 
 
 def _parse_iso_date(value: object) -> date | None:
@@ -126,7 +171,7 @@ def _next_attempt_date(reason: str | None, current: date) -> str | None:
 
 
 def _record_failure(entry: dict, reason: str, current: date) -> None:
-    entry["failure_reason"] = reason if reason in _FAILURE_REASONS else "network_error"
+    entry["failure_reason"] = reason if reason in _FAILURE_REASONS else "unexpected_error"
     entry["next_attempt_date"] = _next_attempt_date(entry["failure_reason"], current)
 
 
@@ -480,6 +525,10 @@ def update_catalog_cache(
     catalog_browserless_max_calls: int = DEFAULT_CATALOG_BROWSERLESS_MAX_CALLS,
     force: bool = False,
     time_budget_seconds: float = DEFAULT_CATALOG_TIME_BUDGET_SECONDS,
+    systemic_failure_limit: int = SYSTEMIC_FAILURE_STREAK_LIMIT,
+    systemic_probe_attempts: int = SYSTEMIC_PROBE_MAX_ATTEMPTS,
+    systemic_probe_base_delay_seconds: float = SYSTEMIC_PROBE_BASE_DELAY_SECONDS,
+    systemic_probe_max_delay_seconds: float = SYSTEMIC_PROBE_MAX_DELAY_SECONDS,
     clock=time.monotonic,
 ) -> tuple[dict, dict]:
     """Atualiza notas do catálogo em lote resumível priorizado por vagas.
@@ -489,9 +538,13 @@ def update_catalog_cache(
     quem falhou por rede não esperar atrás de todas as nunca-tentadas e
     empresa pequena não ficar faminta. Até 1/4 do lote reconsulta notas
     vencidas (TTL de ``RATED_REFRESH_TTL_DAYS``). Nome inválido/genérico não
-    consome lote. Em 429 o lote para; com a via principal fora do ar, o lote
-    para após falhas consecutivas em vez de envenenar a fila. Orçamento de
-    tempo impede estourar o workflow e perder a publicação.
+    consome lote. Em 429 o lote para. Ao atingir a sequência de falhas
+    sistêmicas, o lote pausa com backoff crescente e sonda a via com a
+    próxima empresa da fila; só encerra se as sondagens também falharem, e
+    as empresas atingidas na indisponibilidade confirmada voltam à fila na
+    próxima execução (``provider_unavailable``, TTL 0), sem o TTL de 3 dias
+    do erro de rede isolado. Orçamento de tempo impede estourar o workflow
+    e perder a publicação.
     """
     cache = copy.deepcopy(previous_cache or {})
     raw_catalog = cache.get("catalog_profiles")
@@ -599,10 +652,20 @@ def update_catalog_cache(
         "refresh_due": 0,
         "refresh_attempted": 0,
         "pruned": pruned,
+        "batch_size_requested": int(batch_size),
         "time_budget_exhausted": False,
         "rate_limited_stop": False,
         "omkar_unavailable_stop": False,
         "consecutive_failures_stop": False,
+        "stop_reason": "completed",
+        "systemic_pauses": 0,
+        "systemic_probes": 0,
+        "systemic_probe_recoveries": 0,
+        "systemic_pause_seconds": 0.0,
+        "provider_unavailable_marked": 0,
+        "consecutive_failures_final": 0,
+        "consecutive_failure_reason": None,
+        "duration_seconds": 0.0,
         "errors": {},
     }
     limit = min(max(1, int(batch_size)), MAX_CATALOG_BATCH_SIZE)
@@ -710,20 +773,88 @@ def update_catalog_cache(
 
     selected = 0
     consecutive_failures = 0
+    consecutive_reason: str | None = None
+    streak_entries: list[dict] = []
+    probing = False
+    probes_used = 0
+    streak_limit = max(1, int(systemic_failure_limit))
+    probe_attempts = min(10, max(0, int(systemic_probe_attempts)))
+    probe_base_delay = max(0.0, float(systemic_probe_base_delay_seconds))
+    probe_max_delay = max(probe_base_delay, float(systemic_probe_max_delay_seconds))
     started = clock()
+
+    def _mark_outage_entries() -> None:
+        # Atingidas durante indisponibilidade confirmada não recebem o TTL
+        # de 3 dias do erro isolado: voltam à fila na próxima execução.
+        for streak_entry in streak_entries:
+            _record_failure(streak_entry, "provider_unavailable", today)
+        summary["provider_unavailable_marked"] += len(streak_entries)
+
+    def _reset_streak(*, recovered: bool) -> None:
+        nonlocal consecutive_failures, consecutive_reason, probing, probes_used
+        if recovered and probing:
+            summary["systemic_probe_recoveries"] += 1
+            _mark_outage_entries()
+        consecutive_failures = 0
+        consecutive_reason = None
+        probing = False
+        probes_used = 0
+        streak_entries.clear()
+
+    def _systemic_gate(position: int, reason: str) -> bool:
+        """Pausa e sonda a via; retorna True se o lote deve encerrar."""
+        nonlocal probing, probes_used
+        if consecutive_failures < streak_limit:
+            return False
+        remaining = len(ordered) - position - 1
+        if probes_used < probe_attempts and remaining > 0 and selected < limit:
+            delay = min(probe_max_delay, probe_base_delay * (2 ** probes_used))
+            if (
+                time_budget_seconds
+                and clock() - started + delay > float(time_budget_seconds)
+            ):
+                summary["time_budget_exhausted"] = True
+                summary["stop_reason"] = "time_budget"
+            else:
+                sleeper(delay)
+                summary["systemic_pauses"] += 1
+                summary["systemic_pause_seconds"] += delay
+                probing = True
+                return False
+        _mark_outage_entries()
+        summary["consecutive_failures_stop"] = True
+        summary["omkar_unavailable_stop"] = reason == "omkar_unavailable"
+        if summary["stop_reason"] == "completed":
+            summary["stop_reason"] = "systemic_outage"
+        summary["queued"] += remaining
+        return True
+
     for position, (item, is_refresh) in enumerate(ordered):
         if position < offset:
             summary["before_offset"] += 1
             continue
         if selected >= limit:
+            if summary["stop_reason"] == "completed":
+                summary["stop_reason"] = "batch_limit"
             summary["queued"] += 1
             continue
+        if (selected and profile_delay > 0 and not (
+            time_budget_seconds and clock() - started > float(time_budget_seconds)
+        )):
+            sleeper(profile_delay)
         if selected and time_budget_seconds and clock() - started > float(time_budget_seconds):
             summary["time_budget_exhausted"] = True
+            if summary["stop_reason"] == "completed":
+                summary["stop_reason"] = "time_budget"
+            if probing:
+                _mark_outage_entries()
+                summary["queued"] += len(ordered) - position
+                break
             summary["queued"] += 1
             continue
-        if selected and profile_delay > 0:
-            sleeper(profile_delay)
+        if probing:
+            probes_used += 1
+            summary["systemic_probes"] += 1
         selected += 1
         summary["attempted"] += 1
         if is_refresh:
@@ -788,11 +919,18 @@ def update_catalog_cache(
             else:
                 summary["resolution_errors"] += 1
             summary["errors"][key] = _safe_error(resolution.get("reason") or resolution_status)
-            consecutive_failures = consecutive_failures + 1 if reason in _SYSTEMIC_FAILURE_REASONS else 0
-            if consecutive_failures >= 5:
-                summary["consecutive_failures_stop"] = True
-                summary["queued"] += len(ordered) - position - 1
-                break
+            if reason in _SYSTEMIC_FAILURE_REASONS:
+                consecutive_failures += 1
+                consecutive_reason = reason
+                streak_entries.append(entry)
+                if _systemic_gate(position, reason):
+                    break
+            else:
+                if probing:
+                    if _systemic_gate(position, consecutive_reason):
+                        break
+                else:
+                    _reset_streak(recovered=False)
             continue
         resolved_url = resolution.get("url")
         if resolved_url:
@@ -804,7 +942,11 @@ def update_catalog_cache(
                 _record_failure(entry, "resolver_error", today)
                 summary["resolution_errors"] += 1
                 summary["errors"][key] = _safe_error(error)
-                consecutive_failures = 0
+                if probing:
+                    if _systemic_gate(position, consecutive_reason):
+                        break
+                else:
+                    _reset_streak(recovered=False)
                 continue
             entry["resolved_url"] = resolved_url
         summary["resolved"] += 1
@@ -867,7 +1009,7 @@ def update_catalog_cache(
             entry["status"] = "matched"
             entry["failure_reason"] = None
             entry["next_attempt_date"] = None
-            consecutive_failures = 0
+            _reset_streak(recovered=True)
             if attempt_source == "browserless":
                 summary["browserless_succeeded"] += 1
                 browserless_budget = max(0, browserless_budget - 1)
@@ -887,15 +1029,27 @@ def update_catalog_cache(
             summary["errors"][key] = _safe_error(error)
             if reason == "rate_limited":
                 # Respeita o rate-limit: para o lote, resto fica na fila.
+                if probing:
+                    _mark_outage_entries()
                 summary["rate_limited_stop"] = True
+                summary["stop_reason"] = "rate_limited"
                 summary["queued"] += len(ordered) - position - 1
                 break
-            consecutive_failures = consecutive_failures + 1 if reason in _SYSTEMIC_FAILURE_REASONS else 0
-            if consecutive_failures >= 5:
-                summary["consecutive_failures_stop"] = True
-                summary["omkar_unavailable_stop"] = reason == "omkar_unavailable"
-                summary["queued"] += len(ordered) - position - 1
-                break
+            if reason in _SYSTEMIC_FAILURE_REASONS:
+                consecutive_failures += 1
+                consecutive_reason = reason
+                streak_entries.append(entry)
+                if _systemic_gate(position, reason):
+                    break
+            else:
+                if probing:
+                    if _systemic_gate(position, consecutive_reason):
+                        break
+                else:
+                    _reset_streak(recovered=False)
+    summary["duration_seconds"] = round(max(0.0, clock() - started), 3)
+    summary["consecutive_failures_final"] = consecutive_failures
+    summary["consecutive_failure_reason"] = consecutive_reason
     coverage = _coverage_metrics(discovered + coverage_items)
     coverage["queue_eligible"] = summary["queue_eligible"]
     coverage["waiting_ttl"] = summary["waiting_ttl"]
@@ -905,6 +1059,26 @@ def update_catalog_cache(
     coverage["failed"] = summary["failed"]
     coverage["queued"] = summary["queued"]
     coverage["pruned"] = pruned
+    # Diagnóstico do lote publicado junto da cobertura: sem isso, um corte
+    # do lote (ex.: 446 de 800 pedidos) só se explica investigando o código.
+    for diagnostic_key in (
+        "batch_size_requested",
+        "batch_size",
+        "stop_reason",
+        "time_budget_exhausted",
+        "rate_limited_stop",
+        "omkar_unavailable_stop",
+        "consecutive_failures_stop",
+        "systemic_pauses",
+        "systemic_probes",
+        "systemic_probe_recoveries",
+        "systemic_pause_seconds",
+        "provider_unavailable_marked",
+        "consecutive_failures_final",
+        "consecutive_failure_reason",
+        "duration_seconds",
+    ):
+        coverage[diagnostic_key] = summary[diagnostic_key]
     coverage["generated_at"] = _utc_iso(now)
     summary["coverage"] = coverage
     cache["coverage"] = coverage

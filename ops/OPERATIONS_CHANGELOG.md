@@ -8,6 +8,11 @@
 - **Gate de payload e CI:** `jobs-dashboard/validate_snapshot.py` valida `portal-index.json` e `portal-details/` (obrigatório via `REQUIRE_PORTAL_PAYLOAD=1` em `pages.yml`, `glassdoor-daily.yml` e `merge-dynamic-portals.yml`), impondo tetos de orçamento (`12 MB` bruto / `3 MB` gzip para o índice e `1024 KB` bruto por chunk) e ausência de chaves privadas (`FORBIDDEN_KEYS`). `pages.yml`, `glassdoor-daily.yml` e `merge-dynamic-portals.yml` publicam e sincronizam os novos artefatos em `public-data`; `catalog-ci.yml` e `ux-preview.yml` executam `tools/portal-payload.test.mjs`.
 - **Reversão:** `git revert`; o portal preserva fallback automático para `vagas.json` e nenhum outro consumidor é afetado. O mapa de arquivos rastreados ganha `jobs-dashboard/portal_payload.py`, `jobs-dashboard/tests/test_portal_payload.py` e `tools/portal-payload.test.mjs` (total: `276` arquivos).
 
+## 2026-12-12 — Glassdoor: diagnóstico de cobertura
+
+- O workflow diário passa a publicar `data/glassdoor_coverage.json` em `public-data` quando o coletor o gera, junto ao snapshot e ao cache. Se não houver cobertura disponível, a publicação segue com os arquivos existentes.
+- A publicação usa o mecanismo existente de lease; a primeira execução real após a implantação ainda precisa confirmar que o arquivo foi gerado e chegou ao ramo público. Reversão: remover a cópia e o `git add` do arquivo no workflow.
+
 ## 2026-12-12 — Revisão Browserless BTG/The Muse (PR 281)
 
 - O fallback continua desligado por padrão. BTG exige total reconhecido e cards únicos suficientes antes do filtro Brasil na listagem direta e nas renderizações local e remota; falha parcial preserva a coleta anterior e as linhas já lidas, inclusive com a flag desligada. Endpoint remoto exige HTTPS, redirecionamentos são recusados e orçamento zero ou insuficiente não inicia chamada. O limite compartilhado de tempo mede o tempo decorrido desde a primeira chamada, não a soma das durações concorrentes; os timeouts remotos cabem no saldo, mas desconectar não garante cancelamento ou ausência de cobrança pelo provedor.
