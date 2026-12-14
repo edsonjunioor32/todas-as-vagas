@@ -60,6 +60,34 @@
 
   let allJobs = [];
   let filteredJobs = [];
+  let payloadMode = 'legacy';
+  let detailChunkSize = 2000;
+  let detailsDir = 'portal-details';
+  let portalDictionaries = {};
+  let jobsByDetailIndex = [];
+  let loadedDetailChunks = new Set();
+  let inflightDetailChunks = new Map();
+  let activeFitPromise = null;
+
+  function safeDetailsDirName(rawDir) {
+    const candidate = String(rawDir || '').trim();
+    return /^[A-Za-z0-9_-]+$/.test(candidate) ? candidate : 'portal-details';
+  }
+
+  function isValidPortalIndex(candidate) {
+    return Boolean(
+      candidate
+      && candidate.schema_version === 1
+      && Number.isInteger(candidate.count)
+      && candidate.dict
+      && typeof candidate.dict === 'object'
+      && candidate.jobs
+      && typeof candidate.jobs === 'object'
+      && Array.isArray(candidate.jobs.title)
+      && Array.isArray(candidate.jobs.src)
+      && Array.isArray(candidate.jobs.cmp)
+    );
+  }
 
   function normalize(value) {
     return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -207,6 +235,149 @@
       ...(job.keywords || []), ...(job.contractTypes || []),
       ...(job.contractTypes || []).map(contractLabel)
     ].join(' '));
+  }
+
+  function decodePortalIndex(data) {
+    const dictionaries = data.dict || {};
+    const jobs = data.jobs || {};
+    portalDictionaries = dictionaries;
+    detailChunkSize = Math.max(1, Number(data.detail_chunk_size) || 2000);
+    detailsDir = safeDetailsDirName(data.details_dir);
+    loadedDetailChunks = new Set();
+    inflightDetailChunks = new Map();
+
+    const pcdSet = new Set(Array.isArray(jobs.pcd) ? jobs.pcd : []);
+    const blindSet = new Set(Array.isArray(jobs.blind) ? jobs.blind : []);
+    const companyGlassdoor = data.company_glassdoor || {};
+    const glassdoorOverrides = data.glassdoor_overrides || {};
+    const glassdoorFallback = data.glassdoor_fallback || {};
+    const get = (name, code) => (dictionaries[name] || [])[code] || '';
+    const output = [];
+    jobsByDetailIndex = new Array(data.count);
+
+    for (let index = 0; index < data.count; index += 1) {
+      const source = get('source', jobs.src[index]);
+      const contracts = String(get('ct', jobs.ct[index]) || '').split(' · ').filter(Boolean);
+      const rawLocation = get('city', jobs.city[index]) || '';
+      const cities = extractCityNames(rawLocation);
+      const cmpCode = jobs.cmp[index];
+      const companyName = get('company', cmpCode) || 'Empresa não informada';
+      const gd = glassdoorOverrides[String(index)] || companyGlassdoor[String(cmpCode)] || null;
+      const fb = glassdoorFallback[String(index)] || null;
+      const item = {
+        title: jobs.title[index] || '',
+        source,
+        sourceLabel: sourceLabel(source),
+        company: companyName,
+        category: categoryLabel(get('area', jobs.area[index])) || 'Outros',
+        seniority: get('seniority', jobs.sen[index]) || 'Não informado',
+        workplaceType: workplaceLabel(get('work_model', jobs.wm[index])),
+        market: marketLabel(get('market', jobs.mk[index])),
+        country: get('country', jobs.co[index]),
+        location: rawLocation || get('country', jobs.co[index]) || 'Local não informado',
+        cities,
+        publishedAt: get('pub', jobs.pub[index]) || '',
+        lastSeenAt: get('seen', jobs.seen[index]) || '',
+        expiresAt: '',
+        url: '',
+        portals: Number(jobs.np[index] || 1),
+        skills: '',
+        keywords: [],
+        fitConfidence: 0,
+        salaryMin: null,
+        salaryMax: null,
+        currency: '',
+        pcd: pcdSet.has(index),
+        blindSelection: blindSet.has(index),
+        contractTypes: contracts,
+        glassdoorRating: gd ? (gd[0] ?? null) : null,
+        glassdoorReviewCount: gd ? (gd[1] ?? null) : null,
+        glassdoorUrl: glassdoorUrl(gd ? gd[2] : ''),
+        glassdoorCheckedAt: gd ? (gd[3] || '') : '',
+        glassdoorFallbackRating: fb ? (fb[0] ?? null) : null,
+        glassdoorFallbackUrl: glassdoorUrl(fb ? fb[1] : ''),
+        glassdoorFallbackCheckedAt: fb ? (fb[2] || '') : '',
+        _detailIndex: index,
+        _detailLoaded: false
+      };
+      item._activityTimestamp = toTime(item.publishedAt) || toTime(item.lastSeenAt);
+      item._company = normalize(companyName);
+      item._cities = cities.map(normalize);
+      item._contracts = contracts.map(type => normalize(contractLabel(type))).filter(Boolean);
+      item._location = normalize(rawLocation);
+      item._search = buildSearchText(item);
+      jobsByDetailIndex[index] = item;
+      output.push(item);
+    }
+    return output;
+  }
+
+  function applyDetailChunk(chunkData) {
+    const start = Number(chunkData?.start || 0);
+    const count = Number(chunkData?.count || 0);
+    const currencies = portalDictionaries.currency || [];
+    const urls = Array.isArray(chunkData?.url) ? chunkData.url : [];
+    const skills = Array.isArray(chunkData?.sk) ? chunkData.sk : [];
+    const expires = Array.isArray(chunkData?.exp) ? chunkData.exp : [];
+    const smins = Array.isArray(chunkData?.smin) ? chunkData.smin : [];
+    const smaxs = Array.isArray(chunkData?.smax) ? chunkData.smax : [];
+    const curs = Array.isArray(chunkData?.cur) ? chunkData.cur : [];
+
+    for (let offset = 0; offset < count; offset += 1) {
+      const job = jobsByDetailIndex[start + offset];
+      if (!job) continue;
+      job.url = normalizeUrl(urls[offset] || '');
+      job.skills = skills[offset] || '';
+      job.expiresAt = expires[offset] || '';
+      job.salaryMin = smins[offset] ?? null;
+      job.salaryMax = smaxs[offset] ?? null;
+      job.currency = currencies[curs[offset]] || '';
+      job._detailLoaded = true;
+      if (job.skills) {
+        job._search = buildSearchText(job);
+      }
+    }
+  }
+
+  function loadDetailChunk(chunkIndex) {
+    if (loadedDetailChunks.has(chunkIndex)) return Promise.resolve();
+    const pending = inflightDetailChunks.get(chunkIndex);
+    if (pending) return pending;
+
+    const padded = String(chunkIndex).padStart(3, '0');
+    const promise = fetch(`./data/${detailsDir}/chunk-${padded}.json`, { cache: 'no-cache' })
+      .then(response => {
+        if (!response.ok) throw new Error(`Detalhes indisponíveis (bloco ${padded}).`);
+        return response.json();
+      })
+      .then(chunkData => {
+        applyDetailChunk(chunkData);
+        loadedDetailChunks.add(chunkIndex);
+      })
+      .finally(() => {
+        inflightDetailChunks.delete(chunkIndex);
+      });
+    inflightDetailChunks.set(chunkIndex, promise);
+    return promise;
+  }
+
+  async function ensureDetailsForJobs(jobsList, concurrency = 6) {
+    if (payloadMode !== 'portal' || !Array.isArray(jobsList) || !jobsList.length) return;
+    const needed = new Set();
+    for (const job of jobsList) {
+      if (!job || job._detailLoaded || !Number.isInteger(job._detailIndex)) continue;
+      needed.add(Math.floor(job._detailIndex / detailChunkSize));
+    }
+    if (!needed.size) return;
+    const queue = [...needed].sort((a, b) => a - b);
+    const workerCount = Math.min(Math.max(1, concurrency), queue.length);
+    const workers = Array.from({ length: workerCount }, async () => {
+      while (queue.length) {
+        const chunkIndex = queue.shift();
+        await loadDetailChunk(chunkIndex);
+      }
+    });
+    await Promise.all(workers);
   }
 
   function decode(data) {
@@ -445,8 +616,8 @@
     const totalPages = Math.max(1, Math.ceil(totalFiltered / safeSize));
     const page = Math.min(Math.max(1, Number(requestedPage) || 1), totalPages);
     const start = (page - 1) * safeSize;
-    const pageJobs = filteredJobs.slice(start, start + safeSize).map(toPublicJob);
-    return { totalFiltered, page, totalPages, pageJobs };
+    const rawSlice = filteredJobs.slice(start, start + safeSize);
+    return { totalFiltered, page, totalPages, rawSlice };
   }
 
   function decodeFitEntry(entry, terms) {
@@ -512,17 +683,42 @@
       if (type === 'load') {
         const force = Boolean(message.force);
         const suffix = force ? `?retry=${Date.now()}` : '';
-        const response = await fetch(`./data/vagas.json${suffix}`, { cache: force ? 'no-store' : 'no-cache' });
-        if (!response.ok) throw new Error('A base de vagas não respondeu.');
-        const data = await response.json();
-        if (![3, 4].includes(data.schema_version) || !data.jobs || !Number.isInteger(data.count)) {
-          throw new Error('O formato da base de vagas é inválido.');
+        const fetchOpts = { cache: force ? 'no-store' : 'no-cache' };
+        let data = null;
+        let usedPortal = false;
+        try {
+          const portalResponse = await fetch(`./data/portal-index.json${suffix}`, fetchOpts);
+          if (portalResponse.ok) {
+            const candidate = await portalResponse.json();
+            if (isValidPortalIndex(candidate)) {
+              data = candidate;
+              usedPortal = true;
+            }
+          }
+        } catch {
+          // Fallback transparente para vagas.json legado quando portal-index não está publicado.
         }
-        const now = Date.now();
-        allJobs = decode(data).sort((a, b) =>
-          Math.min(b._activityTimestamp, now) - Math.min(a._activityTimestamp, now)
-          || collator.compare(a.title, b.title)
-        );
+        if (usedPortal) {
+          payloadMode = 'portal';
+          allJobs = decodePortalIndex(data);
+        } else {
+          const response = await fetch(`./data/vagas.json${suffix}`, fetchOpts);
+          if (!response.ok) throw new Error('A base de vagas não respondeu.');
+          data = await response.json();
+          if (![3, 4].includes(data.schema_version) || !data.jobs || !Number.isInteger(data.count)) {
+            throw new Error('O formato da base de vagas é inválido.');
+          }
+          payloadMode = 'legacy';
+          jobsByDetailIndex = [];
+          loadedDetailChunks = new Set();
+          inflightDetailChunks = new Map();
+          activeFitPromise = null;
+          const now = Date.now();
+          allJobs = decode(data).sort((a, b) =>
+            Math.min(b._activityTimestamp, now) - Math.min(a._activityTimestamp, now)
+            || collator.compare(a.title, b.title)
+          );
+        }
         filteredJobs = allJobs;
         const sourcesSet = new Set();
         const companiesSet = new Set();
@@ -553,25 +749,60 @@
       }
       if (type === 'query') {
         runQuery(message.filters || {}, message.sort || 'recent');
-        self.postMessage({ type: 'results', requestId, ...slicePage(message.page, message.pageSize) });
+        const sliced = slicePage(message.page, message.pageSize);
+        await ensureDetailsForJobs(sliced.rawSlice);
+        self.postMessage({
+          type: 'results',
+          requestId,
+          totalFiltered: sliced.totalFiltered,
+          page: sliced.page,
+          totalPages: sliced.totalPages,
+          pageJobs: sliced.rawSlice.map(toPublicJob)
+        });
         return;
       }
       if (type === 'page') {
-        self.postMessage({ type: 'results', requestId, ...slicePage(message.page, message.pageSize) });
+        const sliced = slicePage(message.page, message.pageSize);
+        await ensureDetailsForJobs(sliced.rawSlice);
+        self.postMessage({
+          type: 'results',
+          requestId,
+          totalFiltered: sliced.totalFiltered,
+          page: sliced.page,
+          totalPages: sliced.totalPages,
+          pageJobs: sliced.rawSlice.map(toPublicJob)
+        });
         return;
       }
       if (type === 'loadFit') {
-        const response = await fetch('./data/fit.json', { cache: 'no-cache' });
-        if (!response.ok) throw new Error('Índice de palavras-chave indisponível.');
-        const payload = await response.json();
-        if (payload.schema_version !== 1 || !Array.isArray(payload.terms) || !payload.jobs) {
-          throw new Error('Formato do índice de palavras-chave inválido.');
+        const runFit = async () => {
+          const response = await fetch('./data/fit.json', { cache: 'no-cache' });
+          if (!response.ok) throw new Error('Índice de palavras-chave indisponível.');
+          const payload = await response.json();
+          if (payload.schema_version !== 1 || !Array.isArray(payload.terms) || !payload.jobs) {
+            throw new Error('Formato do índice de palavras-chave inválido.');
+          }
+          await ensureDetailsForJobs(allJobs, 6);
+          return attachFitData(payload);
+        };
+        activeFitPromise = runFit();
+        try {
+          const updated = await activeFitPromise;
+          self.postMessage({ type: 'fitLoaded', requestId, updated });
+        } finally {
+          activeFitPromise = null;
         }
-        const updated = attachFitData(payload);
-        self.postMessage({ type: 'fitLoaded', requestId, updated });
         return;
       }
       if (type === 'exportCsv') {
+        if (activeFitPromise) {
+          try {
+            await activeFitPromise;
+          } catch {
+            // Exporta CSV mesmo se o índice opcional fit.json falhar.
+          }
+        }
+        await ensureDetailsForJobs(filteredJobs, 6);
         self.postMessage({ type: 'csv', requestId, content: buildCsv() });
       }
     } catch (error) {

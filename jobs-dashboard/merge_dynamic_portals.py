@@ -27,6 +27,7 @@ import classify  # noqa: E402
 import dynamic_portals  # noqa: E402
 import fit_requirements  # noqa: E402
 import pipeline  # noqa: E402
+import portal_payload  # noqa: E402
 import snapshot_contract  # noqa: E402
 import storage  # noqa: E402
 
@@ -296,6 +297,7 @@ def merge_catalog(rows, collected_counts, db_path=DB_PATH, json_path=JSON_PATH,
 
         _atomic_copy_replace(temp_db, db_path)
         _atomic_copy_replace(temp_json, json_path)
+        portal_payload.sync_portal_payload(temp_dir, json_path.parent)
         _atomic_copy_replace(temp_fit, fit_path)
         print(f"  snapshot parcial publicado: {public_count} vagas · {size_mb:.2f} MB")
         print(f"  removidas apenas dos portais do lote: {removed}")

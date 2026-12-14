@@ -64,10 +64,14 @@ jobs:
       - name: Testar resolução e validação pública InHire
         run: node --test tools/inhire-build.test.mjs tools/validate-inhire.test.mjs
 
+      - name: Testar payload leve e carregamento sob demanda do portal
+        run: node --test tools/portal-payload.test.mjs
+
       - name: Compilar scripts operacionais
         run: |
           python -m py_compile \
             jobs-dashboard/catalog_catchup.py \
+            jobs-dashboard/portal_payload.py \
             jobs-dashboard/snapshot_contract.py \
             jobs-dashboard/dynamic_portals.py \
             jobs-dashboard/preflight_catalog.py \
