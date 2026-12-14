@@ -1,5 +1,5 @@
 {
-  "last_daily_posted_date": "2026-12-11",
+  "last_daily_posted_date": "2026-12-14",
   "last_weekly_posted_date": "2026-12-11",
   "history": [
     {
@@ -381,6 +381,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-14T08:03:33.689373-03:00",
       "urn": "urn:li:share:7538196980884246528"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-14T20:03:29.094398-03:00",
+      "urn": "urn:li:share:7538378155691036672"
     }
   ],
   "last_morning_posted_date": "2026-12-14",
@@ -1124,7 +1131,19 @@
     "https://www.infojobs.com.br/vaga-de-estagiaria-marketing-em-minas-gerais__12304127.aspx",
     "https://jobs.quickin.io/moovgenteegestao/jobs/6a4ff0336e22b40013b49f3e",
     "https://www.infojobs.com.br/vaga-de-auxiliar-compras-em-sao-paulo__12304020.aspx",
-    "https://www.vagas.com.br/vagas/v2846775/analista-de-planejamento-estrategico-e-novos-negocios-senior"
+    "https://www.vagas.com.br/vagas/v2846775/analista-de-planejamento-estrategico-e-novos-negocios-senior",
+    "https://nstech.inhire.app/vagas/25ff09fc-7afe-420d-b2a9-bd36b3cfb246/product-manager-senior",
+    "https://clicksign.gupy.io/job/eyjqb2jjzci6mtmwmjk4nzcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://zallpy.inhire.app/vagas/bd500aea-d6e5-4920-94a0-29566291f391/pessoa-desenvolvedora-backend-java-senior",
+    "https://jobs.quickin.io/addvisor/jobs/6b2038b68792a700135d16a7",
+    "https://deliverit.gupy.io/job/eyjqb2jjzci6mtmwmjk2ntysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://alun.inhire.app/vagas/1e02c77d-1422-47b9-a86e-abc4c6d9d1c6/product-design-i",
+    "https://pier.inhire.app/vagas/293d14fe-df87-41ee-917d-49a073b31d56/senior-back-end-software-engineer-squad-novas-ofertas-e-distribuicao",
+    "https://nava.inhire.app/vagas/464db087-d2f4-4203-b92d-ad8551771f53/desenvolvedor-pessoa-desenvolvedora-fullstack-java-angular-pleno-banco-de-talentos-previsao-para-janeiro-e-fevereiro-de-2027",
+    "https://carreiras-semantix.inhire.app/vagas/d0a41bfa-1508-4d0c-945d-37187ea05b8b/desenvolvedor-a-front-end-react-next-js",
+    "https://www.geekhunter.com/pt/ntt-data/jobs/desenvolvedor-a--senior-core-bancario-topaz-1",
+    "https://barte.inhire.app/vagas/fda378de-2b13-4070-ad68-c6afc137b507/analista-de-prevencao-a-fraude-pleno",
+    "https://extractta.inhire.app/vagas/1adb42c2-9286-44e1-9dc5-8dc3fc52d1d1/pessoa-desenvolvedora-especialista-full-stack-java-react"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1853,6 +1872,18 @@
     "muse vestidos:estagiária de marketing",
     "moov gente  gestão:social media",
     "rhf talentos katia rocha :auxiliar de compras",
-    "confidencial:analista de planejamento estra"
+    "confidencial:analista de planejamento estra",
+    "nstech:product manager sênior",
+    "clicksign:tech lead sênior  engenharia d",
+    "zallpy digital:pessoa desenvolvedora backend ",
+    "addvisor:engenheiro de dados analítico ",
+    "deliver it:desenvolvedor backend pleno  n",
+    "fiapalurapm3:product design i",
+    "pier seguradora:senior backend software engine",
+    "nava:desenvolvedor pessoa desenvolv",
+    "semantix:desenvolvedora frontend react ",
+    "ntt data:desenvolvedora sênior core ban",
+    "barte:analista de prevenção a fraude",
+    "extractta:pessoa desenvolvedora especial"
   ]
 }
