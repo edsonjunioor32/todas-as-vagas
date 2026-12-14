@@ -8,6 +8,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import glassdoor
+import portal_payload
 import snapshot_contract
 import storage
 
@@ -303,6 +304,23 @@ def main():
         fail(f"há {len(autozone_foreign)} vagas estrangeiras da AutoZone")
     if any("<script" in str(title).lower() for title in columns["title"]):
         fail("título contém marcação de script")
+    require_portal = os.environ.get("REQUIRE_PORTAL_PAYLOAD") == "1"
+    if require_portal or SNAPSHOT.with_name(portal_payload.PORTAL_INDEX_FILENAME).exists():
+        try:
+            portal_metrics = portal_payload.validate_portal_payload(
+                SNAPSHOT.parent,
+                expected_count=count,
+            )
+        except ValueError as error:
+            fail(f"payload leve do portal inválido: {error}")
+        print(
+            "portal-index: "
+            f"{portal_metrics['index_raw_bytes'] / 1_048_576:.2f} MB bruto "
+            f"({portal_metrics['index_gzip_bytes'] / 1_048_576:.2f} MB gzip) · "
+            f"{portal_metrics['chunk_count']} chunks "
+            f"(max {portal_metrics['max_chunk_raw_bytes'] / 1024:.1f} KB bruto / "
+            f"{portal_metrics['max_chunk_gzip_bytes'] / 1024:.1f} KB gzip)"
+        )
     print(
         f"OK: {count} vagas, {len(dictionaries['source'])} portais, "
         f"corte geral {expected_cutoff}; fontes excepcionais {feed_cutoff}; "

@@ -10,6 +10,7 @@ import unicodedata
 from datetime import date, datetime, timedelta, timezone
 
 import glassdoor
+import portal_payload
 import snapshot_contract
 
 LOCAL_TIMEZONE = snapshot_contract.LOCAL_TIMEZONE
@@ -1377,4 +1378,5 @@ def export_snapshot(conn, out_path, fresh_days=3, today=None, max_jobs=None,
     with open(temporary, "w", encoding="utf-8") as handle:
         handle.write(text)
     os.replace(temporary, out_path)
+    portal_payload.build_portal_payload(payload, os.path.dirname(os.path.abspath(out_path)))
     return len(rows), size_mb

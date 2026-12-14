@@ -99,6 +99,12 @@ jobs:
           git fetch --depth=1 --no-tags origin +refs/heads/public-data:refs/remotes/origin/public-data
           mkdir -p docs/data jobs-dashboard/data
           git archive origin/public-data data/vagas.json data/fit.json | tar -x -C docs
+          if git cat-file -e origin/public-data:data/portal-index.json 2>/dev/null; then
+            git archive origin/public-data data/portal-index.json | tar -x -C docs
+          fi
+          if git cat-file -e origin/public-data:data/portal-details 2>/dev/null; then
+            git archive origin/public-data data/portal-details | tar -x -C docs
+          fi
           if git cat-file -e origin/public-data:data/glassdoor_cache.json 2>/dev/null; then
             git archive origin/public-data data/glassdoor_cache.json | tar -x -C jobs-dashboard
           fi
@@ -149,6 +155,7 @@ jobs:
       - name: Validar snapshot enriquecido
         env:
           MIN_PUBLIC_JOBS: "1"
+          REQUIRE_PORTAL_PAYLOAD: "1"
         run: python jobs-dashboard/validate_snapshot.py
 
       - name: Publicar snapshot e cache no ramo público
@@ -162,10 +169,13 @@ jobs:
           trap cleanup EXIT
           git worktree add --detach "$data_worktree" origin/public-data
           git -C "$data_worktree" switch -C public-data
-          mkdir -p "$data_worktree/data"
+          mkdir -p "$data_worktree/data" docs/data/portal-details
           cp docs/data/vagas.json "$data_worktree/data/vagas.json"
+          cp docs/data/portal-index.json "$data_worktree/data/portal-index.json"
+          rm -rf -- "$data_worktree/data/portal-details"
+          cp -r docs/data/portal-details "$data_worktree/data/portal-details"
           cp jobs-dashboard/data/glassdoor_cache.json "$data_worktree/data/glassdoor_cache.json"
-          git -C "$data_worktree" add data/vagas.json data/glassdoor_cache.json
+          git -C "$data_worktree" add -A data/vagas.json data/portal-index.json data/portal-details data/glassdoor_cache.json
           if git -C "$data_worktree" diff --cached --quiet; then
             echo "Snapshot e cache Glassdoor já estão atualizados."
           else

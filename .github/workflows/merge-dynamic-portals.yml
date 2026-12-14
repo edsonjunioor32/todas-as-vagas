@@ -102,6 +102,7 @@ jobs:
           MIN_ALLOWED_PUBLIC_RATIO: "0.5"
           MAX_FAILED_SOURCES: "50"
           MAX_DUPLICATE_URL_RATIO: "0.005"
+          REQUIRE_PORTAL_PAYLOAD: "1"
         run: |
           python jobs-dashboard/validate_snapshot.py
           python jobs-dashboard/validate_fit.py
@@ -142,10 +143,13 @@ jobs:
           git fetch --depth=1 --no-tags origin +refs/heads/public-data:refs/remotes/origin/public-data
           git worktree add --detach "$data_worktree" origin/public-data
           git -C "$data_worktree" switch -C public-data
-          mkdir -p "$data_worktree/data"
+          mkdir -p "$data_worktree/data" docs/data/portal-details
           cp docs/data/vagas.json "$data_worktree/data/vagas.json"
           cp docs/data/fit.json "$data_worktree/data/fit.json"
-          git -C "$data_worktree" add data/vagas.json data/fit.json
+          cp docs/data/portal-index.json "$data_worktree/data/portal-index.json"
+          rm -rf -- "$data_worktree/data/portal-details"
+          cp -r docs/data/portal-details "$data_worktree/data/portal-details"
+          git -C "$data_worktree" add -A data/vagas.json data/fit.json data/portal-index.json data/portal-details
           if git -C "$data_worktree" diff --cached --quiet; then
             echo "Ramo public-data já está atualizado."
           else

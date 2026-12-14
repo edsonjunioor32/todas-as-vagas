@@ -1,3 +1,13 @@
+## 2026-12-13 — Payload leve do portal (`portal-index.json` + chunks sob demanda + `fit.json` lazy)
+
+- **Motivação:** `public-data/data/vagas.json` atingiu ~27 MB brutos (`4,08 MB` gzip) e `docs/app.js` disparava o download automático de `fit.json` (~10,5 MB brutos) logo após a carga inicial via `scheduleFitLoad()`.
+- **Contrato e compatibilidade:** `public-data/data/vagas.json` (schema v4) permanece **100% intacto** para Telegram (`edsonjunioor32-todas-as-vagas-telegram`), `botwhats`, `agente-vagas-edson` e digests do LinkedIn. O portal web ganha saídas dedicadas geradas por `jobs-dashboard/portal_payload.py` (chamado em `storage.export_snapshot`, `glassdoor.update_snapshot_file` e sincronizado por `merge_dynamic_portals.py`):
+  - `public-data/data/portal-index.json` (`schema_version=1`, ordenado por atividade recente, com `city`/`ct`/`pub`/`seen` dicionarizados, `pcd`/`blind` esparsos e Glassdoor deduplicado por empresa em `company_glassdoor`);
+  - `public-data/data/portal-details/chunk-NNN.json` (`2.000` vagas por bloco com `url`, `sk`, `exp`, `smin`, `smax`, `cur`), limpando chunks órfãos em reduções de catálogo.
+- **Interface e fallback:** `docs/jobs-worker.js` (e o fallback na thread principal em `docs/app.js`) carrega `portal-index.json` primeiro, busca apenas os chunks das páginas/exportações acessadas e cai de forma transparente para `vagas.json` caso o índice leve ainda não exista. `fit.json` passa a ser carregado **100% sob demanda** apenas quando há pesquisa textual, termos excluídos ou exportação CSV.
+- **Gate de payload e CI:** `jobs-dashboard/validate_snapshot.py` valida `portal-index.json` e `portal-details/` (obrigatório via `REQUIRE_PORTAL_PAYLOAD=1` em `pages.yml`, `glassdoor-daily.yml` e `merge-dynamic-portals.yml`), impondo tetos de orçamento (`12 MB` bruto / `3 MB` gzip para o índice e `1024 KB` bruto por chunk) e ausência de chaves privadas (`FORBIDDEN_KEYS`). `pages.yml`, `glassdoor-daily.yml` e `merge-dynamic-portals.yml` publicam e sincronizam os novos artefatos em `public-data`; `catalog-ci.yml` e `ux-preview.yml` executam `tools/portal-payload.test.mjs`.
+- **Reversão:** `git revert`; o portal preserva fallback automático para `vagas.json` e nenhum outro consumidor é afetado. O mapa de arquivos rastreados ganha `jobs-dashboard/portal_payload.py`, `jobs-dashboard/tests/test_portal_payload.py` e `tools/portal-payload.test.mjs` (total: `276` arquivos).
+
 ## 2026-12-12 — Revisão Browserless BTG/The Muse (PR 281)
 
 - O fallback continua desligado por padrão. BTG exige total reconhecido e cards únicos suficientes antes do filtro Brasil na listagem direta e nas renderizações local e remota; falha parcial preserva a coleta anterior e as linhas já lidas, inclusive com a flag desligada. Endpoint remoto exige HTTPS, redirecionamentos são recusados e orçamento zero ou insuficiente não inicia chamada. O limite compartilhado de tempo mede o tempo decorrido desde a primeira chamada, não a soma das durações concorrentes; os timeouts remotos cabem no saldo, mas desconectar não garante cancelamento ou ausência de cobrança pelo provedor.
@@ -737,7 +747,7 @@ Se houver `dispatch_unconfirmed`, verificar manualmente o run no GitHub antes de
 
 ## Mapa dos arquivos rastreados
 
-Escopo: 273 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
+Escopo: 276 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
 
 ### Raiz e automação GitHub
 
@@ -841,6 +851,7 @@ Escopo: 273 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `jobs-dashboard/notify_telegram.py` — formata e envia notificações Telegram com deduplicação e redação de token em erros.
 - `jobs-dashboard/pipeline.py` — coordena coletores, histórico e snapshot público.
 - `jobs-dashboard/pipeline_fit.py` — gera índice auxiliar de aderência.
+- `jobs-dashboard/portal_payload.py` — gera e valida o índice leve do portal (`portal-index.json`) e os blocos de detalhes sob demanda (`portal-details/chunk-*.json`), com gate de orçamento bruto/gzip.
 - `jobs-dashboard/preflight_catalog.py` — verifica integridade do banco histórico e snapshot anterior antes de iniciar coleta/publicação.
 - `jobs-dashboard/publication_guard.py` — impede snapshot defasado por mudança em código, workflow, dependência, seed ou entrada de coleta; só estado auxiliar de digest e Markdown não bloqueiam.
 - `jobs-dashboard/requirements.txt` — dependências Python da coleta e validação.
@@ -968,6 +979,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `jobs-dashboard/tests/test_phase3_private_descriptions.py` — regressão de TTL do cache de coletores, acentos PT-BR em `description_quality`, `PageParser`, `should_replace`, `DUE_WHERE_CLAUSE`, chunking/round-robin/InHire e streaming do relatório privado.
 - `jobs-dashboard/tests/test_pipeline.py` — orquestração e persistência.
 - `jobs-dashboard/tests/test_platform_targets.py` — fontes geradas declarativamente por plataforma (Workday, Abler, Lever, Quickin, Compleo, Mindsight), unicidade do registro e apelidos legados.
+- `jobs-dashboard/tests/test_portal_payload.py` — geração, ordenação canônica, chunks sob demanda, limpeza de órfãos, orçamento de payload e integração com Glassdoor/validador.
 - `jobs-dashboard/tests/test_portal_source_resilience.py` — isolamento de falhas de fontes.
 - `jobs-dashboard/tests/test_preflight_catalog.py` — verificações pré-coleta do banco histórico e snapshot anterior.
 - `jobs-dashboard/tests/test_prepare_fit_assets.py` — valida o ponto público de entrada e os ativos locais do analisador.
@@ -1025,6 +1037,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `tools/inhire-build.test.mjs` — testa decodificação `%2f`, retry de alias 404, identidade canônica, deduplicação e preservação de vagas de tenants com falha.
 - `tools/iniciar-preview.bat` — abre prévia local no Windows; uso manual.
 - `tools/jobs-worker.test.mjs` — testa decode, filtros, ordenação, facetas, enriquecimento `fit.json`, CSV e contrato do Web Worker `docs/jobs-worker.js`.
+- `tools/portal-payload.test.mjs` — testa carregamento de `portal-index.json`, busca sob demanda de chunks `portal-details/`, remoção do `fit.json` eager e Worker `v=2`.
 - `tools/linkedin_api.py` — cliente da API nativa do LinkedIn (posts + upload de imagem com validação SSRF).
 - `tools/prepare_fit_assets.py` — prepara e verifica os ativos públicos do analisador (`pdf.mjs`, `mammoth`).
 - `tools/preview_server.ps1` — servidor local de prévia; uso manual.

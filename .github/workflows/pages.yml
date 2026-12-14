@@ -76,6 +76,12 @@ jobs:
           git fetch --depth=1 --no-tags origin +refs/heads/public-data:refs/remotes/origin/public-data
           mkdir -p docs/data
           git archive origin/public-data data/vagas.json data/fit.json | tar -x -C docs
+          if git cat-file -e origin/public-data:data/portal-index.json 2>/dev/null; then
+            git archive origin/public-data data/portal-index.json | tar -x -C docs
+          fi
+          if git cat-file -e origin/public-data:data/portal-details 2>/dev/null; then
+            git archive origin/public-data data/portal-details | tar -x -C docs
+          fi
           test -s docs/data/vagas.json
           test -s docs/data/fit.json
 
@@ -441,6 +447,7 @@ jobs:
           MAX_FAILED_SOURCES: "50"
           MAX_PRESERVED_PUBLIC_RATIO: "0.50"
           MAX_DUPLICATE_URL_RATIO: "0.005"
+          REQUIRE_PORTAL_PAYLOAD: "1"
         run: |
           python jobs-dashboard/validate_snapshot.py
 
@@ -522,10 +529,13 @@ jobs:
             git -C "$data_worktree" rm -rf -- .
             git -C "$data_worktree" clean -fdx
           fi
-          mkdir -p "$data_worktree/data"
+          mkdir -p "$data_worktree/data" docs/data/portal-details
           cp docs/data/vagas.json "$data_worktree/data/vagas.json"
           cp docs/data/fit.json "$data_worktree/data/fit.json"
-          git -C "$data_worktree" add data/vagas.json data/fit.json
+          cp docs/data/portal-index.json "$data_worktree/data/portal-index.json"
+          rm -rf -- "$data_worktree/data/portal-details"
+          cp -r docs/data/portal-details "$data_worktree/data/portal-details"
+          git -C "$data_worktree" add -A data/vagas.json data/fit.json data/portal-index.json data/portal-details
           if git -C "$data_worktree" diff --cached --quiet; then
             echo "Ramo public-data já está atualizado."
           else
@@ -546,8 +556,16 @@ jobs:
           fi
           git show "origin/public-data:data/vagas.json" > .published-vagas.json
           git show "origin/public-data:data/fit.json" > .published-fit.json
+          git show "origin/public-data:data/portal-index.json" > .published-portal-index.json
           cmp --silent docs/data/vagas.json .published-vagas.json
           cmp --silent docs/data/fit.json .published-fit.json
+          cmp --silent docs/data/portal-index.json .published-portal-index.json
+          if git cat-file -e origin/public-data:data/portal-details 2>/dev/null; then
+            rm -rf -- .published-portal-details
+            mkdir -p .published-portal-details docs/data/portal-details
+            git archive origin/public-data data/portal-details | tar -x -C .published-portal-details
+            diff -qr docs/data/portal-details .published-portal-details/data/portal-details
+          fi
           echo "OK: public-data mudou e os snapshots publicados correspondem à execução atual."
 
       - name: Preservar histórico e fotografia pública

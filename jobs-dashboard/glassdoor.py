@@ -23,6 +23,7 @@ from datetime import (
 )
 from pathlib import Path
 
+import portal_payload
 from glassdoor_common import (  # noqa: F401 - API pública de glassdoor
     _ALLOWED_HOSTS,
     _BROWSERLESS_ENABLED_VALUES,
@@ -487,6 +488,8 @@ def update_snapshot_file(
     updated, matched = enrich_snapshot(payload, cache, generated_at=_utc_iso(now))
     changed = updated != payload
     if not changed:
+        if not (output.parent / portal_payload.PORTAL_INDEX_FILENAME).is_file():
+            portal_payload.build_portal_payload(updated, output.parent)
         return False, matched
     temporary = output.with_name(f".{output.name}.{os.getpid()}.tmp")
     try:
@@ -497,6 +500,7 @@ def update_snapshot_file(
         os.replace(temporary, output)
     finally:
         temporary.unlink(missing_ok=True)
+    portal_payload.build_portal_payload(updated, output.parent)
     return True, matched
 
 
