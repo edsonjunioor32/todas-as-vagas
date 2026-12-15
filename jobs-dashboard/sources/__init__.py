@@ -100,6 +100,7 @@ REGISTRY = [
     ("boschgroup", requested_careers.fetch_boschgroup),
     ("cloudwalk", requested_careers.fetch_cloudwalk),
     ("sensedia", trakstar.fetch),
+    *trakstar.TARGETS,
     ("mercadolivre", mercadolivre.fetch),
     ("ngcash", ngcash.fetch),
     ("sankhya", sankhya_senior.fetch_sankhya),

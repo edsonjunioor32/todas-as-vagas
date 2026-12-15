@@ -107,6 +107,11 @@ ALLOW_EMPTY_SOURCES = frozenset({
     # nas seeds Oracle/Mindsight/Quickin e no coletor Convagas.
     "arcorbrasil", "bancooriginal", "entera", "indiq", "overlabs",
     "rhville", "voerh",
+    # Trakstar tenants validated with only 1 Brazilian vacancy on
+    # 2026-12-15 (allow_empty na seed trakstar_boards_seed.json): a
+    # week with no Brazilian vacancy clears the source instead of
+    # failing it or preserving a stale snapshot.
+    "zeitview", "vida-shoes", "edclub",
 })
 NONEMPTY_SOURCES = frozenset(
     {name for name, _fetch in REGISTRY if name not in ALLOW_EMPTY_SOURCES}

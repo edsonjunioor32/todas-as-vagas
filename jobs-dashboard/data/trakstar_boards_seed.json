@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-15",
+  "source": "Enumeracao Wayback/Common Crawl/urlscan/busca web validada ao vivo pelo feed publico /jobfeeds/{tenant} em 2026-12-15: 1.780 tenants descobertos, 1.779 validados (Sensedia fora), 29 com vaga BR explicita, mas 22 sao feeds abandonados com vagas de 2014-2018 e ficam fora (vaga fantasma). Seed enxuta so dos 7 tenants com vaga BR recente, revalidados no mesmo dia: brcondos 8/8, ineventapp 5/35, cheesecakelabs 3/4 por localizacao + 1 desconhecida mantida, allianceit65001 5/16, zeitview 1/22, vidagroup 1/15, edclubinc 1/12. Empresa e titulo do board/feed, nao nome normalizado confirmado. Tenants de 1 vaga BR sao allow_empty. sensedia fica fora por ja ter fonte propria (sources/trakstar.py fetch); coletar os dois lados duplicaria as vagas porque a deduplicacao trata cada fonte separadamente, e o coletor generico recusa sensedia mesmo se ela entrar na seed. Seed, nao censo: tenant nunca arquivado/indexado nao aparece.",
+  "board_count": 7,
+  "boards": [
+    {
+      "board": "brcondos",
+      "source": "brcondos",
+      "tenant": "brcondos",
+      "company": "BRCondos",
+      "company_confirmed": false,
+      "jobs_br_at_discovery": 8,
+      "jobs_total_at_discovery": 8,
+      "validated_on": "2026-12-15"
+    },
+    {
+      "board": "inevent",
+      "source": "inevent",
+      "tenant": "ineventapp",
+      "company": "InEvent",
+      "company_confirmed": false,
+      "jobs_br_at_discovery": 5,
+      "jobs_total_at_discovery": 35,
+      "validated_on": "2026-12-15"
+    },
+    {
+      "board": "cheesecakelabs",
+      "source": "cheesecakelabs",
+      "tenant": "cheesecakelabs",
+      "company": "Cheesecake Labs",
+      "company_confirmed": false,
+      "jobs_br_at_discovery": 3,
+      "jobs_total_at_discovery": 4,
+      "jobs_unknown_location_at_discovery": 1,
+      "validated_on": "2026-12-15",
+      "note": "3 vagas BR por campo de localizacao (pais vazio, Brasil na cidade); a 4a e Remote/pais vazio, BR so como elegibilidade na descricao, mantida como localizacao desconhecida contada."
+    },
+    {
+      "board": "allianceit",
+      "source": "allianceit",
+      "tenant": "allianceit65001",
+      "company": "AllianceIT",
+      "company_confirmed": false,
+      "jobs_br_at_discovery": 5,
+      "jobs_total_at_discovery": 16,
+      "validated_on": "2026-12-15"
+    },
+    {
+      "board": "zeitview",
+      "source": "zeitview",
+      "tenant": "zeitview",
+      "company": "Zeitview",
+      "company_confirmed": false,
+      "jobs_br_at_discovery": 1,
+      "jobs_total_at_discovery": 22,
+      "allow_empty": true,
+      "validated_on": "2026-12-15"
+    },
+    {
+      "board": "vida-shoes",
+      "source": "vida-shoes",
+      "tenant": "vidagroup",
+      "company": "Vida Shoes International",
+      "company_confirmed": false,
+      "jobs_br_at_discovery": 1,
+      "jobs_total_at_discovery": 15,
+      "allow_empty": true,
+      "validated_on": "2026-12-15"
+    },
+    {
+      "board": "edclub",
+      "source": "edclub",
+      "tenant": "edclubinc",
+      "company": "EDCLUB",
+      "company_confirmed": false,
+      "jobs_br_at_discovery": 1,
+      "jobs_total_at_discovery": 12,
+      "allow_empty": true,
+      "validated_on": "2026-12-15"
+    }
+  ],
+  "excluded": [
+    {
+      "tenant": "sensedia",
+      "reason": "fonte propria existente (sensedia); duplicaria as vagas"
+    }
+  ],
+  "abandoned_br_feeds_excluded_count": 22,
+  "abandoned_br_feeds_excluded_note": "Tenants com vaga BR apenas antiga/abandonada (2014-2018, Dito bancos de talentos dez/2024) ficam fora da coleta; revalidar antes de qualquer inclusao."
+}
