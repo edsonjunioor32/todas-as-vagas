@@ -1,13 +1,7 @@
 {
-  "last_daily_posted_date": "2026-12-14",
+  "last_daily_posted_date": "2026-12-15",
   "last_weekly_posted_date": "2026-12-11",
   "history": [
-    {
-      "date": "2026-11-13",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-13T08:02:58.944689-03:00"
-    },
     {
       "date": "2026-11-13",
       "type": "daily",
@@ -389,6 +383,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-15T08:03:35.824493-03:00",
       "urn": "urn:li:share:7538559377792794624"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-15T20:03:31.036931-03:00",
+      "urn": "urn:li:share:7538740551450533888"
     }
   ],
   "last_morning_posted_date": "2026-12-15",
@@ -1156,7 +1157,19 @@
     "https://www.infojobs.com.br/vaga-de-analista-trade-marketing-em-rio-grande-do-sul__12308208.aspx",
     "https://jobs.quickin.io/roxpartner/jobs/6b207d65c3552100133014f3",
     "https://almapbbdo.gupy.io/job/eyjqb2jjzci6mti5ote5mdasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://golcarreiras.gupy.io/job/eyjqb2jjzci6mtmwmjc5mdmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://golcarreiras.gupy.io/job/eyjqb2jjzci6mtmwmjc5mdmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/reply/jobs/6b21904cd953740013bc3c82",
+    "https://lighthouseit.inhire.app/vagas/6ef7d5b6-4ede-4176-9232-03b46df7850d/analista-devops-jr-pl",
+    "https://jobs.quickin.io/imaginebeyond/jobs/6b218e7f10d1f10013ece617",
+    "https://cora.inhire.app/vagas/ac969d2c-29db-4ecd-8b00-41444e97fada/cientista-de-dados-senior",
+    "https://mazzatech.inhire.app/vagas/be3fab2c-3e36-4492-b8a5-399d7e97a59b/3815-ux-ui-designer-100-remoto",
+    "https://solfacil.inhire.app/vagas/39ecc5a0-2202-4303-bba3-04966b27d103/cloud-engineer-sr",
+    "https://jump.inhire.app/vagas/67445855-1778-4623-8a37-5cbcdb922f0c/engenheiro-a-de-dados",
+    "https://asaas.gupy.io/job/eyjqb2jjzci6mti5odi5mdksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.geekhunter.com/pt/ntt-data/jobs/qa---vaga-afirmativa--brasil--1",
+    "https://jobs.quickin.io/roxpartner/jobs/6b217baf10d1f10013dcc254",
+    "https://www.geekhunter.com/pt/tecmaster-informatica-ltda/jobs/analista-de-fretes-junior-1",
+    "https://stefanini.gupy.io/job/eyjqb2jjzci6mtmwmzuxodgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1909,6 +1922,18 @@
     "grupo pereira:analista de trade marketing",
     "rox partner:marketing architect  principal",
     "almapbbdo:pessoa supervisora de planejam",
-    "gol linhas aéreas:analista de suprimentos pleno "
+    "gol linhas aéreas:analista de suprimentos pleno ",
+    "reply:engenheiroa de software ainati",
+    "lighthouse:analista devops jrpl",
+    "beyond:desenvolvedor fullstack  agent",
+    "cora:cientista de dados sênior",
+    "mazzatech:uxui designer  100 remoto",
+    "solfácil:cloud engineer sr",
+    "jump:engenheiroa de dados",
+    "asaas:analista de employer branding ",
+    "ntt data:qa  vaga afirmativa brasil",
+    "rox partner:aws cloud security engineer  i",
+    "tecmaster informatica ltd:analista de fretes júnior",
+    "stefanini group:analista cloud pl"
   ]
 }
