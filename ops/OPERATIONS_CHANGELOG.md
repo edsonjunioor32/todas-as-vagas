@@ -1,3 +1,15 @@
+## 2026-12-15 — Revisão da coleta Trakstar (PR #285)
+
+- O coletor valida a estrutura RSS e o domínio efetivo dos links, e falha a fonte se houver itens inválidos; país explícito prevalece sobre cidade. RSS sem itens também é tratado como falha até haver evidência de um formato vazio confiável; assim, feed inesperado ou parcial não suprime vagas anteriores.
+- Ajustados os testes do registro dinâmico e da seed acumulativa SmartRecruiters, cujo tamanho pode crescer. Testes sem rede acompanham os casos de resposta inválida, links e localização; sete feeds foram consultados na validação, sujeitos a mudanças da origem. Após o merge, conferir a primeira coleta e o snapshot. Reversão: reverter o PR sem apagar histórico.
+
+## 2026-12-15 — Trakstar: coletor genérico com seed enxuta
+
+- Enumeração de 2026-12-15 (Wayback/Common Crawl/urlscan/busca web, validação ao vivo pelo feed público `/jobfeeds/{tenant}`): 1.780 tenants descobertos, 1.779 validados fora a Sensedia, 29 com vaga BR explícita — mas 22 são feeds abandonados com vagas de 2014–2018 e ficam fora (vaga fantasma). Seed nova `jobs-dashboard/data/trakstar_boards_seed.json` só com os 7 tenants de vaga BR recente, revalidados no mesmo dia (brcondos 8/8, ineventapp 5/35, cheesecakelabs 3/4 por localização + 1 desconhecida mantida, allianceit65001 5/16, zeitview 1/22, vidagroup 1/15, edclubinc 1/12), empresa como título do board/feed (não nome normalizado confirmado), `allow_empty` nos tenants de 1 vaga BR e excluídos registrados; `sensedia` fica fora por já ter fonte própria e o coletor genérico a recusa mesmo se entrar na seed. Seed, não censo: tenant nunca arquivado/indexado não aparece.
+- `jobs-dashboard/sources/trakstar.py` mantém a fonte própria da Sensedia e ganha o coletor genérico com fallback dos mesmos 7 tenants: feed RSS uniforme sem paginação (teto de segurança registrado em `LAST_TRUNCATIONS` falha a fonte em vez de publicar parcial), filtro Brasil no cliente checando cidade/estado/país (vaga BR com país vazio e Brasil na cidade existe), localização desconhecida mantida e contada em `LAST_LOCATION_STATS`, só estrangeiro explícito descartado e contado, backoff em HTTP 429 via `get_text` e falha isolada por tenant; `jobs-dashboard/pipeline.py` inclui os tenants `allow_empty` em `ALLOW_EMPTY_SOURCES`, `jobs-dashboard/dynamic_portals.py` registra os targets no validador dinâmico com allow-empty de validação, e os rótulos das 7 fontes entram em `docs/app.js`, `docs/jobs-worker.js` e `jobs-dashboard/notify_telegram.py`. Registro global de fontes 889 → 896.
+- `jobs-dashboard/tests/test_trakstar.py` e `jobs-dashboard/tests/test_platform_targets.py` cobrem seed/recusa da Sensedia, filtro Brasil nos três campos, localização desconhecida mantida/contada, estrangeiro explícito descartado/contado, allow-empty, falha isolada e contagem do registro (896) sem rede. O mapa de arquivos rastreados ganha a seed nova; a contagem sobe para 277.
+- Impacto esperado: catálogo público e consumidores site, Telegram, botwhats e agente podem receber as vagas BR dos 7 tenants na primeira coleta real após o merge, sem alteração nos publicadores nem na redundância (a Sensedia continua na fonte própria). Vagas antigas de AllianceIT (2025) e EDCLUB (set/2025) respeitam o corte por idade existente e podem não exibir. Pós-implantação: conferir contagens por fonte Trakstar, logs de localização/truncamento e o snapshot publicado; a primeira coleta real e a validação do `publication_guard` ficam para a rotina. Reversão: reverter os commits desta inclusão, sem apagar checkpoints nem dados históricos.
+
 ## 2026-12-13 — Payload leve do portal (`portal-index.json` + chunks sob demanda + `fit.json` lazy)
 
 - **Motivação:** `public-data/data/vagas.json` atingiu ~27 MB brutos (`4,08 MB` gzip) e `docs/app.js` disparava o download automático de `fit.json` (~10,5 MB brutos) logo após a carga inicial via `scheduleFitLoad()`.
@@ -752,7 +764,7 @@ Se houver `dispatch_unconfirmed`, verificar manualmente o run no GitHub antes de
 
 ## Mapa dos arquivos rastreados
 
-Escopo: 276 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
+Escopo: 277 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
 
 ### Raiz e automação GitHub
 
@@ -833,6 +845,7 @@ Escopo: 276 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `jobs-dashboard/data/eightfold_boards_seed.json` — seed auditável dos tenants públicos Eightfold usados pela coleta, com a API (`apply`/`pcsx`) de cada tenant.
 - `jobs-dashboard/data/recrutai_boards_seed.json` — seed auditável dos tenants públicos Recrut.AI usados pela coleta.
 - `jobs-dashboard/data/rippling_boards_seed.json` — seed auditável dos tenants públicos Rippling usados pela coleta (Skeelo fora, por ter fonte própria).
+- `jobs-dashboard/data/trakstar_boards_seed.json` — seed auditável dos tenants públicos Trakstar usados pela coleta (Sensedia fora, por ter fonte própria).
 - `jobs-dashboard/data/oracle_boards_seed.json` — seed auditável dos boards públicos Oracle usados pela coleta.
 - `jobs-dashboard/data/workday_boards_seed.json` — seed auditável dos boards públicos Workday usados pela coleta.
 - `jobs-dashboard/data/totvs_boards_seed.json` — seed auditável dos boards públicos TOTVS usados pela coleta.
@@ -926,7 +939,7 @@ O registro de adaptadores fica em `jobs-dashboard/sources/__init__.py`. Cada mó
 - `jobs-dashboard/sources/taggui.py` — vagas Taggui RH.
 - `jobs-dashboard/sources/themuse.py` — vagas The Muse.
 - `jobs-dashboard/sources/totvs.py` — vagas TOTVS.
-- `jobs-dashboard/sources/trakstar.py` — vagas Sensedia via Trakstar.
+- `jobs-dashboard/sources/trakstar.py` — vagas Sensedia (fonte própria) e coletor genérico Trakstar por tenant da seed.
 - `jobs-dashboard/sources/unlockcareer.py` — vagas Mavila Consulting via UnlockCareer.
 - `jobs-dashboard/sources/vagascom.py` — vagas Vagas.com.
 - `jobs-dashboard/sources/valorei.py` — vagas Valorei.

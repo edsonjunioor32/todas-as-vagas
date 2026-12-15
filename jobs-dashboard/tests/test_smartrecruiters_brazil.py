@@ -486,9 +486,9 @@ class SmartRecruitersBrazilTests(unittest.TestCase):
         self.assertIn("page_cap_exceeded", scan["reasons"])
         self.assertEqual(request.call_count, 1)
 
-    def test_seed_file_has_59_companies_without_boschgroup(self):
+    def test_accumulated_seed_has_at_least_baseline_without_boschgroup(self):
         companies = smartrecruiters_brazil.load_seed_companies()
-        self.assertEqual(len(companies), 59)
+        self.assertGreaterEqual(len(companies), 59)
         self.assertNotIn(
             "boschgroup", {company.casefold() for company in companies}
         )

@@ -31,6 +31,7 @@ from sources import (
     requested_portals_28082026,
     requested_portals_29082026,
     rippling,
+    trakstar,
     sankhya_senior,
     skeelo,
     smartrecruiters_brazil,
@@ -78,7 +79,8 @@ VALIDATION_ONLY_TARGETS: tuple[TargetEntry, ...] = (
     # Rippling genérico: um target por tenant da seed, validado no
     # smoke dinâmico como a Skeelo (mesma plataforma, fonte própria);
     # a coleta diária é pelo registro geral/pipeline.
-) + rippling.TARGETS + (
+    # Trakstar genérico: mesmo padrão (Sensedia segue na fonte própria).
+) + rippling.TARGETS + trakstar.TARGETS + (
     ("heineken", heineken.fetch),
     ("wellfound", wellfound.fetch),
     ("recargapay", workable.fetch),
@@ -98,11 +100,13 @@ VALIDATION_SOURCES: tuple[TargetEntry, ...] = (
 # pipeline geral, mas não devem bloquear smoke tests ou merges parciais.
 OPTIONAL_EMPTY_SOURCES: frozenset[str] = frozenset({"fiotec", "saleco"})
 
-# Fontes allow_empty do validador: tenants Rippling validados com só
-# 1 vaga BR podem zerar legitimamente; o smoke registra 0 vagas em vez
-# de falhar (diferente de OPTIONAL_EMPTY_SOURCES, que nem executa).
+# Fontes allow_empty do validador: tenants Rippling/Trakstar validados
+# com só 1 vaga BR podem zerar legitimamente; o smoke registra 0 vagas
+# em vez de falhar (diferente de OPTIONAL_EMPTY_SOURCES, que nem executa).
 VALIDATION_ALLOW_EMPTY_SOURCES: frozenset[str] = frozenset(
     name for name, config in rippling.TENANTS.items() if config["allow_empty"]
+) | frozenset(
+    name for name, config in trakstar.TENANTS.items() if config["allow_empty"]
 )
 
 

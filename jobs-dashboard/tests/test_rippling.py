@@ -329,7 +329,7 @@ class RipplingTests(unittest.TestCase):
             with self.subTest(validation=name):
                 self.assertIs(validation[name], fetch)
         self.assertEqual(
-            dynamic_portals.VALIDATION_ALLOW_EMPTY_SOURCES,
+            dynamic_portals.VALIDATION_ALLOW_EMPTY_SOURCES & set(rippling.TENANTS),
             {name for name, c in rippling.TENANTS.items()
              if c["allow_empty"]},
         )
