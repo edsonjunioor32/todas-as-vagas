@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-15T15:39:37.908264+00:00",
+  "generated_at": "2026-12-15T19:35:45.078932+00:00",
   "source": "sonda multi-keyword (21 keywords) validada ao vivo em 2026-12-12; seed acumulativa: coleta seed + descoberta do ciclo, empresa so sai com evidencia",
-  "company_count": 66,
+  "company_count": 68,
   "companies": [
     {
       "identifier": "Accor",
@@ -220,6 +220,11 @@
       "brazil_jobs": 2
     },
     {
+      "identifier": "Nemera",
+      "company": "Nemera",
+      "brazil_jobs": 6
+    },
+    {
       "identifier": "NETZSCHGroup",
       "company": "NETZSCH Group",
       "brazil_jobs": 5
@@ -303,6 +308,11 @@
       "identifier": "TurnerTownsend",
       "company": "Turner & Townsend",
       "brazil_jobs": 64
+    },
+    {
+      "identifier": "Ubisoft2",
+      "company": "Ubisoft2",
+      "brazil_jobs": 2
     },
     {
       "identifier": "Veolia",
