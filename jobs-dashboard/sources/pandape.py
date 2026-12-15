@@ -11,23 +11,21 @@ na enumeração) ficam registrados como ``alias_of`` e fora da coleta.
 FATIADO: a coleta geral já leva ~1h e board grande tem 400+ páginas
 (20 vagas/página). A fatia 1 ativa só boards com até
 ``PANDAPE_MAX_BOARD_JOBS`` vagas na descoberta (padrão 50: 2.903 boards,
-~39 mil vagas, ~3,7 mil páginas), mais os 4 boards legados
-(minsait/positivosmais/elis/metalfrio) independentemente do teto.
+~39 mil vagas, ~3,7 mil páginas). Os 4 boards legados são coletados
+separadamente (minsait/positivosmais/elis/metalfrio), sem esse teto.
 Boards acima do teto ficam na seed como pendentes de fatia seguinte e
 são contados/impressos a cada execução — nunca silenciosos. Há
 orçamento de tempo (``PANDAPE_TIME_BUDGET_SECONDS``, padrão 1500) e de
 páginas (``PANDAPE_MAX_PAGES``, padrão 4500) por execução, com
 paralelismo baixo entre boards (``PANDAPE_WORKERS``, padrão 4, teto 8)
-e backoff em HTTP 429 via ``get_text``. Falha de um board é isolada e
-registrada; se falhas + boards não tentados por orçamento passarem de
-10% dos ativos, a fonte falha inteira para preservar o snapshot
-anterior em vez de publicar parcial como sucesso. Truncamento
+e backoff em HTTP 429 via ``get_text``. Qualquer falha ou esgotamento
+do orçamento faz a fonte agregada falhar, evitando publicar parcial. Truncamento
 (cards únicos < total declarado) falha o board, nunca é silencioso.
 
 Migração dos 4 legados: as vagas deles mantêm ``source`` e
 ``native_id`` históricos (ex.: ``minsait`` + ID do ``/Detail/``), então
-IDs e histórico não quebram; as fontes antigas saem do registro e só
-``pandape`` entra (896 - 4 + 1 = 893 fontes). Vagas novas usam
+IDs e histórico não quebram; cada legado mantém sua fonte independente.
+Vagas novas usam
 ``source="pandape"`` e ``native_id="{slug}:{detail_id}"``.
 
 Filtro Brasil no cliente pela localização do card: UF brasileira
@@ -50,6 +48,8 @@ import re
 import threading
 import time
 from urllib.parse import urljoin
+
+from snapshot_contract import local_today
 
 from ._common import is_brazil_location, job, strip_html, work_model_label
 from ._http import get_text
@@ -76,6 +76,7 @@ CARD_RE = re.compile(
     r'<a[^>]+class="card card-vacancy[^"]*"[^>]+href="(/Detail/(\d+))"[^>]*>(.*?)</a>',
     re.I | re.S)
 TOTAL_RE = re.compile(r'"subTotal"\s*:\s*(\d+)')
+TOTAL_ELEMENT_RE = re.compile(r'<span\b[^>]*\bid\s*=\s*["\']subTotal["\'][^>]*>\s*(\d[\d.]*)\s*</span\s*>', re.I)
 TOTAL_TEXT_RE = re.compile(r"(\d[\d.]*)\s+Vagas de Emprego", re.I)
 LOCATION_RE = re.compile(r"^(.+?)\s+-\s*([A-Za-z]{2})$")
 MONTHS = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6,
@@ -100,8 +101,10 @@ def _load_boards():
     try:
         payload = json.loads(SEED_PATH.read_text(encoding="utf-8"))
         rows = payload.get("boards") or []
-    except (OSError, ValueError):
-        rows = []
+    except (OSError, ValueError) as error:
+        raise RuntimeError(f"Pandapé: seed inválida ou indisponível: {error}") from error
+    if not isinstance(rows, list) or not rows:
+        raise RuntimeError("Pandapé: seed sem boards válidos")
     for row in rows:
         slug, company, jobs, allow_empty, alias_of, legacy = (list(row) + [""] * 6)[:6]
         slug = str(slug).strip().casefold()
@@ -114,15 +117,18 @@ def _load_boards():
             "alias_of": str(alias_of or ""),
             "legacy_source": str(legacy or LEGACY_SOURCES.get(slug, "")),
         }
-    if not boards:  # seed sumiu: não encolher o registro em silêncio
-        for slug, source in LEGACY_SOURCES.items():
-            boards[slug] = {"slug": slug, "company": slug, "jobs_at_discovery": 0,
-                            "allow_empty": False, "alias_of": "",
-                            "legacy_source": source}
+    if not boards:
+        raise RuntimeError("Pandapé: seed sem boards válidos")
     return boards
 
 
-BOARDS = _load_boards()
+try:
+    BOARDS = _load_boards()
+    _SEED_ERROR = None
+except (RuntimeError, ValueError, TypeError, AttributeError) as error:
+    # Não impedir o carregamento das outras fontes do registro.
+    BOARDS = {}
+    _SEED_ERROR = error
 
 
 def max_board_jobs():
@@ -148,15 +154,21 @@ def _card_value(block, icon):
 
 
 def _parse_date(text):
+    """Interpreta dia/mês no ano corrente local, sem atribuir ano anterior.
+
+    O significado de vacancy-date (publicação ou atualização) não foi
+    confirmado; o ano também não vem no card e é apenas uma aproximação.
+    Datas que seriam futuras ficam vazias por serem ambíguas.
+    """
     match = re.search(r"(\d{1,2})\s+([a-zç]{3})", str(text or "").lower())
     if not match or match.group(2) not in MONTHS:
         return ""
     from datetime import date
-    today = date.today()
+    today = local_today()
     month = MONTHS[match.group(2)]
-    year = today.year - (1 if month > today.month else 0)
     try:
-        return date(year, month, int(match.group(1))).isoformat()
+        candidate = date(today.year, month, int(match.group(1)))
+        return candidate.isoformat() if candidate <= today else ""
     except ValueError:
         return ""
 
@@ -179,10 +191,10 @@ def classify_location(location):
     return "unknown", text, ""
 
 
-def parse_page(page, board):
+def parse_page(page, board, seen_ids=None):
     """Parse one board page; return (rows, total_or_None, stats)."""
     base = f"https://{board['slug']}.pandape.infojobs.com.br/"
-    total_match = TOTAL_RE.search(page) or TOTAL_TEXT_RE.search(page)
+    total_match = TOTAL_ELEMENT_RE.search(page) or TOTAL_RE.search(page) or TOTAL_TEXT_RE.search(page)
     total = int(total_match.group(1).replace(".", "")) if total_match else None
     rows, stats = [], {"brazil": 0, "unknown": 0, "foreign_discarded": 0}
     for path, detail_id, block in CARD_RE.findall(page):
@@ -190,6 +202,10 @@ def parse_page(page, board):
         title = strip_html(html.unescape(title_match.group(1))) if title_match else ""
         if not title:
             continue
+        if seen_ids is not None:
+            if detail_id in seen_ids:
+                continue
+            seen_ids.add(detail_id)
         location = _card_value(block, "icon-location-pin-1")
         kind, city, state = classify_location(location)
         if kind == "foreign":
@@ -225,8 +241,8 @@ class _Budget:
             return True
 
 
-def fetch_board(slug, budget=None, cap=None):
-    board = BOARDS[slug]
+def fetch_board(slug, budget=None, cap=None, board=None):
+    board = board if board is not None else BOARDS[slug]
     if slug in REFUSED_SLUGS or board["alias_of"]:
         raise ValueError(f"Pandapé board recusado: {slug}")
     cap = max_board_jobs() if cap is None else cap
@@ -235,7 +251,8 @@ def fetch_board(slug, budget=None, cap=None):
     if not budget.claim_page():
         raise TimeoutError(f"Pandapé/{slug}: orçamento esgotado antes da 1ª página")
     page = get_text(base, timeout=35, retries=2)
-    rows, total, stats = parse_page(page, board)
+    seen_ids = set()
+    rows, total, stats = parse_page(page, board, seen_ids)
     if total is None:
         raise RuntimeError(f"Pandapé/{slug}: total de vagas não reconhecido")
     if total == 0:
@@ -252,31 +269,45 @@ def fetch_board(slug, budget=None, cap=None):
         if not budget.claim_page():
             raise TimeoutError(
                 f"Pandapé/{slug}: orçamento esgotado na página {number}/{pages}")
-        more, _total, more_stats = parse_page(
-            get_text(f"{base}?PageNumber={number}", timeout=35, retries=2), board)
+        more, page_total, more_stats = parse_page(
+            get_text(f"{base}?PageNumber={number}", timeout=35, retries=2), board, seen_ids)
+        if page_total is None:
+            raise RuntimeError(f"Pandapé/{slug}: total não reconhecido na página {number}")
+        if page_total != total:
+            raise RuntimeError(
+                f"Pandapé/{slug}: total mudou de {total} para {page_total} na página {number}")
         for key in stats:
             stats[key] += more_stats[key]
         for row in more:
             if row["native_id"] not in seen:
                 seen.add(row["native_id"])
                 rows.append(row)
-    accounted = len(rows) + stats["foreign_discarded"]
+    accounted = len(seen_ids)
     if accounted < total:
         raise RuntimeError(
             f"Pandapé/{slug}: truncamento — {accounted} de {total} vagas expostas")
     return rows, stats
 
 
+class PartialCollectionError(RuntimeError):
+    """Falha da fonte com vagas válidas disponíveis para consumidores compatíveis."""
+
+    def __init__(self, message, rows):
+        super().__init__(message)
+        self.rows = rows
+
+
 def fetch():
+    if _SEED_ERROR is not None:
+        raise RuntimeError(f"Pandapé: seed inválida: {_SEED_ERROR}") from _SEED_ERROR
     cap = max_board_jobs()
     active, pending = active_boards(cap), pending_boards(cap)
+    active = {slug: board for slug, board in active.items() if not board["legacy_source"]}
     budget = _Budget(
         time.monotonic() + _env_int("PANDAPE_TIME_BUDGET_SECONDS", 1500),
         _env_int("PANDAPE_MAX_PAGES", 4500))
     workers = _env_int("PANDAPE_WORKERS", 4, maximum=8)
-    # Legados primeiro (histórico), depois boards maiores da fatia.
-    ordered = sorted(active, key=lambda s: (not active[s]["legacy_source"],
-                                            -active[s]["jobs_at_discovery"], s))
+    ordered = sorted(active, key=lambda s: (-active[s]["jobs_at_discovery"], s))
     rows, failures, skipped = [], [], []
     stats = {"brazil": 0, "unknown": 0, "foreign_discarded": 0}
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -289,7 +320,9 @@ def fetch():
             except TimeoutError as error:
                 skipped.append((slug, str(error)))
                 continue
-            except Exception as error:  # falha isolada por board, registrada
+            except Exception as error:  # noqa: BLE001 - isola erros de cada board e sinaliza coleta parcial
+                # A fronteira do worker pode propagar erros heterogêneos de HTTP,
+                # parsing e normalização; nenhum deles pode produzir sucesso parcial.
                 failures.append((slug, f"{type(error).__name__}: {error}"))
                 continue
             rows.extend(board_rows)
@@ -311,12 +344,37 @@ def fetch():
     for slug, error in failures[:20]:
         print(f"  [pandape] FALHA {slug}: {error}")
     incomplete = len(failures) + len(skipped)
-    if not rows or incomplete > max(10, len(active) // 10):
-        raise RuntimeError(
+    if not rows or incomplete:
+        raise PartialCollectionError(
             f"Pandapé: {incomplete} de {len(active)} boards incompletos "
             f"({len(failures)} falhas, {len(skipped)} sem orçamento); "
-            "fonte falha para preservar o snapshot anterior")
+            "fonte falha para preservar o snapshot anterior", rows)
     return rows
+
+
+def _fetch_legacy(slug):
+    board = BOARDS.get(slug) or {
+        "slug": slug, "company": slug, "jobs_at_discovery": 0,
+        "allow_empty": False, "alias_of": "", "legacy_source": LEGACY_SOURCES[slug],
+    }
+    rows, _stats = fetch_board(slug, board=board)
+    return rows
+
+
+def fetch_minsait():
+    return _fetch_legacy("minsaitbrasil")
+
+
+def fetch_positivosmais():
+    return _fetch_legacy("positivosmais")
+
+
+def fetch_elis():
+    return _fetch_legacy("elisbrasil")
+
+
+def fetch_metalfrio():
+    return _fetch_legacy("metalfriosolutions")
 
 
 FETCHERS = {"pandape": fetch}

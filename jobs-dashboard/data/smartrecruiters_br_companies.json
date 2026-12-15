@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-15T12:33:09.577322+00:00",
+  "generated_at": "2026-12-15T15:39:37.908264+00:00",
   "source": "sonda multi-keyword (21 keywords) validada ao vivo em 2026-12-12; seed acumulativa: coleta seed + descoberta do ciclo, empresa so sai com evidencia",
-  "company_count": 65,
+  "company_count": 66,
   "companies": [
     {
       "identifier": "Accor",
@@ -98,6 +98,11 @@
       "identifier": "DigitalVirgo",
       "company": "DigitalVirgo",
       "brazil_jobs": 2
+    },
+    {
+      "identifier": "DrReddysLaboratoriesLimited",
+      "company": "DrReddysLaboratoriesLimited",
+      "brazil_jobs": 6
     },
     {
       "identifier": "EgisGroup",
