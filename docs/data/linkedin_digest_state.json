@@ -3,12 +3,6 @@
   "last_weekly_posted_date": "2026-12-11",
   "history": [
     {
-      "date": "2026-11-12",
-      "type": "daily",
-      "jobs_count": 12,
-      "urn": "urn:li:share:7526763766051528704"
-    },
-    {
       "date": "2026-11-13",
       "type": "morning_desperta",
       "jobs_count": 12,
@@ -388,9 +382,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-14T20:03:29.094398-03:00",
       "urn": "urn:li:share:7538378155691036672"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-15T08:03:35.824493-03:00",
+      "urn": "urn:li:share:7538559377792794624"
     }
   ],
-  "last_morning_posted_date": "2026-12-14",
+  "last_morning_posted_date": "2026-12-15",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1143,7 +1144,19 @@
     "https://carreiras-semantix.inhire.app/vagas/d0a41bfa-1508-4d0c-945d-37187ea05b8b/desenvolvedor-a-front-end-react-next-js",
     "https://www.geekhunter.com/pt/ntt-data/jobs/desenvolvedor-a--senior-core-bancario-topaz-1",
     "https://barte.inhire.app/vagas/fda378de-2b13-4070-ad68-c6afc137b507/analista-de-prevencao-a-fraude-pleno",
-    "https://extractta.inhire.app/vagas/1adb42c2-9286-44e1-9dc5-8dc3fc52d1d1/pessoa-desenvolvedora-especialista-full-stack-java-react"
+    "https://extractta.inhire.app/vagas/1adb42c2-9286-44e1-9dc5-8dc3fc52d1d1/pessoa-desenvolvedora-especialista-full-stack-java-react",
+    "https://fortbras.gupy.io/job/eyjqb2jjzci6mtmwmdk4ntisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/rhgrandestalentos/jobs/6b209e3f68e8f400132cb4f4",
+    "https://www.infojobs.com.br/vaga-de-gerente-recursos-humanos-em-bahia__12270364.aspx",
+    "https://www.infojobs.com.br/vaga-de-analista-fiscal-junior-em-sao-paulo__11962132.aspx",
+    "https://mazzatech.inhire.app/vagas/5ed0073a-54b6-4569-8518-0a110551ed3b/3806-engenheiro-a-de-software-front-end-senior-senior-front-end-software-engineer",
+    "https://vagas.solides.com.br/vaga/966592/analista-de-dados-pleno-bh-e-regiao",
+    "https://aluguefoco.gupy.io/job/eyjqb2jjzci6mti5nzq0nzisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://sympla.inhire.app/vagas/a408faab-dbaa-4c3b-b108-a188affdfbf1/analista-de-customer-success-pleno-renovacao-de-contratos-sp",
+    "https://www.infojobs.com.br/vaga-de-analista-trade-marketing-em-rio-grande-do-sul__12308208.aspx",
+    "https://jobs.quickin.io/roxpartner/jobs/6b207d65c3552100133014f3",
+    "https://almapbbdo.gupy.io/job/eyjqb2jjzci6mti5ote5mdasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://golcarreiras.gupy.io/job/eyjqb2jjzci6mtmwmjc5mdmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1884,6 +1897,18 @@
     "semantix:desenvolvedora frontend react ",
     "ntt data:desenvolvedora sênior core ban",
     "barte:analista de prevenção a fraude",
-    "extractta:pessoa desenvolvedora especial"
+    "extractta:pessoa desenvolvedora especial",
+    "fortbras:vendedora internoa  tbrasil vi",
+    "rh grandes talentos:coordenadora de vendas b2c  sa",
+    "solverh consultoria:gerente de recursos humanos",
+    "eliel matos consultoria e:analista fiscal júnior",
+    "mazzatech:engenheiroa de software fronte",
+    "loovi:analista de dados pleno  bh e ",
+    "foco aluguel de carros:operadora de atendimento ao cl",
+    "sympla:analista de customer success p",
+    "grupo pereira:analista de trade marketing",
+    "rox partner:marketing architect  principal",
+    "almapbbdo:pessoa supervisora de planejam",
+    "gol linhas aéreas:analista de suprimentos pleno "
   ]
 }
