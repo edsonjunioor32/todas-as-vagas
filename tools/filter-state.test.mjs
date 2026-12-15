@@ -62,6 +62,36 @@ assert.doesNotMatch(
   /preservados por até/,
   'A frase imprecisa de preservação por até 3 dias deve sair.'
 );
+assert.match(
+  fs.readFileSync(path.join(root, 'docs', 'index.html'), 'utf8'),
+  /<details class="source-warning" id="sourceWarning" hidden>/,
+  'O alerta de portais deve ser um details recolhido por padrão, sem atributo open.'
+);
+assert.doesNotMatch(
+  fs.readFileSync(path.join(root, 'docs', 'index.html'), 'utf8'),
+  /id="sourceWarning"[^>]*\bopen\b/,
+  'O alerta de portais não deve nascer expandido.'
+);
+assert.match(
+  app,
+  /elements\.sourceWarning\.open = false;/,
+  'Cada renderização deve manter o alerta recolhido até o clique do usuário.'
+);
+assert.match(
+  app,
+  /sourceWarningSummary\.textContent = `Alguns portais estão sem responder há pelo menos \$\{warningHours\} horas \(\$\{warningSources\.length\}\) — ver detalhes`/,
+  'O estado recolhido deve mostrar a contagem de portais sem responder.'
+);
+assert.match(
+  app,
+  /sourceWarningDetails\.textContent = `Alguns portais estão sem responder há pelo menos \$\{warningHours\} horas: \$\{warningSources\.map\(sourceLabel\)\.join\(', '\)\}\. As vagas já vistas desses portais continuam exibidas até saírem da janela normal de publicação\.`/,
+  'O estado expandido deve manter a lista completa e a explicação idênticas.'
+);
+assert.match(
+  app,
+  /elements\.sourceWarning\.hidden = true;/,
+  'Sem portal falhando, o alerta continua oculto.'
+);
 
 console.log('Filtro sem seleção não gera chips fantasma.');
 
