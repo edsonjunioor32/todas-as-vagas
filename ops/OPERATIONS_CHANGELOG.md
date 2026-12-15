@@ -1,3 +1,7 @@
+## 2026-12-15 — Alerta de portais sem responder recolhido no portal
+
+- A mensagem de portais sem responder há pelo menos 24 horas passa a nascer recolhida na página inicial (`docs/index.html`, `docs/app.js`, `docs/styles.css`): o resumo visível mostra a contagem de portais e o clique expande, via `details`/`summary` nativo acessível por teclado, a lista completa com a mesma explicação de antes. Sem portal falhando o alerta continua oculto e fontes pausadas continuam fora; nenhum dado, coleta ou publicação muda. Testes sem rede em `tools/filter-state.test.mjs` cobrem recolhido por padrão, contagem no resumo, texto completo expandido e ausência sem falhas. Nenhum arquivo novo: mapa e contagem inalterados. Validação visual pós-merge pendente; reversão: reverter o PR.
+
 ## 2026-12-15 — Revisão da coleta Trakstar (PR #285)
 
 - O coletor valida a estrutura RSS e o domínio efetivo dos links, e falha a fonte se houver itens inválidos; país explícito prevalece sobre cidade. RSS sem itens também é tratado como falha até haver evidência de um formato vazio confiável; assim, feed inesperado ou parcial não suprime vagas anteriores.

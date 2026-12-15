@@ -444,6 +444,19 @@ img, svg {
   font-size: 0.78rem;
 }
 
+.source-warning summary {
+  cursor: pointer;
+}
+
+.source-warning summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.source-warning p {
+  margin: 4px 0 0;
+}
+
 /* Cards de Métricas (Stats) */
 .stats {
   display: grid;

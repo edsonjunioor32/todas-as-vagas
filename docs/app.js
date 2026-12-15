@@ -301,6 +301,8 @@
     totalSources: document.querySelector('#totalSources'),
     updatedLabel: document.querySelector('#updatedLabel'),
     sourceWarning: document.querySelector('#sourceWarning'),
+    sourceWarningSummary: document.querySelector('#sourceWarningSummary'),
+    sourceWarningDetails: document.querySelector('#sourceWarningDetails'),
     themeToggle: document.querySelector('#themeToggle'),
     themeIcon: document.querySelector('#themeIcon'),
     themeLabel: document.querySelector('#themeLabel'),
@@ -1895,9 +1897,15 @@
       // geral de fresh_days: a vaga fica até sair da janela normal de
       // publicação (storage.export_snapshot).
       const warningHours = Math.max(1, Number(data.source_warning_after_hours || 24));
-      elements.sourceWarning.textContent = `Alguns portais estão sem responder há pelo menos ${warningHours} horas: ${warningSources.map(sourceLabel).join(', ')}. As vagas já vistas desses portais continuam exibidas até saírem da janela normal de publicação.`;
+      // Recolhido por padrão: o resumo mostra a contagem e o clique
+      // expande a lista completa com a explicação (details/summary
+      // nativo, acessível por teclado).
+      elements.sourceWarning.open = false;
+      elements.sourceWarningSummary.textContent = `Alguns portais estão sem responder há pelo menos ${warningHours} horas (${warningSources.length}) — ver detalhes`;
+      elements.sourceWarningDetails.textContent = `Alguns portais estão sem responder há pelo menos ${warningHours} horas: ${warningSources.map(sourceLabel).join(', ')}. As vagas já vistas desses portais continuam exibidas até saírem da janela normal de publicação.`;
     } else {
       elements.sourceWarning.hidden = true;
+      elements.sourceWarning.open = false;
     }
   }
 
