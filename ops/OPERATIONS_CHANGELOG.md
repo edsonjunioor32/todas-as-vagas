@@ -1,3 +1,8 @@
+## 2026-12-15 — Revisão da coleta Trakstar (PR #285)
+
+- O coletor valida a estrutura RSS e o domínio efetivo dos links, e falha a fonte se houver itens inválidos; país explícito prevalece sobre cidade. RSS sem itens também é tratado como falha até haver evidência de um formato vazio confiável; assim, feed inesperado ou parcial não suprime vagas anteriores.
+- Ajustados os testes do registro dinâmico e da seed acumulativa SmartRecruiters, cujo tamanho pode crescer. Testes sem rede acompanham os casos de resposta inválida, links e localização; sete feeds foram consultados na validação, sujeitos a mudanças da origem. Após o merge, conferir a primeira coleta e o snapshot. Reversão: reverter o PR sem apagar histórico.
+
 ## 2026-12-15 — Trakstar: coletor genérico com seed enxuta
 
 - Enumeração de 2026-12-15 (Wayback/Common Crawl/urlscan/busca web, validação ao vivo pelo feed público `/jobfeeds/{tenant}`): 1.780 tenants descobertos, 1.779 validados fora a Sensedia, 29 com vaga BR explícita — mas 22 são feeds abandonados com vagas de 2014–2018 e ficam fora (vaga fantasma). Seed nova `jobs-dashboard/data/trakstar_boards_seed.json` só com os 7 tenants de vaga BR recente, revalidados no mesmo dia (brcondos 8/8, ineventapp 5/35, cheesecakelabs 3/4 por localização + 1 desconhecida mantida, allianceit65001 5/16, zeitview 1/22, vidagroup 1/15, edclubinc 1/12), empresa como título do board/feed (não nome normalizado confirmado), `allow_empty` nos tenants de 1 vaga BR e excluídos registrados; `sensedia` fica fora por já ter fonte própria e o coletor genérico a recusa mesmo se entrar na seed. Seed, não censo: tenant nunca arquivado/indexado não aparece.

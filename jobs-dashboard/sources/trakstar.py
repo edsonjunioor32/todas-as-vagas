@@ -32,6 +32,7 @@ import json
 from pathlib import Path
 import re
 import threading
+from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
 from ._common import is_brazil_location, iso_date, job, strip_html, work_model_label
@@ -59,6 +60,7 @@ LEVEL_PATTERN = re.compile(
     re.I,
 )
 PCD_PATTERN = re.compile(r"\bpcd\b|pessoas?\s+com\s+defici", re.I)
+BRAZIL_STATES = frozenset("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split())
 
 
 def _local_name(tag):
@@ -121,9 +123,12 @@ def _location(item, description):
     parts = [part.strip() for part in raw.split(",") if part.strip()]
     if not city and parts:
         city = parts[0]
+    state_suffix = len(parts) == 2 and parts[1].upper() in BRAZIL_STATES
+    if not state and state_suffix:
+        state = parts[1]
     if not state and len(parts) >= 3:
         state = parts[-2]
-    if not country and len(parts) >= 2:
+    if not country and len(parts) >= 2 and not state_suffix:
         country = parts[-1]
     if not country and is_brazil_location(" ".join((raw, description))):
         country = "BR"
@@ -292,19 +297,19 @@ TENANTS = _load_tenants()
 def _location_classification(city, state, country):
     """Classify as "brazil", "foreign" or "unrecognized".
 
-    Brazil evidence in any of the three location fields wins (there
-    are BR vacancies with an empty country and "Brazil - Remote" in
-    the city field). Only an explicitly filled non-BR country is
+    A country takes precedence over city and state. There are BR
+    vacancies with an empty country and "Brazil - Remote" in the city.
+    Only an explicitly filled non-BR country is
     foreign; anything else (empty fields, generic "Remote") is
     unrecognized and must be kept, never silently dropped.
     """
     country_text = str(country or "").strip()
     if country_text.casefold() in {"br", "brazil", "brasil"}:
         return "brazil"
-    if is_brazil_location(" ".join((city or "", state or "", country_text))):
-        return "brazil"
     if country_text:
         return "foreign"
+    if is_brazil_location(" ".join((city or "", state or ""))):
+        return "brazil"
     return "unrecognized"
 
 
@@ -318,7 +323,15 @@ def _display_city(city, classification):
 
 
 def _tenant_rows(config, payload):
-    items = _items(payload)
+    root = ET.fromstring(payload)
+    channels = [node for node in root if _local_name(node.tag) == "channel"]
+    if _local_name(root.tag) != "rss" or len(channels) != 1:
+        raise RuntimeError("Trakstar feed has an invalid RSS structure")
+    if any(_local_name(node.tag) in {"error", "errors"} for node in channels[0].iter()):
+        raise RuntimeError("Trakstar feed contains an error response")
+    items = [node for node in channels[0] if _local_name(node.tag) == "item"]
+    if not items:
+        raise RuntimeError("Trakstar feed has no items; empty feed format not verified")
     if len(items) > MAX_ITEMS:
         _record_truncation(
             "safety_cap",
@@ -340,7 +353,16 @@ def _tenant_rows(config, payload):
     for item in items:
         title = _first(item, TITLE_NAMES)
         url = _link(item)
-        if not title or not url or expected_host not in url:
+        try:
+            parsed_url = urlsplit(url)
+            valid_url = (parsed_url.scheme in {"http", "https"}
+                         and parsed_url.hostname == expected_host
+                         and parsed_url.username is None
+                         and parsed_url.password is None
+                         and parsed_url.port in (None, 80, 443))
+        except ValueError:
+            valid_url = False
+        if not title or not url or not valid_url:
             stats["invalid_items"] += 1
             continue
         if url in seen:
@@ -395,6 +417,11 @@ def _tenant_rows(config, payload):
             f"{stats['unrecognized_location']} desconhecida (mantida), "
             f"{stats['discarded_foreign_location']} estrangeira explícita "
             f"(descartada), {stats['invalid_items']} item(ns) inválido(s)"
+        )
+    if stats["invalid_items"]:
+        raise RuntimeError(
+            f"{config['company']} Trakstar feed contains "
+            f"{stats['invalid_items']} invalid items; refusing partial catalogue"
         )
     return rows
 

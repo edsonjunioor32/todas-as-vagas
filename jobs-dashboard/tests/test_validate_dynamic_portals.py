@@ -56,6 +56,9 @@ class DynamicSourceSelectionTests(unittest.TestCase):
                 "terradot", "hilbert", "must-university", "commandlink",
                 "onfleet", "sunco-lighting", "caliza", "wingz", "argyle",
                 "rallyware", "well-done-chemical", "ip-house",
+                # Trakstar genérico: coleta no pipeline e validação isolada.
+                "brcondos", "inevent", "allianceit", "zeitview",
+                "vida-shoes", "edclub", "cheesecakelabs",
             },
         )
         self.assertEqual(
