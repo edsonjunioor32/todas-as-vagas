@@ -780,6 +780,10 @@
     "tenantName": "Essencial Nutrição"
   },
   {
+    "slug": "estapar",
+    "tenantName": "estapar"
+  },
+  {
     "slug": "estapar-trial",
     "tenantName": "Estapar"
   },

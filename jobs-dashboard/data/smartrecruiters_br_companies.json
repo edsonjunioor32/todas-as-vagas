@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T19:39:43.678774+00:00",
+  "generated_at": "2026-12-15T12:33:09.577322+00:00",
   "source": "sonda multi-keyword (21 keywords) validada ao vivo em 2026-12-12; seed acumulativa: coleta seed + descoberta do ciclo, empresa so sai com evidencia",
-  "company_count": 64,
+  "company_count": 65,
   "companies": [
     {
       "identifier": "Accor",
@@ -298,6 +298,11 @@
       "identifier": "TurnerTownsend",
       "company": "Turner & Townsend",
       "brazil_jobs": 64
+    },
+    {
+      "identifier": "Veolia",
+      "company": "Veolia",
+      "brazil_jobs": 17
     },
     {
       "identifier": "VeoliaEnvironnementSA",
