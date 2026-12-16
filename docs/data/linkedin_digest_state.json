@@ -4,12 +4,6 @@
   "history": [
     {
       "date": "2026-11-13",
-      "type": "daily",
-      "jobs_count": 12,
-      "timestamp": "2026-11-13T20:24:44.199064-03:00"
-    },
-    {
-      "date": "2026-11-13",
       "type": "weekly_executive",
       "jobs_count": 12,
       "timestamp": "2026-11-13T21:05:39.829700-03:00"
@@ -390,9 +384,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-15T20:03:31.036931-03:00",
       "urn": "urn:li:share:7538740551450533888"
+    },
+    {
+      "date": "2026-12-16",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-16T08:03:27.443016-03:00",
+      "urn": "urn:li:share:7538921730422161408"
     }
   ],
-  "last_morning_posted_date": "2026-12-15",
+  "last_morning_posted_date": "2026-12-16",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1169,7 +1170,19 @@
     "https://www.geekhunter.com/pt/ntt-data/jobs/qa---vaga-afirmativa--brasil--1",
     "https://jobs.quickin.io/roxpartner/jobs/6b217baf10d1f10013dcc254",
     "https://www.geekhunter.com/pt/tecmaster-informatica-ltda/jobs/analista-de-fretes-junior-1",
-    "https://stefanini.gupy.io/job/eyjqb2jjzci6mtmwmzuxodgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://stefanini.gupy.io/job/eyjqb2jjzci6mtmwmzuxodgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vagas.solides.com.br/vaga/967504/executivo-comercial-patos-de-minas",
+    "https://vagas.solides.com.br/vaga/967509/vendedor-externo",
+    "https://rposolutions.gupy.io/job/eyjqb2jjzci6mtmwmzgznzasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vagas.solides.com.br/vaga/967507/analista-de-rh-com-foco-em-dp",
+    "https://skyone.inhire.app/vagas/f83f9b08-91ae-474c-b9e5-07a642dadf52/vertical-ai-developer",
+    "https://sanar.inhire.app/vagas/74e03e19-385f-45eb-a94a-cd60e8855517/analista-de-ti",
+    "https://phiz.gupy.io/job/eyjqb2jjzci6mti5nzy1mjqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://aberttasaude.gupy.io/job/eyjqb2jjzci6mtmwmzc5mjasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://cogna.gupy.io/job/eyjqb2jjzci6mtmwmjg1ndisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://umauma.gupy.io/job/eyjqb2jjzci6mtmwmtu5nzusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://supertalentoseldorado.gupy.io/job/eyjqb2jjzci6mtmwmzc2otusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vinci-energies.gupy.io/job/eyjqb2jjzci6mtmwmzc3mdusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1934,6 +1947,18 @@
     "ntt data:qa  vaga afirmativa brasil",
     "rox partner:aws cloud security engineer  i",
     "tecmaster informatica ltd:analista de fretes júnior",
-    "stefanini group:analista cloud pl"
+    "stefanini group:analista cloud pl",
+    "astra energia solar sa:executivo comercial  patos de ",
+    "melc industria e comercio:vendedor externo",
+    "rpo solutions:assistente administrativo jr",
+    "aura desenvolvimento e ge:analista de rh com foco em dp",
+    "skyone:vertical ai developer",
+    "sanar:analista de ti",
+    "phizchat:gerente executivo de analytics",
+    "aberttasaúde:auxiliar de relacionamento com",
+    "cogna educação:analista marketing pl  afirmat",
+    "umauma:estágio de marketing",
+    "programa super talentos:estagiário  shipping container",
+    "vinci energies e suas mar:tecnico de planejamento i  ons"
   ]
 }
