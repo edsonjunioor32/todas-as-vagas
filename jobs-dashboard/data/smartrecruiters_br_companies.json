@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-15T19:35:45.078932+00:00",
+  "generated_at": "2026-12-16T00:34:02.476057+00:00",
   "source": "sonda multi-keyword (21 keywords) validada ao vivo em 2026-12-12; seed acumulativa: coleta seed + descoberta do ciclo, empresa so sai com evidencia",
-  "company_count": 68,
+  "company_count": 69,
   "companies": [
     {
       "identifier": "Accor",
@@ -218,6 +218,11 @@
       "identifier": "MountfitchetGroup",
       "company": "Mountfitchet Group",
       "brazil_jobs": 2
+    },
+    {
+      "identifier": "NBCUniversal3",
+      "company": "NBCUniversal3",
+      "brazil_jobs": 1
     },
     {
       "identifier": "Nemera",
