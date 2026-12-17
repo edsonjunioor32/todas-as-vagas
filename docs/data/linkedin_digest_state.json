@@ -1,13 +1,7 @@
 {
-  "last_daily_posted_date": "2026-12-16",
+  "last_daily_posted_date": "2026-12-17",
   "last_weekly_posted_date": "2026-12-11",
   "history": [
-    {
-      "date": "2026-11-14",
-      "type": "daily",
-      "jobs_count": 12,
-      "timestamp": "2026-11-14T19:45:14.434918-03:00"
-    },
     {
       "date": "2026-11-15",
       "type": "morning_desperta",
@@ -393,6 +387,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-17T08:03:41.708797-03:00",
       "urn": "urn:li:share:7539284178027212800"
+    },
+    {
+      "date": "2026-12-17",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-17T19:29:00.164924-03:00",
+      "urn": "urn:li:share:7539456641369362432"
     }
   ],
   "last_morning_posted_date": "2026-12-17",
@@ -1208,7 +1209,19 @@
     "https://vemproitau.gupy.io/job/eyjqb2jjzci6mtmwmtu1mzysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://carreirasype.gupy.io/job/eyjqb2jjzci6mtmwmjmymtasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://adrianavilarinho.gupy.io/job/eyjqb2jjzci6mtmwndq4mjesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://golcarreiras.gupy.io/job/eyjqb2jjzci6mtmwndqymzesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://golcarreiras.gupy.io/job/eyjqb2jjzci6mtmwndqymzesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://grupoboticario.gupy.io/job/eyjqb2jjzci6mtmwnta0mzksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://programmers.inhire.app/vagas/b0b262ac-78a2-4ca0-b175-90ee87c0eadc/data-product-manager-home-office-brasil",
+    "https://mjv.inhire.app/vagas/e46ab91b-5176-4e13-bcad-951333f12133/pessoa-desenvolvedora-ibm-openpages",
+    "https://jobs.quickin.io/addvisor/jobs/6b24494a10d1f100131363a4",
+    "https://gx2.inhire.app/vagas/2a0eee8d-e2a2-4a41-b4ea-0b4d1d282df3/full-stack-developer-with-generative-ai-experience-senior",
+    "https://zappts.inhire.app/vagas/3690fdd6-f585-4121-9f29-f6428a5696b0/arquiteto-de-solucoes-sr",
+    "https://keepsimple.gupy.io/job/eyjqb2jjzci6mtmwndg1otcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://aircompany.gupy.io/job/eyjqb2jjzci6mtmwndk0ndisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://fcamara.gupy.io/job/eyjqb2jjzci6mtmwndc4mdysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://carreiras-semantix.inhire.app/vagas/ef481437-0ce5-43fd-9695-1f352c3af303/engenheiro-a-de-dados-e-ia-senior",
+    "https://globalhitss.gupy.io/job/eyjqb2jjzci6mti5njeynzqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://dataside.inhire.app/vagas/23515894-6355-43ed-9343-0e9e0c5dd98c/dataops-engineer-pleno-remoto"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2009,6 +2022,18 @@
     "itaú unibanco:analista sênior de consumer ma",
     "carreiras ypê:analista marketing pleno",
     "grupo adriana vilarinho:especialista de planejamento f",
-    "gol linhas aéreas:analista de suprimentos sênior"
+    "gol linhas aéreas:analista de suprimentos sênior",
+    "grupo boticário:pessoa desenvolvedora fullstac",
+    "programmers  ai data  sof:data product manager home offi",
+    "mjv innovation:pessoa desenvolvedora ibm open",
+    "addvisor:desenvolvedor full stack net c",
+    "vem ser gx2:full stack developer with gene",
+    "zappts:arquiteto de soluções  sr",
+    "keep simple:engenheiro de dados sênior 485",
+    "air company:data engineer azure databricks",
+    "venha ser sanguelaranja:ai developer fullstack  plenos",
+    "semantix:engenheiroa de dados  ia sênio",
+    "hitss brasil:analista gestão de incidentes",
+    "dataside:dataops engineer pleno"
   ]
 }
