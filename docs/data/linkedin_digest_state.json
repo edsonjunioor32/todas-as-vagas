@@ -4,12 +4,6 @@
   "history": [
     {
       "date": "2026-11-14",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-14T09:07:35.680524-03:00"
-    },
-    {
-      "date": "2026-11-14",
       "type": "daily",
       "jobs_count": 12,
       "timestamp": "2026-11-14T19:45:14.434918-03:00"
@@ -392,9 +386,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-16T20:03:34.416909-03:00",
       "urn": "urn:li:share:7539102953287294976"
+    },
+    {
+      "date": "2026-12-17",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-17T08:03:41.708797-03:00",
+      "urn": "urn:li:share:7539284178027212800"
     }
   ],
-  "last_morning_posted_date": "2026-12-16",
+  "last_morning_posted_date": "2026-12-17",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1195,7 +1196,19 @@
     "https://jobs.quickin.io/ozmap/jobs/6b22d5e068e8f4001315ce8b",
     "https://vertigo.inhire.app/vagas/d23c798c-bf4e-4be2-bf7e-e7d68859bba6/arquiteto-de-solucoes-senior",
     "https://credaluga.inhire.app/vagas/27f4d8e5-f409-48a1-81bb-caa5345edd5a/engenheiro-de-dados-e-ia",
-    "https://leega.gupy.io/job/eyjqb2jjzci6mtmwndeymjcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://leega.gupy.io/job/eyjqb2jjzci6mtmwndeymjcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://redemoura.gupy.io/job/eyjqb2jjzci6mtmwmzixmzusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://dexco.gupy.io/job/eyjqb2jjzci6mtmwndm0nzksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vagas.solides.com.br/vaga/968091/analista-fiscal",
+    "https://www.infojobs.com.br/vaga-de-analista-departamento-pessoal-ferias-rescisoes-em-sao-paulo__12315368.aspx",
+    "https://cerc.inhire.app/vagas/f9762798-fc6f-4a70-a6a8-eefcf0a2aa11/engenheiro-a-de-software-senior",
+    "https://fcamara.gupy.io/job/eyjqb2jjzci6mtmwndqyotcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://viveo.gupy.io/job/eyjqb2jjzci6mtmwndq2nzmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://skyone.inhire.app/vagas/108f5360-746a-41eb-b1ac-efc920908003/strategic-cs-manager",
+    "https://vemproitau.gupy.io/job/eyjqb2jjzci6mtmwmtu1mzysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://carreirasype.gupy.io/job/eyjqb2jjzci6mtmwmjmymtasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://adrianavilarinho.gupy.io/job/eyjqb2jjzci6mtmwndq4mjesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://golcarreiras.gupy.io/job/eyjqb2jjzci6mtmwndqymzesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -1984,6 +1997,18 @@
     "ozmap:senior software developer  int",
     "vertigo tecnologia:arquiteto de soluções sênior",
     "credaluga:engenheiro de dados e ia",
-    "leega consultoria:desenvolvedor de software sêni"
+    "leega consultoria:desenvolvedor de software sêni",
+    "baterias moura:vendedor trainee  belémpa",
+    "dexco:analista de relacionamento de ",
+    "ajs e associados desenvol:analista fiscal",
+    "unifisa:analista de departamento pesso",
+    "cerc:engenheiroa de software sênior",
+    "venha ser sanguelaranja:desenvolvedor full stack javar",
+    "viveo:coordenador a de atendimento a",
+    "skyone:strategic cs manager",
+    "itaú unibanco:analista sênior de consumer ma",
+    "carreiras ypê:analista marketing pleno",
+    "grupo adriana vilarinho:especialista de planejamento f",
+    "gol linhas aéreas:analista de suprimentos sênior"
   ]
 }
