@@ -1,13 +1,7 @@
 {
-  "last_daily_posted_date": "2026-12-17",
+  "last_daily_posted_date": "2026-12-18",
   "last_weekly_posted_date": "2026-12-11",
   "history": [
-    {
-      "date": "2026-11-16",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-16T07:38:57.844739-03:00"
-    },
     {
       "date": "2026-11-16",
       "type": "morning_desperta",
@@ -395,6 +389,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-18T08:03:53.831070-03:00",
       "urn": "urn:li:share:7539646616723456000"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-18T19:23:55.326992-03:00",
+      "urn": "urn:li:share:7539817750760951808"
     }
   ],
   "last_morning_posted_date": "2026-12-18",
@@ -1234,7 +1235,19 @@
     "https://loud.gupy.io/job/eyjqb2jjzci6mtmwnta2mzksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://alvoarlacteos.gupy.io/job/eyjqb2jjzci6mtmwnta1nzgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://semparar.gupy.io/job/eyjqb2jjzci6mtmwnta3njgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://atlanticnickel.gupy.io/job/eyjqb2jjzci6mtmwmzc5njqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://atlanticnickel.gupy.io/job/eyjqb2jjzci6mtmwmzc5njqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://superfrete.inhire.app/vagas/48307937-c083-4f1f-8aa8-e978f7ad4894/analista-financeiro-pleno",
+    "https://riachuelo.inhire.app/vagas/58dc40e2-17fb-442e-a2e9-5a279e0d7a31/cientista-de-dados-especialista",
+    "https://betha.inhire.app/vagas/35d927a4-92e8-4f32-89ff-1b6145094b44/desenvolvedor-sr-foco-em-qualidade-de-ia",
+    "https://gruposysmap.gupy.io/job/eyjqb2jjzci6mtmwmtazodesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://premiersoft.inhire.app/vagas/192c28ba-e5ac-4667-ab9e-02ddc22513ba/desenvolvedor-flutter-especialista-remoto",
+    "https://bhs.gupy.io/job/eyjqb2jjzci6mtmwntywnjksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://ninecon.inhire.app/vagas/ab496cb2-cb5f-49bf-b44c-10a878762e97/tech-recruiter-foco-em-erps-oracle",
+    "https://fcamara.gupy.io/job/eyjqb2jjzci6mtmwntq3mjksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/evtit/jobs/6b25865b43998900133b825b",
+    "https://pitang.inhire.app/vagas/934e7568-fab5-4f5f-a255-cf0658552765/pessoa-analista-de-requisitos-senior-remoto",
+    "https://programmers.inhire.app/vagas/b0b262ac-78a2-4ca0-b175-90ee87c0eadc/data-product-manager-com-ingles-home-office-brasil",
+    "https://dbservices.inhire.app/vagas/ef7da0e7-4f6f-4b96-a8e7-25788055f20b/ux-ui-designer-senior-remoto-brasil"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2059,6 +2072,18 @@
     "loud:analista comercial sr  marketi",
     "alvoar lácteos:pessoa aprendiz de trade marke",
     "sem parar corpay:analista de compras sênior",
-    "atlantic nickel:pessoa engenheira de planejame"
+    "atlantic nickel:pessoa engenheira de planejame",
+    "superfrete:analista financeiro pleno",
+    "riachuelo:cientista de dados especialist",
+    "betha:desenvolvedor sr  foco em qual",
+    "grupo sysmap:analista de automação rpa",
+    "premiersoft:desenvolvedor flutter especial",
+    "somos bhs:pessoa desenvolvedora backend ",
+    "ninecon:tech recruiter  foco em erps o",
+    "venha ser sanguelaranja:analista de qa  especialista",
+    "evt:analista sênior de segurança d",
+    "pitang:pessoa analista de requisitos ",
+    "programmers  ai data  sof:data product manager com inglê",
+    "dbservices:uxui designer sênior remoto  b"
   ]
 }
