@@ -365,7 +365,6 @@ TARGETS = (
     ("beq", fetch_beq),
     ("forza", fetch_forza),
     ("saleco", fetch_saleco),
-    ("elis", fetch_elis),
     ("flash", fetch_flash),
     ("neon", fetch_neon),
     ("zippi", fetch_zippi),
