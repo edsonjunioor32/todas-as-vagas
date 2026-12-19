@@ -3,12 +3,6 @@
   "last_weekly_posted_date": "2026-12-18",
   "history": [
     {
-      "date": "2026-11-16",
-      "type": "daily",
-      "jobs_count": 12,
-      "timestamp": "2026-11-16T18:46:10.309254-03:00"
-    },
-    {
       "date": "2026-11-17",
       "type": "morning_desperta",
       "jobs_count": 12,
@@ -397,9 +391,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-18T22:22:26.359648-03:00",
       "urn": "urn:li:share:7539862676043108352"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-19T08:04:16.550456-03:00",
+      "urn": "urn:li:share:7540009100106047489"
     }
   ],
-  "last_morning_posted_date": "2026-12-18",
+  "last_morning_posted_date": "2026-12-19",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1260,7 +1261,19 @@
     "https://atento.gupy.io/job/eyjqb2jjzci6mtmwnta1ntqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://jobs.quickin.io/mollicait/jobs/6b23e6a010d1f10013c97750",
     "https://vagas.solides.com.br/vaga/968664/product-manager-senior",
-    "https://vagas.solides.com.br/vaga/969037/nutricionista-brasilia"
+    "https://vagas.solides.com.br/vaga/969037/nutricionista-brasilia",
+    "https://wavin.inhire.app/vagas/6b8fb68f-b27f-4d27-ac9d-292390eb0d0a/pessoa-vendedora-salvador-ba-ou-recife-pe-vaga-extena",
+    "https://grupoboticario.gupy.io/job/eyjqb2jjzci6mtmwntq1odmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://kpmg.inhire.app/vagas/ccbb97ea-60eb-4575-a9ab-c1e5e02b336d/analista-fiscal-sr-bpo-sao-paulo-sp-modelo-hibrido",
+    "https://conexaotalento.gupy.io/job/eyjqb2jjzci6mtmwnty5mjksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vemproitau.gupy.io/job/eyjqb2jjzci6mtmwmta4otisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://stefanini.gupy.io/job/eyjqb2jjzci6mtmwnta5mdisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://grupofoodnation.inhire.app/vagas/8753dd1b-66c4-4340-93cd-0ad221471bb1/customer-success",
+    "https://clicksign.gupy.io/job/eyjqb2jjzci6mtmwnty4ndqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://werecruiter.gupy.io/job/eyjqb2jjzci6mtmwntyzndqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://integracsc.gupy.io/job/eyjqb2jjzci6mtmwndu2ntqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vagasmaispetoficial.gupy.io/job/eyjqb2jjzci6mtmwnty3mjysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://wilsonsons.gupy.io/job/eyjqb2jjzci6mtmwntyzntisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2109,6 +2122,18 @@
     "atento brasil:especialista em relacionamento",
     "mollica it:pessoa consultora técnica serv",
     "cakto pay ltda:product manager  sênior",
-    "grupo fapes:nutricionista  brasília"
+    "grupo fapes:nutricionista  brasília",
+    "orbia amanco wavin:pessoa vendedora  salvadorba o",
+    "grupo boticário:pessoa consultora de vendas  s",
+    "kpmg:analista fiscal sr bpo  são pa",
+    "conexão talento:coordenadora de recursos human",
+    "itaú unibanco:analista de dados sênior",
+    "stefanini group:analista de suporte jr n1",
+    "grupo food nation:customer success",
+    "clicksign:especialista em gestão e expan",
+    "recrutamento para área de:analista de marketing digital ",
+    "integra csc:analista de marketing eventos ",
+    "mais pet planos veterinár:analista de planejamento de ob",
+    "wilson sons:estágio  planejamento de manut"
   ]
 }
