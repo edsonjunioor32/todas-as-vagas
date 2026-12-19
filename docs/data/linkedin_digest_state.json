@@ -1,13 +1,7 @@
 {
   "last_daily_posted_date": "2026-12-18",
-  "last_weekly_posted_date": "2026-12-11",
+  "last_weekly_posted_date": "2026-12-18",
   "history": [
-    {
-      "date": "2026-11-16",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-16T07:39:50.241392-03:00"
-    },
     {
       "date": "2026-11-16",
       "type": "daily",
@@ -396,6 +390,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-18T19:23:55.326992-03:00",
       "urn": "urn:li:share:7539817750760951808"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "weekly_executive",
+      "jobs_count": 12,
+      "timestamp": "2026-12-18T22:22:26.359648-03:00",
+      "urn": "urn:li:share:7539862676043108352"
     }
   ],
   "last_morning_posted_date": "2026-12-18",
@@ -1247,7 +1248,19 @@
     "https://jobs.quickin.io/evtit/jobs/6b25865b43998900133b825b",
     "https://pitang.inhire.app/vagas/934e7568-fab5-4f5f-a255-cf0658552765/pessoa-analista-de-requisitos-senior-remoto",
     "https://programmers.inhire.app/vagas/b0b262ac-78a2-4ca0-b175-90ee87c0eadc/data-product-manager-com-ingles-home-office-brasil",
-    "https://dbservices.inhire.app/vagas/ef7da0e7-4f6f-4b96-a8e7-25788055f20b/ux-ui-designer-senior-remoto-brasil"
+    "https://dbservices.inhire.app/vagas/ef7da0e7-4f6f-4b96-a8e7-25788055f20b/ux-ui-designer-senior-remoto-brasil",
+    "https://novaescola.gupy.io/job/eyjqb2jjzci6mtmwntuwnzysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://mjv.inhire.app/vagas/b3be1fd8-1773-4ae9-949a-ab690ef2f057/gerente-de-projetos-agil",
+    "https://vemseralvorada.gupy.io/job/eyjqb2jjzci6mtmwntm3odusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/gozuri/jobs/6b254dcb2e1a460012e1b307",
+    "https://stefanini.gupy.io/job/eyjqb2jjzci6mtmwndczmjmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/addvisor/jobs/6b2539242e1a460012d2846c",
+    "https://frete.inhire.app/vagas/0e876b57-734a-4444-a296-cef5258e2e15/principal-software-engineer-backend",
+    "https://kryptus.gupy.io/job/eyjqb2jjzci6mtmwntiwmzasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://atento.gupy.io/job/eyjqb2jjzci6mtmwnta1ntqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/mollicait/jobs/6b23e6a010d1f10013c97750",
+    "https://vagas.solides.com.br/vaga/968664/product-manager-senior",
+    "https://vagas.solides.com.br/vaga/969037/nutricionista-brasilia"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2084,6 +2097,18 @@
     "evt:analista sênior de segurança d",
     "pitang:pessoa analista de requisitos ",
     "programmers  ai data  sof:data product manager com inglê",
-    "dbservices:uxui designer sênior remoto  b"
+    "dbservices:uxui designer sênior remoto  b",
+    "associação nova escola:pessoa product manager  produt",
+    "mjv innovation:gerente de projetos ágil",
+    "alvorada produtos agropec:representante comercial pj  na",
+    "zuri  wf:coordenador contábil",
+    "stefanini group:gerente de projetos senior  rp",
+    "addvisor:sap hypercare incident manager",
+    "fretecom:principal software engineer  b",
+    "kryptus:especialista em segurança da i",
+    "atento brasil:especialista em relacionamento",
+    "mollica it:pessoa consultora técnica serv",
+    "cakto pay ltda:product manager  sênior",
+    "grupo fapes:nutricionista  brasília"
   ]
 }
