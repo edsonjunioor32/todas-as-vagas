@@ -636,6 +636,10 @@
     "tenantName": "dealerspace"
   },
   {
+    "slug": "dedalus-trial",
+    "tenantName": "dedalus-trial"
+  },
+  {
     "slug": "deloitte",
     "tenantName": "Deloitte"
   },
