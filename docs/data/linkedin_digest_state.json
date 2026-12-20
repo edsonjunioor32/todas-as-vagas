@@ -4,12 +4,6 @@
   "history": [
     {
       "date": "2026-11-17",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-17T08:06:16.890806-03:00"
-    },
-    {
-      "date": "2026-11-17",
       "type": "daily",
       "jobs_count": 12,
       "timestamp": "2026-11-17T19:20:01.181018-03:00",
@@ -398,9 +392,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-19T08:04:16.550456-03:00",
       "urn": "urn:li:share:7540009100106047489"
+    },
+    {
+      "date": "2026-12-20",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-20T08:03:48.020081-03:00",
+      "urn": "urn:li:share:7540371368136134657"
     }
   ],
-  "last_morning_posted_date": "2026-12-19",
+  "last_morning_posted_date": "2026-12-20",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1273,7 +1274,19 @@
     "https://werecruiter.gupy.io/job/eyjqb2jjzci6mtmwntyzndqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://integracsc.gupy.io/job/eyjqb2jjzci6mtmwndu2ntqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://vagasmaispetoficial.gupy.io/job/eyjqb2jjzci6mtmwnty3mjysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://wilsonsons.gupy.io/job/eyjqb2jjzci6mtmwntyzntisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://wilsonsons.gupy.io/job/eyjqb2jjzci6mtmwntyzntisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://inbrands.gupy.io/job/eyjqb2jjzci6mti5nzu5ndesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vemserbalaroti.gupy.io/job/eyjqb2jjzci6mtmwntc5mjcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vibra.gupy.io/job/eyjqb2jjzci6mtmwntu5ndmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://cacaushow-hoteis.gupy.io/job/eyjqb2jjzci6mtmwntc4njasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://db1.inhire.app/vagas/1d0cc4c8-d0d7-43d9-9798-bd4b2b2b117a/desenvolvedor-a-orientado-a-a-problemas",
+    "https://cerc.inhire.app/vagas/2e47992e-fc58-4655-8ac4-8f31b91e5d29/engenheiro-a-de-software-pleno",
+    "https://www.infojobs.com.br/vaga-de-vagas-academia-gavicoes-assistente-ouvidoria-home-em-sao-paulo__12321285.aspx",
+    "https://www.infojobs.com.br/vaga-de-assistente-atendimento-ao-cliente-home-office-em-sao-paulo__12321398.aspx",
+    "https://vibraenergia.gupy.io/job/eyjqb2jjzci6mtmwntc5mjusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://cacaushow-parques.gupy.io/job/eyjqb2jjzci6mtmwntc2njgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vagas.solides.com.br/vaga/qqgptz1ils/analista-de-logistica-pl",
+    "https://bagaggio.gupy.io/job/eyjqb2jjzci6mtmwntyyndysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2134,6 +2147,18 @@
     "recrutamento para área de:analista de marketing digital ",
     "integra csc:analista de marketing eventos ",
     "mais pet planos veterinár:analista de planejamento de ob",
-    "wilson sons:estágio  planejamento de manut"
+    "wilson sons:estágio  planejamento de manut",
+    "inbrands:vendedora",
+    "vem ser balaroti:vendedor de loja",
+    "vibra foods:assistente administrativo  fac",
+    "hotéis:analista financeiro hotel  cac",
+    "db1 group:desenvolvedora orientadoa a pr",
+    "cerc:engenheiroa de software pleno",
+    "espaco physical santo exp:vagas academia gaviçoes  assis",
+    "snack express:assistente de atendimento ao c",
+    "vibra energia:analista de trade marketing jr",
+    "parques:coordenadora de marketing e ve",
+    "pg química:analista de logistica pl",
+    "bagaggio:estagiário de planejamento com"
   ]
 }
