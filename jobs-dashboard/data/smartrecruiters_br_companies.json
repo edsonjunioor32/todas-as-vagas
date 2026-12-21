@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-17T03:36:56.227311+00:00",
+  "generated_at": "2026-12-21T19:34:21.436867+00:00",
   "source": "sonda multi-keyword (21 keywords) validada ao vivo em 2026-12-12; seed acumulativa: coleta seed + descoberta do ciclo, empresa so sai com evidencia",
-  "company_count": 72,
+  "company_count": 73,
   "companies": [
     {
       "identifier": "Accor",
@@ -288,6 +288,11 @@
       "identifier": "RHSoftwareLtda",
       "company": "RH Software Ltda",
       "brazil_jobs": 4
+    },
+    {
+      "identifier": "Rotork1",
+      "company": "Rotork1",
+      "brazil_jobs": 3
     },
     {
       "identifier": "SAPITBusinessSysteme",
