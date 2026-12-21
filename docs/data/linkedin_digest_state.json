@@ -1,13 +1,7 @@
 {
-  "last_daily_posted_date": "2026-12-18",
+  "last_daily_posted_date": "2026-12-21",
   "last_weekly_posted_date": "2026-12-18",
   "history": [
-    {
-      "date": "2026-11-18",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-18T08:03:14.150250-03:00"
-    },
     {
       "date": "2026-11-18",
       "type": "daily",
@@ -399,6 +393,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-21T08:03:44.615719-03:00",
       "urn": "urn:li:share:7540733741694865408"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-21T20:04:03.089717-03:00",
+      "urn": "urn:li:share:7540915013230817280"
     }
   ],
   "last_morning_posted_date": "2026-12-21",
@@ -1298,7 +1299,19 @@
     "https://randoncorp.gupy.io/job/eyjqb2jjzci6mtmwndg0ndcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://www.infojobs.com.br/vaga-de-promotor-trade-marketing-em-sao-paulo__12321607.aspx",
     "https://www.infojobs.com.br/vaga-de-70-vagas-freelancer-auxiliar-logistica-em-bahia__12321590.aspx",
-    "https://www.infojobs.com.br/vaga-de-analista-planejamento-demanda-vaga-temporaria-9-meses-em-sao-paulo__12321778.aspx"
+    "https://www.infojobs.com.br/vaga-de-analista-planejamento-demanda-vaga-temporaria-9-meses-em-sao-paulo__12321778.aspx",
+    "https://www.geekhunter.com/pt/saphira-tech/jobs/engenheiro-de-dados-senior-aws-1",
+    "https://aircompany.gupy.io/job/eyjqb2jjzci6mtmwnji2otasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://softexpert.gupy.io/job/eyjqb2jjzci6mtmwnjmymdesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://carreiras.inhire.app/vagas/a52d6b3a-055f-46e0-83cc-dd82c42a1a4e/product-designer-senior",
+    "https://safetec.gupy.io/job/eyjqb2jjzci6mtmwnjmynzesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://zallpy.inhire.app/vagas/6171a0f2-537c-486a-a4bd-41d3aeeba1cc/pessoa-desenvolvedora-fullstack-java-senior",
+    "https://www.geekhunter.com/pt/x-via-tecnologia/jobs/engenheiro-de-software-pl--1",
+    "https://vetta.gupy.io/job/eyjqb2jjzci6mtmwnje2nzysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://bemobi.inhire.app/vagas/a47ef6b2-f510-4081-82f2-860d95f9b27b/analista-de-noc-i",
+    "https://montreal.gupy.io/job/eyjqb2jjzci6mtmwntq1nzqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://mjv.inhire.app/vagas/cfe3caba-5f98-41f4-8f01-acf640471767/banco-de-talentos-pessoa-arquiteta-de-ia",
+    "https://www.geekhunter.com/pt/nava-technology-for-business-1/jobs/desenvolvedor-fullstack--net-angular-pleno-1"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2183,6 +2196,18 @@
     "randoncorp:analista de marketing comunica",
     "work on:promotor de trade marketing",
     "enfok:vagas  freelancer  auxiliar lo",
-    "assigna consultoria em ge:analista de planejamento de de"
+    "assigna consultoria em ge:analista de planejamento de de",
+    "saphira tech:engenheiro de dados sênior aws",
+    "air company:bigdata data analyst specialis",
+    "carreiras softexpert:desenvolvedora full stack plen",
+    "inhire:product designer sênior",
+    "safetec:arquiteto de soluções google c",
+    "zallpy digital:pessoa desenvolvedora fullstac",
+    "x via tecnologia:engenheiro de software  plenos",
+    "vetta tecnologia:analista devops pleno",
+    "bemobi:analista de noc i",
+    "montreal  tecnologia e in:desenvolvedor java júnior  tra",
+    "mjv innovation:banco de talentos pessoa arqui",
+    "nava technology for busin:desenvolvedor fullstack netang"
   ]
 }
