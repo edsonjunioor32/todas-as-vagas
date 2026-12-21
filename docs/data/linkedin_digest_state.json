@@ -3,13 +3,6 @@
   "last_weekly_posted_date": "2026-12-18",
   "history": [
     {
-      "date": "2026-11-17",
-      "type": "daily",
-      "jobs_count": 12,
-      "timestamp": "2026-11-17T19:20:01.181018-03:00",
-      "urn": "urn:li:share:7528582743916597248"
-    },
-    {
       "date": "2026-11-18",
       "type": "morning_desperta",
       "jobs_count": 12,
@@ -399,9 +392,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-20T08:03:48.020081-03:00",
       "urn": "urn:li:share:7540371368136134657"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-21T08:03:44.615719-03:00",
+      "urn": "urn:li:share:7540733741694865408"
     }
   ],
-  "last_morning_posted_date": "2026-12-20",
+  "last_morning_posted_date": "2026-12-21",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1286,7 +1286,19 @@
     "https://vibraenergia.gupy.io/job/eyjqb2jjzci6mtmwntc5mjusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://cacaushow-parques.gupy.io/job/eyjqb2jjzci6mtmwntc2njgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://vagas.solides.com.br/vaga/qqgptz1ils/analista-de-logistica-pl",
-    "https://bagaggio.gupy.io/job/eyjqb2jjzci6mtmwntyyndysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://bagaggio.gupy.io/job/eyjqb2jjzci6mtmwntyyndysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-vendedorcloser-em-sao-paulo__12321576.aspx",
+    "https://positivosmais.pandape.infojobs.com.br/detail/3646314",
+    "https://jhsf.gupy.io/job/eyjqb2jjzci6mtmwntgxmjasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-analista-financeiro-em-sao-paulo__12321598.aspx",
+    "https://v360.inhire.app/vagas/447cbd7b-b9ca-4f1d-b768-37d6844cb9fc/analista-de-suporte-junior",
+    "https://jobs.quickin.io/infox/jobs/6a79e89e99e8030012e12a3e",
+    "https://db1.inhire.app/vagas/a761ded2-ef86-405b-97b7-584d313593e1/coordenador-a-de-cs",
+    "https://vemprasabesp.gupy.io/job/eyjqb2jjzci6mti4mzyzmzmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://randoncorp.gupy.io/job/eyjqb2jjzci6mtmwndg0ndcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-promotor-trade-marketing-em-sao-paulo__12321607.aspx",
+    "https://www.infojobs.com.br/vaga-de-70-vagas-freelancer-auxiliar-logistica-em-bahia__12321590.aspx",
+    "https://www.infojobs.com.br/vaga-de-analista-planejamento-demanda-vaga-temporaria-9-meses-em-sao-paulo__12321778.aspx"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2159,6 +2171,18 @@
     "vibra energia:analista de trade marketing jr",
     "parques:coordenadora de marketing e ve",
     "pg química:analista de logistica pl",
-    "bagaggio:estagiário de planejamento com"
+    "bagaggio:estagiário de planejamento com",
+    "cartão de todos parelheir:vendedorcloser",
+    "positivo s:consultor de vendas sr",
+    "jhsf  holding:analista fiscal júnior  holdin",
+    "encontra rh:analista financeiro",
+    "v360:analista de suporte junior",
+    "infox tecnologia:arquitetoa de software java",
+    "db1 group:coordenador a de cs",
+    "sabesp:gerente de serviços financeiro",
+    "randoncorp:analista de marketing comunica",
+    "work on:promotor de trade marketing",
+    "enfok:vagas  freelancer  auxiliar lo",
+    "assigna consultoria em ge:analista de planejamento de de"
   ]
 }
