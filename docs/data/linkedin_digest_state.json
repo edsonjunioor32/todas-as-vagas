@@ -1,13 +1,7 @@
 {
-  "last_daily_posted_date": "2026-12-21",
+  "last_daily_posted_date": "2026-12-22",
   "last_weekly_posted_date": "2026-12-18",
   "history": [
-    {
-      "date": "2026-11-19",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-19T08:03:07.858938-03:00"
-    },
     {
       "date": "2026-11-19",
       "type": "daily",
@@ -400,6 +394,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-22T08:03:30.342403-03:00",
       "urn": "urn:li:share:7541096069737369602"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-22T20:29:21.940429-03:00",
+      "urn": "urn:li:share:7541283771296403456"
     }
   ],
   "last_morning_posted_date": "2026-12-22",
@@ -1323,7 +1324,19 @@
     "https://fcamara.gupy.io/job/eyjqb2jjzci6mtmwnje5mzisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://db1.inhire.app/vagas/b6d6bd4e-87ff-4809-9e43-34ddfb19bb46/analista-de-growth-pleno-i-executivo-de-vendas-i-consignet-i-presencial",
     "https://vagas.solides.com.br/vaga/969704/auxiliar-de-logistica",
-    "https://www.infojobs.com.br/vaga-de-supevisor-logistica-em-sao-paulo__12325134.aspx"
+    "https://www.infojobs.com.br/vaga-de-supevisor-logistica-em-sao-paulo__12325134.aspx",
+    "https://riachuelo.inhire.app/vagas/4bc2f509-4e9b-4545-a9a2-b87d72fc6a57/analista-sistemas-pl",
+    "https://zenvia.gupy.io/job/eyjqb2jjzci6mti5ote4mjesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://mazzatech.inhire.app/vagas/f60d0477-be98-419e-88f6-162018cdff33/3831-analista-funcional-pleno",
+    "https://tozzinifreire.gupy.io/job/eyjqb2jjzci6mtmwnjk1odysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://carreiras-semantix.inhire.app/vagas/b2de137c-a6e2-4564-99f6-d5e1dda53975/engenheiro-a-de-ia-python-e-solucoes-com-ia-senior",
+    "https://radix.inhire.app/vagas/16dd03a4-690e-4f2d-8b8a-2c8cfbc3621f/profissional-analista-de-engenharia-de-automacao-senior",
+    "https://deloitte.inhire.app/vagas/b95834a4-fee7-42c7-b0de-a09fdbcba29a/banco-de-talentos-consultor-a-sap-successfactors-data-migration",
+    "https://neogridcarreiras.gupy.io/job/eyjqb2jjzci6mti5njc0njmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://starian.gupy.io/job/eyjqb2jjzci6mtmwmtq2ndisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://frameworkdigital.inhire.app/vagas/3ad11ed5-7bed-42c4-88b5-511186658f63/engenheiro-de-dados-especialista",
+    "https://jobs.quickin.io/am53/jobs/6b2acd72d385dc001346e011",
+    "https://ninecon.inhire.app/vagas/13b71e05-d642-4057-95c3-c8daa0195b4d/analista-de-sustentacao-de-sistemas-n2-n3-foco-em-documentos-fiscais-eletronicos-e-rpa"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2232,6 +2245,18 @@
     "venha ser sanguelaranja:pessoa product designer pleno",
     "db1 group:analista de growth pleno i exe",
     "via certa distribuidora:auxiliar de logistica",
-    "empresa confidencial:supevisor  logistica"
+    "empresa confidencial:supevisor  logistica",
+    "riachuelo:analista sistemas pl",
+    "zenvia jobs:analista de faturamento pleno ",
+    "mazzatech:analista funcional pleno",
+    "tozzinifreire advogados:auxiliar jurídico  contencioso",
+    "semantix:engenheiroa de ia python  solu",
+    "radix:profissional analista de engen",
+    "deloitte:banco de talentos  consultora ",
+    "neogrid carreiras:cloud engineer sênior",
+    "starian:pessoa coordenadora de desenvo",
+    "framework:engenheiro de dados especialis",
+    "am53 tech recruitment:arquiteto de dados sr",
+    "ninecon:analista de sustentação de sis"
   ]
 }
