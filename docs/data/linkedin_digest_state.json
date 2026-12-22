@@ -3,13 +3,6 @@
   "last_weekly_posted_date": "2026-12-18",
   "history": [
     {
-      "date": "2026-11-18",
-      "type": "daily",
-      "jobs_count": 12,
-      "timestamp": "2026-11-18T20:05:14.184697-03:00",
-      "urn": "urn:li:share:7528956511155511296"
-    },
-    {
       "date": "2026-11-19",
       "type": "morning_desperta",
       "jobs_count": 12,
@@ -400,9 +393,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-21T20:04:03.089717-03:00",
       "urn": "urn:li:share:7540915013230817280"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-22T08:03:30.342403-03:00",
+      "urn": "urn:li:share:7541096069737369602"
     }
   ],
-  "last_morning_posted_date": "2026-12-21",
+  "last_morning_posted_date": "2026-12-22",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1311,7 +1311,19 @@
     "https://bemobi.inhire.app/vagas/a47ef6b2-f510-4081-82f2-860d95f9b27b/analista-de-noc-i",
     "https://montreal.gupy.io/job/eyjqb2jjzci6mtmwntq1nzqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://mjv.inhire.app/vagas/cfe3caba-5f98-41f4-8f01-acf640471767/banco-de-talentos-pessoa-arquiteta-de-ia",
-    "https://www.geekhunter.com/pt/nava-technology-for-business-1/jobs/desenvolvedor-fullstack--net-angular-pleno-1"
+    "https://www.geekhunter.com/pt/nava-technology-for-business-1/jobs/desenvolvedor-fullstack--net-angular-pleno-1",
+    "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mtmwmze2njasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vagas.solides.com.br/vaga/969701/consultor-de-vendas-serra-es",
+    "https://www.infojobs.com.br/vaga-de-assistente-administrativo-recepcionista-em-parana__12325144.aspx",
+    "https://contabilizei.inhire.app/vagas/da9f69cb-87e4-4410-a5cf-8e93612da847/fiscal-analista-fiscal-pleno",
+    "https://mazzatech.inhire.app/vagas/a6f05113-4a1a-4cf1-b6c2-9764e86d5f3f/3816-desenvolvedor-senior-python-ia",
+    "https://mtpbrasil.gupy.io/job/eyjqb2jjzci6mtmwnjm5mzesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://solarcocacola.gupy.io/job/eyjqb2jjzci6mtmwnjm2mtisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://cimentoapodi.gupy.io/job/eyjqb2jjzci6mtmwnjixnjysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://fcamara.gupy.io/job/eyjqb2jjzci6mtmwnje5mzisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://db1.inhire.app/vagas/b6d6bd4e-87ff-4809-9e43-34ddfb19bb46/analista-de-growth-pleno-i-executivo-de-vendas-i-consignet-i-presencial",
+    "https://vagas.solides.com.br/vaga/969704/auxiliar-de-logistica",
+    "https://www.infojobs.com.br/vaga-de-supevisor-logistica-em-sao-paulo__12325134.aspx"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2208,6 +2220,18 @@
     "bemobi:analista de noc i",
     "montreal  tecnologia e in:desenvolvedor java júnior  tra",
     "mjv innovation:banco de talentos pessoa arqui",
-    "nava technology for busin:desenvolvedor fullstack netang"
+    "nava technology for busin:desenvolvedor fullstack netang",
+    "centauro talentos:vendedor a  campinas shopping",
+    "grupo prime:consultor de vendas  serraes",
+    "mariel margarita lougedo:assistente administrativo rece",
+    "contabilizei:fiscal analista fiscal pleno",
+    "mazzatech:desenvolvedor sênior  python  ",
+    "mtp métodos e tecnologia :analista qa junior",
+    "solar cocacola:coordenadora de csc  benefício",
+    "cimento apodi:analista de remuneração pleno ",
+    "venha ser sanguelaranja:pessoa product designer pleno",
+    "db1 group:analista de growth pleno i exe",
+    "via certa distribuidora:auxiliar de logistica",
+    "empresa confidencial:supevisor  logistica"
   ]
 }
