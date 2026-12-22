@@ -144,6 +144,10 @@
     "tenantName": "AMcom"
   },
   {
+    "slug": "anacouto",
+    "tenantName": "anacouto"
+  },
+  {
     "slug": "appfacilita",
     "tenantName": "App Facilita"
   },
@@ -654,6 +658,10 @@
   {
     "slug": "digix",
     "tenantName": "Digix"
+  },
+  {
+    "slug": "direcionalengenharia",
+    "tenantName": "direcionalengenharia"
   },
   {
     "slug": "dock",
@@ -1788,6 +1796,10 @@
     "tenantName": "Platform Builders"
   },
   {
+    "slug": "play9",
+    "tenantName": "play9"
+  },
+  {
     "slug": "plugin",
     "tenantName": "plugin"
   },
@@ -1916,6 +1928,10 @@
     "tenantName": "Reclame AQUI"
   },
   {
+    "slug": "recordbrasilia",
+    "tenantName": "recordbrasilia"
+  },
+  {
     "slug": "reidopitaco",
     "tenantName": "Rei do Pitaco"
   },
@@ -1954,6 +1970,10 @@
   {
     "slug": "rochaebarcellos",
     "tenantName": "rochaebarcellos"
+  },
+  {
+    "slug": "rockencantech",
+    "tenantName": "rockencantech"
   },
   {
     "slug": "rpo-abinbev",
@@ -2104,6 +2124,10 @@
     "tenantName": "Sotran"
   },
   {
+    "slug": "sotreq-poc",
+    "tenantName": "sotreq-poc"
+  },
+  {
     "slug": "spun",
     "tenantName": "spun"
   },
@@ -2122,6 +2146,10 @@
   {
     "slug": "strm-music",
     "tenantName": "Strm Music"
+  },
+  {
+    "slug": "suaquadra",
+    "tenantName": "suaquadra"
   },
   {
     "slug": "sunne",
@@ -2202,6 +2230,10 @@
   {
     "slug": "thewolvescompany",
     "tenantName": "The Wolves Company"
+  },
+  {
+    "slug": "thomascase",
+    "tenantName": "thomascase"
   },
   {
     "slug": "thunderstecnologia",
