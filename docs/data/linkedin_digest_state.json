@@ -3,13 +3,6 @@
   "last_weekly_posted_date": "2026-12-18",
   "history": [
     {
-      "date": "2026-11-19",
-      "type": "daily",
-      "jobs_count": 12,
-      "timestamp": "2026-11-19T20:04:23.319322-03:00",
-      "urn": "urn:li:share:7529318685853908992"
-    },
-    {
       "date": "2026-11-20",
       "type": "morning_desperta",
       "jobs_count": 12,
@@ -401,9 +394,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-22T20:29:21.940429-03:00",
       "urn": "urn:li:share:7541283771296403456"
+    },
+    {
+      "date": "2026-12-23",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-23T08:04:02.635918-03:00",
+      "urn": "urn:li:share:7541458593225674752"
     }
   ],
-  "last_morning_posted_date": "2026-12-22",
+  "last_morning_posted_date": "2026-12-23",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1336,7 +1336,19 @@
     "https://starian.gupy.io/job/eyjqb2jjzci6mtmwmtq2ndisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://frameworkdigital.inhire.app/vagas/3ad11ed5-7bed-42c4-88b5-511186658f63/engenheiro-de-dados-especialista",
     "https://jobs.quickin.io/am53/jobs/6b2acd72d385dc001346e011",
-    "https://ninecon.inhire.app/vagas/13b71e05-d642-4057-95c3-c8daa0195b4d/analista-de-sustentacao-de-sistemas-n2-n3-foco-em-documentos-fiscais-eletronicos-e-rpa"
+    "https://ninecon.inhire.app/vagas/13b71e05-d642-4057-95c3-c8daa0195b4d/analista-de-sustentacao-de-sistemas-n2-n3-foco-em-documentos-fiscais-eletronicos-e-rpa",
+    "https://grupoalthaia.gupy.io/job/eyjqb2jjzci6mtmwnjq0otksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://grupolider.inhire.app/vagas/f38038a7-dab5-458e-8dd4-28ad965549a2/vendedor-de-veiculos-carlider-vitoria-es",
+    "https://www.infojobs.com.br/vaga-de-assistente-administrativo-home-office-experiencia-em-__12328099.aspx",
+    "https://j-f.gupy.io/job/eyjqb2jjzci6mtmwnjkzntusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://dataside.inhire.app/vagas/5a4ff079-b208-4e69-ba76-40554e6f4791/desenvolvedor-fullstack-pleno-remoto",
+    "https://mazzatech.inhire.app/vagas/5ffb7753-5da1-44af-82ea-cf6560c05369/3817-analista-desenvolvedor-oracle-plsql-tms",
+    "https://localiza.gupy.io/job/eyjqb2jjzci6mtmwmzu4njqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://atento.gupy.io/job/eyjqb2jjzci6mtmwnjk2otmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://rededor.gupy.io/job/eyjqb2jjzci6mtmwnjq2mjqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://grupodaycoval.inhire.app/vagas/2bbcce90-e869-4e5e-8c0d-ff1dcb2d8701/estagio-em-design-marketing",
+    "https://grupohidrautorque.gupy.io/job/eyjqb2jjzci6mtmwnjc0njqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://rondolog.gupy.io/job/eyjqb2jjzci6mtmwnjk0odmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2257,6 +2269,18 @@
     "starian:pessoa coordenadora de desenvo",
     "framework:engenheiro de dados especialis",
     "am53 tech recruitment:arquiteto de dados sr",
-    "ninecon:analista de sustentação de sis"
+    "ninecon:analista de sustentação de sis",
+    "oportunidades grupo altha:analista de inteligência de me",
+    "grupo lider:vendedor de veículos  carlider",
+    "grupo oikos:assistente administrativo home",
+    "jf investimentos:analista fiscal sênior",
+    "dataside:desenvolvedor fullstack pleno",
+    "mazzatech:analista desenvolvedor oracle ",
+    "localizaco:analista de dados e relacionam",
+    "atento brasil:especialista em atendimento ao",
+    "rede dor:analista de marketing sr  bioc",
+    "grupo daycoval:estágio em design marketing",
+    "grupo hidrau torque:analista planejamento de estoq",
+    "rondolog transportes:auxiliar de logistica  guarulh"
   ]
 }
