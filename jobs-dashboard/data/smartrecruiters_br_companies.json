@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T03:44:59.580009+00:00",
+  "generated_at": "2026-12-23T12:14:13.986156+00:00",
   "source": "sonda multi-keyword (21 keywords) validada ao vivo em 2026-12-12; seed acumulativa: coleta seed + descoberta do ciclo, empresa so sai com evidencia",
-  "company_count": 74,
+  "company_count": 75,
   "companies": [
     {
       "identifier": "Accor",
@@ -143,6 +143,11 @@
       "identifier": "Experian",
       "company": "Experian",
       "brazil_jobs": 177
+    },
+    {
+      "identifier": "Fastmarkets",
+      "company": "Fastmarkets",
+      "brazil_jobs": 3
     },
     {
       "identifier": "GoGeo",
