@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T12:14:13.986156+00:00",
+  "generated_at": "2026-12-23T23:19:34.694434+00:00",
   "source": "sonda multi-keyword (21 keywords) validada ao vivo em 2026-12-12; seed acumulativa: coleta seed + descoberta do ciclo, empresa so sai com evidencia",
-  "company_count": 75,
+  "company_count": 76,
   "companies": [
     {
       "identifier": "Accor",
@@ -203,6 +203,11 @@
       "identifier": "Konecranes",
       "company": "Konecranes",
       "brazil_jobs": 4
+    },
+    {
+      "identifier": "KOSTALGroup",
+      "company": "KOSTALGroup",
+      "brazil_jobs": 10
     },
     {
       "identifier": "Lesaffre",
