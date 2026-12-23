@@ -1,3 +1,10 @@
+## 2026-12-15 — Pandapé: coletor genérico fatiado (fatia 1)
+
+- Enumeração de 2026-12-15 (sitemap oficial de ofertas, Wayback, Common Crawl, urlscan e busca web; validação ao vivo board a board): 4.151 slugs candidatos, 3.692 boards vivos, 3.636 de clientes com vagas BR e 52 vazios, soma de 290.883 vagas com duplicação entre slugs da mesma empresa. Coletávamos só 4 boards hardcoded (minsait, positivosmais, elis, metalfrio) em 3 adaptadores ad-hoc, sem descoberta. Seed nova compacta `jobs-dashboard/data/pandape_boards_seed.json` com 3.687 boards de clientes (5 slugs internos/demo recusados e registrados), 87 aliases duplicados registrados como `alias_of` e fora da coleta, empresa como título do board (não nome normalizado confirmado) e `allow_empty` em boards com até 2 vagas na descoberta, incluindo os 52 vazios. Seed, não censo: board sem indexação ou com domínio customizado fica fora. `{slug}.pandape.catho.com.br` é o mesmo board que `{slug}.pandape.infojobs.com.br`; um domínio só.
+- `jobs-dashboard/sources/pandape.py` é uma fonte agregada única (registrar ~2,9 mil fontes quebraria checkpoint/saúde do pipeline): HTML SSR sem Chromium, paginação `?PageNumber=N` de 20/página conferindo o total declarado, truncamento falha o board, paralelismo baixo entre boards (4, teto 8) com backoff em 429 via `get_text`, qualquer board incompleto marca a fonte agregada como falha parcial, preservando o snapshot anterior e aproveitando as vagas válidas. FATIA 1: só boards com até 50 vagas na descoberta (2.903 boards ativos, ~39 mil vagas, ~3,7 mil páginas) e os 4 legados em fontes independentes, com orçamento de início de requisições de 1.500s e 4.500 páginas por execução (configuráveis por ambiente); chamadas já iniciadas podem terminar após esse prazo; 697 boards grandes (~238 mil vagas na descoberta) ficam pendentes de fatia seguinte, contados e impressos a cada execução. Filtro Brasil no cliente pela localização do card: UF válida/Brasil mantém, estrangeiro explícito descarta e conta, desconhecido mantém e conta.
+- Migração dos 4 legados sem quebrar IDs: vagas de minsait/positivosmais/elis/metalfrio mantêm `source` e `native_id` históricos; as fontes antigas continuam no registro e `pandape` entra separadamente (896 → 897 fontes). Vagas novas usam `source="pandape"` e `native_id="{slug}:{detail_id}"`. Rótulo `pandape` em `docs/app.js`, `docs/jobs-worker.js` e `jobs-dashboard/notify_telegram.py`. O validador dinâmico não ganha o target (rodaria os 2.903 boards no smoke); revalidação periódica da seed pelo sitemap oficial fica para fatia seguinte, fora da coleta diária.
+- Sobreposição com InfoJobs (mesmo grupo Redarbor) NÃO medida: a deduplicação entre fontes existente só sinaliza e o ganho líquido só será medido na primeira coleta real, junto com `publication_guard` e o tempo adicional na coleta geral. Testes sem rede em `jobs-dashboard/tests/test_pandape.py` (parse, paginação/total, teto da fatia, allow-empty, filtro Brasil nos 3 casos, recusa de alias/demo, falha isolada, migração dos legados) e contagem do registro (897) em `test_platform_targets.py`. Mapa de arquivos ganha coletor, seed e teste novos; contagem 277 → 280. Reversão: reverter o PR, sem apagar histórico; os adaptadores legados permanecem no código.
+
 ## 2026-12-15 — Alerta de portais sem responder recolhido no portal
 
 - A mensagem de portais sem responder há pelo menos 24 horas passa a nascer recolhida na página inicial (`docs/index.html`, `docs/app.js`, `docs/styles.css`): o resumo visível mostra a contagem de portais e o clique expande, via `details`/`summary` nativo acessível por teclado, a lista completa com a mesma explicação de antes. Sem portal falhando o alerta continua oculto e fontes pausadas continuam fora; nenhum dado, coleta ou publicação muda. Testes sem rede em `tools/filter-state.test.mjs` cobrem recolhido por padrão, contagem no resumo, texto completo expandido e ausência sem falhas. Nenhum arquivo novo: mapa e contagem inalterados. Validação visual pós-merge pendente; reversão: reverter o PR.
@@ -768,7 +775,7 @@ Se houver `dispatch_unconfirmed`, verificar manualmente o run no GitHub antes de
 
 ## Mapa dos arquivos rastreados
 
-Escopo: 277 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
+Escopo: 280 arquivos rastreados da branch `main` nesta revisão, incluindo `AGENTS.md` e `ops/ECOSYSTEM_MAP.md`. Cada linha registra a responsabilidade do arquivo; `manual` e `legado` não significam falha. A paridade 100% entre esta lista e `git ls-files` é imposta automaticamente em CI por `jobs-dashboard/tests/test_ops_file_map.py`. Os arquivos das branches `public-data`/`history-data`, os repositórios dos bots, o agente e o projeto InHire separado estão inventariados no [mapa do ecossistema](ECOSYSTEM_MAP.md), que também contém a matriz de riscos e o checklist de mudanças. Cache, banco privado da VPS e arquivos ignorados não são parte desta lista de arquivos rastreados.
 
 ### Raiz e automação GitHub
 
@@ -850,6 +857,7 @@ Escopo: 277 arquivos rastreados da branch `main` nesta revisão, incluindo `AGEN
 - `jobs-dashboard/data/recrutai_boards_seed.json` — seed auditável dos tenants públicos Recrut.AI usados pela coleta.
 - `jobs-dashboard/data/rippling_boards_seed.json` — seed auditável dos tenants públicos Rippling usados pela coleta (Skeelo fora, por ter fonte própria).
 - `jobs-dashboard/data/trakstar_boards_seed.json` — seed auditável dos tenants públicos Trakstar usados pela coleta (Sensedia fora, por ter fonte própria).
+- `jobs-dashboard/data/pandape_boards_seed.json` — seed compacta dos boards públicos Pandapé validados ao vivo (aliases e demo registrados/fora da coleta).
 - `jobs-dashboard/data/oracle_boards_seed.json` — seed auditável dos boards públicos Oracle usados pela coleta.
 - `jobs-dashboard/data/workday_boards_seed.json` — seed auditável dos boards públicos Workday usados pela coleta.
 - `jobs-dashboard/data/totvs_boards_seed.json` — seed auditável dos boards públicos TOTVS usados pela coleta.
@@ -944,6 +952,7 @@ O registro de adaptadores fica em `jobs-dashboard/sources/__init__.py`. Cada mó
 - `jobs-dashboard/sources/themuse.py` — vagas The Muse.
 - `jobs-dashboard/sources/totvs.py` — vagas TOTVS.
 - `jobs-dashboard/sources/trakstar.py` — vagas Sensedia (fonte própria) e coletor genérico Trakstar por tenant da seed.
+- `jobs-dashboard/sources/pandape.py` — coletor genérico fatiado dos boards Pandapé da seed (fonte agregada única).
 - `jobs-dashboard/sources/unlockcareer.py` — vagas Mavila Consulting via UnlockCareer.
 - `jobs-dashboard/sources/vagascom.py` — vagas Vagas.com.
 - `jobs-dashboard/sources/valorei.py` — vagas Valorei.
@@ -1023,6 +1032,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `jobs-dashboard/tests/test_source_errors.py` — classificação de falhas das fontes, erros tipados do cliente HTTP e categorias no pipeline e no resumo do Actions.
 - `jobs-dashboard/tests/test_source_volume.py` — detecção de queda de volume por fonte e resumo do Actions.
 - `jobs-dashboard/tests/test_trakstar.py` — fonte Trakstar.
+- `jobs-dashboard/tests/test_pandape.py` — fonte Pandapé.
 - `jobs-dashboard/tests/test_vagascom.py` — fonte Vagas.com.
 - `jobs-dashboard/tests/test_validate_dynamic_portals.py` — seleção, registro compartilhado, sharding e validação paralela de portais dinâmicos.
 - `jobs-dashboard/tests/test_validate_snapshot.py` — integridade do snapshot.

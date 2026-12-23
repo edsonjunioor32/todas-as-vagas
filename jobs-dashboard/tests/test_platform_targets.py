@@ -16,6 +16,7 @@ from sources import (  # noqa: E402
     convagas,
     eightfold,
     oracle_careers,
+    pandape,
     quickin,
     recrut_ai,
     rippling,
@@ -508,8 +509,11 @@ class PlatformTargetTests(unittest.TestCase):
     def test_registry_keeps_every_source_name_once_and_uses_platform_fetchers(self):
         names = [name for name, _ in REGISTRY]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(REGISTRY), 896)
+        self.assertEqual(len(REGISTRY), 897)
         registry = dict(REGISTRY)
+        for name in ("minsait", "positivosmais", "elis", "metalfrio"):
+            with self.subTest(source=name):
+                self.assertIs(registry[name], getattr(pandape, f"fetch_{name}"))
         expectations = (
             (WORKDAY_SOURCES, workday.FETCHERS),
             (ABLER_SOURCES, abler.BOARD_FETCHERS),
@@ -557,7 +561,7 @@ class PlatformTargetTests(unittest.TestCase):
         self.assertEqual(
             [name for name, _ in legacy.TARGETS],
             ["avanade", "huntit", "talentodovalesc", "precisionrh", "beq", "forza",
-             "saleco", "elis", "flash", "neon", "zippi", "bv", "santander",
+             "saleco", "flash", "neon", "zippi", "bv", "santander",
              "iberdrola", "iqvia", "mdlz", "edenred"],
         )
         # Mindsight deriva da seed (um só lugar de cadastro): esig + boards
