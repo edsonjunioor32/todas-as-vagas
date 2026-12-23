@@ -1,13 +1,7 @@
 {
-  "last_daily_posted_date": "2026-12-22",
+  "last_daily_posted_date": "2026-12-23",
   "last_weekly_posted_date": "2026-12-18",
   "history": [
-    {
-      "date": "2026-11-20",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-20T08:08:12.556161-03:00"
-    },
     {
       "date": "2026-11-20",
       "type": "daily",
@@ -401,6 +395,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-23T08:04:02.635918-03:00",
       "urn": "urn:li:share:7541458593225674752"
+    },
+    {
+      "date": "2026-12-23",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-23T20:21:03.716816-03:00",
+      "urn": "urn:li:share:7541644069806964737"
     }
   ],
   "last_morning_posted_date": "2026-12-23",
@@ -1348,7 +1349,19 @@
     "https://rededor.gupy.io/job/eyjqb2jjzci6mtmwnjq2mjqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://grupodaycoval.inhire.app/vagas/2bbcce90-e869-4e5e-8c0d-ff1dcb2d8701/estagio-em-design-marketing",
     "https://grupohidrautorque.gupy.io/job/eyjqb2jjzci6mtmwnjc0njqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://rondolog.gupy.io/job/eyjqb2jjzci6mtmwnjk0odmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://rondolog.gupy.io/job/eyjqb2jjzci6mtmwnjk0odmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://rpo-deloitte.inhire.app/vagas/23ea586b-4dbc-454e-baaa-a772afb95684/analista-em-seguranca-da-informacao-servico-especializado-de-gestao-de-continuidade-de-negocios-senior-brasil",
+    "https://www.geekhunter.com/pt/ntt-data/jobs/desenvolvedor-camunda-senior-2",
+    "https://qualitydigital.gupy.io/job/eyjqb2jjzci6mtmwnza0mtmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobcenterbrasil.gupy.io/job/eyjqb2jjzci6mtmwnzqznzksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://lbca.gupy.io/job/eyjqb2jjzci6mtmwnzmyotgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://grupoboticario.gupy.io/job/eyjqb2jjzci6mtmwnzqwodesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://handtalk.gupy.io/job/eyjqb2jjzci6mtmwnzm4ntesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://helppi.gupy.io/job/eyjqb2jjzci6mtmwmzgwntcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://zappts.inhire.app/vagas/3945c5d5-dbd3-46c7-8d6c-3c30801403f2/product-designer-ux-ui-sr-espanhol-fluente-remoto",
+    "https://centralailos.gupy.io/job/eyjqb2jjzci6mtmwnzm4mzusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://stefanini.gupy.io/job/eyjqb2jjzci6mtmwnziznjksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://lyncas.inhire.app/vagas/812fac65-1dc0-4e4c-804d-8791b2238c1a/engenheiro-a-de-software-senior-back-end-python-ia-mcp"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2281,6 +2294,17 @@
     "rede dor:analista de marketing sr  bioc",
     "grupo daycoval:estágio em design marketing",
     "grupo hidrau torque:analista planejamento de estoq",
-    "rondolog transportes:auxiliar de logistica  guarulh"
+    "rondolog transportes:auxiliar de logistica  guarulh",
+    "deloitterpo:analista em segurança da infor",
+    "ntt data:desenvolvedor camunda sênior",
+    "jobcenter do brasil:especialista de implementação ",
+    "lbca  lee brock camargo a:analista juridico",
+    "grupo boticário:cientista de dados i tech cons",
+    "hand talk:senior software engineer",
+    "helppi:analista de atendimento e auto",
+    "zappts:product designer uxui  sr espa",
+    "central ailos:analista de crédito i foco em ",
+    "stefanini group:arquiteto dados sr",
+    "lyncas:engenheiroa de software sênior"
   ]
 }
