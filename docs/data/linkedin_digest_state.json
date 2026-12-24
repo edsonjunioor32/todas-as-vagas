@@ -3,13 +3,6 @@
   "last_weekly_posted_date": "2026-12-18",
   "history": [
     {
-      "date": "2026-11-20",
-      "type": "daily",
-      "jobs_count": 12,
-      "timestamp": "2026-11-20T20:08:47.172666-03:00",
-      "urn": "urn:li:share:7529682180004925441"
-    },
-    {
       "date": "2026-11-21",
       "type": "morning_desperta",
       "jobs_count": 12,
@@ -402,9 +395,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-23T20:21:03.716816-03:00",
       "urn": "urn:li:share:7541644069806964737"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-24T08:03:54.107585-03:00",
+      "urn": "urn:li:share:7541820945401827328"
     }
   ],
-  "last_morning_posted_date": "2026-12-23",
+  "last_morning_posted_date": "2026-12-24",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1361,7 +1361,19 @@
     "https://zappts.inhire.app/vagas/3945c5d5-dbd3-46c7-8d6c-3c30801403f2/product-designer-ux-ui-sr-espanhol-fluente-remoto",
     "https://centralailos.gupy.io/job/eyjqb2jjzci6mtmwnzm4mzusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://stefanini.gupy.io/job/eyjqb2jjzci6mtmwnziznjksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://lyncas.inhire.app/vagas/812fac65-1dc0-4e4c-804d-8791b2238c1a/engenheiro-a-de-software-senior-back-end-python-ia-mcp"
+    "https://lyncas.inhire.app/vagas/812fac65-1dc0-4e4c-804d-8791b2238c1a/engenheiro-a-de-software-senior-back-end-python-ia-mcp",
+    "https://unidas.gupy.io/job/eyjqb2jjzci6mtmwnzq4mtqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-executivo-comercial-bb-tecnologia-axio-inova-em-minas-gerais__12330426.aspx",
+    "https://vemserplano.gupy.io/job/eyjqb2jjzci6mtmwnzq3odmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-1284-assistente-recursos-humanos-foco-dp-em-parana__12330431.aspx",
+    "https://livemode.inhire.app/vagas/8044978b-c183-4729-ae24-be7bf3fbc748/especialista-de-software-rj",
+    "https://jobs.quickin.io/addvisor/jobs/6aa2ca9872fc6e001368b4d8",
+    "https://jobs.quickin.io/lifentechpeopleinnovation/jobs/6b2c4cf7d385dc0013c385a2",
+    "https://sescmg.gupy.io/job/eyjqb2jjzci6mtmwmzkxmdesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-assessor-marketing-em-santa-catarina__12330421.aspx",
+    "https://fsbholding.inhire.app/vagas/a3ff4c7d-2928-481d-89b3-5d02fa77f6f4/pessoa-consultora-de-social-media-e-apresentacao-de-conteudo-atendimento-institucional",
+    "https://riachuelo.inhire.app/vagas/116b2d93-9985-4e0c-9bbe-41b19f9023ea/analista-planejamento-comercial-junior-sao-paulo-sp",
+    "https://essentiagroup.gupy.io/job/eyjqb2jjzci6mtmwnzq2otqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2305,6 +2317,18 @@
     "zappts:product designer uxui  sr espa",
     "central ailos:analista de crédito i foco em ",
     "stefanini group:arquiteto dados sr",
-    "lyncas:engenheiroa de software sênior"
+    "lyncas:engenheiroa de software sênior",
+    "unidas:consultor vendas varejo  ribei",
+    "axio inova simples is:executivo comercial bb de tecn",
+    "planoplano:analista fiscal pleno",
+    "rhf talentos blumenau  ce:1284 assistente de recursos hu",
+    "livemode:especialista de software  rj",
+    "addvisor:desenvolvedor abap pleno",
+    "lifen tech  people innova:coordenadora de customer succe",
+    "sesc em minas gerais:spe0115026 agente de relaciona",
+    "amouh presentes personali:assessor de marketing",
+    "fsb holding:pessoa consultora de social me",
+    "riachuelo:analista planejamento comercia",
+    "essentia group:analista de compras"
   ]
 }
