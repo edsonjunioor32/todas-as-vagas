@@ -3,12 +3,6 @@
   "last_weekly_posted_date": "2026-12-18",
   "history": [
     {
-      "date": "2026-11-22",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-22T08:04:24.840490-03:00"
-    },
-    {
       "date": "2026-11-23",
       "type": "morning_desperta",
       "jobs_count": 12,
@@ -403,9 +397,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-24T20:15:21.264247-03:00",
       "urn": "urn:li:share:7542005021299875840"
+    },
+    {
+      "date": "2026-12-25",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-25T08:03:13.784673-03:00",
+      "urn": "urn:li:share:7542183164690079744"
     }
   ],
-  "last_morning_posted_date": "2026-12-24",
+  "last_morning_posted_date": "2026-12-25",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1386,7 +1387,19 @@
     "https://dwsbrazil.gupy.io/job/eyjqb2jjzci6mtmwnzuxnjgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://vemprabip.gupy.io/job/eyjqb2jjzci6mti5nzq1odqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://carreiras.inhire.app/vagas/e4d66e71-5517-4fde-8761-346b79f04dd4/analista-de-product-enablement-pleno",
-    "https://cora.inhire.app/vagas/b9488059-c6ae-4196-841e-70ac324f4b19/analista-de-aquisicao-e-performance-sr-adquirencia"
+    "https://cora.inhire.app/vagas/b9488059-c6ae-4196-841e-70ac324f4b19/analista-de-aquisicao-e-performance-sr-adquirencia",
+    "https://trescal.inhire.app/vagas/96c6f60e-828c-4a40-beda-df6434bfb451/vendedor-externo-pleno-recife",
+    "https://superlogica.inhire.app/vagas/0a839a27-7d10-4b4e-871e-c2dabcabf7bc/gerente-de-planejamento-comercial-customer-e-revenue-strategy-campinas",
+    "https://magnasearch.inhire.app/vagas/af75efe4-2d83-4b89-82a7-30548c9028a9/assistente-de-recursos-humanos",
+    "https://lwsa.inhire.app/vagas/1dcc83a5-edb0-48a7-82c0-8edb047360dd/lwsa-assistente-administrativo-vaga-afirmativa-pcd-hibrido",
+    "https://dock.inhire.app/vagas/bd1e9555-afbf-405c-b3ce-7b91276f6065/software-engineer-sr",
+    "https://softvaro.inhire.app/vagas/3d1f3782-b99d-4f39-b7b9-ef4236920f2b/software-engineer-senior-backend-java-spring-boot-remoto",
+    "https://nava.inhire.app/vagas/b456cead-cd01-4a84-9815-477c444b3b14/analista-senior-de-csirt-e-cloud-security",
+    "https://dotgroup.inhire.app/vagas/028a87a0-df07-4e7d-8777-7c8e100f7fe3/customer-success-senior-sao-paulo",
+    "https://jobler.inhire.app/vagas/f2924d00-76a9-4e41-b141-110d6fb7e5ec/supervisor-a-de-marketing",
+    "https://ihunters.inhire.app/vagas/a76fc285-02dd-4ec1-8249-f1a4ce8d84af/latam-marketing-specialist-b2b",
+    "https://www.vagas.com.br/vagas/v2840799/analista-de-governanca-de-suprimentos-senior-inteligencia-de-compras",
+    "https://mdiasbranco.gupy.io/job/eyjqb2jjzci6mtmwndi1ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2354,6 +2367,18 @@
     "dentsu world services bra:lead mobile developer react na",
     "bip brasil:engenheiro de inteligência art",
     "inhire:analista de product enablement",
-    "cora:analista de aquisição e perfor"
+    "cora:analista de aquisição e perfor",
+    "trescal:vendedor externo pleno  recife",
+    "superlógica tecnologias:gerente de planejamento comerc",
+    "magna executive search:assistente de recursos humanos",
+    "lwsa:lwsa  assistente administrativ",
+    "dock:software engineer sr",
+    "softvaro:software engineer sênior backe",
+    "nava:analista sênior de csirt e clo",
+    "dot group:customer success senior são pa",
+    "jobler:supervisora de marketing",
+    "ihunters:latam marketing specialist  b2",
+    "grupo fleury:analista de governança de supr",
+    "m dias branco:assistente de op logistica  pa"
   ]
 }
