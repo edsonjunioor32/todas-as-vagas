@@ -1,13 +1,7 @@
 {
-  "last_daily_posted_date": "2026-12-24",
+  "last_daily_posted_date": "2026-12-25",
   "last_weekly_posted_date": "2026-12-18",
   "history": [
-    {
-      "date": "2026-11-23",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-23T08:05:37.647062-03:00"
-    },
     {
       "date": "2026-11-23",
       "type": "daily",
@@ -404,6 +398,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-25T08:03:13.784673-03:00",
       "urn": "urn:li:share:7542183164690079744"
+    },
+    {
+      "date": "2026-12-25",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-25T20:19:49.172889-03:00",
+      "urn": "urn:li:share:7542368533007978496"
     }
   ],
   "last_morning_posted_date": "2026-12-25",
@@ -1399,7 +1400,19 @@
     "https://jobler.inhire.app/vagas/f2924d00-76a9-4e41-b141-110d6fb7e5ec/supervisor-a-de-marketing",
     "https://ihunters.inhire.app/vagas/a76fc285-02dd-4ec1-8249-f1a4ce8d84af/latam-marketing-specialist-b2b",
     "https://www.vagas.com.br/vagas/v2840799/analista-de-governanca-de-suprimentos-senior-inteligencia-de-compras",
-    "https://mdiasbranco.gupy.io/job/eyjqb2jjzci6mtmwndi1ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://mdiasbranco.gupy.io/job/eyjqb2jjzci6mtmwndi1ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://carreiras-semantix.inhire.app/vagas/094d10bd-941f-4872-869a-97e209cd4886/banco-de-talentos-tecnologia-dados-e-ia",
+    "https://atlastechnol.inhire.app/vagas/826eafab-2683-436b-9b98-060f9666011e/analista-de-aquisicao-de-talentos-senior",
+    "https://dbservices.inhire.app/vagas/3fcbb0c3-9ddc-485f-a41d-717bf86cf209/analista-funcional-analista-de-negocios-remoto-portugal",
+    "https://iconit.inhire.app/vagas/cdfa4b92-55f5-4b9e-b88e-47b247277508/consultor-a-desenvolvedor-a-sap-abap-senior-remoto",
+    "https://prizmamidia.inhire.app/vagas/25a74fa4-2bdc-46b4-8682-10031436c613/sdr-prizma-midia",
+    "https://www.infojobs.com.br/vaga-de-analista-atendimento-home-office-sp-em-sao-paulo__12041508.aspx",
+    "https://algar.gupy.io/job/eyjqb2jjzci6mtmwnzu3ndgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://riachuelo.inhire.app/vagas/74805523-bc06-4747-a4e5-280c32bd2bc0/analista-governanca-sr-i-itsm",
+    "https://jobs.quickin.io/po2hc/jobs/6a42696677d7190014b76127",
+    "https://www.infojobs.com.br/vaga-de-auxiliar-atendimento-home-office-em-sao-paulo__12330876.aspx",
+    "https://www.infojobs.com.br/vaga-de-auxiliar-administrativo-em-sao-paulo__12330440.aspx",
+    "https://mazzatech.inhire.app/vagas/17ca57f1-9bd0-4a52-ad95-4a75e5889a11/3805-desenvolvedor-a-contractor-builder-equipe-de-suporte-a-entrega-de-solucoes-em-ia"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2379,6 +2392,18 @@
     "jobler:supervisora de marketing",
     "ihunters:latam marketing specialist  b2",
     "grupo fleury:analista de governança de supr",
-    "m dias branco:assistente de op logistica  pa"
+    "m dias branco:assistente de op logistica  pa",
+    "semantix:banco de talentos  tecnologia ",
+    "atlas:analista de aquisição de talen",
+    "dbservices:analista funcional  analista d",
+    "icon solutions do brasil:consultoradesenvolvedor asap a",
+    "prizma mídia:sdr  prizma mídia",
+    "mrs:analista de atendimento",
+    "vem ser gentealgar:analista de exposição e testes",
+    "riachuelo:analista governança sr i itsm",
+    "po2 human capital:desenvolvedor sênior java  clo",
+    "u4 lujans chocolates vali:auxiliar de atendimento  home ",
+    "vitoria camilly conceicao:auxiliar administrativo",
+    "mazzatech:desenvolvedora contractor  bui"
   ]
 }
