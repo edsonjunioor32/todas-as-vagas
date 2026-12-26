@@ -4,12 +4,6 @@
   "history": [
     {
       "date": "2026-11-24",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-24T08:06:25.547180-03:00"
-    },
-    {
-      "date": "2026-11-24",
       "type": "daily",
       "jobs_count": 12,
       "timestamp": "2026-11-24T18:43:38.255053-03:00",
@@ -405,9 +399,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-25T23:22:48.910684-03:00",
       "urn": "urn:li:share:7542414585090211840"
+    },
+    {
+      "date": "2026-12-26",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-26T08:03:48.951902-03:00",
+      "urn": "urn:li:share:7542545699154952192"
     }
   ],
-  "last_morning_posted_date": "2026-12-25",
+  "last_morning_posted_date": "2026-12-26",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1424,7 +1425,19 @@
     "https://semparar.gupy.io/job/eyjqb2jjzci6mtmwnzi2mtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://mouras.inhire.app/vagas/d28aeb1e-73b6-4949-88af-13e2afc221f6/coordenadora-de-desenvolvimento-de-software-dados-e-infraestrutura",
     "https://v360.inhire.app/vagas/234bf9b8-41a1-433d-a3e7-697e20417249/account-manager",
-    "https://trinca.inhire.app/vagas/842bb840-08d2-4bb5-a29f-a9c4c2609cc5/delivery-manager"
+    "https://trinca.inhire.app/vagas/842bb840-08d2-4bb5-a29f-a9c4c2609cc5/delivery-manager",
+    "https://restaurantemc.gupy.io/job/eyjqb2jjzci6mtmwnzu5odmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-vendedor-cabelos-em-sao-paulo__12330933.aspx",
+    "https://www.infojobs.com.br/vaga-de-analista-recursos-humanos-em-minas-gerais__12235976.aspx",
+    "https://qca.gupy.io/job/eyjqb2jjzci6mtmwnzu2njgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-analista-ti-sistema-tasy-em-sao-paulo__12330882.aspx",
+    "https://softexpert.gupy.io/job/eyjqb2jjzci6mtmwndgzndisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://triviatrens.gupy.io/job/eyjqb2jjzci6mtmwnzu5nzksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://riachuelo.inhire.app/vagas/1b583557-c94a-4964-b7f6-45c1bea900c2/especialista-i-engenheiro-analytics",
+    "https://nio.gupy.io/job/eyjqb2jjzci6mti5otewmzcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://alqia.gupy.io/job/eyjqb2jjzci6mtmwnjqwmdisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://grupomoura.gupy.io/job/eyjqb2jjzci6mti4mzc0nzisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://admpmenos.gupy.io/job/eyjqb2jjzci6mtmwnzu0otisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2428,6 +2441,18 @@
     "sem parar corpay:gerente de contas hunter",
     "mouras rs:coordenadora de desenvolviment",
     "v360:account manager",
-    "trinca:delivery manager"
+    "trinca:delivery manager",
+    "mcdonalds restaurante  ar:atendente de restaurante ii  s",
+    "liquida laces:vendedor a cabelos",
+    "rheserva:analista de recursos humanos",
+    "qca:assistente administrativo a  b",
+    "hospital são camilo:analista de ti  sistema tasy",
+    "carreiras softexpert:jovem aprendiz suporte",
+    "trivia trens:trivia trens  agente atendimen",
+    "riachuelo:especialista i engenheiro anal",
+    "nio:consultor de crmcro growth",
+    "alqia:analista de marketing iii  rio",
+    "grupo moura:analista de planejamento finan",
+    "pague menos  vagas na mat:analista de compras sênior"
   ]
 }
