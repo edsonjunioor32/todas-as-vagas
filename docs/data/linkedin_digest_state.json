@@ -3,13 +3,6 @@
   "last_weekly_posted_date": "2026-12-25",
   "history": [
     {
-      "date": "2026-11-24",
-      "type": "daily",
-      "jobs_count": 12,
-      "timestamp": "2026-11-24T18:43:38.255053-03:00",
-      "urn": "urn:li:share:7531110303078498304"
-    },
-    {
       "date": "2026-11-25",
       "type": "morning_desperta",
       "jobs_count": 12,
@@ -406,9 +399,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-26T08:03:48.951902-03:00",
       "urn": "urn:li:share:7542545699154952192"
+    },
+    {
+      "date": "2026-12-27",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-27T12:57:05.848799-03:00",
+      "urn": "urn:li:share:7542981894494380032"
     }
   ],
-  "last_morning_posted_date": "2026-12-26",
+  "last_morning_posted_date": "2026-12-27",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1437,7 +1437,19 @@
     "https://nio.gupy.io/job/eyjqb2jjzci6mti5otewmzcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://alqia.gupy.io/job/eyjqb2jjzci6mtmwnjqwmdisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://grupomoura.gupy.io/job/eyjqb2jjzci6mti4mzc0nzisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://admpmenos.gupy.io/job/eyjqb2jjzci6mtmwnzu0otisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://admpmenos.gupy.io/job/eyjqb2jjzci6mtmwnzu0otisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vagas.solides.com.br/vaga/970835/consultor-comercial-senior-educacao-medica-remoto",
+    "https://www.infojobs.com.br/vaga-de-vendedor-loja-ou-experiencia-em-sao-paulo__12331188.aspx",
+    "https://vagas.solides.com.br/vaga/970821/assistente-de-recursos-humanos",
+    "https://www.infojobs.com.br/vaga-de-recrutadora-pj-em-santa-catarina__12330934.aspx",
+    "https://jobs.quickin.io/vagasconsultoria/jobs/6ad907db37fd8b00135c0e0c",
+    "https://jobs.quickin.io/addvisor/jobs/6b2d3bf5999a580014b946c0",
+    "https://www.infojobs.com.br/vaga-de-atendimento-ao-cliente-vendas-experiencia-inicio-imediato-g-em-sao-paulo__12331044.aspx",
+    "https://brisanet.gupy.io/job/eyjqb2jjzci6mtmwntg4mdasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vagas.solides.com.br/vaga/970826/social-media-e-videomaker-assistente-de-marketing",
+    "https://www.infojobs.com.br/vaga-de-assistente-marketing-em-sao-paulo__12331082.aspx",
+    "https://jobs.quickin.io/grupoavelar/jobs/6b2d1c312faef40012465b8b",
+    "https://time-now.gupy.io/job/eyjqb2jjzci6mtmwnzqxnzqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2453,6 +2465,18 @@
     "nio:consultor de crmcro growth",
     "alqia:analista de marketing iii  rio",
     "grupo moura:analista de planejamento finan",
-    "pague menos  vagas na mat:analista de compras sênior"
+    "pague menos  vagas na mat:analista de compras sênior",
+    "faculdade brasileira de m:consultor comercial sênior  ed",
+    "empresa confidencial:vendedor de loja com ou sem ex",
+    "w3k tecnologia ltda:assistente de recursos humanos",
+    "rhf talentos brusque  sou:recrutadora pj",
+    "vagas consultoria:técnico de suporte eletrônico",
+    "addvisor:arquitetoa de software e agent",
+    "efm negócios:atendimento ao cliente e venda",
+    "brisanet:operadora de atendimento ao cl",
+    "luquini servicos de enfer:social media e videomaker assi",
+    "elite câmbios importadora:assistente de marketing",
+    "grupo avelar:analista de compras",
+    "timenow:pessoa engenheira de planejame"
   ]
 }
