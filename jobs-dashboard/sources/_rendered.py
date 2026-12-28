@@ -2,7 +2,8 @@
 """Renderização de páginas públicas: Chromium local e fallback Browserless.
 
 O Browserless é usado apenas como renderizador de página pública quando a
-via direta de uma fonte aprovada (hoje BTG e The Muse) falha. Não há login,
+via direta de uma fonte aprovada (BTG, The Muse, os 21 tenants Rippling e
+ESIG Group) falha por bloqueio anti-robô. Não há login,
 cookies de sessão, resolução de CAPTCHA nem rotação de identidade: se a
 página renderizada entregar desafio/bloqueio, a falha é registrada e a
 fonte preserva a última coleta, sem nova tentativa.
@@ -16,6 +17,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+from ._errors import BLOCKED, FORMAT, classify_error
 
 
 def _existing_executable(candidates):
@@ -328,7 +331,20 @@ def rendered_paginated_links(
 # caminho), mas com interruptor próprio desligado por padrão:
 # BROWSERLESS_SOURCES_ENABLED. O orçamento é compartilhado entre as fontes
 # aprovadas na mesma execução (chamadas e tempo), para o custo ficar
-# limitado mesmo se BTG e The Muse falharem na via direta ao mesmo tempo.
+# limitado mesmo se todas falharem na via direta ao mesmo tempo.
+#
+# Dimensionamento (2026-12-28): The Muse pode pedir até 45 páginas
+# (MAX_PAGES), BTG 1, ESIG 1 e cada tenant Rippling 1 página com
+# pageSize=100 e country=BR (máximo de 16 vagas BR por tenant na seed de
+# 2026-12-12; 77 vagas BR nos 21 tenants) — 68 chamadas no pior caso
+# medido, acima do padrão anterior de 50. O padrão sobe para 80 chamadas
+# (folga de 12 para páginas extras de tenants que passem de 100 vagas BR)
+# mantendo o teto rígido de 100. O tempo é a janela decorrida desde a
+# primeira chamada (não a soma das durações): as 45 páginas sequenciais
+# do The Muse mais os tenants Rippling concorrentes não cabem com folga
+# em 300s, então o padrão sobe para 600s, mantendo o teto de 900s. Quem
+# limita o custo é o teto de chamadas; a janela maior só evita que uma
+# fonte tardia encontre o orçamento de tempo esgotado sem ter chamado.
 _BROWSERLESS_ENABLED_VALUES = {"1", "true", "yes", "on"}
 _BROWSERLESS_LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 _BROWSERLESS_BLOCKED_CODES = frozenset({401, 403, 407, 429, 451})
@@ -340,9 +356,9 @@ _BROWSERLESS_CHALLENGE_MARKERS = (
     "pardon our interruption",
 )
 MAX_BROWSERLESS_RESPONSE_BYTES = 8 * 1024 * 1024
-DEFAULT_BROWSERLESS_MAX_CALLS = 50
+DEFAULT_BROWSERLESS_MAX_CALLS = 80
 MAX_BROWSERLESS_MAX_CALLS = 100
-DEFAULT_BROWSERLESS_TIME_BUDGET_SECONDS = 300
+DEFAULT_BROWSERLESS_TIME_BUDGET_SECONDS = 600
 MAX_BROWSERLESS_TIME_BUDGET_SECONDS = 900
 
 _BROWSERLESS_LOCK = threading.Lock()
@@ -388,6 +404,66 @@ def browserless_sources_enabled():
         .casefold()
         in _BROWSERLESS_ENABLED_VALUES
     )
+
+
+def browserless_blocked_error(error):
+    """True quando a via direta falhou por bloqueio anti-robô.
+
+    Usa a taxonomia de ``_errors`` (401/403/407/429/451, marcadores de
+    desafio na mensagem, seguindo a cadeia de causas). Erro de formato
+    também conta quando é JSON inválido: desafio Cloudflare/Akamai pode
+    voltar como HTML com HTTP 200, e ``get_json`` reporta isso como JSON
+    inválido — sem o corpo da resposta não dá para distinguir de uma
+    mudança de formato, então o custo do engano é uma chamada
+    orçamentada e a falha continua registrada se o renderizado também
+    não entregar o payload. Indisponibilidade (5xx/rede) e timeout não
+    disparam o fallback: renderizar não conserta portal fora do ar.
+    """
+    if "expecting value" in str(error).casefold():
+        # JSON inválido embrulhado em RuntimeError genérico (sem a
+        # categoria de formato do _errors) continua sendo o desafio
+        # HTML descrito acima.
+        return True
+    category = classify_error(error)
+    if category == BLOCKED:
+        return True
+    if category != FORMAT:
+        return False
+    seen = set()
+    current = error
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        if isinstance(current, json.JSONDecodeError):
+            return True
+        current = current.__cause__ or current.__context__
+    return "expecting value" in str(error).casefold()
+
+
+def browserless_challenge_markup(markup):
+    """True quando o HTML direto é uma página de desafio anti-robô."""
+    lowered = (markup or "")[:50000].casefold()
+    return len(markup or "") < 50000 and any(
+        marker in lowered for marker in _BROWSERLESS_CHALLENGE_MARKERS
+    )
+
+
+def rendered_json_payload(markup):
+    """Extrai o JSON de uma API pública renderizada pelo Chromium.
+
+    O navegador mostra a resposta JSON dentro de ``<pre>`` (ou como texto
+    puro); o payload é o mesmo da via direta, sem campos novos.
+    """
+    import html as _html
+
+    match = re.search(r"<pre\b[^>]*>(.*?)</pre>", markup or "", re.I | re.S)
+    text = _html.unescape(match.group(1) if match else (markup or "")).strip()
+    if not text.startswith(("{", "[")):
+        starts = [index for index in (text.find("{"), text.find("[")) if index >= 0]
+        end = max(text.rfind("}"), text.rfind("]"))
+        if not starts or end <= min(starts):
+            raise ValueError("página renderizada sem JSON da API pública")
+        text = text[min(starts):end + 1]
+    return json.loads(text)
 
 
 def _browserless_max_calls():
@@ -655,7 +731,18 @@ def browserless_content(
     challenge = len(text) < 50000 and any(
         marker in lowered for marker in _BROWSERLESS_CHALLENGE_MARKERS
     )
-    if site_status in _BROWSERLESS_BLOCKED_CODES or challenge:
+    # X-Response-Code é o status da primeira resposta do documento
+    # (documentação do Browserless): num desafio Cloudflare/Akamai que o
+    # navegador atravessa, ele continua 403 mesmo com a página real já
+    # renderizada. Rejeitar só pelo código anularia o fallback justamente
+    # nas fontes bloqueadas; quem decide é o conteúdo final — marcador de
+    # desafio, ou corpo pequeno demais para ser a página pedida. Conteúdo
+    # real sem marcadores segue para o parser da fonte, que falha de
+    # forma isolada se não for o payload esperado.
+    blocked_without_content = (
+        site_status in _BROWSERLESS_BLOCKED_CODES and len(text.strip()) < 1000
+    )
+    if challenge or blocked_without_content:
         detail = f"HTTP {site_status}" if site_status else "desafio anti-robô"
         raise BrowserlessUnavailable(
             f"portal respondeu {detail} mesmo renderizado via Browserless "

@@ -454,7 +454,7 @@ def _write_checkpoint(checkpoint_dir, name, result):
 
 
 def _browserless_usage_text(source_metrics):
-    """``btg: ok, 1/50 chamadas, 12,3s`` por fonte que usou o Browserless."""
+    """``btg: ok, 1/80 chamadas, 12,3s`` por fonte que usou o Browserless."""
     parts = []
     for item in source_metrics or []:
         health = item.get("health")
@@ -755,7 +755,10 @@ def write_actions_summary(source_metrics, phases, total_jobs, failed, volume_ale
         lines.append(f"- **Detalhes reaproveitados do cache:** {detail_reuse}")
     browserless_usage = _browserless_usage_text(source_metrics)
     if browserless_usage:
-        lines.append(f"- **Browserless (fallback BTG/The Muse):** {browserless_usage}")
+        lines.append(
+            "- **Browserless (fallback BTG/The Muse/Rippling/ESIG):** "
+            f"{browserless_usage}"
+        )
     lines += [
         f"- **Fontes com queda de volume:** "
         f"{', '.join(a['source'] for a in volume_alerts) if volume_alerts else 'nenhuma'}",
