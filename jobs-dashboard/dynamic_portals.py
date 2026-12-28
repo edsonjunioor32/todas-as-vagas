@@ -98,7 +98,10 @@ VALIDATION_SOURCES: tuple[TargetEntry, ...] = (
 
 # Fontes registradas sem vagas ativas no momento: permanecem monitoradas pelo
 # pipeline geral, mas não devem bloquear smoke tests ou merges parciais.
-OPTIONAL_EMPTY_SOURCES: frozenset[str] = frozenset({"fiotec", "saleco"})
+# docusign entrou em 2026-12-28 em quarentena reversível (outage de terceiro
+# na página de carreiras, ver PAUSED_SOURCES em pipeline.py): o validador e o
+# merge dinâmico pulam a execução e preservam o histórico até a reativação.
+OPTIONAL_EMPTY_SOURCES: frozenset[str] = frozenset({"fiotec", "saleco", "docusign"})
 
 # Fontes allow_empty do validador: tenants Rippling/Trakstar validados
 # com só 1 vaga BR podem zerar legitimamente; o smoke registra 0 vagas

@@ -16,7 +16,8 @@ sys.path.insert(0, str(DASHBOARD))
 from sources import REGISTRY  # noqa: E402
 from sources import (  # noqa: E402
     _http, compleo, digisystem, requested_careers, requested_portals_27082026,
-    requested_portals_29082026, sankhya_senior, workday,
+    requested_portals_29082026, requested_portals_aug2026, sankhya_senior,
+    workday,
 )
 
 
@@ -138,6 +139,31 @@ class RequestedCareerTests(unittest.TestCase):
         self.assertEqual(rows[0]["work_model"], "remote")
         self.assertEqual(rows[0]["contract_types"], ["FULL_TIME"])
 
+    def test_docusign_paginates_until_short_page(self):
+        def entry(slug):
+            return {"data": {
+                "slug": slug, "title": "Support Engineer",
+                "location_name": "Sao Paulo, Brazil", "country_code": "BR",
+            }}
+
+        full_page = {"jobs": [entry(str(index)) for index in range(100)]}
+        short_page = {"jobs": [entry("last")]}
+        with patch.object(
+            requested_careers, "get_json",
+            side_effect=[full_page, short_page],
+        ) as get_json:
+            rows = requested_careers.fetch_docusign()
+        self.assertEqual(len(rows), 101)
+        self.assertEqual(get_json.call_count, 2)
+        self.assertIn("page=2", get_json.call_args_list[1].args[0])
+
+    def test_docusign_unexpected_payload_is_not_an_empty_catalogue(self):
+        # The 2026-12-28 outage redirect serves an institutional HTML page;
+        # a non-Jibe payload must fail distinctly, never as zero vacancies.
+        with patch.object(requested_careers, "get_json", return_value={}):
+            with self.assertRaisesRegex(RuntimeError, "unexpected payload"):
+                requested_careers.fetch_docusign()
+
     def test_dbc_uses_smartrecruiters_api_records(self):
         payload = {"content": [{
             "id": "987", "name": "Platform Engineer",
@@ -198,6 +224,73 @@ class RequestedCareerTests(unittest.TestCase):
             rows[0]["url"],
             "https://jobs.smartrecruiters.com/BoschGroup/br-987-engenheiro-de-software",
         )
+
+
+
+class FiservPhenomTests(unittest.TestCase):
+    def _payload(self, total, jobs, brazil_aggregation="missing"):
+        aggregations = [{"field": "category", "value": {}}]
+        if brazil_aggregation != "missing":
+            aggregations.append(
+                {"field": "country", "value": {"Brazil": brazil_aggregation}}
+            )
+        return {"refineSearch": {
+            "status": 200,
+            "totalHits": total,
+            "data": {"jobs": jobs, "aggregations": aggregations},
+        }}
+
+    def _job(self, job_id):
+        return {
+            "jobId": job_id, "title": "Analista de Suporte",
+            "country": "Brazil", "city": "Sao Paulo", "state": "SP",
+            "cityStateCountry": "Sao Paulo, SP, Brazil",
+            "postedDate": "2026-12-20T10:00:00Z", "type": "Full-Time",
+            "category": "Technology",
+        }
+
+    def test_fiserv_zero_brazil_requires_explicit_aggregation(self):
+        payload = self._payload(0, [], brazil_aggregation=0)
+        with patch.object(
+            requested_portals_aug2026, "post_json", return_value=payload
+        ) as post_json:
+            rows = requested_portals_aug2026.fetch_fiserv()
+        self.assertEqual(rows, [])
+        body = post_json.call_args.args[1]
+        self.assertEqual(body["selected_fields"], {"country": ["Brazil"]})
+
+    def test_fiserv_zero_without_aggregation_fails(self):
+        payload = self._payload(0, [])
+        with patch.object(
+            requested_portals_aug2026, "post_json", return_value=payload
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Brazil: 0"):
+                requested_portals_aug2026.fetch_fiserv()
+
+    def test_fiserv_collects_server_filtered_brazilian_jobs(self):
+        payload = self._payload(2, [self._job("R-1"), self._job("R-2")])
+        with patch.object(
+            requested_portals_aug2026, "post_json", return_value=payload
+        ):
+            rows = requested_portals_aug2026.fetch_fiserv()
+        self.assertEqual([row["native_id"] for row in rows], ["R-1", "R-2"])
+        self.assertTrue(all(row["country"] == "BR" for row in rows))
+
+    def test_fiserv_catalogue_beyond_budget_fails_instead_of_truncating(self):
+        payload = self._payload(1001, [self._job("R-1")])
+        with patch.object(
+            requested_portals_aug2026, "post_json", return_value=payload
+        ):
+            with self.assertRaisesRegex(RuntimeError, "scan budget"):
+                requested_portals_aug2026.fetch_fiserv()
+
+    def test_fiserv_incomplete_scan_fails_instead_of_publishing_partial(self):
+        payload = self._payload(3, [self._job("R-1"), self._job("R-1")])
+        with patch.object(
+            requested_portals_aug2026, "post_json", return_value=payload
+        ):
+            with self.assertRaisesRegex(RuntimeError, "incomplete"):
+                requested_portals_aug2026.fetch_fiserv()
 
 
 class EdenredWorkdayTests(unittest.TestCase):

@@ -9,14 +9,22 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 from ._common import iso_date, job, strip_html, work_model_label
-from ._http import get_text
+from ._http import get_text, post_json
 from . import compleo as compleo_source
 
 
 NEXT_DATA_RE = re.compile(
     r'<script[^>]+id=["\']__NEXT_DATA__["\'][^>]*>(.*?)</script>', re.I | re.S
 )
-FISERV_SEARCH = "https://careers.fiserv.com/us/en/search-results?from={offset}&s=1"
+# Phenom widget API behind careers.fiserv.com/us/en/search-results.  The
+# server-side country facet replaces the old client-side scan of the whole
+# global catalogue (~82 HTML pages of 10 jobs for ~410 global vacancies on
+# 2026-12-28, when the facet aggregation reported Brazil: 0).  The page
+# budget is explicit: a Brazilian catalogue larger than it fails the source
+# instead of publishing a truncated scan as success.
+FISERV_WIDGETS = "https://careers.fiserv.com/widgets"
+FISERV_PAGE_SIZE = 100
+FISERV_MAX_PAGES = 10
 PANDAPE = "https://metalfriosolutions.pandape.infojobs.com.br/"
 REVOLUT = "https://www.revolut.com/careers/"
 REVOLUT_READER = "https://r.jina.ai/https://www.revolut.com/careers/"
@@ -47,62 +55,130 @@ def _parallel(urls, parser, workers=10):
 fetch_providerit = compleo_source.BOARD_FETCHERS["providerit"]
 
 
-def _phenom_payload(page):
-    marker = "phApp.ddo = "
-    start = page.find(marker)
-    if start < 0:
-        raise RuntimeError("Fiserv page without Phenom payload")
-    payload, _ = json.JSONDecoder().raw_decode(page[start + len(marker):])
-    return payload.get("eagerLoadRefineSearch") or {}
+def _fiserv_payload(offset):
+    payload = post_json(
+        FISERV_WIDGETS,
+        {
+            "ddoKey": "refineSearch",
+            "from": offset,
+            "size": FISERV_PAGE_SIZE,
+            "jobs": True,
+            "counts": True,
+            "all_fields": ["category", "country", "state", "city"],
+            "global": True,
+            "pageName": "search-results",
+            "keywords": "",
+            "selected_fields": {"country": ["Brazil"]},
+        },
+        timeout=35,
+        retries=3,
+    )
+    search = payload.get("refineSearch") if isinstance(payload, dict) else None
+    if not isinstance(search, dict) or search.get("status") not in (200, "200"):
+        raise RuntimeError("Fiserv Phenom widget returned an unexpected payload")
+    total = search.get("totalHits")
+    data = search.get("data") if isinstance(search.get("data"), dict) else {}
+    jobs = data.get("jobs")
+    if not isinstance(total, int) or total < 0 or not isinstance(jobs, list):
+        raise RuntimeError("Fiserv Phenom widget returned an unexpected payload")
+    return total, jobs, data.get("aggregations")
 
 
-def _fiserv_page(offset):
-    return _phenom_payload(get_text(FISERV_SEARCH.format(offset=offset), timeout=35, retries=2))
+def _fiserv_brazil_aggregation(aggregations):
+    for entry in aggregations or []:
+        if isinstance(entry, dict) and entry.get("field") == "country":
+            values = entry.get("value")
+            if isinstance(values, dict) and "Brazil" in values:
+                return values["Brazil"]
+    return None
 
 
 def fetch_fiserv():
-    first = _fiserv_page(0)
-    total = int(first.get("totalHits") or 0)
-    pages = [first]
-    if total > 10:
-        # Phenom's relevance order can move while the catalog is paged.  A
-        # five-row overlap prevents a vacancy from falling between two pages.
-        urls = [FISERV_SEARCH.format(offset=offset) for offset in range(5, total, 5)]
-        pages.extend(_parallel(urls, lambda url: _phenom_payload(get_text(url, timeout=35, retries=2)), workers=12))
-    rows, seen = [], set()
-    for page in pages:
-        for value in (page.get("data") or {}).get("jobs") or []:
-            locations = [value.get("location"), value.get("cityStateCountry")]
-            locations.extend(value.get("multi_location") or [])
-            locations.extend(
-                item.get("location") for item in (value.get("multi_location_array") or [])
-                if isinstance(item, dict)
+    """Collect Brazilian Fiserv vacancies via Phenom's country facet.
+
+    Zero Brazilian vacancies is legitimate only when the facet aggregation
+    itself reports ``Brazil: 0`` (confirmed live on 2026-12-28 against a
+    411-job global catalogue); the source is allow_empty in the pipeline.
+    Any inconsistency, incomplete page or catalogue beyond the registered
+    page budget raises instead of masking truncation as success.
+    """
+    values = []
+    offset = 0
+    total = None
+    for _page in range(FISERV_MAX_PAGES):
+        page_total, jobs, aggregations = _fiserv_payload(offset)
+        if total is None:
+            total = page_total
+            if total == 0:
+                if _fiserv_brazil_aggregation(aggregations) != 0:
+                    raise RuntimeError(
+                        "Fiserv Phenom facet returned zero Brazilian vacancies "
+                        "without a Brazil: 0 aggregation"
+                    )
+                return []
+            if total > FISERV_PAGE_SIZE * FISERV_MAX_PAGES:
+                raise RuntimeError(
+                    f"Fiserv Brazilian catalogue has {total} vacancies, beyond "
+                    f"the registered scan budget of "
+                    f"{FISERV_PAGE_SIZE * FISERV_MAX_PAGES}"
+                )
+        elif page_total != total:
+            raise RuntimeError(
+                "Fiserv Phenom totalHits changed during pagination "
+                f"({total} -> {page_total}); refusing a partial scan"
             )
-            location_text = " | ".join(str(part) for part in locations if part)
-            if value.get("country") != "Brazil" and not re.search(r"\b(?:Brazil|S[aã]o Paulo)\b", location_text, re.I):
-                continue
-            native_id = str(value.get("jobId") or value.get("reqId") or value.get("jobSeqNo") or "")
-            if not native_id or native_id in seen:
-                continue
-            seen.add(native_id)
-            remote = bool(re.search(r"\bremote\b", location_text, re.I))
-            title = value.get("title") or ""
-            url = urljoin("https://careers.fiserv.com", value.get("jobUrl") or "")
-            if not value.get("jobUrl"):
-                slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
-                url = f"https://careers.fiserv.com/us/en/job/{native_id}/{slug}"
-            rows.append(job(
-                "fiserv", native_id, title=title, company="Fiserv", url=url,
-                work_model="remote" if remote else "on-site",
-                city="Brasil" if remote else (value.get("city") or "São Paulo"),
-                state="" if remote else (value.get("state") or "SP"), country="BR", market="BR",
-                published_date=iso_date(value.get("postedDate")),
-                description=strip_html(value.get("descriptionTeaser") or ""),
-                categories=value.get("multi_category") or ([value.get("category")] if value.get("category") else []),
-                contract_types=[value.get("type")] if value.get("type") else [],
-            ))
-    if not rows:
-        raise RuntimeError("Fiserv catalog returned no Brazilian vacancies")
+        if not jobs:
+            raise RuntimeError(
+                "Fiserv Phenom returned an empty page before the Brazilian "
+                f"catalogue was complete ({len(values)}/{total})"
+            )
+        values.extend(jobs)
+        offset += len(jobs)
+        if offset >= total:
+            break
+    else:
+        raise RuntimeError(
+            "Fiserv Brazilian catalogue exceeded the registered scan budget "
+            f"of {FISERV_MAX_PAGES} pages"
+        )
+    rows, seen = [], set()
+    for value in values:
+        if not isinstance(value, dict):
+            raise RuntimeError("Fiserv Phenom returned a non-object vacancy record")
+        locations = [value.get("location"), value.get("cityStateCountry")]
+        locations.extend(value.get("multi_location") or [])
+        locations.extend(
+            item.get("location") for item in (value.get("multi_location_array") or [])
+            if isinstance(item, dict)
+        )
+        location_text = " | ".join(str(part) for part in locations if part)
+        if value.get("country") != "Brazil" and not re.search(r"\b(?:Brazil|S[aã]o Paulo)\b", location_text, re.I):
+            continue
+        native_id = str(value.get("jobId") or value.get("reqId") or value.get("jobSeqNo") or "")
+        if not native_id or native_id in seen:
+            continue
+        seen.add(native_id)
+        remote = bool(re.search(r"\bremote\b", location_text, re.I))
+        title = value.get("title") or ""
+        url = urljoin("https://careers.fiserv.com", value.get("jobUrl") or "")
+        if not value.get("jobUrl"):
+            slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+            url = f"https://careers.fiserv.com/us/en/job/{native_id}/{slug}"
+        rows.append(job(
+            "fiserv", native_id, title=title, company="Fiserv", url=url,
+            work_model="remote" if remote else "on-site",
+            city="Brasil" if remote else (value.get("city") or "São Paulo"),
+            state="" if remote else (value.get("state") or "SP"), country="BR", market="BR",
+            published_date=iso_date(value.get("postedDate")),
+            description=strip_html(value.get("descriptionTeaser") or ""),
+            categories=value.get("multi_category") or ([value.get("category")] if value.get("category") else []),
+            contract_types=[value.get("type")] if value.get("type") else [],
+        ))
+    if len(rows) != total:
+        raise RuntimeError(
+            "Fiserv Phenom scan was incomplete: "
+            f"{len(rows)} recognizable Brazilian vacancies for totalHits={total}"
+        )
     return rows
 
 
