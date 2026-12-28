@@ -8,6 +8,7 @@ from unittest.mock import patch
 DASHBOARD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(DASHBOARD))
 
+import pipeline  # noqa: E402
 from sources import digisystem, recrutei  # noqa: E402
 
 
@@ -48,6 +49,39 @@ def payload(items, total=None):
 
 
 class RecruteiApiTests(unittest.TestCase):
+    def test_ungrouped_salary_and_mixed_range(self):
+        for salary, expected in [
+            ("R$ 4500,00", (4500, 4500, "BRL")),
+            ("4.500,00 a 12000,50", (4500, 12000.5, "BRL")),
+        ]:
+            self.assertEqual(recrutei._salary(item(
+                1, show_remuneration=1, salary=salary
+            )), expected)
+
+    def test_public_link_requires_exact_vacancy_id(self):
+        base = "https://jobs.recrutei.com.br/bm-vagas/vacancy/"
+        wrong = item(12, public_link=base + "123")
+        self.assertEqual(recrutei._vacancy_url("bm-vagas", wrong), base + "12-vaga")
+        valid = item(12, public_link=base + "12-original?ref=board")
+        self.assertEqual(recrutei._vacancy_url("bm-vagas", valid), valid["public_link"])
+
+    def test_duplicate_ids_trigger_recovery(self):
+        def post(url, body, **kwargs):
+            return payload([item(1), item(2 if body else "1")])
+
+        with patch.object(recrutei, "post_json", side_effect=post), patch.object(
+            recrutei, "get_json", return_value={"data": {"total": 2}}
+        ):
+            items = recrutei.fetch_tenant_items("bm-vagas")
+        self.assertEqual({entry["id"] for entry in items}, {1, 2})
+
+    def test_one_missing_out_of_200_is_incomplete(self):
+        with patch.object(recrutei, "post_json", return_value=payload(
+            [item(i) for i in range(1, 200)], total=200
+        )), patch.object(recrutei, "get_json", return_value={"data": {"total": 200}}):
+            with self.assertRaisesRegex(RuntimeError, "199/200"):
+                recrutei.fetch_tenant_items("bm-vagas")
+
     def test_fetch_normalizes_api_items_and_keeps_historical_ids(self):
         items = [
             item(160116, title="VENDEDOR", location=["Poços de Caldas", "MG", "Brasil"]),
@@ -122,9 +156,15 @@ class RecruteiApiTests(unittest.TestCase):
         with patch.object(recrutei, "post_json", side_effect=fake_post), patch.object(
             recrutei, "get_json", return_value=facets
         ):
-            rows = recrutei.fetch()
+            rows, failed, metrics = pipeline.collect(
+                [("recrutei", recrutei.fetch)], persist_checkpoints=False
+            )
 
+        self.assertEqual(failed, ["recrutei"])
+        self.assertEqual(metrics[0]["status"], "falha")
         self.assertEqual([row["native_id"] for row in rows], ["rehva-tech:1"])
+        self.assertIn("recrutei", pipeline.sources_to_preserve(failed))
+        self.assertNotIn("recrutei", pipeline.active_feed_sources_for_prune(rows, failed))
         self.assertEqual(len(recrutei.LAST_TENANT_FAILURES), 1)
         self.assertEqual(recrutei.LAST_TENANT_FAILURES[0]["tenant"], "bm-vagas")
 

@@ -45,7 +45,30 @@ GLASSDOOR_CACHE_PATH = HERE / "data" / "glassdoor_cache.json"
 # explicitly documented as a feed that can legitimately be empty. Keep this
 # allowlist small: empty required feeds are integration failures and must not
 # replace the last valid snapshot.
-PAUSED_SOURCES = frozenset({"azify", "assefaz", "cprocco", "atitude"})
+# Quarentena reversível (fatia 4, 2026-12-28): 13 boards Quickin/Recrut.AI
+# encerrados, revalidados ao vivo em 2026-12-28 com 1 requisição pública
+# cada no padrão do coletor -- Quickin alterna 403/404 para board
+# inexistente (não é anti-bot) e Recrut.AI responde 404; nenhum respondeu
+# vivo ou vazio legítimo. Pausar aqui retira da coleta ativa (registro
+# geral, merge dinâmico e smoke dinâmico), preserva as vagas armazenadas
+# até a janela normal de publicação e tira do alerta de portais sem
+# responder (failed_sources), sem apagar seed nem histórico. Reativar =
+# revalidar ao vivo (200 com vagas ou vazio confirmado) e remover o nome
+# deste conjunto; se o board voltar vazio legítimo, repor também o
+# allow_empty no pipeline (a seed já o mantém, ex.: commcenter).
+#   Quickin (jobs.quickin.io/<board>/jobs): infovagas 403, jobi-hub 404,
+#     conexgp 403, metrisdho 404, koria 403, bymomagroup 404,
+#     fpdhconsultoria 404, soulemure 403, evangelizar 404, dommainc 403.
+#   Recrut.AI (<board>.jobs.recrut.ai): bravante 404, novomateus 404,
+#     commcenter 404.
+QUARANTINED_DEAD_BOARDS = frozenset({
+    "infovagas", "jobi-hub", "conexgp", "metrisdho", "koria",
+    "bymomagroup", "fpdhconsultoria", "soulemure", "evangelizar",
+    "dommainc", "bravante", "novomateus", "commcenter",
+})
+PAUSED_SOURCES = frozenset(
+    {"azify", "assefaz", "cprocco", "atitude"} | QUARANTINED_DEAD_BOARDS
+)
 
 ALLOW_EMPTY_SOURCES = frozenset({
     "fiotec", "saleco",
@@ -72,8 +95,10 @@ ALLOW_EMPTY_SOURCES = frozenset({
     "grupoconeleste", "damyller", "vortigodigital",
     "lepusrecrutamentoeselecaoti", "ctfmgacc",
     # Recrut.AI boards validated live with no vacancies on 2026-12-11
-    # (allow_empty na seed recrutai_boards_seed.json).
-    "carreirassolareviva", "clin", "commcenter", "gcb", "mdcnossostalentos",
+    # (allow_empty na seed recrutai_boards_seed.json). commcenter saiu
+    # daqui na quarentena de 2026-12-28 (board encerrado, 404): pausado
+    # não é vazio legítimo; a seed mantém o allow_empty do coletor.
+    "carreirassolareviva", "clin", "gcb", "mdcnossostalentos",
     # Workday tenants validated with only 1-2 Brazilian vacancies on
     # 2026-12-12 (allow_empty na seed workday_boards_seed.json): a week
     # with no Brazilian vacancy clears the source instead of failing it

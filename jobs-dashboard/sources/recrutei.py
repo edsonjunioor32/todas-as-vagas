@@ -28,8 +28,8 @@ or its item count disagrees with ``data.total``, the tenant is re-read in
 slices (department, then work model, then city, using the facets payload)
 and deduplicated by id; a tenant that still cannot be read completely is
 recorded in ``LAST_TENANT_FAILURES`` and skipped, never published partial.
-One tenant failing never blocks the others, and the source only fails when
-no tenant produced rows.
+Any tenant failure marks the source incomplete while carrying healthy
+rows to the pipeline so that previous listings remain eligible.
 """
 import re
 import threading
@@ -65,9 +65,6 @@ WORK_MODELS = {0: "on-site", 1: "remote", 2: "hybrid", 3: "hybrid"}
 MODEL_FILTERS = ("remote", "hybrid", "presential-remote")
 MAX_SLICE_REQUESTS = 200
 MAX_SLICE_SECONDS = 120
-# Vacancies can open/close while a large tenant is being sliced; accept a
-# small drift against the facets total instead of failing the tenant.
-COMPLETENESS_TOLERANCE = 0.005
 BRAZIL_COUNTRIES = {"brasil", "brazil", "br"}
 FOREIGN_COUNTRIES = {
     "portugal", "espanha", "spain", "argentina", "chile", "colômbia",
@@ -79,7 +76,7 @@ FOREIGN_COUNTRIES = {
     "ireland", "índia", "india", "china", "japão", "japan", "austrália",
     "australia",
 }
-SALARY_VALUE = re.compile(r"\d{1,3}(?:\.\d{3})*,\d{2}")
+SALARY_VALUE = re.compile(r"(?<![\d.])(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}(?!\d)")
 HISTORICAL_URL = re.compile(
     r"(?:empregos\.recrutei\.com\.br/vaga/(?P<old>[^/?#]+)/(?P<old_id>\d+)"
     r"|jobs\.recrutei\.com\.br/(?P<tenant>.+?)/vacancy/(?P<new_id>\d+)(?:[-/?#]|$))",
@@ -127,7 +124,12 @@ def _post_items(label, body, retries=4):
     return _payload_items(payload, label)
 
 
-def _sliced_items(label):
+def _usable_item(item):
+    vacancy_id = str(item.get("id"))
+    return vacancy_id.isascii() and vacancy_id.isdigit() and bool(_clean(item.get("title")))
+
+
+def _sliced_items(label, expected_total=None):
     """Re-read a large tenant in filter slices until it is complete."""
     facets_payload = get_json(
         f"{API}/vacancies/facets/{label}", timeout=40, retries=4, backoff=1.0
@@ -136,6 +138,8 @@ def _sliced_items(label):
     if not isinstance(facets, dict) or not isinstance(facets.get("total"), int):
         raise RuntimeError(f"Recrutei API returned unexpected facets for {label}")
     total = facets["total"]
+    if total < 0 or (expected_total is not None and total != expected_total):
+        raise RuntimeError(f"Recrutei inconsistent facets for {label}: {total} vs {expected_total}")
     seen = {}
     requests = 0
     slice_failures = []
@@ -161,11 +165,8 @@ def _sliced_items(label):
             return
         with lock:
             for item in items:
-                if item.get("id") is not None:
+                if _usable_item(item):
                     seen[str(item["id"])] = item
-
-    def complete():
-        return len(seen) >= total - int(total * COMPLETENESS_TOLERANCE)
 
     slices = [
         {"department": entry["value"]}
@@ -194,7 +195,7 @@ def _sliced_items(label):
     # tenant with hundreds of cities through a truncating edge would take
     # minutes, while the batches still stop as soon as it is complete.
     index = 0
-    while index < len(slices) and not complete() and time.monotonic() < deadline:
+    while index < len(slices) and len(seen) < total and time.monotonic() < deadline:
         batch = slices[index:index + 6]
         index += len(batch)
         if requests + len(batch) > MAX_SLICE_REQUESTS:
@@ -203,7 +204,7 @@ def _sliced_items(label):
             break
         with ThreadPoolExecutor(max_workers=min(3, len(batch))) as executor:
             list(executor.map(collect, batch))
-    if not complete():
+    if len(seen) != total:
         raise RuntimeError(
             f"Recrutei tenant {label} incomplete after slicing: "
             f"{len(seen)}/{total} vacancies in {requests} requests "
@@ -219,17 +220,19 @@ def fetch_tenant_items(label):
     ``data.total``; otherwise the tenant is re-read in slices.  A partial
     tenant is never returned.
     """
+    total = None
     try:
         total, items = _post_items(label, {})
-        if len(items) != total:
+        ids = {str(item["id"]) for item in items if _usable_item(item)}
+        if len(items) != total or len(ids) != total:
             raise RuntimeError(
-                f"Recrutei tenant {label} truncated: {len(items)}/{total} vacancies"
+                f"Recrutei tenant {label} truncated: {len(ids)}/{total} unique vacancies"
             )
         LAST_TENANT_STATS[label] = {"mode": "single", "total": total}
         return items
     except Exception as single_error:  # noqa: BLE001 - slicing is the fallback
         try:
-            items, requests = _sliced_items(label)
+            items, requests = _sliced_items(label, total)
         except Exception as slice_error:  # noqa: BLE001 - tenant isolation boundary
             raise RuntimeError(
                 f"Recrutei tenant {label} failed: {single_error}; "
@@ -331,7 +334,10 @@ def _vacancy_url(label, item):
     if (
         parsed.scheme == "https"
         and parsed.netloc == "jobs.recrutei.com.br"
-        and f"/vacancy/{vacancy_id}" in parsed.path
+        and re.fullmatch(
+            rf"/{re.escape(label)}/vacancy/{re.escape(vacancy_id)}(?:-[^/]+)?/?",
+            parsed.path,
+        )
     ):
         return link
     slug = _clean(item.get("slug")).strip("/")
@@ -396,6 +402,12 @@ def _tenant_rows(label, company):
     return list(rows.values()), stats
 
 
+class RecruteiPartialError(RuntimeError):
+    def __init__(self, failures, rows):
+        super().__init__(f"Recrutei incomplete: {len(failures)} tenant failures")
+        self.rows = rows
+
+
 def fetch():
     global LAST_TENANT_FAILURES, LAST_LOCATION_STATS
     LAST_TENANT_STATS.clear()
@@ -433,6 +445,8 @@ def fetch():
             "Recrutei API returned no vacancies from any configured tenant "
             f"({len(failures)} tenant failures)"
         )
+    if failures:
+        raise RecruteiPartialError(failures, rows)
     return rows
 
 

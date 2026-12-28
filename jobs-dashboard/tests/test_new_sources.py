@@ -397,8 +397,11 @@ class SalecoTests(unittest.TestCase):
 
 class RegistryTests(unittest.TestCase):
     def test_new_sources_are_registered_and_guarded(self):
-        selected = pipeline.selected_registry("spassu,infovagas")
-        self.assertEqual([name for name, _fetch in selected], ["spassu", "infovagas"])
+        # infovagas saiu da coleta ativa na quarentena de 2026-12-28
+        # (board Quickin encerrado); continua registrada e em
+        # NONEMPTY_SOURCES via PAUSED_SOURCES.
+        selected = pipeline.selected_registry("spassu,bradesco")
+        self.assertEqual([name for name, _fetch in selected], ["spassu", "bradesco"])
         selected_new = pipeline.selected_registry("esig,finayatech,yellowipe,tivit")
         self.assertEqual([name for name, _fetch in selected_new], ["esig", "finayatech", "yellowipe", "tivit"])
         selected_levva = pipeline.selected_registry("levva")
