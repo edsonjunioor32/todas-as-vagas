@@ -70,9 +70,14 @@ def collect_rows(persist_checkpoints=True):
     rows.  Dry-run passes ``persist_checkpoints=False`` and writes no
     checkpoint state.
     """
+    # Fontes pausadas/quarentenadas (pipeline.PAUSED_SOURCES) saem da
+    # coleta ativa também no merge parcial: não são tentadas nem contam
+    # como ausentes/falhadas; as vagas armazenadas seguem preservadas
+    # via paused_sources em export_snapshot.
     active_targets = [
         target for target in TARGETS
         if target[0] not in OPTIONAL_EMPTY_SOURCES
+        and target[0] not in pipeline.PAUSED_SOURCES
     ]
     rows, failed, metrics = pipeline.collect(
         active_targets, persist_checkpoints=persist_checkpoints
@@ -105,7 +110,10 @@ def collect_rows(persist_checkpoints=True):
     }
     for source in empty_success:
         counts[source] = 0
-    missing = sorted((TARGET_NAMES - OPTIONAL_EMPTY_SOURCES) - set(counts))
+    missing = sorted(
+        (TARGET_NAMES - OPTIONAL_EMPTY_SOURCES - set(pipeline.PAUSED_SOURCES))
+        - set(counts)
+    )
     if missing:
         failed.update(missing)
     failed = sorted(failed)
