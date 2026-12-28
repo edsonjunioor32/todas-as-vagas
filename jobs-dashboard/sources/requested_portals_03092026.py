@@ -276,8 +276,8 @@ def _fetch_quickin_company(tenant, company):
 QUICKIN_TARGETS = quickin_source.COMPANY_TARGETS
 
 
+# minsait/positivosmais migraram para o coletor generico pandape.py
+# (source/native_id historicos preservados); fetch_* ficam como legado.
 TARGETS = (
-    ("minsait", fetch_minsait),
-    ("positivosmais", fetch_positivosmais),
     ("emphasys", fetch_emphasys),
 ) + QUICKIN_TARGETS

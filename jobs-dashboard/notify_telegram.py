@@ -118,6 +118,7 @@ SOURCE_LABELS = {
     "zeitview": "Zeitview",
     "vida-shoes": "Vida Shoes International",
     "edclub": "EDCLUB",
+    "pandape": "Pandapé",
     "themuse": "The Muse",
     "remotive": "Remotive",
     "jobicy": "Jobicy",

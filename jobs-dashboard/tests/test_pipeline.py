@@ -22,7 +22,7 @@ sys.path.insert(0, str(DASHBOARD))
 import pipeline  # noqa: E402
 import snapshot_contract  # noqa: E402
 import storage  # noqa: E402
-from sources import ats_boards, infojobs, nerdin, smartrecruiters_brazil, solides  # noqa: E402
+from sources import ats_boards, infojobs, nerdin, pandape, smartrecruiters_brazil, solides  # noqa: E402
 from discover_greenhouse_br import is_brazilian  # noqa: E402
 
 
@@ -44,6 +44,76 @@ def sample_job(source, native_id, *, work_model="", city="São Paulo", country="
 
 
 class CollectionTests(unittest.TestCase):
+    def test_pandape_legacy_registry_preserves_ids_and_last_seen(self):
+        names = ("minsait", "positivosmais", "elis", "metalfrio")
+        registry = dict(pipeline.REGISTRY)
+        page = ('<html><script>{"subTotal": 1}</script>'
+                '<a class="card card-vacancy" href="/Detail/123">'
+                '<h3 title="Analista">Analista</h3>'
+                '<div><i class="icon-location-pin-1"></i></div> São Paulo - SP'
+                '</a></html>')
+        with tempfile.TemporaryDirectory() as directory:
+            conn = storage.connect(str(Path(directory) / "jobs.db"))
+            storage.upsert(conn, [sample_job(name, "123") for name in names],
+                           today="2026-12-01")
+            with patch.object(pandape, "get_text", return_value=page):
+                rows, failed, metrics = pipeline.collect(
+                    [(name, registry[name]) for name in names])
+            self.assertEqual(failed, [])
+            self.assertEqual({(r["source"], r["native_id"]) for r in rows},
+                             {(name, "123") for name in names})
+            self.assertTrue(all(m["dropped"] == 0 for m in metrics))
+            storage.upsert(conn, rows, today="2026-12-15")
+            self.assertEqual(
+                conn.execute("SELECT job_uid, first_seen_date, last_seen_date "
+                             "FROM jobs ORDER BY job_uid").fetchall(),
+                [(f"{name}:123", "2026-12-01", "2026-12-15")
+                 for name in sorted(names)])
+            conn.close()
+
+    def test_pandape_legacy_failure_is_attributed_and_preserves_snapshot(self):
+        registry = dict(pipeline.REGISTRY)
+        page = ('<html><script>{"subTotal": 1}</script>'
+                '<a class="card card-vacancy" href="/Detail/123">'
+                '<h3 title="Analista">Analista</h3>'
+                '<div><i class="icon-location-pin-1"></i></div> São Paulo - SP'
+                '</a></html>')
+
+        def get_text(url, **kwargs):
+            if "elisbrasil." in url:
+                raise RuntimeError("board indisponível")
+            return page
+
+        with tempfile.TemporaryDirectory() as directory:
+            conn = storage.connect(str(Path(directory) / "jobs.db"))
+            row = sample_job("elis", "123")
+            row["published_date"] = "2026-12-01"
+            storage.upsert(conn, [row], today="2026-12-01")
+            with patch.object(pandape, "get_text", side_effect=get_text):
+                rows, failed, metrics = pipeline.collect(
+                    [(name, registry[name]) for name in ("elis", "minsait")])
+            self.assertEqual(failed, ["elis"])
+            self.assertEqual([row["source"] for row in rows], ["minsait"])
+            self.assertEqual({m["name"]: m["status"] for m in metrics},
+                             {"elis": "falha", "minsait": "ok"})
+            storage.upsert(conn, rows, today="2026-12-15")
+            storage.update_source_health(conn, {"elis", "minsait"}, set(failed),
+                                         observed_at="2026-12-15T12:00:00+00:00")
+            health = storage.source_health_snapshot(conn)
+            self.assertEqual(health["elis"]["failure_started_at"],
+                             "2026-12-15T12:00:00+00:00")
+            self.assertEqual(health["minsait"]["failure_started_at"], "")
+            self.assertEqual(conn.execute(
+                "SELECT last_seen_date FROM jobs WHERE job_uid = 'elis:123'"
+            ).fetchone()[0], "2026-12-01")
+            out = Path(directory) / "snapshot.json"
+            count, _ = storage.export_snapshot(conn, str(out), today="2026-12-15",
+                                               fresh_days=3, failed_sources=failed)
+            self.assertEqual(count, 2)
+            self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["failed_sources"],
+                             ["elis"])
+            conn.close()
+
     def test_greenhouse_health_is_read_from_source_metrics(self):
         health = {"boards": {"ilia": {"status": "ok", "uids": ["greenhouse:1"]}}}
 
