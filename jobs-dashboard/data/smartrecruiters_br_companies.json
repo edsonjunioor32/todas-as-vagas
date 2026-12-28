@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T23:19:34.694434+00:00",
+  "generated_at": "2026-12-28T15:54:16.189335+00:00",
   "source": "sonda multi-keyword (21 keywords) validada ao vivo em 2026-12-12; seed acumulativa: coleta seed + descoberta do ciclo, empresa so sai com evidencia",
-  "company_count": 76,
+  "company_count": 77,
   "companies": [
     {
       "identifier": "Accor",
@@ -328,6 +328,11 @@
       "identifier": "SikaAG",
       "company": "Sika AG",
       "brazil_jobs": 9
+    },
+    {
+      "identifier": "SmithsGroup2",
+      "company": "SmithsGroup2",
+      "brazil_jobs": 1
     },
     {
       "identifier": "Statkraft1",
