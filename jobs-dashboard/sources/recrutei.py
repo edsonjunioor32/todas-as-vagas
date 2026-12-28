@@ -1,15 +1,44 @@
 # -*- coding: utf-8 -*-
-"""Configured public Recrutei career pages."""
-import html
-import json
+"""Configured public Recrutei career pages, collected through the JSON API.
+
+The old enumeration scraped ``empregos.recrutei.com.br/vagas`` (down since
+2026-12-28, HTTP 502 on dynamic routes) and the legacy tenant pages on
+``jobs.recrutei.com.br`` (server-rendered shell with an empty listing).  The
+career-page frontend itself lists vacancies through the public JSON API::
+
+    POST https://api.recrutei.com.br/api/v2/vacancies/per-departments/{label}
+    GET  https://api.recrutei.com.br/api/v2/vacancies/facets/{label}
+
+``{label}`` is the tenant slug (``digisystem``, ``bm-vagas`` ...) and may
+carry a page label (``singularis-rh/contratacaoacelerada``).  One unfiltered
+POST returns every vacancy of the tenant grouped by department
+(``data.total`` plus ``data.vacancies[].items[]``); there is no pagination.
+Each item carries the same numeric ``id`` used by the historical vacancy
+URLs, ``title``, ``regime``, ``remote`` (0 presencial, 1 remoto,
+2 presencial ou remoto, 3 híbrido), ``location`` (``[cidade, UF, país]``,
+``["Brasil"]`` or a plain string such as ``"Não informado"``),
+``company_name``, ``salary``/``show_remuneration``, ``pcd``,
+``department``, ``slug`` and ``public_link``.  The listing API has no
+description and no publication date, so those fields stay empty instead of
+being scraped from the dead catalogue host.
+
+Very large tenants (BM Vagas had ~1.5k vacancies on 2026-12-28) can return
+a truncated body through some edges.  When the unfiltered response fails
+or its item count disagrees with ``data.total``, the tenant is re-read in
+slices (department, then work model, then city, using the facets payload)
+and deduplicated by id; a tenant that still cannot be read completely is
+recorded in ``LAST_TENANT_FAILURES`` and skipped, never published partial.
+One tenant failing never blocks the others, and the source only fails when
+no tenant produced rows.
+"""
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from html.parser import HTMLParser
-from urllib.parse import urljoin
+from urllib.parse import urlparse
 
-from ._common import iso_date, job, strip_html, work_model_label
-from ._http import get_text
+from ._common import is_brazil_location, job
+from ._http import get_json, post_json
 
 PAGES = {
     "full-sales-system": "Full Sales System",
@@ -28,430 +57,427 @@ PAGES = {
     "3am-it-services-2": "3AM IT Services",
 }
 HOST = "https://jobs.recrutei.com.br"
-PUBLIC = "https://empregos.recrutei.com.br/vagas"
-CARD = re.compile(r"/([^/]+)/vacancy/(\d+)-", re.I)
-PUBLIC_CARD = re.compile(
-    r"/vaga/([^/?#]+)/(\d+|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})"
-    r"(?:-[^/?#]*)?(?=$|[?#])",
+API = "https://api.recrutei.com.br/api/v2"
+# Work-model codes confirmed against the facets totals on 2026-12-28
+# (Digisystem: 0=92 presencial, 3=57 híbrido, 1=12 remoto,
+# 2=5 presencial ou remoto).
+WORK_MODELS = {0: "on-site", 1: "remote", 2: "hybrid", 3: "hybrid"}
+MODEL_FILTERS = ("remote", "hybrid", "presential-remote")
+MAX_SLICE_REQUESTS = 200
+MAX_SLICE_SECONDS = 120
+# Vacancies can open/close while a large tenant is being sliced; accept a
+# small drift against the facets total instead of failing the tenant.
+COMPLETENESS_TOLERANCE = 0.005
+BRAZIL_COUNTRIES = {"brasil", "brazil", "br"}
+FOREIGN_COUNTRIES = {
+    "portugal", "espanha", "spain", "argentina", "chile", "colômbia",
+    "colombia", "méxico", "mexico", "estados unidos", "united states",
+    "usa", "alemanha", "germany", "frança", "france", "reino unido",
+    "united kingdom", "canadá", "canada", "peru", "uruguai", "uruguay",
+    "paraguai", "paraguay", "bolívia", "bolivia", "equador", "ecuador",
+    "venezuela", "itália", "italy", "holanda", "netherlands", "irlanda",
+    "ireland", "índia", "india", "china", "japão", "japan", "austrália",
+    "australia",
+}
+SALARY_VALUE = re.compile(r"\d{1,3}(?:\.\d{3})*,\d{2}")
+HISTORICAL_URL = re.compile(
+    r"(?:empregos\.recrutei\.com\.br/vaga/(?P<old>[^/?#]+)/(?P<old_id>\d+)"
+    r"|jobs\.recrutei\.com\.br/(?P<tenant>.+?)/vacancy/(?P<new_id>\d+)(?:[-/?#]|$))",
     re.I,
 )
-CONTRACT = re.compile(r"^(?:CLT|PJ|CLT ou PJ|Estágio|Temporário|Pessoa Jurídica)$", re.I)
-PUBLICATION_TIME = re.compile(
-    r"\bpublicad[ao]\b|\bh[áa]\s+\d+\s+(?:minuto|hora|dia|semana|m[eê]s)",
-    re.I,
-)
+
+# Diagnostics for the most recent fetch, following the other multi-tenant
+# collectors: failures and location classification are recorded and printed,
+# never silently swallowed.
+LAST_TENANT_FAILURES = []
+LAST_TENANT_STATS = {}
+LAST_LOCATION_STATS = {}
 
 
-class PublicCards(HTMLParser):
-    """Parse one Recrutei listing card, including sibling location/model fields."""
+def _clean(value):
+    return re.sub(r"\s+", " ", str(value or "")).strip()
 
-    def __init__(self, matcher, base):
-        super().__init__(convert_charrefs=True)
-        self.matcher = matcher
-        self.base = base
-        self.card = None
-        self.rows = []
-        self._div_depth = 0
-        self._article_depth = 0
-        self._card_depth = 0
-        self._card_tag = ""
-        self._elements = []
 
-    @staticmethod
-    def _clean(value):
-        return re.sub(r"\s+", " ", str(value or "")).strip()
+def _payload_items(payload, label):
+    """Validate one per-departments payload and return (total, items)."""
+    data = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(data, dict) or not isinstance(data.get("vacancies"), list):
+        raise RuntimeError(f"Recrutei API returned unexpected payload for {label}")
+    items = []
+    for group in data["vacancies"]:
+        if not isinstance(group, dict) or not isinstance(group.get("items"), list):
+            raise RuntimeError(
+                f"Recrutei API returned unexpected vacancy group for {label}"
+            )
+        items.extend(item for item in group["items"] if isinstance(item, dict))
+    total = data.get("total")
+    if not isinstance(total, int) or total < 0:
+        raise RuntimeError(f"Recrutei API returned no total for {label}")
+    return total, items
 
-    def _finish_element(self, element):
-        if not self.card:
+
+def _post_items(label, body, retries=4):
+    payload = post_json(
+        f"{API}/vacancies/per-departments/{label}",
+        body,
+        timeout=40,
+        retries=retries,
+        backoff=1.0,
+    )
+    return _payload_items(payload, label)
+
+
+def _sliced_items(label):
+    """Re-read a large tenant in filter slices until it is complete."""
+    facets_payload = get_json(
+        f"{API}/vacancies/facets/{label}", timeout=40, retries=4, backoff=1.0
+    )
+    facets = facets_payload.get("data") if isinstance(facets_payload, dict) else None
+    if not isinstance(facets, dict) or not isinstance(facets.get("total"), int):
+        raise RuntimeError(f"Recrutei API returned unexpected facets for {label}")
+    total = facets["total"]
+    seen = {}
+    requests = 0
+    slice_failures = []
+    lock = threading.Lock()
+    deadline = time.monotonic() + MAX_SLICE_SECONDS
+
+    def collect(body):
+        nonlocal requests
+        with lock:
+            requests += 1
+        try:
+            _slice_total, items = _post_items(label, body, retries=3)
+        except Exception as error:  # noqa: BLE001 - other slices may cover it
+            # One truncated slice does not doom the tenant: department,
+            # model and city slices overlap, so later slices can still
+            # reach completeness.  The failure is recorded, not hidden.
+            with lock:
+                slice_failures.append(f"{body}: {str(error)[:120]}")
+            print(
+                f"::warning::[recrutei] fatia {body} do tenant {label} "
+                f"falhou: {str(error)[:160]}"
+            )
             return
-        value = self._clean(" ".join(element["text"]))
-        if not value:
-            return
-        kind = element["kind"]
-        if kind == "title":
-            self.card["title"] = value
-        elif kind == "company":
-            self.card["company"] = value
-        elif kind == "location":
-            self.card["location"] = value
-        elif kind == "meta":
-            parts = re.split(r"\s*[·•]\s*", value, maxsplit=1)
-            company = parts[0]
-            self.card["company"] = company.strip()
-            self.card["location"] = parts[1].strip() if len(parts) > 1 else ""
-        elif kind == "badge":
-            self.card["badges"].append(value)
+        with lock:
+            for item in items:
+                if item.get("id") is not None:
+                    seen[str(item["id"])] = item
 
-    def _finish_card(self):
-        if not self.card or not self.card.get("url"):
-            self.card = None
-            return
-        self.card["parts"] = [
-            self._clean(value) for value in self.card["parts"] if self._clean(value)
-        ]
-        self.rows.append(self.card)
-        self.card = None
+    def complete():
+        return len(seen) >= total - int(total * COMPLETENESS_TOLERANCE)
 
-    def handle_starttag(self, tag, attrs):
-        attributes = dict(attrs)
-        classes = set(str(attributes.get("class") or "").split())
-        if tag == "div":
-            self._div_depth += 1
-            if self.card is None and "list-grid-item" in classes:
-                self.card = {
-                    "groups": (),
-                    "url": "",
-                    "parts": [],
-                    "title": "",
-                    "company": "",
-                    "location": "",
-                    "badges": [],
-                }
-                self._card_depth = self._div_depth
-                self._card_tag = "div"
-        elif tag == "article":
-            self._article_depth += 1
-            if self.card is None and "d2-jobrow" in classes:
-                self.card = {
-                    "groups": (),
-                    "url": "",
-                    "parts": [],
-                    "title": "",
-                    "company": "",
-                    "location": "",
-                    "badges": [],
-                }
-                self._card_depth = self._article_depth
-                self._card_tag = "article"
-        if self.card:
-            href = attributes.get("href", "")
-            match = self.matcher.search(href)
-            if tag == "a" and match and not self.card["url"]:
-                self.card["groups"] = match.groups()
-                self.card["url"] = urljoin(self.base, href)
-            kind = ""
-            if (tag == "a" and "job-title" in classes) or (
-                tag == "h3" and "d2-jobrow__title" in classes
-            ):
-                kind = "title"
-            elif tag == "p" and "d2-jobrow__meta" in classes:
-                kind = "meta"
-            elif tag == "p" and "text-muted" in classes and "f-14" in classes:
-                kind = "company"
-            elif (
-                tag == "p" and "text-muted" in classes and "mb-1" in classes
-                and "small" not in classes
-            ):
-                kind = "location"
-            elif tag == "span" and any("badge" in item for item in classes):
-                kind = "badge"
-            if kind:
-                self._elements.append({"tag": tag, "kind": kind, "text": []})
-
-    def handle_endtag(self, tag):
-        for index in range(len(self._elements) - 1, -1, -1):
-            if self._elements[index]["tag"] == tag:
-                element = self._elements.pop(index)
-                self._finish_element(element)
-                break
-        if tag == self._card_tag:
-            depth = self._article_depth if tag == "article" else self._div_depth
-            if self.card and depth == self._card_depth:
-                self._finish_card()
-                self._card_tag = ""
-        if tag == "div":
-            self._div_depth = max(0, self._div_depth - 1)
-        elif tag == "article":
-            self._article_depth = max(0, self._article_depth - 1)
-
-    def handle_data(self, data):
-        if self.card and data.strip():
-            self.card["parts"].append(data.strip())
-            for element in self._elements:
-                element["text"].append(data.strip())
+    slices = [
+        {"department": entry["value"]}
+        for entry in facets.get("departments") or []
+        if isinstance(entry, dict) and entry.get("value")
+    ]
+    slices.extend({"model": model} for model in MODEL_FILTERS)
+    # Small regimes only: a regime slice with most of the tenant (CLT on
+    # BM Vagas) truncates exactly like the unfiltered response.
+    slices.extend(
+        {"regime": entry["value"]}
+        for entry in facets.get("regimes") or []
+        if isinstance(entry, dict)
+        and entry.get("value")
+        and isinstance(entry.get("total"), int)
+        and entry["total"] <= 400
+    )
+    cities = [
+        entry
+        for entry in facets.get("cities") or []
+        if isinstance(entry, dict) and entry.get("value")
+    ]
+    cities.sort(key=lambda entry: entry.get("total") or 0, reverse=True)
+    slices.extend({"location": entry["value"]} for entry in cities)
+    # Slices run in small parallel batches: sequentially re-reading a
+    # tenant with hundreds of cities through a truncating edge would take
+    # minutes, while the batches still stop as soon as it is complete.
+    index = 0
+    while index < len(slices) and not complete() and time.monotonic() < deadline:
+        batch = slices[index:index + 6]
+        index += len(batch)
+        if requests + len(batch) > MAX_SLICE_REQUESTS:
+            batch = batch[:MAX_SLICE_REQUESTS - requests]
+        if not batch:
+            break
+        with ThreadPoolExecutor(max_workers=min(3, len(batch))) as executor:
+            list(executor.map(collect, batch))
+    if not complete():
+        raise RuntimeError(
+            f"Recrutei tenant {label} incomplete after slicing: "
+            f"{len(seen)}/{total} vacancies in {requests} requests "
+            f"({len(slice_failures)} slice failures)"
+        )
+    return list(seen.values()), requests
 
 
-class Cards(HTMLParser):
-    def __init__(self, matcher, base):
-        super().__init__(convert_charrefs=True)
-        self.matcher = matcher
-        self.base = base
-        self.card = None
-        self.rows = []
+def fetch_tenant_items(label):
+    """Return every vacancy item of one tenant, or raise.
 
-    def handle_starttag(self, tag, attrs):
-        href = dict(attrs).get("href", "")
-        match = self.matcher.search(href)
-        if tag == "a" and self.card is None and match:
-            self.card = {"groups": match.groups(), "url": urljoin(self.base, href), "parts": []}
+    The unfiltered response is authoritative when its item count matches
+    ``data.total``; otherwise the tenant is re-read in slices.  A partial
+    tenant is never returned.
+    """
+    try:
+        total, items = _post_items(label, {})
+        if len(items) != total:
+            raise RuntimeError(
+                f"Recrutei tenant {label} truncated: {len(items)}/{total} vacancies"
+            )
+        LAST_TENANT_STATS[label] = {"mode": "single", "total": total}
+        return items
+    except Exception as single_error:  # noqa: BLE001 - slicing is the fallback
+        try:
+            items, requests = _sliced_items(label)
+        except Exception as slice_error:  # noqa: BLE001 - tenant isolation boundary
+            raise RuntimeError(
+                f"Recrutei tenant {label} failed: {single_error}; "
+                f"sliced retry failed: {slice_error}"
+            ) from slice_error
+        LAST_TENANT_STATS[label] = {
+            "mode": "sliced",
+            "total": len(items),
+            "requests": requests,
+        }
+        print(
+            f"::warning::[recrutei] tenant {label} lido em fatias "
+            f"({requests} requisições, {len(items)} vagas) após falha da "
+            f"resposta única: {str(single_error)[:160]}"
+        )
+        return items
 
-    def handle_endtag(self, tag):
-        if tag == "a" and self.card:
-            if self.card["parts"]:
-                self.rows.append(self.card)
-            self.card = None
 
-    def handle_data(self, data):
-        if self.card and data.strip():
-            self.card["parts"].append(data.strip())
+def _location(item):
+    """Return (city, state, classification) for one API item.
+
+    Classification follows the repository pattern: an explicit foreign
+    country discards the vacancy, an explicit Brazilian location keeps it,
+    and an unknown location is kept and counted, never silently dropped.
+    """
+    raw = item.get("location")
+    if isinstance(raw, list):
+        parts = [_clean(part) for part in raw if _clean(part)]
+        parts = [part for part in parts if part.casefold() != "undefined"]
+        if len(parts) >= 3:
+            city, state, country = parts[0], parts[-2], parts[-1]
+            if country.casefold() in BRAZIL_COUNTRIES:
+                return city, state, "brazil"
+            return city, state, "foreign"
+        if len(parts) == 2:
+            first, second = parts
+            if second.casefold() in BRAZIL_COUNTRIES:
+                if re.fullmatch(r"[A-Za-z]{2}", first):
+                    return "Brasil", first.upper(), "brazil"
+                return first, "", "brazil"
+            if re.fullmatch(r"[A-Za-z]{2}", second):
+                classification = (
+                    "brazil" if is_brazil_location(first) else "unknown"
+                )
+                return first, second.upper(), classification
+            return first, "", "foreign"
+        if len(parts) == 1:
+            only = parts[0]
+            if only.casefold() in BRAZIL_COUNTRIES:
+                return "Brasil", "", "brazil"
+            classification = "brazil" if is_brazil_location(only) else "unknown"
+            return only, "", classification
+        return "Brasil", "", "unknown"
+    text = _clean(raw)
+    if not text or text.casefold() in {"não informado", "nao informado", "remoto"}:
+        return "Brasil", "", "unknown"
+    parts = [part.strip() for part in text.split(",") if part.strip()]
+    if len(parts) >= 2:
+        city, last = parts[0], parts[-1]
+        if last.casefold() in BRAZIL_COUNTRIES:
+            state = parts[-2] if len(parts) >= 3 else ""
+            return city, state.upper() if len(state) == 2 else state, "brazil"
+        if re.fullmatch(r"[A-Za-z]{2}", last):
+            classification = "brazil" if is_brazil_location(city) else "unknown"
+            return city, last.upper(), classification
+        if last.casefold() in FOREIGN_COUNTRIES:
+            return city, "", "foreign"
+    classification = "brazil" if is_brazil_location(text) else "unknown"
+    return parts[0] if parts else "Brasil", "", classification
 
 
-def _company_name(slug):
-    return {"digisystem": "Digisystem", "bm-vagas": "BM Vagas"}.get(
-        slug, slug.replace("-", " ").title()
+def _salary(item):
+    if not item.get("show_remuneration"):
+        return None, None, None
+    values = [
+        float(value.replace(".", "").replace(",", "."))
+        for value in SALARY_VALUE.findall(str(item.get("salary") or ""))
+    ]
+    if not values:
+        return None, None, None
+    return min(values), max(values), "BRL"
+
+
+def _contract_types(item):
+    regime = _clean(item.get("regime"))
+    if not regime or regime.casefold() in {"não informado", "nao informado"}:
+        return []
+    return [
+        part.strip()
+        for part in re.split(r"\s+ou\s+", regime, flags=re.I)
+        if part.strip()
+    ]
+
+
+def _vacancy_url(label, item):
+    vacancy_id = str(item.get("id"))
+    link = _clean(item.get("public_link"))
+    parsed = urlparse(link)
+    if (
+        parsed.scheme == "https"
+        and parsed.netloc == "jobs.recrutei.com.br"
+        and f"/vacancy/{vacancy_id}" in parsed.path
+    ):
+        return link
+    slug = _clean(item.get("slug")).strip("/")
+    suffix = f"-{slug}" if slug else ""
+    return f"{HOST}/{label}/vacancy/{vacancy_id}{suffix}"
+
+
+def normalize_item(source, label, company, item, stats, native_id=None,
+                   categories=None, levels=None):
+    """Normalize one API item, or return None for foreign/invalid rows."""
+    vacancy_id = item.get("id")
+    title = _clean(item.get("title"))
+    if vacancy_id is None or not title:
+        stats["invalid"] += 1
+        return None
+    city, state, classification = _location(item)
+    if classification == "foreign":
+        stats["discarded_foreign_location"] += 1
+        return None
+    if classification == "unknown":
+        stats["unrecognized_location"] += 1
+    salary_min, salary_max, salary_currency = _salary(item)
+    department = _clean(item.get("department"))
+    if categories is None:
+        categories = [department] if department and department != "Outro" else []
+    return job(
+        source,
+        native_id if native_id is not None else f"{label}:{vacancy_id}",
+        title,
+        company or _clean(item.get("company_name")),
+        _vacancy_url(label, item),
+        work_model=WORK_MODELS.get(item.get("remote"), ""),
+        city=city,
+        state=state,
+        country="BR",
+        market="BR",
+        salary_min=salary_min,
+        salary_max=salary_max,
+        salary_currency=salary_currency,
+        contract_types=_contract_types(item),
+        categories=categories,
+        levels=levels or [],
+        pcd=bool(item.get("pcd")),
     )
 
 
-def _public_location(value):
-    text = re.sub(r"\s+", " ", str(value or "")).strip()
-    if not text or text.casefold() in {"não informado", "nao informado"}:
-        return "Brasil", ""
-    if PUBLICATION_TIME.search(text):
-        return "", ""
-    parts = [part.strip() for part in re.split(r"\s*,\s*", text) if part.strip()]
-    if not parts:
-        return "Brasil", ""
-    if parts[-1].casefold() in {"brasil", "brazil"}:
-        return parts[0], parts[-2] if len(parts) >= 3 else ""
-    return parts[0], parts[1] if len(parts) >= 2 else ""
-
-
-def _public_model(badges):
-    labels = [str(value or "").strip() for value in badges if str(value or "").strip()]
-    normalized = {value.casefold() for value in labels}
-    if {"presencial ou remoto", "remoto ou presencial"} & normalized:
-        return "hybrid"
-    for value in labels:
-        model = work_model_label(raw=value)
-        if model:
-            return model
-    return ""
-
-
-def _meta_value(markup, name):
-    wanted = str(name or "").casefold()
-    for tag in re.findall(r"<meta\b[^>]*>", markup or "", re.I):
-        attrs = dict(re.findall(r"""([:\w-]+)\s*=\s*["']([^"']*)["']""", tag))
-        if (
-            attrs.get("property", "").casefold() == wanted
-            or attrs.get("name", "").casefold() == wanted
-        ):
-            return html.unescape(attrs.get("content", "")).strip()
-    return ""
-
-
-def _job_posting(markup):
-    for match in re.finditer(
-        r"<script\b[^>]*type=[\"']application/ld\+json[\"'][^>]*>(.*?)</script>",
-        markup or "",
-        re.I | re.S,
-    ):
-        try:
-            payload = json.loads(html.unescape(match.group(1).strip()))
-        except (TypeError, ValueError):
-            continue
-        candidates = payload if isinstance(payload, list) else [payload]
-        if isinstance(payload, dict) and isinstance(payload.get("@graph"), list):
-            candidates.extend(payload["@graph"])
-        for candidate in candidates:
-            if not isinstance(candidate, dict):
-                continue
-            types = candidate.get("@type")
-            if types == "JobPosting" or (
-                isinstance(types, list) and "JobPosting" in types
-            ):
-                return candidate
-    return {}
-
-
-def _detail_location(posting, markup):
-    location = posting.get("jobLocation") if isinstance(posting, dict) else None
-    if isinstance(location, list):
-        location = next((item for item in location if isinstance(item, dict)), {})
-    if not isinstance(location, dict):
-        location = {}
-    address = location.get("address") or {}
-    if isinstance(address, list):
-        address = next((item for item in address if isinstance(item, dict)), {})
-    if not isinstance(address, dict):
-        address = {}
-    city = str(address.get("addressLocality") or "").strip()
-    state = str(address.get("addressRegion") or "").strip()
-    if city:
-        return city, state
-
-    description = _meta_value(markup, "og:description")
-    match = re.search(r"\bem\s+([^./]+?)/([A-Za-z]{2})\b", description)
-    return (match.group(1).strip(), match.group(2).upper()) if match else ("", "")
-
-
-def _detail_model(posting):
-    value = posting.get("jobLocationType") if isinstance(posting, dict) else ""
-    if isinstance(value, list):
-        value = " ".join(str(item) for item in value)
-    raw = str(value or "")
-    if "telecommute" in raw.casefold():
-        return "remote"
-    return work_model_label(raw=raw)
-
-
-def _detail_data(url):
-    try:
-        markup = get_text(url, timeout=35, retries=4, backoff=2.5)
-    except Exception:
-        return {}
-    posting = _job_posting(markup)
-    city, state = _detail_location(posting, markup)
+def _empty_stats():
     return {
-        "city": city,
-        "state": state,
-        "work_model": _detail_model(posting),
-        "published_date": iso_date(posting.get("datePosted")),
+        "invalid": 0,
+        "discarded_foreign_location": 0,
+        "unrecognized_location": 0,
     }
 
 
-def _needs_detail(card):
-    location = str(card.get("location") or "").strip()
-    return (
-        not location
-        or location.casefold() in {"brasil", "brazil", "não informado", "nao informado"}
-        or bool(PUBLICATION_TIME.search(location))
-    )
-
-
-def _hydrate_cards(cards):
-    selected = [
-        card for card in cards
-        if card.get("url") and _needs_detail(card)
-    ]
-    if not selected:
-        return {}
-    details = {}
-    with ThreadPoolExecutor(max_workers=min(2, len(selected))) as executor:
-        futures = {
-            executor.submit(_detail_data, card["url"]): card["url"]
-            for card in selected
-        }
-        for future in as_completed(futures):
-            url = futures[future]
-            try:
-                details[url] = future.result()
-            except Exception:
-                details[url] = {}
-
-    # A temporary 429/edge response should not leave a generic Brasil location
-    # in the public snapshot. Retry missing locations at a lower rate.
-    for card in selected:
-        url = card["url"]
-        if details.get(url, {}).get("city"):
-            continue
-        time.sleep(0.5)
-        details[url] = _detail_data(url)
-    return details
-
-
-def repair_historical_rows(records):
-    """Resolve recent stored Recrutei rows that only have Brasil as location."""
-    candidates = [
-        record for record in records
-        if isinstance(record, dict) and record.get("job_uid") and record.get("url")
-    ]
-    if not candidates:
-        return {}
-
-    details = {}
-    with ThreadPoolExecutor(max_workers=min(2, len(candidates))) as executor:
-        futures = {
-            executor.submit(_detail_data, record["url"]): record["job_uid"]
-            for record in candidates
-        }
-        for future in as_completed(futures):
-            job_uid = futures[future]
-            try:
-                details[job_uid] = future.result()
-            except Exception:
-                details[job_uid] = {}
-
-    updates = {}
-    for record in candidates:
-        detail = details.get(record["job_uid"], {})
-        city = str(detail.get("city") or "").strip()
-        if not city or city.casefold() in {"brasil", "brazil"}:
-            continue
-        updates[record["job_uid"]] = {
-            "city": city,
-            "state": str(detail.get("state") or "").strip(),
-            "work_model": detail.get("work_model") or "on-site",
-            "published_date": detail.get("published_date") or "",
-        }
-    return updates
-
-
-def _public_rows():
-    """Collect the current public Recrutei feed, including detail metadata."""
-    parser = PublicCards(PUBLIC_CARD, PUBLIC)
-    parser.feed(get_text(PUBLIC, timeout=40, retries=2))
-    details = _hydrate_cards(parser.rows)
-    rows, seen = [], set()
-    for card in parser.rows:
-        groups = card.get("groups") or ()
-        if len(groups) < 2:
-            continue
-        company_slug, vacancy_id = groups[:2]
-        parts = card.get("parts") or []
-        title = card.get("title") or (parts[0] if parts else "")
-        if not title or title.casefold() in {"candidatar-se", "candidate-se"}:
-            continue
-        key = f"{company_slug}:{vacancy_id}"
-        if key in seen:
-            continue
-        seen.add(key)
-        company = card.get("company") or _company_name(company_slug)
-        detail = details.get(card.get("url"), {})
-        city, state = _public_location(card.get("location"))
-        if detail.get("city"):
-            city, state = detail["city"], detail.get("state") or state
-        badges = card.get("badges") or []
-        contract = next(
-            (part for part in badges
-             if CONTRACT.fullmatch(part)),
-            "",
-        )
-        model = _public_model(badges) or detail.get("work_model", "")
-        if not model and city.casefold() not in {"brasil", "brazil"}:
-            model = "on-site"
-        rows.append(job(
-            "recrutei", key, title, company, card["url"],
-            work_model=model,
-            city=city, state=state, country="BR", market="BR",
-            published_date=detail.get("published_date", ""),
-            contract_types=re.split(r"\s+ou\s+", contract, flags=re.I) if contract else [],
-        ))
-    return rows
+def _tenant_rows(label, company):
+    stats = _empty_stats()
+    rows = {}
+    for item in fetch_tenant_items(label):
+        row = normalize_item("recrutei", label, company, item, stats)
+        if row:
+            rows[row["native_id"]] = row
+    return list(rows.values()), stats
 
 
 def fetch():
-    # Recrutei migrated active listings to empregos.recrutei.com.br. Keep the
-    # configured legacy tenant pages as a compatibility fallback.
-    out = {row["native_id"]: row for row in _public_rows()}
-    for path, company in PAGES.items():
-        parser = Cards(CARD, HOST)
-        parser.feed(get_text(f"{HOST}/{path}", timeout=40, retries=2))
-        for card in parser.rows:
-            vacancy_id = card["groups"][1]
-            parts = card["parts"]
-            contract = next((part for part in parts[1:] if CONTRACT.match(part)), "")
-            location = next((part for part in reversed(parts[1:]) if part != contract), "")
-            key = f"{path}:{vacancy_id}"
-            if key in out:
+    global LAST_TENANT_FAILURES, LAST_LOCATION_STATS
+    LAST_TENANT_STATS.clear()
+    rows_by_label = {}
+    failures = []
+    stats_by_label = {}
+    with ThreadPoolExecutor(max_workers=min(4, len(PAGES))) as executor:
+        futures = {
+            executor.submit(_tenant_rows, label, company): label
+            for label, company in PAGES.items()
+        }
+        for future in as_completed(futures):
+            label = futures[future]
+            try:
+                rows, stats = future.result()
+            except Exception as error:  # noqa: BLE001 - tenant isolation boundary
+                failures.append({"tenant": label, "error": str(error)[:300]})
+                print(f"::warning::[recrutei] tenant {label} FAILED {str(error)[:180]}")
                 continue
-            out[key] = job(
-                "recrutei", key, parts[0], company, card["url"],
-                work_model=work_model_label(raw=location), city=location,
-                country="BR", market="BR",
-                contract_types=re.split(r"\s+ou\s+", contract, flags=re.I) if contract else [],
-            )
-    if not out:
-        raise RuntimeError("Recrutei returned no recognizable public vacancy cards")
-    return list(out.values())
+            rows_by_label[label] = rows
+            stats_by_label[label] = stats
+    LAST_TENANT_FAILURES = failures
+    LAST_LOCATION_STATS = stats_by_label
+    rows = [
+        row
+        for label in PAGES
+        for row in rows_by_label.get(label, [])
+    ]
+    print(
+        f"[recrutei] tenants: {len(rows_by_label)} ok, {len(failures)} falharam, "
+        f"{len(rows)} vagas BR mantidas"
+    )
+    if not rows:
+        raise RuntimeError(
+            "Recrutei API returned no vacancies from any configured tenant "
+            f"({len(failures)} tenant failures)"
+        )
+    return rows
 
+
+def repair_historical_rows(records):
+    """Resolve stored Recrutei rows that only have Brasil as location.
+
+    The tenant and vacancy id are recovered from the stored URL (both the
+    dead ``empregos`` catalogue format and the current ``jobs`` format) and
+    the location/work model come from the tenant listing API.  A tenant
+    that fails is skipped; its rows keep the stored values.
+    """
+    wanted = {}
+    for record in records or []:
+        if not isinstance(record, dict):
+            continue
+        match = HISTORICAL_URL.search(str(record.get("url") or ""))
+        if not match or not record.get("job_uid"):
+            continue
+        tenant = match.group("old") or match.group("tenant")
+        vacancy_id = match.group("old_id") or match.group("new_id")
+        wanted.setdefault(tenant, {})[str(vacancy_id)] = record["job_uid"]
+    updates = {}
+    for tenant, by_id in wanted.items():
+        try:
+            items = fetch_tenant_items(tenant)
+        except Exception as error:  # noqa: BLE001 - repair isolation boundary
+            print(
+                f"::warning::[recrutei] reparo histórico do tenant {tenant} "
+                f"falhou: {str(error)[:180]}"
+            )
+            continue
+        for item in items:
+            job_uid = by_id.get(str(item.get("id")))
+            if not job_uid:
+                continue
+            city, state, classification = _location(item)
+            if classification == "foreign" or city.casefold() in {
+                "brasil",
+                "brazil",
+            }:
+                continue
+            updates[job_uid] = {
+                "city": city,
+                "state": state,
+                "work_model": WORK_MODELS.get(item.get("remote"), "") or "on-site",
+                "published_date": "",
+            }
+    return updates
