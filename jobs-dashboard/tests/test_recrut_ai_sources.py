@@ -198,8 +198,8 @@ class RecrutAiSourceTests(unittest.TestCase):
         self.assertEqual(
             [url for url, _label in links],
             [
-                "https://clin.jobs.recrut.ai/job/HHSJ8K",
-                "https://clin.jobs.recrut.ai/job/ABC123",
+                "https://clin.jobs.recrut.ai/agisales/apply/HHSJ8K",
+                "https://clin.jobs.recrut.ai/apply/ABC123",
             ],
         )
 
@@ -230,8 +230,16 @@ class RecrutAiSourceTests(unittest.TestCase):
             rows = recrut_ai._fetch_tenant(config)
         self.assertEqual([row["native_id"] for row in rows], ["HHSJ8K"])
         self.assertEqual(
-            detail_calls, ["https://clin.jobs.recrut.ai/job/HHSJ8K"]
+            detail_calls, ["https://clin.jobs.recrut.ai/agisales/apply/HHSJ8K"]
         )
+
+    def test_apply_only_failed_detail_is_not_an_empty_board(self):
+        config = dict(source="clin", company="Clin", allow_empty=True,
+                      urls=("https://clin.jobs.recrut.ai/",))
+        with patch.object(recrut_ai, "get_text", return_value='<a href="/agisales/apply/HHSJ8K">'), \
+             patch.object(recrut_ai, "_parse_detail", side_effect=TimeoutError):
+            with self.assertRaises(RuntimeError):
+                recrut_ai._fetch_tenant(config)
 
     def test_recrut_rendered_listing_pattern_accepts_apply_and_job(self):
         import re

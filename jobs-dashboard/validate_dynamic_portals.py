@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import dynamic_portals  # noqa: E402
+import pipeline  # noqa: E402
 import snapshot_contract  # noqa: E402
 
 
@@ -86,6 +87,14 @@ def main(argv=None):
     for name, fetch in sources:
         if name in OPTIONAL_EMPTY_SOURCES:
             print(f"[{name}] sem vagas ativas; histórico preservado", flush=True)
+            continue
+        if name in pipeline.PAUSED_SOURCES and not source_names:
+            # Quarentena/pausa: fora da varredura completa do smoke, para
+            # board encerrado não mascarar falha real. Seleção explícita
+            # (--sources <nome>) continua executando: é o caminho de
+            # revalidação ao vivo antes de reativar removendo o nome de
+            # pipeline.PAUSED_SOURCES.
+            print(f"[{name}] pausado/quarentena; fora do smoke", flush=True)
             continue
         runnable.append((name, fetch))
 
