@@ -16,7 +16,11 @@ from ._html import PublicPageParser, job_posting
 from ._http import get_text
 from ._rendered import rendered_paginated_links
 
-JOB_RE = re.compile(r"/job/([A-Z0-9]{6})(?:/|$)", re.I)
+# Boards expõem a vaga como /job/CODE ou (com prefixo de marca opcional,
+# ex.: /agisales/apply/CODE) /apply/CODE. Os dois padrões carregam o mesmo
+# CODE de 6 caracteres: _canonical_url normaliza ambos para /job/CODE, então
+# native_id é estável e a mesma vaga nos dois padrões não duplica.
+JOB_RE = re.compile(r"/(?:job|apply)/([A-Z0-9]{6})(?:/|$)", re.I)
 HREF_RE = re.compile(r"""href\s*=\s*["']([^"']+)["']""", re.I)
 DEFAULT_MAX_PAGES = 100
 DEFAULT_DETAIL_WORKERS = 8
@@ -166,7 +170,7 @@ def _listing_links(url):
     except Exception:
         pass
     return rendered_paginated_links(
-        url, r"/job/[A-Z0-9]{6}(?:[/?#]|$)", timeout=120,
+        url, r"/(?:job|apply)/[A-Z0-9]{6}(?:[/?#]|$)", timeout=120,
         max_pages=max(1, int(
             os.environ.get("RECRUT_AI_MAX_PAGES") or DEFAULT_MAX_PAGES
         )),
