@@ -1,5 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Adapters for the career portals requested on 2026-08-29."""
+"""Adapters for the career portals requested on 2026-08-29.
+
+ESIG Group: a coleta lê a API pública do QuarkRH
+(``rh-rs-portal-back.quark.tec.br/api/processos-seletivos/instituicao/esig``),
+que em 2026-12-28 respondia bloqueio Cloudflare à requisição
+tipo-coletor. Com o fallback Browserless ligado
+(``BROWSERLESS_SOURCES_ENABLED``, desligado por padrão), a via direta
+continua sendo a primeira; só se ela falhar por bloqueio a mesma URL
+pública da API é renderizada via Browserless (uma tentativa, orçamento
+compartilhado de ``_rendered``) e o JSON renderizado passa pelo mesmo
+parser. Desafio mesmo renderizado, orçamento esgotado ou payload
+inválido viram falha isolada registrada com o uso na saúde, e o
+pipeline preserva a última coleta. Sem Browserless configurado, o
+comportamento é o atual. Sem login, cookies, CAPTCHA nem rotação de
+identidade.
+"""
 import html
 import json
 import re
@@ -9,6 +24,14 @@ from urllib.parse import urlencode
 
 from ._common import iso_date, job, strip_html, work_model_label
 from ._http import get_json, get_text
+from ._rendered import (
+    BrowserlessRows,
+    BrowserlessUnavailable,
+    browserless_blocked_error,
+    browserless_content,
+    browserless_sources_enabled,
+    rendered_json_payload,
+)
 from . import quickin as quickin_source
 from . import sankhya_senior
 
@@ -103,15 +126,51 @@ def _quark_rows(payload):
 
 
 def fetch_esig():
-    payload = get_json(
-        f"{QUARK_API}/instituicao/{QUARK_SLUG}",
-        headers={
-            "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
-            "User-Agent": "Mozilla/5.0 (compatible; todas-as-vagas/1.0)",
-        },
-        timeout=45,
-        retries=3,
-    )
+    url = f"{QUARK_API}/instituicao/{QUARK_SLUG}"
+    try:
+        payload = get_json(
+            url,
+            headers={
+                "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+                "User-Agent": "Mozilla/5.0 (compatible; todas-as-vagas/1.0)",
+            },
+            timeout=45,
+            retries=3,
+        )
+    except Exception as error:  # noqa: BLE001 - classificado abaixo
+        if not (
+            browserless_sources_enabled()
+            and browserless_blocked_error(error)
+        ):
+            raise
+        # Bloqueio anti-robô na API pública (ex.: Cloudflare): renderiza
+        # a mesma URL uma única vez, dentro do orçamento compartilhado.
+        try:
+            markup, health = browserless_content(
+                url,
+                source="esig",
+                wait_selector="pre",
+            )
+            payload = rendered_json_payload(markup)
+        except BrowserlessUnavailable as unavailable:
+            failure = RuntimeError(
+                f"esig: via direta bloqueada ({error}); Browserless "
+                f"indisponível ({unavailable.reason}): {unavailable}"
+            )
+            failure.browserless_health = unavailable.browserless_health
+            raise failure from unavailable
+        except (ValueError, TypeError) as invalid:
+            failure = RuntimeError(
+                f"esig: JSON renderizado inválido: {invalid}"
+            )
+            failure.browserless_health = {"browserless": health}
+            raise failure from invalid
+        try:
+            rows = _quark_rows(payload)
+        except RuntimeError as invalid:
+            invalid.browserless_health = {"browserless": health}
+            raise
+        return BrowserlessRows(rows, health)
     return _quark_rows(payload)
 
 

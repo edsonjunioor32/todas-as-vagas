@@ -28,6 +28,21 @@ para o pipeline preservar o snapshot anterior em vez de publicar um
 catálogo parcial como sucesso. HTTP 429 é retentado com backoff por
 ``get_text`` (honrando ``Retry-After``). Tenants validados com só 1
 vaga BR são ``allow_empty``: zerar limpa a fonte em vez de falhá-la.
+
+Em 2026-12-28 o host ``ats.rippling.com`` respondia 403 Cloudflare à
+requisição tipo-coletor nos 21 tenants (boards vivos no navegador). Com
+o fallback Browserless ligado (``BROWSERLESS_SOURCES_ENABLED``, desligado
+por padrão), a via direta continua sendo a primeira em cada tenant; só
+se ela falhar por bloqueio (403/429/desafio) as páginas restantes do
+tenant são renderizadas da mesma URL pública
+(``ats.rippling.com/{tenant}/jobs?country=BR&page=N&pageSize=100``) via
+Browserless, uma tentativa por página, reusando o mesmo parser do JSON
+embutido e o orçamento compartilhado de ``_rendered``. Orçamento
+esgotado no meio da paginação, desafio mesmo renderizado ou payload
+inválido falham o tenant com o uso registrado na saúde — nunca sucesso
+parcial — e o pipeline preserva a última coleta do tenant. Sem
+Browserless configurado, o comportamento é o atual: falha isolada do
+tenant. Sem login, cookies, CAPTCHA nem rotação de identidade.
 """
 import json
 import os
@@ -40,6 +55,14 @@ import snapshot_contract
 
 from ._common import is_brazil_location, job, work_model_label
 from ._http import get_text
+from ._rendered import (
+    BrowserlessRows,
+    BrowserlessUnavailable,
+    browserless_blocked_error,
+    browserless_challenge_markup,
+    browserless_content,
+    browserless_sources_enabled,
+)
 
 
 BOARD_HOST = "ats.rippling.com"
@@ -283,12 +306,23 @@ def fetch_tenant(name):
     Tenants validated with only 1 Brazilian vacancy are
     ``allow_empty`` in the seed: returning no Brazilian vacancy clears
     the source instead of failing it.
+
+    Direct first: only a blocked direct page (403/429/challenge) with
+    the Browserless fallback enabled switches the remaining pages of
+    this tenant to rendered copies of the same public board URL, parsed
+    by the same embedded-JSON parser. A rendered failure (budget
+    exhausted mid-pagination, challenge even rendered, invalid
+    payload) fails the tenant with the Browserless usage attached for
+    the source health — never a partial success.
     """
     config = TENANTS[name]
     rows = []
     seen = set()
     expected_count = None
     page = 0
+    health = None
+    direct_error = None
+    use_browserless = False
     location_stats = {
         "unrecognized_location": 0,
         "discarded_foreign_location": 0,
@@ -296,13 +330,79 @@ def fetch_tenant(name):
 
     def fail(kind, detail):
         _record_truncation(kind, f"{name}: {detail}")
-        raise RuntimeError(f"{config['company']} Rippling {detail}")
+        failure = RuntimeError(f"{config['company']} Rippling {detail}")
+        if health is not None:
+            # Truncamento numa varredura renderizada: o uso do
+            # Browserless vai para a saúde e as linhas lidas ficam como
+            # parciais de uma fonte falhada, nunca sucesso parcial.
+            failure.rows = rows
+            failure.browserless_health = {"browserless": health}
+        raise failure
 
     while expected_count is None or len(seen) < expected_count:
-        markup = get_text(
-            _board_url(config, page), timeout=40, retries=4, backoff=3.0
-        )
-        payload = _jobs_payload(markup, config, page)
+        url = _board_url(config, page)
+        markup = None
+        if not use_browserless:
+            try:
+                markup = get_text(url, timeout=40, retries=4, backoff=3.0)
+            except Exception as error:  # noqa: BLE001 - classificado abaixo
+                if not (
+                    browserless_sources_enabled()
+                    and browserless_blocked_error(error)
+                ):
+                    raise
+                # Bloqueio anti-robô na via direta (ex.: 403 Cloudflare):
+                # não insistir nela nas páginas seguintes deste tenant.
+                direct_error = error
+                use_browserless = True
+            if markup is not None and browserless_sources_enabled() and (
+                _NEXT_DATA_RE.search(markup) is None
+                and browserless_challenge_markup(markup)
+            ):
+                # Desafio entregue como HTML 200, sem dados embutidos.
+                direct_error = RuntimeError(
+                    f"{config['company']} Rippling board returned an "
+                    "anti-bot challenge page"
+                )
+                use_browserless = True
+                markup = None
+        if use_browserless:
+            try:
+                # Sem wait_selector: o __NEXT_DATA__ é SSR (vem no HTML
+                # inicial) e um <script> nunca fica "visível" para o
+                # waitForSelector; networkidle2 + espera padrão bastam.
+                markup, health = browserless_content(url, source=name)
+            except BrowserlessUnavailable as error:
+                if error.reason in (
+                    "budget_exhausted",
+                    "time_budget_exhausted",
+                ):
+                    _record_truncation(
+                        "browserless_budget",
+                        f"{name}: orçamento Browserless esgotado na "
+                        f"página {page} ({len(seen)} vagas lidas); "
+                        "tenant falhado sem sucesso parcial",
+                    )
+                failure = RuntimeError(
+                    f"{config['company']} Rippling: via direta bloqueada"
+                    + (f" ({direct_error})" if direct_error else "")
+                    + f"; Browserless indisponível na página {page} "
+                    f"({error.reason}): {error}"
+                )
+                failure.rows = rows
+                failure.browserless_health = error.browserless_health
+                raise failure from error
+        try:
+            payload = _jobs_payload(markup, config, page)
+        except RuntimeError as error:
+            if health is None:
+                raise
+            # Renderizado sem o payload verificado (desafio que escapou
+            # dos marcadores ou formato novo): falha isolada registrada
+            # com o uso, preservando a última coleta do tenant.
+            error.rows = rows
+            error.browserless_health = {"browserless": health}
+            raise
         items = payload["items"]
         try:
             count = int(payload.get("totalItems"))
@@ -413,10 +513,15 @@ def fetch_tenant(name):
             f"explicitly foreign (discarded)"
         )
     if not rows and not config.get("allow_empty"):
-        raise RuntimeError(
+        failure = RuntimeError(
             f"{config['company']} Rippling returned no public Brazil "
             "vacancies"
         )
+        if health is not None:
+            failure.browserless_health = {"browserless": health}
+        raise failure
+    if health is not None:
+        return BrowserlessRows(rows, health)
     return rows
 
 

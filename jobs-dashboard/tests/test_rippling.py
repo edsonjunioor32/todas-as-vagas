@@ -1,6 +1,7 @@
 """Tests for the public Rippling ATS career-board collector (no network)."""
 import copy
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -12,6 +13,7 @@ sys.path.insert(0, str(DASHBOARD))
 
 import dynamic_portals  # noqa: E402
 import pipeline  # noqa: E402
+from sources import _rendered as rendered_source  # noqa: E402
 from sources import rippling  # noqa: E402
 from pipeline import REGISTRY  # noqa: E402
 
@@ -337,6 +339,197 @@ class RipplingTests(unittest.TestCase):
             dynamic_portals.VALIDATION_ALLOW_EMPTY_SOURCES
             <= pipeline.ALLOW_EMPTY_SOURCES
         )
+
+
+class RipplingBrowserlessTests(unittest.TestCase):
+    """Fallback Browserless dos tenants: só bloqueio, sem rede."""
+
+    _HEALTH = {
+        "source": "onerpm",
+        "status": "ok",
+        "reason": "",
+        "calls": 1,
+        "total_calls": 1,
+        "max_calls": 80,
+        "seconds": 1.0,
+        "time_budget_seconds": 600,
+    }
+
+    def setUp(self):
+        rippling.LAST_TRUNCATIONS.clear()
+        rippling.LAST_LOCATION_STATS.clear()
+        enabled = patch.dict(
+            os.environ, {"BROWSERLESS_SOURCES_ENABLED": "true"}
+        )
+        enabled.start()
+        self.addCleanup(enabled.stop)
+
+    def test_blocked_direct_page_falls_back_to_same_public_url(self):
+        markup = board_html("onerpm", [position(1)], 1)
+        with patch.object(
+            rippling, "get_text",
+            side_effect=RuntimeError("HTTP Error 403: Forbidden"),
+        ), patch.object(
+            rippling, "browserless_content",
+            return_value=(markup, dict(self._HEALTH)),
+        ) as browserless:
+            rows = rippling.fetch_onerpm()
+        self.assertEqual([row["native_id"] for row in rows], [uuid(1)])
+        self.assertEqual(rows.browserless_health["browserless"]["calls"], 1)
+        browserless.assert_called_once_with(
+            "https://ats.rippling.com/onerpm/jobs"
+            "?country=BR&page=0&pageSize=100",
+            source="onerpm",
+        )
+
+    def test_challenge_markup_without_embedded_data_falls_back(self):
+        markup = board_html("onerpm", [position(2)], 1)
+        challenge = (
+            "<html><title>Just a moment...</title>"
+            "<script src='https://challenges.cloudflare.com/x'></script>"
+            "</html>"
+        )
+        with patch.object(
+            rippling, "get_text", return_value=challenge
+        ), patch.object(
+            rippling, "browserless_content",
+            return_value=(markup, dict(self._HEALTH)),
+        ) as browserless:
+            rows = rippling.fetch_onerpm()
+        self.assertEqual([row["native_id"] for row in rows], [uuid(2)])
+        browserless.assert_called_once()
+
+    def test_direct_success_never_calls_browserless(self):
+        markup = board_html("onerpm", [position(3)], 1)
+        with patch.object(
+            rippling, "get_text", return_value=markup
+        ), patch.object(rippling, "browserless_content") as browserless:
+            rows = rippling.fetch_onerpm()
+        self.assertEqual(len(rows), 1)
+        self.assertFalse(hasattr(rows, "browserless_health"))
+        browserless.assert_not_called()
+
+    def test_non_blocked_direct_failure_never_calls_browserless(self):
+        with patch.object(
+            rippling, "get_text",
+            side_effect=RuntimeError("HTTP Error 500: Server Error"),
+        ), patch.object(rippling, "browserless_content") as browserless:
+            with self.assertRaisesRegex(RuntimeError, "500"):
+                rippling.fetch_onerpm()
+        browserless.assert_not_called()
+
+    def test_disabled_fallback_keeps_direct_failure(self):
+        with patch.dict(
+            os.environ, {"BROWSERLESS_SOURCES_ENABLED": "false"}
+        ), patch.object(
+            rippling, "get_text",
+            side_effect=RuntimeError("HTTP Error 403: Forbidden"),
+        ), patch.object(rippling, "browserless_content") as browserless:
+            with self.assertRaisesRegex(RuntimeError, "403"):
+                rippling.fetch_onerpm()
+        browserless.assert_not_called()
+
+    def test_blocked_even_rendered_is_isolated_failure_with_health(self):
+        unavailable = rendered_source.BrowserlessUnavailable(
+            "portal respondeu HTTP 403 mesmo renderizado via Browserless",
+            reason="blocked",
+            health=dict(
+                self._HEALTH, status="blocked", reason="blocked"
+            ),
+        )
+        with patch.object(
+            rippling, "get_text",
+            side_effect=RuntimeError("HTTP Error 403: Forbidden"),
+        ), patch.object(
+            rippling, "browserless_content", side_effect=unavailable
+        ) as browserless:
+            with self.assertRaises(RuntimeError) as caught:
+                rippling.fetch_onerpm()
+        # Uma tentativa só, sem retry; falha registrada com o uso.
+        browserless.assert_called_once()
+        self.assertEqual(caught.exception.rows, [])
+        self.assertEqual(
+            caught.exception.browserless_health["browserless"]["reason"],
+            "blocked",
+        )
+        self.assertIn("403", str(caught.exception))
+
+    def test_budget_exhausted_mid_pagination_fails_tenant_not_partial(self):
+        first = board_html(
+            "onerpm", [position(1), position(2)], 3,
+            page=0, page_size=2,
+        )
+        unavailable = rendered_source.BrowserlessUnavailable(
+            "orçamento de chamadas Browserless esgotado nesta execução",
+            reason="budget_exhausted",
+            health=dict(
+                self._HEALTH,
+                status="budget_exhausted",
+                reason="budget_exhausted",
+                total_calls=80,
+            ),
+        )
+        with patch.object(rippling, "PAGE_SIZE", 2), patch.object(
+            rippling, "get_text",
+            side_effect=RuntimeError("HTTP Error 403: Forbidden"),
+        ), patch.object(
+            rippling, "browserless_content",
+            side_effect=[(first, dict(self._HEALTH)), unavailable],
+        ) as browserless:
+            with self.assertRaises(RuntimeError) as caught:
+                rippling.fetch_onerpm()
+        self.assertEqual(browserless.call_count, 2)
+        self.assertIn("page=1", browserless.call_args_list[1].args[0])
+        # Linhas lidas ficam como parciais de fonte falhada, nunca
+        # sucesso parcial; truncamento registrado e visível.
+        self.assertEqual(len(caught.exception.rows), 2)
+        self.assertEqual(
+            caught.exception.browserless_health["browserless"]["reason"],
+            "budget_exhausted",
+        )
+        self.assertEqual(
+            [entry["kind"] for entry in rippling.LAST_TRUNCATIONS],
+            ["browserless_budget"],
+        )
+
+    def test_rendered_pagination_completes_brazil_filter(self):
+        pages = [
+            (board_html("onerpm", [position(1), position(2)], 3,
+                        page=0, page_size=2), dict(self._HEALTH)),
+            (board_html("onerpm", [position(3)], 3,
+                        page=1, page_size=2),
+             dict(self._HEALTH, calls=2, total_calls=2)),
+        ]
+        with patch.object(rippling, "PAGE_SIZE", 2), patch.object(
+            rippling, "get_text",
+            side_effect=RuntimeError("HTTP Error 403: Forbidden"),
+        ), patch.object(
+            rippling, "browserless_content", side_effect=pages
+        ) as browserless:
+            rows = rippling.fetch_onerpm()
+        self.assertEqual(
+            [row["native_id"] for row in rows],
+            [uuid(1), uuid(2), uuid(3)],
+        )
+        self.assertEqual(browserless.call_count, 2)
+        self.assertEqual(
+            rows.browserless_health["browserless"]["calls"], 2
+        )
+
+    def test_rendered_without_embedded_data_fails_with_health(self):
+        with patch.object(
+            rippling, "get_text",
+            side_effect=RuntimeError("HTTP Error 403: Forbidden"),
+        ), patch.object(
+            rippling, "browserless_content",
+            return_value=("<html><body>ok</body></html>",
+                          dict(self._HEALTH)),
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError, "no embedded job data"
+            ) as caught:
+                rippling.fetch_onerpm()
+        self.assertIn("browserless", caught.exception.browserless_health)
 
 
 if __name__ == "__main__":

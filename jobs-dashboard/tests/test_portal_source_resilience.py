@@ -320,5 +320,109 @@ class BrowserlessContentTests(unittest.TestCase):
         self.assertEqual(caught.exception.reason, "blocked")
 
 
+    def test_default_budget_covers_all_approved_sources(self):
+        # Pior caso medido: The Muse 45 páginas + BTG 1 + ESIG 1 +
+        # 21 tenants Rippling (1 página cada, pageSize=100) = 68
+        # chamadas; o padrão precisa caber com folga, sem passar do
+        # teto rígido de 100 chamadas / 900s.
+        env = {
+            key: value
+            for key, value in _BROWSERLESS_ENV.items()
+            if not key.startswith("BROWSERLESS_SOURCES_")
+        }
+        env["BROWSERLESS_SOURCES_ENABLED"] = "true"
+        with patch.dict(os.environ, env, clear=True), patch.object(
+            _rendered, "_open_browserless",
+            return_value=_FakeBrowserlessResponse("ok"),
+        ):
+            _text, health = _rendered.browserless_content(
+                "https://example.org/", source="onerpm"
+            )
+        self.assertEqual(health["max_calls"], 80)
+        self.assertEqual(health["time_budget_seconds"], 600)
+        self.assertGreaterEqual(health["max_calls"], 45 + 1 + 1 + 21)
+
+    def test_budget_ceilings_cap_environment_overrides(self):
+        env = dict(
+            _BROWSERLESS_ENV,
+            BROWSERLESS_SOURCES_MAX_CALLS="999",
+            BROWSERLESS_SOURCES_TIME_BUDGET_SECONDS="9999",
+        )
+        with patch.dict(os.environ, env), patch.object(
+            _rendered, "_open_browserless",
+            return_value=_FakeBrowserlessResponse("ok"),
+        ):
+            _text, health = _rendered.browserless_content(
+                "https://example.org/", source="esig"
+            )
+        self.assertEqual(health["max_calls"], 100)
+        self.assertEqual(health["time_budget_seconds"], 900)
+
+    def test_blocked_error_classification(self):
+        blocked = _rendered.browserless_blocked_error
+        self.assertTrue(blocked(RuntimeError("HTTP Error 403: Forbidden")))
+        self.assertTrue(blocked(RuntimeError("HTTP Error 429: Too Many")))
+        self.assertTrue(blocked(RuntimeError(
+            "get_json failed after 3 attempts: Expecting value: "
+            "line 1 column 1 (char 0)"
+        )))
+        self.assertFalse(blocked(RuntimeError("HTTP Error 500: Server")))
+        self.assertFalse(blocked(RuntimeError("HTTP Error 404: Not Found")))
+        self.assertFalse(blocked(TimeoutError("timed out")))
+        self.assertFalse(blocked(KeyError("processosSeletivos")))
+
+    def test_challenge_markup_and_rendered_json_payload(self):
+        self.assertTrue(_rendered.browserless_challenge_markup(
+            "<html><title>Just a moment...</title></html>"
+        ))
+        self.assertFalse(_rendered.browserless_challenge_markup(
+            "<html><body>vagas</body></html>"
+        ))
+        self.assertEqual(
+            _rendered.rendered_json_payload(
+                '<html><body><pre>{"a": 1}</pre></body></html>'
+            ),
+            {"a": 1},
+        )
+        self.assertEqual(
+            _rendered.rendered_json_payload("<pre>[1, 2]</pre>"), [1, 2]
+        )
+        with self.assertRaises(ValueError):
+            _rendered.rendered_json_payload("<html><body>ok</body></html>")
+
+
+    def test_cleared_challenge_with_403_first_response_is_accepted(self):
+        # X-Response-Code é a primeira resposta (o desafio); se o
+        # navegador atravessou e entregou a página real sem marcadores,
+        # o conteúdo segue para o parser da fonte.
+        body = "<html><body>" + ("vagas reais " * 200) + "</body></html>"
+        with patch.dict(os.environ, _BROWSERLESS_ENV), patch.object(
+            _rendered, "_open_browserless",
+            return_value=_FakeBrowserlessResponse(
+                body, headers={"X-Response-Code": "403"}
+            ),
+        ):
+            text, health = _rendered.browserless_content(
+                "https://ats.rippling.com/onerpm/jobs?country=BR",
+                source="onerpm",
+            )
+        self.assertIn("vagas reais", text)
+        self.assertEqual(health["status"], "ok")
+
+    def test_blocked_status_with_tiny_body_stays_blocked(self):
+        with patch.dict(os.environ, _BROWSERLESS_ENV), patch.object(
+            _rendered, "_open_browserless",
+            return_value=_FakeBrowserlessResponse(
+                "<html><body>Forbidden</body></html>",
+                headers={"X-Response-Code": "403"},
+            ),
+        ):
+            with self.assertRaises(_rendered.BrowserlessUnavailable) as caught:
+                _rendered.browserless_content(
+                    "https://example.org/", source="esig"
+                )
+        self.assertEqual(caught.exception.reason, "blocked")
+
+
 if __name__ == "__main__":
     unittest.main()

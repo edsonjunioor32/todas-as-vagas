@@ -1214,7 +1214,7 @@ class EYTechEYTests(unittest.TestCase):
 
 
 class BrowserlessFallbackSourceTests(unittest.TestCase):
-    """BTG e The Muse: via direta primeiro, Browserless só no fallback."""
+    """BTG, The Muse e ESIG: via direta primeiro, Browserless só no fallback."""
 
     def setUp(self):
         enabled = patch.dict(os.environ, {"BROWSERLESS_SOURCES_ENABLED": "true"})
@@ -1508,6 +1508,147 @@ class BrowserlessFallbackSourceTests(unittest.TestCase):
             caught.exception.browserless_health["browserless"]["reason"],
             "disabled",
         )
+
+
+    def _esig_payload(self):
+        return {
+            "processosSeletivos": [
+                {
+                    "id": 123,
+                    "tituloProcesso": "Analista de Sistemas",
+                    "localidade": "Natal - RN - Brasil",
+                    "setor": "Tecnologia",
+                    "vinculo": "CLT",
+                    "dataPublicacao": "2026-12-20T00:00:00Z",
+                    "descricao": "<p>Suporte.</p>",
+                }
+            ]
+        }
+
+    def test_esig_falls_back_to_browserless_after_cloudflare_block(self):
+        source = requested_portals_29082026
+        markup = (
+            "<html><body><pre>"
+            + json.dumps(self._esig_payload())
+            + "</pre></body></html>"
+        )
+        health = dict(self._HEALTH, source="esig")
+        with patch.object(
+            source, "get_json",
+            side_effect=RuntimeError("HTTP Error 403: Forbidden"),
+        ), patch.object(
+            source, "browserless_content",
+            return_value=(markup, health),
+        ) as browserless:
+            rows = source.fetch_esig()
+        self.assertEqual([row["native_id"] for row in rows], ["123"])
+        self.assertEqual(rows[0]["company"], "ESIG Group")
+        self.assertEqual(
+            rows[0]["url"], "https://vagas.quarkrh.com.br/esig/123"
+        )
+        self.assertEqual(rows.browserless_health["browserless"]["calls"], 1)
+        browserless.assert_called_once_with(
+            "https://rh-rs-portal-back.quark.tec.br"
+            "/api/processos-seletivos/instituicao/esig",
+            source="esig",
+            wait_selector="pre",
+        )
+
+    def test_esig_challenge_html_as_invalid_json_falls_back(self):
+        # Desafio Cloudflare com HTTP 200 chega ao get_json como HTML e
+        # vira JSON inválido; é bloqueio mascarado, não mudança de API.
+        source = requested_portals_29082026
+        markup = "<pre>" + json.dumps(self._esig_payload()) + "</pre>"
+        health = dict(self._HEALTH, source="esig")
+        with patch.object(
+            source, "get_json",
+            side_effect=RuntimeError(
+                "get_json failed after 3 attempts: Expecting value: "
+                "line 1 column 1 (char 0)"
+            ),
+        ), patch.object(
+            source, "browserless_content",
+            return_value=(markup, health),
+        ) as browserless:
+            rows = source.fetch_esig()
+        self.assertEqual(len(rows), 1)
+        browserless.assert_called_once()
+
+    def test_esig_direct_success_never_calls_browserless(self):
+        source = requested_portals_29082026
+        with patch.object(
+            source, "get_json", return_value=self._esig_payload()
+        ), patch.object(source, "browserless_content") as browserless:
+            rows = source.fetch_esig()
+        self.assertEqual(len(rows), 1)
+        self.assertFalse(hasattr(rows, "browserless_health"))
+        browserless.assert_not_called()
+
+    def test_esig_non_blocked_failure_never_calls_browserless(self):
+        source = requested_portals_29082026
+        with patch.object(
+            source, "get_json",
+            side_effect=RuntimeError("HTTP Error 500: Server Error"),
+        ), patch.object(source, "browserless_content") as browserless:
+            with self.assertRaisesRegex(RuntimeError, "500"):
+                source.fetch_esig()
+        browserless.assert_not_called()
+
+    def test_esig_without_browserless_keeps_direct_failure(self):
+        source = requested_portals_29082026
+        with patch.dict(
+            os.environ, {"BROWSERLESS_SOURCES_ENABLED": "false"}
+        ), patch.object(
+            source, "get_json",
+            side_effect=RuntimeError("HTTP Error 403: Forbidden"),
+        ), patch.object(source, "browserless_content") as browserless:
+            with self.assertRaisesRegex(RuntimeError, "403"):
+                source.fetch_esig()
+        browserless.assert_not_called()
+
+    def test_esig_budget_exhausted_is_isolated_failure_with_health(self):
+        source = requested_portals_29082026
+        unavailable = rendered_source.BrowserlessUnavailable(
+            "orçamento de chamadas Browserless esgotado nesta execução",
+            reason="budget_exhausted",
+            health=dict(
+                self._HEALTH,
+                source="esig",
+                status="budget_exhausted",
+                reason="budget_exhausted",
+                calls=0,
+            ),
+        )
+        with patch.object(
+            source, "get_json",
+            side_effect=RuntimeError("HTTP Error 403: Forbidden"),
+        ), patch.object(
+            source, "browserless_content", side_effect=unavailable
+        ) as browserless:
+            with self.assertRaises(RuntimeError) as caught:
+                source.fetch_esig()
+        browserless.assert_called_once()
+        self.assertIn("403", str(caught.exception))
+        self.assertEqual(
+            caught.exception.browserless_health["browserless"]["reason"],
+            "budget_exhausted",
+        )
+
+    def test_esig_rendered_invalid_json_fails_with_health(self):
+        source = requested_portals_29082026
+        health = dict(self._HEALTH, source="esig")
+        with patch.object(
+            source, "get_json",
+            side_effect=RuntimeError("HTTP Error 403: Forbidden"),
+        ), patch.object(
+            source, "browserless_content",
+            return_value=("<html><body>ok</body></html>", health),
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError, "JSON renderizado inválido"
+            ) as caught:
+                source.fetch_esig()
+        self.assertIn("browserless", caught.exception.browserless_health)
 
     def test_pipeline_summary_reports_browserless_usage(self):
         metrics = [
