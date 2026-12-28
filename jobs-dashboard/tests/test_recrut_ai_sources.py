@@ -154,6 +154,116 @@ class RecrutAiSourceTests(unittest.TestCase):
             "",
         )
 
+    def test_recrut_apply_urls_canonicalize_to_job_with_stable_id(self):
+        # Board só-/apply/ (ex.: clin, com prefixo de marca) e board
+        # /job/ carregam o mesmo CODE: a URL canônica e o native_id
+        # são os mesmos nos dois padrões.
+        self.assertEqual(
+            recrut_ai._canonical_url(
+                "https://clin.jobs.recrut.ai/agisales/apply/hhsj8k?utm_source=x"
+            ),
+            "https://clin.jobs.recrut.ai/job/HHSJ8K",
+        )
+        self.assertEqual(
+            recrut_ai._canonical_url(
+                "https://clin.jobs.recrut.ai/apply/HHSJ8K/"
+            ),
+            "https://clin.jobs.recrut.ai/job/HHSJ8K",
+        )
+        self.assertEqual(
+            recrut_ai._job_id("https://clin.jobs.recrut.ai/agisales/apply/HHSJ8K"),
+            recrut_ai._job_id("https://clin.jobs.recrut.ai/job/HHSJ8K"),
+        )
+        self.assertEqual(
+            recrut_ai._canonical_url("https://clin.jobs.recrut.ai/apply/"),
+            "",
+        )
+        self.assertEqual(
+            recrut_ai._canonical_url(
+                "https://clin.jobs.recrut.ai/apply/HHSJ8KX"
+            ),
+            "",
+        )
+
+    def test_recrut_static_links_dedupe_job_and_apply_patterns(self):
+        markup = """
+        <a href="/agisales/apply/HHSJ8K">AGISALES</a>
+        <a href="https://clin.jobs.recrut.ai/job/HHSJ8K">AGISALES</a>
+        <a href="/apply/ABC123">Outra vaga</a>
+        <a href="https://outro.jobs.recrut.ai/apply/ZZZ999">Outro board</a>
+        """
+        links = recrut_ai._static_links(
+            "https://clin.jobs.recrut.ai/", markup
+        )
+        self.assertEqual(
+            [url for url, _label in links],
+            [
+                "https://clin.jobs.recrut.ai/agisales/apply/HHSJ8K",
+                "https://clin.jobs.recrut.ai/apply/ABC123",
+            ],
+        )
+
+    def test_recrut_apply_only_allow_empty_board_returns_the_vacancy(self):
+        # Regressão: board allow_empty com 1 vaga só em /apply/ era lido
+        # como vazio legítimo e a fonte era limpa. Agora a vaga entra,
+        # uma única vez mesmo se os dois padrões aparecerem.
+        config = {
+            "source": "clin", "company": "Clin", "allow_empty": True,
+            "urls": ("https://clin.jobs.recrut.ai/",),
+        }
+        detail_calls = []
+
+        def fake_detail(source, company, url, label=""):
+            detail_calls.append(url)
+            return {"native_id": recrut_ai._job_id(url), "title": "AGISALES"}
+
+        with (
+            patch.object(
+                recrut_ai, "_listing_links",
+                return_value=[
+                    ("https://clin.jobs.recrut.ai/agisales/apply/HHSJ8K", ""),
+                    ("https://clin.jobs.recrut.ai/job/HHSJ8K", ""),
+                ],
+            ),
+            patch.object(recrut_ai, "_parse_detail", side_effect=fake_detail),
+        ):
+            rows = recrut_ai._fetch_tenant(config)
+        self.assertEqual([row["native_id"] for row in rows], ["HHSJ8K"])
+        self.assertEqual(
+            detail_calls, ["https://clin.jobs.recrut.ai/agisales/apply/HHSJ8K"]
+        )
+
+    def test_apply_only_failed_detail_is_not_an_empty_board(self):
+        config = dict(source="clin", company="Clin", allow_empty=True,
+                      urls=("https://clin.jobs.recrut.ai/",))
+        with patch.object(recrut_ai, "get_text", return_value='<a href="/agisales/apply/HHSJ8K">'), \
+             patch.object(recrut_ai, "_parse_detail", side_effect=TimeoutError):
+            with self.assertRaises(RuntimeError):
+                recrut_ai._fetch_tenant(config)
+
+    def test_recrut_rendered_listing_pattern_accepts_apply_and_job(self):
+        import re
+
+        with (
+            patch.object(recrut_ai, "get_text", return_value="<html></html>"),
+            patch.object(
+                recrut_ai, "rendered_paginated_links", return_value=[]
+            ) as rendered,
+        ):
+            self.assertEqual(
+                recrut_ai._listing_links("https://clin.jobs.recrut.ai/"), []
+            )
+        pattern = rendered.call_args.args[1]
+        self.assertIsNotNone(
+            re.search(pattern, "https://clin.jobs.recrut.ai/agisales/apply/HHSJ8K", re.I)
+        )
+        self.assertIsNotNone(
+            re.search(pattern, "https://petlove.jobs.recrut.ai/job/H9K556", re.I)
+        )
+        self.assertIsNone(
+            re.search(pattern, "https://clin.jobs.recrut.ai/apply/HHSJ8", re.I)
+        )
+
     def test_recrut_ai_uses_header_title_and_modality(self):
         markup = """
         <h1>Descrição da Vaga</h1>
