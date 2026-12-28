@@ -1,3 +1,11 @@
+## 2026-12-28 — Recrutei e Digisystem pela API JSON por tenant (fatia 1)
+
+- Diagnóstico revalidado ao vivo em 2026-12-28: `empregos.recrutei.com.br` fora do ar (502 nas rotas dinâmicas) e a listagem SSR de `jobs.recrutei.com.br` vazia; as vagas vêm da API pública que o próprio frontend usa, `POST https://api.recrutei.com.br/api/v2/vacancies/per-departments/{tenant}` (todas as vagas do tenant numa resposta, sem paginação, agrupadas por departamento em `data.vacancies[].items[]`, com `data.total`), mais `GET /api/v2/vacancies/facets/{tenant}`. O `id` numérico é o mesmo das URLs históricas (Digisystem 171713 confirmado). Campos: título, regime, modelo (`remote` 0 presencial/1 remoto/2 presencial ou remoto/3 híbrido, conferido contra os totais de facets), localização `[cidade, UF, país]`/`["Brasil"]`/texto, empresa, salário divulgado, PCD, departamento, slug e `public_link`. A API de listagem não tem descrição nem data de publicação/expiração: esses campos ficam vazios, sem raspar o host caído.
+- `jobs-dashboard/sources/recrutei.py` troca a enumeração HTML (catálogo público + páginas legadas, sem isolamento: a primária caía e impedia o fallback) pelos 14 tenants configurados via API, mantendo `source` e `native_id` históricos (`{tenant}:{id}`, inclusive a subpágina `singularis-rh/contratacaoacelerada`). Filtro Brasil no padrão do repo: país estrangeiro explícito descarta e conta, localização desconhecida mantém e conta (`LAST_LOCATION_STATS`), salário só quando divulgado. Tenant grande com resposta truncada é relido em fatias (departamento, modelo, regimes pequenos e cidades das facets, deduplicado por id, em lotes paralelos pequenos, teto de 200 requisições e 120 s de fatiamento); tenant incompleto ou falho é registrado em `LAST_TENANT_FAILURES` com aviso visível e pulado, nunca publicado parcial, e a fonte sinaliza falha parcial ao pipeline com as linhas saudáveis. O total exige IDs válidos distintos. Links exigem correspondência exata do tenant e do ID. Salários aceitam milhares sem ponto. `repair_historical_rows` passa a resolver cidade/modelo pela API a partir do tenant/id da URL armazenada (formatos `empregos` e `jobs`), sem tocar o host caído.
+- `jobs-dashboard/sources/digisystem.py` troca sitemap + páginas de detalhe do host caído pelo tenant `digisystem` da mesma API, mantendo `source`, `native_id` (id puro), categorias e níveis do título; descrição/skills/datas ficam vazias pelo limite da API de listagem. Falha ou vazio continua falhando a fonte, preservando o histórico.
+- Smoke ao vivo em 2026-12-28 (ambiente local, sujeito ao edge): Digisystem 166 vagas numa resposta; Recrutei 13/14 tenants e 627 vagas, com Thera Consulting (139) e Fourhands Brasil (247) recuperados por fatias após truncamento da resposta única. A BM Vagas (~1,55 mil vagas) truncou a resposta única neste ambiente (via curl a resposta completa chegou, o que sugere artefato do proxy local com urllib) e o fatiamento local chegou a 1.461/1.556 vagas antes do teto, sem completar; a completude dela na primeira coleta real (runner de produção, sem o proxy local) é validação pendente declarada no PR, e se ela falhar lá também fica registrada como falha isolada do tenant, sem derrubar os demais. Impacto esperado: Recrutei e Digisystem saem do alerta de portais sem responder (2 dos 60) e site, Telegram, botwhats e agente voltam a receber as vagas pelo mesmo snapshot, sem mudança de agenda, publicadores ou redundância. Pós-implantação: conferir contagens por fonte, `LAST_TENANT_FAILURES`/avisos de fatia nos logs e o snapshot; primeira coleta real e `publication_guard` ficam para a rotina. Reversão: reverter o PR, sem apagar checkpoints nem histórico.
+- Testes sem rede em `jobs-dashboard/tests/test_recrutei_api.py` (substitui `test_recrutei_current_markup.py`, removido): normalização e ids históricos, filtro Brasil nos três desfechos, salário/regime/modelo, `public_link` fora do host reconstruído, falha isolada registrada, fonte vazia falhando, recuperação por fatias, fatia incompleta nunca parcial, payload inesperado como falha, reparo histórico nos dois formatos de URL e Digisystem com id puro. O mapa de arquivos troca a linha do teste antigo pela do novo; a contagem permanece 277.
+
 ## 2026-12-28 — Recrut.AI: parser reconhece `/apply/CODE` além de `/job/CODE` (fatia 3)
 
 - Diagnóstico da fatia: `carreirassolareviva`, `clin` e `mdcnossostalentos` (os três `allow_empty` na seed) têm 1 vaga cada exposta como `/apply/CODE`, mas o coletor só reconhecia `/job/CODE`; a vaga era lida como vazio legítimo e a fonte era limpa em vez de coletada. Revalidação ao vivo em 2026-12-28: a vaga da Clin responde em `/agisales/apply/HHSJ8K` (prefixo de marca antes de `/apply/`); as listagens de `carreirassolareviva` e `mdcnossostalentos` respondem com o título esperado, mas o link da vaga não aparece na leitura textual/busca — confirmar os dois na primeira coleta pós-merge. O padrão `/job/CODE` segue vivo em outros boards (ex.: Petlove, vagas indexadas em `/job/H9K556` e seguintes).
@@ -923,7 +931,7 @@ O registro de adaptadores fica em `jobs-dashboard/sources/__init__.py`. Cada mó
 - `jobs-dashboard/sources/company_careers.py` — carreiras Stone e iFood.
 - `jobs-dashboard/sources/compleo.py` — empresas na plataforma Compleo nos padrões atual e legado (incluindo `EXTRA_BOARDS` e `BOARD_FETCHERS` declarativos para `providerit`, `beq` e `emphasys`).
 - `jobs-dashboard/sources/convagas.py` — fontes da plataforma Convagas.
-- `jobs-dashboard/sources/digisystem.py` — vagas Digisystem.
+- `jobs-dashboard/sources/digisystem.py` — vagas Digisystem via API JSON Recrutei por tenant.
 - `jobs-dashboard/sources/eightfold.py` — tenants da plataforma Eightfold declarados na seed externa, coletados pelas APIs `apply`/`pcsx` com filtro Brasil.
 - `jobs-dashboard/sources/empregare.py` — vagas Empregare via servidor MCP oficial (`/api/mcp`).
 - `jobs-dashboard/sources/experian.py` — vagas Experian.
@@ -946,7 +954,7 @@ O registro de adaptadores fica em `jobs-dashboard/sources/__init__.py`. Cada mó
 - `jobs-dashboard/sources/pwc.py` — vagas PwC.
 - `jobs-dashboard/sources/quickin.py` — vagas na plataforma Quickin e catálogo declarativo dos 365 boards empresariais (`COMPANY_LABELS`, `QUICKIN_BOARDS`, `COMPANY_TARGETS`), com fallback dos 155 tenants originais.
 - `jobs-dashboard/sources/recrut_ai.py` — empresas na plataforma Recrut.ai.
-- `jobs-dashboard/sources/recrutei.py` — vagas Recrutei.
+- `jobs-dashboard/sources/recrutei.py` — vagas Recrutei via API JSON por tenant, com fatiamento de tenants grandes e falha isolada registrada.
 - `jobs-dashboard/sources/remote_boards.py` — agregadores de trabalho remoto.
 - `jobs-dashboard/sources/requested_careers.py` — empresas de carreira solicitadas individualmente.
 - `jobs-dashboard/sources/requested_portals_03092026.py` — quadros Pandapé (`minsait`, `positivosmais`) e reexports de compatibilidade para `emphasys` e os 155 tenants Quickin.
@@ -1034,7 +1042,7 @@ Todos os arquivos desta seção são testes automatizados; não são coletores n
 - `jobs-dashboard/tests/test_quickin_pagination.py` — paginação Quickin.
 - `jobs-dashboard/tests/test_recrut_ai_sources.py` — fontes Recrut.ai.
 - `jobs-dashboard/tests/test_rippling.py` — fonte Rippling.
-- `jobs-dashboard/tests/test_recrutei_current_markup.py` — HTML atual Recrutei.
+- `jobs-dashboard/tests/test_recrutei_api.py` — API JSON Recrutei/Digisystem por tenant.
 - `jobs-dashboard/tests/test_rendered_browser.py` — navegador renderizado.
 - `jobs-dashboard/tests/test_requested_portals_16092026.py` — portais do lote de 16/09.
 - `jobs-dashboard/tests/test_schedule.py` — agenda e recuperação na VPS.
