@@ -419,6 +419,11 @@ def browserless_blocked_error(error):
     não entregar o payload. Indisponibilidade (5xx/rede) e timeout não
     disparam o fallback: renderizar não conserta portal fora do ar.
     """
+    if "expecting value" in str(error).casefold():
+        # JSON inválido embrulhado em RuntimeError genérico (sem a
+        # categoria de formato do _errors) continua sendo o desafio
+        # HTML descrito acima.
+        return True
     category = classify_error(error)
     if category == BLOCKED:
         return True
