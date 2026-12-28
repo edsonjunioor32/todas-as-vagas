@@ -200,47 +200,53 @@ class InfoJobsTests(unittest.TestCase):
 
 
 class RecruteiTests(unittest.TestCase):
-    def test_public_card_keeps_location_and_authoritative_model(self):
-        markup = """
-        <div class="list-grid-item rounded position-relative">
-          <div class="grid-item-content p-3">
-            <div class="grid-list-desc mt-3">
-              <h6><a class="job-title"
-                href="https://empregos.recrutei.com.br/vaga/inovar/123-assistente">
-                Assistente Financeiro
-              </a></h6>
-              <p class="text-muted f-14 mb-1">Inovar Consultoria RH</p>
-              <p class="text-muted mb-1">Manaus, AM, Brasil</p>
-            </div>
-            <ul class="list-inline">
-              <li><span class="badge bg-primary-light text-white">CLT</span></li>
-              <li><span class="badge bg-primary text-white">Presencial</span></li>
-            </ul>
-          </div>
-        </div>
-        """
-        with patch.object(recrutei, "get_text", return_value=markup):
-            rows = recrutei._public_rows()
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["city"], "Manaus")
-        self.assertEqual(rows[0]["state"], "AM")
-        self.assertEqual(rows[0]["work_model"], "on-site")
-        self.assertEqual(rows[0]["contract_types"], ["CLT"])
+    def test_api_item_keeps_location_and_authoritative_model(self):
+        stats = recrutei._empty_stats()
+        row = recrutei.normalize_item(
+            "recrutei",
+            "inovar",
+            "Inovar Consultoria RH",
+            {
+                "id": 123,
+                "title": "Assistente Financeiro",
+                "remote": 0,
+                "regime": "CLT",
+                "location": ["Manaus", "AM", "Brasil"],
+                "public_link": (
+                    "https://jobs.recrutei.com.br/inovar/vacancy/123-assistente"
+                ),
+                "slug": "assistente",
+            },
+            stats,
+        )
+        self.assertEqual(row["native_id"], "inovar:123")
+        self.assertEqual(row["city"], "Manaus")
+        self.assertEqual(row["state"], "AM")
+        self.assertEqual(row["work_model"], "on-site")
+        self.assertEqual(row["contract_types"], ["CLT"])
 
-    def test_public_card_without_city_does_not_invent_onsite(self):
-        markup = """
-        <div class="list-grid-item">
-          <a class="job-title"
-             href="/vaga/empresa/124-analista">Analista de Suporte</a>
-          <p class="text-muted f-14 mb-1">Empresa</p>
-          <p class="text-muted mb-1">Não informado</p>
-          <span class="badge bg-primary">Remoto</span>
-        </div>
-        """
-        with patch.object(recrutei, "get_text", return_value=markup):
-            rows = recrutei._public_rows()
-        self.assertEqual(rows[0]["city"], "Brasil")
-        self.assertEqual(rows[0]["work_model"], "remote")
+    def test_api_item_without_city_does_not_invent_onsite(self):
+        stats = recrutei._empty_stats()
+        row = recrutei.normalize_item(
+            "recrutei",
+            "empresa",
+            "Empresa",
+            {
+                "id": 124,
+                "title": "Analista de Suporte",
+                "remote": 1,
+                "regime": "CLT",
+                "location": "Não informado",
+                "public_link": (
+                    "https://jobs.recrutei.com.br/empresa/vacancy/124-analista"
+                ),
+                "slug": "analista",
+            },
+            stats,
+        )
+        self.assertEqual(row["city"], "Brasil")
+        self.assertEqual(row["work_model"], "remote")
+        self.assertEqual(stats["unrecognized_location"], 1)
 
 
 class LevvaTests(unittest.TestCase):
