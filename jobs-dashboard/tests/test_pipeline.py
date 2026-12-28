@@ -76,7 +76,7 @@ class CollectionTests(unittest.TestCase):
             "pinheirosupermercado", "wkrecursoshumanos", "holden",
             "grupodombosco", "grupoconeleste", "damyller", "vortigodigital",
             "lepusrecrutamentoeselecaoti", "ctfmgacc",
-            "carreirassolareviva", "clin", "commcenter", "gcb",
+            "carreirassolareviva", "clin", "gcb",
             "mdcnossostalentos",
             "genesys", "fico", "transocean-brazil", "workday-fiserv",
             "houlihan-lokey", "spectris-pms", "trafigura", "fis", "goto",
@@ -1193,8 +1193,10 @@ class StorageTests(unittest.TestCase):
         # Preservação: entram em sources_to_preserve mesmo sem falha
         # nesta execução, como as demais pausadas.
         self.assertTrue(expected <= set(pipeline.sources_to_preserve([])))
-        # commcenter mantém allow_empty para uma eventual reativação.
-        self.assertIn("commcenter", pipeline.ALLOW_EMPTY_SOURCES)
+        # commcenter saiu de ALLOW_EMPTY: pausado/quarentenado não é
+        # vazio legítimo (a seed mantém o allow_empty do coletor).
+        self.assertNotIn("commcenter", pipeline.ALLOW_EMPTY_SOURCES)
+        self.assertIn("commcenter", pipeline.NONEMPTY_SOURCES)
 
     def test_failed_gupy_is_never_exported_as_current(self):
         with tempfile.TemporaryDirectory() as temporary:

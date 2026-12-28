@@ -54,8 +54,8 @@ GLASSDOOR_CACHE_PATH = HERE / "data" / "glassdoor_cache.json"
 # até a janela normal de publicação e tira do alerta de portais sem
 # responder (failed_sources), sem apagar seed nem histórico. Reativar =
 # revalidar ao vivo (200 com vagas ou vazio confirmado) e remover o nome
-# deste conjunto; commcenter mantém o allow_empty da seed/pipeline para
-# essa eventual reativação.
+# deste conjunto; se o board voltar vazio legítimo, repor também o
+# allow_empty no pipeline (a seed já o mantém, ex.: commcenter).
 #   Quickin (jobs.quickin.io/<board>/jobs): infovagas 403, jobi-hub 404,
 #     conexgp 403, metrisdho 404, koria 403, bymomagroup 404,
 #     fpdhconsultoria 404, soulemure 403, evangelizar 404, dommainc 403.
@@ -95,8 +95,10 @@ ALLOW_EMPTY_SOURCES = frozenset({
     "grupoconeleste", "damyller", "vortigodigital",
     "lepusrecrutamentoeselecaoti", "ctfmgacc",
     # Recrut.AI boards validated live with no vacancies on 2026-12-11
-    # (allow_empty na seed recrutai_boards_seed.json).
-    "carreirassolareviva", "clin", "commcenter", "gcb", "mdcnossostalentos",
+    # (allow_empty na seed recrutai_boards_seed.json). commcenter saiu
+    # daqui na quarentena de 2026-12-28 (board encerrado, 404): pausado
+    # não é vazio legítimo; a seed mantém o allow_empty do coletor.
+    "carreirassolareviva", "clin", "gcb", "mdcnossostalentos",
     # Workday tenants validated with only 1-2 Brazilian vacancies on
     # 2026-12-12 (allow_empty na seed workday_boards_seed.json): a week
     # with no Brazilian vacancy clears the source instead of failing it
