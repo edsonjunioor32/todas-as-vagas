@@ -91,6 +91,9 @@ class CollectionTests(unittest.TestCase):
             "arcorbrasil", "bancooriginal", "entera", "indiq", "overlabs",
             "rhville", "voerh",
             "zeitview", "vida-shoes", "edclub",
+            # Fiserv Phenom: zero BR confirmado pela agregação da faceta
+            # em 2026-12-28 (Brazil: 0), coletor com orçamento de páginas.
+            "fiserv",
         }
 
         self.assertEqual(
@@ -100,7 +103,7 @@ class CollectionTests(unittest.TestCase):
         self.assertTrue(allow_empty <= registry_sources)
         self.assertEqual(
             pipeline.PAUSED_SOURCES,
-            frozenset({"azify", "assefaz", "cprocco", "atitude"})
+            frozenset({"azify", "assefaz", "cprocco", "atitude", "docusign"})
             | pipeline.QUARANTINED_DEAD_BOARDS,
         )
         self.assertEqual(

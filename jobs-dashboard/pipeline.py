@@ -45,6 +45,14 @@ GLASSDOOR_CACHE_PATH = HERE / "data" / "glassdoor_cache.json"
 # explicitly documented as a feed that can legitimately be empty. Keep this
 # allowlist small: empty required feeds are integration failures and must not
 # replace the last valid snapshot.
+# docusign: quarentena reversível desde 2026-12-28. A API Jibe
+# (careers.docusign.com/api/jobs) redireciona para a página institucional
+# www.docusign.com/lp/careers-update, onde a DocuSign informa indisponibilidade
+# da página de carreiras por outage de terceiro; os hosts Jibe/iCIMS também
+# não responderam e nenhuma API pública substituta foi evidenciada. O coletor
+# fica intacto: reativar removendo daqui e de OPTIONAL_EMPTY_SOURCES em
+# dynamic_portals.py quando a API voltar a responder JSON. Enquanto pausada,
+# o snapshot anterior é preservado e a fonte sai do alerta de falha.
 # Quarentena reversível (fatia 4, 2026-12-28): 13 boards Quickin/Recrut.AI
 # encerrados, revalidados ao vivo em 2026-12-28 com 1 requisição pública
 # cada no padrão do coletor -- Quickin alterna 403/404 para board
@@ -67,7 +75,7 @@ QUARANTINED_DEAD_BOARDS = frozenset({
     "dommainc", "bravante", "novomateus", "commcenter",
 })
 PAUSED_SOURCES = frozenset(
-    {"azify", "assefaz", "cprocco", "atitude"} | QUARANTINED_DEAD_BOARDS
+    {"azify", "assefaz", "cprocco", "atitude", "docusign"} | QUARANTINED_DEAD_BOARDS
 )
 
 ALLOW_EMPTY_SOURCES = frozenset({
@@ -137,6 +145,13 @@ ALLOW_EMPTY_SOURCES = frozenset({
     # week with no Brazilian vacancy clears the source instead of
     # failing it or preserving a stale snapshot.
     "zeitview", "vida-shoes", "edclub",
+    # Fiserv (Phenom, careers.fiserv.com): filtro de país no servidor via
+    # widget refineSearch; em 2026-12-28 a agregação da faceta reportou
+    # Brazil: 0 num catálogo global de 411 vagas, então zero vagas BR limpa
+    # a fonte em vez de falhar. O coletor só aceita zero com a agregação
+    # Brazil: 0 explícita e falha se a varredura passar do orçamento de
+    # páginas registrado. A fonte workday-fiserv segue separada, acima.
+    "fiserv",
 })
 NONEMPTY_SOURCES = frozenset(
     {name for name, _fetch in REGISTRY if name not in ALLOW_EMPTY_SOURCES}

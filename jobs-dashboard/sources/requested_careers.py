@@ -14,6 +14,8 @@ CloudWalk = "https://www.cloudwalk.io/jobs"
 CLOUDWALK_CURRENT = "https://lp.cloudwalk.io/jobs"
 CLOUDWALK_LEGACY = "https://www.cloudwalk.io"
 DOCUSIGN_API = "https://careers.docusign.com/api/jobs"
+DOCUSIGN_PAGE_SIZE = 100
+DOCUSIGN_MAX_PAGES = 10
 SMARTRECRUITERS_API = "https://api.smartrecruiters.com/v1/companies/{company}/postings"
 SMARTRECRUITERS_PAGE_SIZE = 100
 ANCHOR_RE = re.compile(r'<a[^>]+href=["\']([^"\']*(?:/jobs/|/vagas/)[^"\']*)["\'][^>]*>([\s\S]*?)</a>', re.I)
@@ -40,10 +42,39 @@ def _links(url):
 
 
 def fetch_docusign():
-    """Read DocuSign's Jibe JSON catalogue instead of its JS-only cards."""
-    query = urlencode({"country": "Brazil", "limit": 100, "page": 1})
-    payload = get_json(f"{DOCUSIGN_API}?{query}", timeout=45, retries=3)
-    entries = payload.get("jobs") if isinstance(payload, dict) else None
+    """Read DocuSign's Jibe JSON catalogue instead of its JS-only cards.
+
+    Quarantined on 2026-12-28 (pipeline PAUSED_SOURCES and dynamic
+    OPTIONAL_EMPTY_SOURCES): careers.docusign.com/api/jobs redirects to
+    www.docusign.com/lp/careers-update, where DocuSign states the careers
+    page is unavailable due to a third-party software outage, and the
+    Jibe/iCIMS hosts (docusign.jibeapply.com, latamcareers-docusign
+    .icims.com) timed out or dropped the connection.  No replacement
+    public API was evidenced, so the collector is kept intact for
+    reactivation once the API returns JSON again; pagination is complete
+    within an explicit page budget and an unexpected payload (such as the
+    outage page parsed as JSON) fails distinctly from an empty catalogue.
+    """
+    entries = []
+    for page in range(1, DOCUSIGN_MAX_PAGES + 1):
+        query = urlencode(
+            {"country": "Brazil", "limit": DOCUSIGN_PAGE_SIZE, "page": page}
+        )
+        payload = get_json(f"{DOCUSIGN_API}?{query}", timeout=45, retries=3)
+        page_entries = payload.get("jobs") if isinstance(payload, dict) else None
+        if not isinstance(page_entries, list):
+            raise RuntimeError(
+                "DocuSign API returned an unexpected payload "
+                "(careers outage page instead of the Jibe JSON catalogue?)"
+            )
+        entries.extend(page_entries)
+        if len(page_entries) < DOCUSIGN_PAGE_SIZE:
+            break
+    else:
+        raise RuntimeError(
+            "DocuSign Brazilian catalogue exceeded the registered scan "
+            f"budget of {DOCUSIGN_MAX_PAGES} pages"
+        )
     if not entries:
         raise RuntimeError("DocuSign API returned no Brazil vacancies")
 
