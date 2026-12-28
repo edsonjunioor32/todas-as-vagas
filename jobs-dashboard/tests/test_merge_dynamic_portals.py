@@ -221,6 +221,36 @@ class PartialCatalogTests(unittest.TestCase):
         self.assertEqual([row["native_id"] for row in collected], ["fresh"])
         self.assertEqual(failed, ["digisystem"])
 
+    def test_collect_rows_skips_paused_quarantined_sources(self):
+        # Board quarentenado (pipeline.PAUSED_SOURCES) não é tentado no
+        # merge parcial nem conta como ausente/falhado; só a fonte ativa
+        # é coletada. Sem rede: pipeline.collect é mockado e recebe só
+        # os targets ativos.
+        rows = [sample("experian", "fresh")]
+        seen_targets = []
+
+        def fake_collect(targets, persist_checkpoints=True):
+            seen_targets.extend(name for name, _fetch in targets)
+            return rows, [], []
+
+        with patch.object(
+            merge, "TARGETS",
+            (("experian", lambda: []), ("infovagas", lambda: [])),
+        ), patch.object(
+            merge, "TARGET_NAMES", {"experian", "infovagas"}
+        ), patch.object(
+            merge, "OPTIONAL_EMPTY_SOURCES", set()
+        ), patch.object(
+            merge.storage, "local_today", return_value=date(2026, 9, 30)
+        ), patch.object(pipeline, "collect", side_effect=fake_collect):
+            collected, counts, failed = merge.collect_rows()
+
+        self.assertIn("infovagas", pipeline.PAUSED_SOURCES)
+        self.assertEqual(seen_targets, ["experian"])
+        self.assertEqual([row["native_id"] for row in collected], ["fresh"])
+        self.assertEqual(counts, {"experian": 1})
+        self.assertEqual(failed, [])
+
     def test_partial_merge_replaces_only_healthy_sources_and_keeps_failed_history(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

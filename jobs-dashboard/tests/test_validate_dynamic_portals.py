@@ -103,6 +103,50 @@ class DynamicSourceSelectionTests(unittest.TestCase):
         self.assertEqual(exit_code_fail, 1)
         self.assertIn("[tinyboard] FALHA", stdout_fail.getvalue())
 
+    def test_paused_quarantined_source_skips_full_scan_but_runs_when_selected(self):
+        # Quarentena (pipeline.PAUSED_SOURCES): fora da varredura
+        # completa do smoke; seleção explícita executa, para revalidar
+        # ao vivo antes de reativar. Sem rede: fetchers são fakes.
+        calls = []
+
+        def make_fetch(name):
+            def fetch():
+                calls.append(name)
+                return [{
+                    "source": name, "native_id": f"{name}-1",
+                    "title": f"Vaga {name}",
+                    "url": f"https://example.com/{name}/1",
+                }]
+            return fetch
+
+        fake_sources = (
+            ("infovagas", make_fetch("infovagas")),
+            ("alpha", make_fetch("alpha")),
+        )
+        self.assertIn(
+            "infovagas", validate_dynamic_portals.pipeline.PAUSED_SOURCES
+        )
+        stdout = io.StringIO()
+        with mock.patch.object(
+            validate_dynamic_portals, "SOURCES", fake_sources
+        ), redirect_stdout(stdout):
+            exit_code = validate_dynamic_portals.main([])
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(calls, ["alpha"])
+        self.assertIn("[infovagas] pausado/quarentena", stdout.getvalue())
+
+        calls.clear()
+        stdout_selected = io.StringIO()
+        with mock.patch.object(
+            validate_dynamic_portals, "SOURCES", fake_sources
+        ), redirect_stdout(stdout_selected):
+            exit_code = validate_dynamic_portals.main(
+                ["--sources", "infovagas"]
+            )
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(calls, ["infovagas"])
+        self.assertIn("[infovagas] ok", stdout_selected.getvalue())
+
     def test_shard_targets_partitions_disjointly_and_completely(self):
         items = tuple((f"src-{index}", lambda i=index: i) for index in range(11))
         shards = [dynamic_portals.shard_targets(items, idx, 4) for idx in range(1, 5)]
