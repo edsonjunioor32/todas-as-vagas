@@ -82,45 +82,46 @@ class HttpCacheTests(unittest.TestCase):
 
 
 class DigisystemTests(unittest.TestCase):
-    def test_sitemap_keeps_only_digisystem_detail_urls(self):
-        markup = """
-        <url><loc>https://empregos.recrutei.com.br/vaga/digisystem/123-analista</loc></url>
-        <url><loc>https://empregos.recrutei.com.br/vaga/outra/456-outra</loc></url>
-        <url><loc>https://empregos.recrutei.com.br/vaga/digisystem/123-analista?utm_source=x</loc></url>
-        """
-        self.assertEqual(
-            digisystem._sitemap_urls(markup),
-            ["https://empregos.recrutei.com.br/vaga/digisystem/123-analista"],
-        )
-
-    def test_schema_jobposting_is_normalized(self):
-        posting = {
-            "@type": "JobPosting",
-            "title": "Analista de Suporte Pleno",
-            "datePosted": "2026-08-25T12:00:00Z",
-            "validThrough": "2026-09-25T12:00:00Z",
-            "employmentType": "FULL_TIME",
-            "hiringOrganization": {"name": "Digisystem"},
-            "jobLocation": {"address": {
-                "addressLocality": "São Paulo", "addressRegion": "SP",
-                "addressCountry": "BR",
-            }},
-            "description": "Requisitos: atendimento e suporte.",
-        }
-        page = (
-            '<script type="application/ld+json">'
-            + html.escape(json.dumps(posting, ensure_ascii=False))
-            + "</script><span class='mdi-clipboard-text'><p>CLT</p></span>"
-        )
-        row = digisystem._normalize(
-            "https://empregos.recrutei.com.br/vaga/digisystem/123-analista", page
-        )
+    def test_api_items_are_normalized_with_historical_id(self):
+        items = [
+            {
+                "id": 123,
+                "title": "Analista de Suporte Pleno",
+                "remote": 0,
+                "regime": "CLT",
+                "location": ["São Paulo", "SP", "Brasil"],
+                "company_name": "Digisystem",
+                "public_link": (
+                    "https://jobs.recrutei.com.br/digisystem/vacancy/123-analista"
+                ),
+                "slug": "analista",
+            },
+            {
+                "id": 456,
+                "title": "Vaga fora do Brasil",
+                "remote": 1,
+                "regime": "CLT",
+                "location": ["Lisboa", "LX", "Portugal"],
+                "company_name": "Digisystem",
+                "public_link": (
+                    "https://jobs.recrutei.com.br/digisystem/vacancy/456-outra"
+                ),
+                "slug": "outra",
+            },
+        ]
+        with patch.object(digisystem, "fetch_tenant_items", return_value=items):
+            rows = digisystem.fetch()
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row["source"], "digisystem")
         self.assertEqual(row["native_id"], "123")
         self.assertEqual(row["title"], "Analista de Suporte Pleno")
         self.assertEqual(row["contract_types"], ["CLT"])
-        self.assertEqual(row["published_date"], "2026-08-25T12:00:00+00:00")
         self.assertEqual((row["city"], row["state"]), ("São Paulo", "SP"))
         self.assertEqual(row["levels"], ["Pleno"])
+        self.assertEqual(
+            digisystem.LAST_LOCATION_STATS["discarded_foreign_location"], 1
+        )
 
 
 class RequestedCareerTests(unittest.TestCase):
