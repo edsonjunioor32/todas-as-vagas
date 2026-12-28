@@ -79,7 +79,7 @@ def _fiserv_payload(offset):
     total = search.get("totalHits")
     data = search.get("data") if isinstance(search.get("data"), dict) else {}
     jobs = data.get("jobs")
-    if not isinstance(total, int) or total < 0 or not isinstance(jobs, list):
+    if type(total) is not int or total < 0 or not isinstance(jobs, list):
         raise RuntimeError("Fiserv Phenom widget returned an unexpected payload")
     return total, jobs, data.get("aggregations")
 
@@ -107,10 +107,20 @@ def fetch_fiserv():
     total = None
     for _page in range(FISERV_MAX_PAGES):
         page_total, jobs, aggregations = _fiserv_payload(offset)
+        brazil = _fiserv_brazil_aggregation(aggregations)
+        if brazil is not None and (type(brazil) is not int or brazil != page_total):
+            raise RuntimeError(
+                f"Fiserv Phenom Brazil count {brazil!r} disagrees with totalHits={page_total}"
+            )
+        if offset + len(jobs) > page_total:
+            raise RuntimeError(
+                f"Fiserv Phenom scan was incomplete or inconsistent: "
+                f"{offset + len(jobs)} records for totalHits={page_total}"
+            )
         if total is None:
             total = page_total
             if total == 0:
-                if _fiserv_brazil_aggregation(aggregations) != 0:
+                if brazil != 0:
                     raise RuntimeError(
                         "Fiserv Phenom facet returned zero Brazilian vacancies "
                         "without a Brazil: 0 aggregation"

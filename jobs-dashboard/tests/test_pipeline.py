@@ -76,7 +76,7 @@ class CollectionTests(unittest.TestCase):
             "pinheirosupermercado", "wkrecursoshumanos", "holden",
             "grupodombosco", "grupoconeleste", "damyller", "vortigodigital",
             "lepusrecrutamentoeselecaoti", "ctfmgacc",
-            "carreirassolareviva", "clin", "commcenter", "gcb",
+            "carreirassolareviva", "clin", "gcb",
             "mdcnossostalentos",
             "genesys", "fico", "transocean-brazil", "workday-fiserv",
             "houlihan-lokey", "spectris-pms", "trafigura", "fis", "goto",
@@ -103,7 +103,8 @@ class CollectionTests(unittest.TestCase):
         self.assertTrue(allow_empty <= registry_sources)
         self.assertEqual(
             pipeline.PAUSED_SOURCES,
-            frozenset({"azify", "assefaz", "cprocco", "atitude", "docusign"}),
+            frozenset({"azify", "assefaz", "cprocco", "atitude", "docusign"})
+            | pipeline.QUARANTINED_DEAD_BOARDS,
         )
         self.assertEqual(
             pipeline.ALLOW_EMPTY_SOURCES,
@@ -1166,6 +1167,39 @@ class StorageTests(unittest.TestCase):
             self.assertNotIn("assefaz", payload["source_failure_started_at"])
             self.assertEqual(payload["failed_source_count"], 1)
             conn.close()
+
+    def test_quarantined_dead_boards_leave_active_collection(self):
+        # Fatia 4 (2026-12-28): 13 boards Quickin/Recrut.AI encerrados,
+        # revalidados ao vivo (Quickin 403/404, Recrut.AI 404). A
+        # quarentena é o mecanismo existente de pausa: fora da coleta
+        # ativa e do alerta, com vagas armazenadas preservadas; as seeds
+        # e o registro continuam intactos para reativação removendo o
+        # nome de PAUSED_SOURCES após nova validação ao vivo.
+        expected = {
+            "infovagas", "jobi-hub", "conexgp", "metrisdho", "koria",
+            "bymomagroup", "fpdhconsultoria", "soulemure", "evangelizar",
+            "dommainc", "bravante", "novomateus", "commcenter",
+        }
+        self.assertEqual(pipeline.QUARANTINED_DEAD_BOARDS, frozenset(expected))
+        self.assertTrue(expected <= pipeline.PAUSED_SOURCES)
+
+        registry_names = {name for name, _fetch in pipeline.REGISTRY}
+        self.assertTrue(expected <= registry_names)
+        selected_names = {name for name, _fetch in pipeline.selected_registry(None)}
+        self.assertFalse(expected & selected_names)
+        for name in sorted(expected):
+            with self.subTest(source=name):
+                with self.assertRaises(SystemExit) as raised:
+                    pipeline.selected_registry(name)
+                self.assertIn("Paused source", str(raised.exception))
+
+        # Preservação: entram em sources_to_preserve mesmo sem falha
+        # nesta execução, como as demais pausadas.
+        self.assertTrue(expected <= set(pipeline.sources_to_preserve([])))
+        # commcenter saiu de ALLOW_EMPTY: pausado/quarentenado não é
+        # vazio legítimo (a seed mantém o allow_empty do coletor).
+        self.assertNotIn("commcenter", pipeline.ALLOW_EMPTY_SOURCES)
+        self.assertIn("commcenter", pipeline.NONEMPTY_SOURCES)
 
     def test_failed_gupy_is_never_exported_as_current(self):
         with tempfile.TemporaryDirectory() as temporary:

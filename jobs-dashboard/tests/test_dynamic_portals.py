@@ -259,6 +259,21 @@ class FiservPhenomTests(unittest.TestCase):
         body = post_json.call_args.args[1]
         self.assertEqual(body["selected_fields"], {"country": ["Brazil"]})
 
+    def test_fiserv_rejects_inconsistent_counts(self):
+        job = self._job("R-1")
+        for total, jobs, brazil in (
+            (0, [job], 0),
+            (False, [], 0),
+            (0, [], False),
+            (1, [job], 0),
+            (1, [job, job], 1),
+        ):
+            with self.subTest(total=total, size=len(jobs), brazil=brazil):
+                payload = self._payload(total, jobs, brazil_aggregation=brazil)
+                with patch.object(requested_portals_aug2026, "post_json", return_value=payload):
+                    with self.assertRaises(RuntimeError):
+                        requested_portals_aug2026.fetch_fiserv()
+
     def test_fiserv_zero_without_aggregation_fails(self):
         payload = self._payload(0, [])
         with patch.object(
