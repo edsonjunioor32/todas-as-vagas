@@ -827,5 +827,26 @@ class AntiHomonymAndFallbackTests(unittest.TestCase):
         self.assertEqual(len(attempts), 2)
 
 
+
+class RecruiterAndSloganNameTests(unittest.TestCase):
+    def test_verified_recruiters_never_consume_queries(self):
+        for name in ("BM Vagas", "Vagas Consultoria",
+                     "Efficace Pessoas & Negócios"):
+            with self.subTest(name=name):
+                self.assertTrue(glassdoor_catalog.invalid_company_name(name))
+
+    def test_board_slogans_are_invalid(self):
+        for name in ("Junte-se a Nós!", "Colégio GGE: Junte-se a Nós!",
+                     "Atacadão Dia a Dia - Faça parte do nosso time",
+                     "Empregos no Grupo PMZ: Junte-se a Nossa Equipe!"):
+            with self.subTest(name=name):
+                self.assertTrue(glassdoor_catalog.invalid_company_name(name))
+
+    def test_clean_names_stay_valid(self):
+        for name in ("Colégio GGE", "Grupo PMZ", "Atacadão Dia a Dia",
+                     "Grupo Cobra Brasil"):
+            with self.subTest(name=name):
+                self.assertFalse(glassdoor_catalog.invalid_company_name(name))
+
 if __name__ == "__main__":
     unittest.main()

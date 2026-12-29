@@ -68,10 +68,24 @@ _LEGAL_SUFFIX_RE = re.compile(
 _INVALID_COMPANY_RE = re.compile(
     r"\bvagas?\b|homologa[cç][aã]o|processo seletivo|banco de talentos|"
     r"\b\d+\s*(?:-\s*)?(?:month|months|meses|m[eê]s)\b|\bftc\b|"
-    r"p[aá]gina de carreiras?|trabalhe conosco",
+    r"p[aá]gina de carreiras?|trabalhe conosco|"
+    r"junte-se (?:a n[óo]s|[àa] nossa equipe|ao nosso time)|"
+    r"fa[çc]a parte do nosso time",
     re.IGNORECASE,
 )
 MAX_COMPANY_NAME_LENGTH = 120
+
+# Recrutadoras verificadas cujas vagas são de clientes anonimizados:
+# consultar/publicar a nota da recrutadora nas vagas do cliente seria
+# nota errada. Conjunto fechado e exato (chave normalizada); só entra
+# nome verificado empresa a empresa. "BM Vagas" e "Vagas Consultoria"
+# já caíam no \bvagas?\b; a Efficace, nome real da segunda, precisa
+# da marca explícita para não consumir consulta nem exibir nota.
+_RECRUITER_COMPANY_KEYS = frozenset({
+    "bm vagas",
+    "vagas consultoria",
+    "efficace pessoas negocios",
+})
 
 # Cache negativo com TTL por causa: ausência definitiva não consome lote
 # toda semana, erro transitório volta em poucos dias e nome inválido nunca
@@ -222,7 +236,11 @@ def _queue_attempt_date(entry: dict) -> str:
 def invalid_company_name(name: str) -> bool:
     """Nome que é texto do portal ou título de vaga, não uma empresa."""
     text = str(name or "").strip()
-    return len(text) > MAX_COMPANY_NAME_LENGTH or bool(_INVALID_COMPANY_RE.search(text))
+    return (
+        len(text) > MAX_COMPANY_NAME_LENGTH
+        or company_key(text) in _RECRUITER_COMPANY_KEYS
+        or bool(_INVALID_COMPANY_RE.search(text))
+    )
 
 
 def _fetch_rating(fetcher, profile, company_name, alternative, **kwargs):

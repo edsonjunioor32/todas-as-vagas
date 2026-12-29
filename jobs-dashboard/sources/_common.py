@@ -2,6 +2,7 @@
 """Helpers shared by every portal adapter."""
 import html as ihtml
 import re
+import unicodedata
 from datetime import datetime, timezone
 
 def strip_html(value, limit=6000):
@@ -83,6 +84,43 @@ def split_location(value):
     state = parts[-2] if len(parts) >= 3 and len(parts[-2]) <= 3 else ""
     country = parts[-1] if len(parts) >= 2 and len(parts[-1]) <= 3 else ""
     return city, state, country
+
+# Slogans de board que alguns tenants publicam colados ao nome da empresa
+# no hiringOrganization ("Atacadão Dia a Dia - Faça parte do nosso time").
+# Lista fechada: só corta quando o prefixo é exatamente o nome configurado
+# da fonte, para nunca fundir unidade legítima ("Grupo X: Unidade Y").
+_BOARD_SLOGAN_RE = re.compile(
+    r"^(?:fa[çc]a parte do nosso time|junte-se (?:a n[óo]s|[àa] nossa equipe|ao nosso time)|"
+    r"trabalhe conosco|venha fazer parte(?: do nosso time)?|vem fazer parte(?: do nosso time)?)"
+    r"[!¡.\s]*$",
+    re.IGNORECASE,
+)
+
+
+def _name_key(value):
+    text = unicodedata.normalize("NFKD", str(value or ""))
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+
+
+def clean_board_company(detail_name, configured_name):
+    """Nome do detalhe sem slogan de board, quando o prefixo é o configurado.
+
+    Devolve o nome configurado apenas se o nome do detalhe for exatamente
+    ``<configurado> <separador> <slogan de lista fechada>``; em qualquer
+    outro caso devolve o nome do detalhe intacto. Nenhum nome é inventado:
+    o resultado é sempre um dos dois nomes de entrada.
+    """
+    detail = str(detail_name or "").strip()
+    configured = str(configured_name or "").strip()
+    if not detail or not configured:
+        return detail or configured
+    parts = re.split(r"\s+(?:[-–—|:])\s+|\s*:\s+", detail, maxsplit=1)
+    if len(parts) == 2 and _name_key(parts[0]) == _name_key(configured) \
+            and _BOARD_SLOGAN_RE.match(parts[1].strip()):
+        return configured
+    return detail
+
 
 def job(source, native_id, title, company, url, **extra):
     data = {"source":source,"native_id":str(native_id) if native_id is not None else "","title":(title or "").strip(),"company":(company or "").strip(),"url":url or "","work_model":"","city":"","state":"","country":"","market":"","salary_min":None,"salary_max":None,"salary_currency":None,"published_date":"","expires_date":"","skills":[],"description":"","levels":[],"categories":[],"contract_types":[],"pcd":False,"blind_selection":False}

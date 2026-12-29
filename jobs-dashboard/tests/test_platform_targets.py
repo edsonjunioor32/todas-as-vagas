@@ -736,5 +736,60 @@ class AllowEmptyBoardsTests(unittest.TestCase):
                 convagas._collect_board("entera", "https://carreirasentera.convagas.com.br/")
 
 
+
+class BoardSloganNameTests(unittest.TestCase):
+    def test_totvs_seed_has_no_slogan_only_company_for_fixed_boards(self):
+        import json as _json
+        seed = _json.loads(
+            (DASHBOARD / "data" / "totvs_boards_seed.json").read_text(encoding="utf-8")
+        )
+        by_board = {b["board"]: b["company"] for b in seed["boards"]}
+        expected = {
+            "carreiracobrabrasil": "Grupo Cobra Brasil",
+            "carreirasgr": "Grupo Riwa",
+            "grupoclassicvagas": "Grupo Classic",
+            "hiperidealvagas": "Hiperideal",
+            "isqbrasilcarreiras": "ISQ Brasil",
+            "nsk3vagas": "NSK3",
+            "pollovagas": "POLLO",
+            "portaldecarreirasgrupovenus": "Grupo Vênus",
+            "redeverbitacarreiras": "Rede Verbita Educação",
+            "vixbrasilvagas": "ViX Paula Hermanny",
+            "vagasgge": "Colégio GGE",
+            "vagasgrupopmz": "Grupo PMZ",
+        }
+        for board, company in expected.items():
+            with self.subTest(board=board):
+                self.assertEqual(by_board[board], company)
+
+    def test_clean_board_company_only_cuts_closed_slogan(self):
+        from sources._common import clean_board_company
+        self.assertEqual(
+            clean_board_company(
+                "Atacadão Dia a Dia - Faça parte do nosso time",
+                "Atacadão Dia a Dia"),
+            "Atacadão Dia a Dia")
+        self.assertEqual(
+            clean_board_company("Grupo X: Unidade Y", "Grupo X"),
+            "Grupo X: Unidade Y")
+        self.assertEqual(
+            clean_board_company("Outra Empresa - Faça parte do nosso time",
+                                "Atacadão Dia a Dia"),
+            "Outra Empresa - Faça parte do nosso time")
+        self.assertEqual(clean_board_company("", "Grupo PMZ"), "Grupo PMZ")
+
+    def test_quickin_efficace_boards_use_real_recruiter_name(self):
+        import json as _json
+        seed = _json.loads(
+            (DASHBOARD / "data" / "quickin_boards_seed.json").read_text(encoding="utf-8")
+        )
+        by_board = {b["board"]: b["company"] for b in seed["boards"]}
+        self.assertEqual(by_board["vagasconsultoria"],
+                         "Efficace Pessoas & Negócios")
+        self.assertEqual(by_board["efficacepessoasenegocios"],
+                         "Efficace Pessoas & Negócios")
+        self.assertEqual(quickin.company_label("vagasconsultoria"),
+                         "Efficace Pessoas & Negócios")
+
 if __name__ == "__main__":
     unittest.main()
