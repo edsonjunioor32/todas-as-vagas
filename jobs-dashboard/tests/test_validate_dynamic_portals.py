@@ -48,6 +48,7 @@ class DynamicSourceSelectionTests(unittest.TestCase):
                 "skeelo",
                 "wellfound",
                 "workable_brazil",
+                "benway",
                 # Rippling genérico: 21 tenants validados no smoke
                 # dinâmico, coletados pelo registro geral/pipeline.
                 "g-mining-services", "onerpm", "perle", "quartile",

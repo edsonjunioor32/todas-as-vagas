@@ -152,6 +152,11 @@ ALLOW_EMPTY_SOURCES = frozenset({
     # Brazil: 0 explícita e falha se a varredura passar do orçamento de
     # páginas registrado. A fonte workday-fiserv segue separada, acima.
     "fiserv",
+    # Benway (fonte agregada pelo sitemap-vagas.xml, 2026-12-29): zero
+    # vagas após corte de frescor/filtros, com sitemap íntegro e sem
+    # falhas, é vazio legítimo e limpa a fonte; sitemap ilegível ou
+    # falha de detalhe sinaliza erro e preserva o snapshot.
+    "benway",
 })
 NONEMPTY_SOURCES = frozenset(
     {name for name, _fetch in REGISTRY if name not in ALLOW_EMPTY_SOURCES}

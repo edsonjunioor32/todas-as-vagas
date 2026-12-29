@@ -136,6 +136,7 @@ SOURCE_LABELS = {
     "infojobs": "InfoJobs",
     "positivosmais": "Positivo S+",
     "recrutei": "Recrutei",
+    "benway": "Benway",
     "accenture": "Accenture",
     "ey": "EY",
     "sonda": "SONDA",
