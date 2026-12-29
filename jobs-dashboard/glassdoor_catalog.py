@@ -500,8 +500,12 @@ def resolve_catalog_profile(company_name: str, resolver=None) -> dict:
 
 def _coverage_metrics(discovered: list[dict]) -> dict:
     """Cobertura do catálogo: empresas e vagas com/sem nota, por causa."""
-    with_rating = [item for item in discovered if _rating(item["entry"].get("rating")) is not None]
-    without = [item for item in discovered if _rating(item["entry"].get("rating")) is None]
+    with_rating, without = [], []
+    for item in discovered:
+        if item["key"] in _RECRUITER_COMPANY_KEYS or _rating(item["entry"].get("rating")) is None:
+            without.append(item)
+        else:
+            with_rating.append(item)
     absence: dict[str, int] = {}
     for item in without:
         entry = item["entry"]
@@ -598,7 +602,7 @@ def update_catalog_cache(
         present_keys.update((key, *variant_keys))
         canonical = next((canonical_profiles[vk] for vk in (key, *variant_keys) if vk in canonical_profiles), None)
         if canonical is not None:
-            coverage_items.append({"entry": canonical, "job_count": job_count})
+            coverage_items.append({"key": key, "entry": canonical, "job_count": job_count})
             continue
         # Migra entrada legada gravada sob uma grafia para a chave de identidade.
         raw_entry = catalog_profiles.get(key)

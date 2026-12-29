@@ -119,6 +119,7 @@ from glassdoor_hasdata import (  # noqa: F401 - API pública de glassdoor
     update_hasdata_fallback,
 )
 from glassdoor_catalog import (  # noqa: F401 - API pública de glassdoor
+    _RECRUITER_COMPANY_KEYS,
     _catalog_cache_metrics,
     _coverage_metrics,
     classify_failure,
@@ -345,7 +346,8 @@ def build_snapshot_index(cache: dict | None) -> dict[str, dict]:
             }
             for alias in aliases:
                 key = company_key(alias)
-                if key and key not in indexed:
+                # Preserve cached history without assigning recruiter scores to clients.
+                if key and key not in _RECRUITER_COMPANY_KEYS and key not in indexed:
                     indexed[key] = entry
     return indexed
 
