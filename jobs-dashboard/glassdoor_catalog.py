@@ -26,6 +26,7 @@ from glassdoor_common import (
     _safe_error,
     _utc_iso,
     CACHE_PRUNE_ABSENT_DAYS,
+    CATALOG_REFRESH_QUOTA_DIVISOR,
     canonical_company_profile_url,
     company_key,
     DEFAULT_BACKOFF_SECONDS,
@@ -784,8 +785,13 @@ def update_catalog_cache(
         )
     )
     summary["queue_eligible"] = len(unrated) + len(refresh)
-    # Até 1/4 do lote para reconsulta; o restante é descoberta.
-    refresh_quota = (max(1, limit // 4) if limit >= 4 else 0) if unrated and refresh else limit
+    # Com ambas as filas cheias, 600 descobertas e 200 reconsultas.
+    # Se uma fila acabar, a outra aproveita o saldo do lote.
+    refresh_quota = (
+        (max(1, limit // CATALOG_REFRESH_QUOTA_DIVISOR)
+         if limit >= CATALOG_REFRESH_QUOTA_DIVISOR else 0)
+        if unrated and refresh else limit
+    )
     ordered = (
         [(item, False) for item in unrated[: max(0, limit - refresh_quota)]]
         + [(item, True) for item in refresh[:refresh_quota]]

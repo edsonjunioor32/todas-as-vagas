@@ -31,8 +31,8 @@ aprovado. Somente nomes com a mesma chave normalizada exata são agrupados,
 com suas vagas somadas. Sufixos jurídicos, slogans ou unidades distintos não
 são considerados prova de identidade e permanecem em entradas separadas;
 aliases legados com chave diferente são removidos do cache automático. A descoberta é resumível e limitada por execução
-(`400` empresas por padrão, ajustável manualmente até `1000`, com orçamento
-de tempo de 25 minutos por lote), para não transformar uma execução diária
+(`800` empresas por padrão no código e na agenda, ajustável manualmente até
+`1000`, com orçamento de tempo de 25 minutos por lote), para não transformar uma execução diária
 em uma rajada de chamadas ou exceder o tempo do runner. Em HTTP 429 o lote
 para. Ao atingir cinco falhas sistêmicas consecutivas, o lote pausa com
 backoff crescente (30s, 60s, 120s) e sonda a via com a próxima empresa da
@@ -50,8 +50,10 @@ definitiva ou ambígua revisita em 60 dias, erro de rede em 3 dias, 429 ou
 via fora do ar em 1 dia e nome genérico/inválido (por exemplo "Página de
 Carreira" ou "Trabalhe Conosco") nunca consome consulta. A causa e a
 próxima data de tentativa ficam gravadas no cache. Nota já capturada é
-reconsultada após 30 dias (até 1/4 do lote), para não congelar, e entradas
-de empresas fora do snapshot há mais de 90 dias são podadas.
+reconsultada após 30 dias. Com as duas filas cheias, o lote prioriza 600
+descobertas e reserva 200 tentativas para reconsultas. Se uma fila acabar,
+a outra pode usar o saldo. Entradas de empresas fora do snapshot há mais
+de 90 dias são podadas.
 
 Cada execução publica métricas de cobertura no log, no resumo do workflow
 e no campo `coverage` do cache: empresas e vagas com/sem nota, percentuais,
@@ -150,7 +152,7 @@ retornar o valor numérico zero.
 ## Limitações operacionais
 
 - A rotina diária é independente da coleta principal: perfis canônicos são consultados sequencialmente e empresas novas entram em lotes resumíveis, com no máximo uma tentativa lógica por empresa em cada data local.
-- `workflow_dispatch` aceita `catalog_batch_size` para acelerar uma recuperação controlada; a agenda diária usa o limite padrão de `400` empresas, com orçamento de tempo do lote.
+- `workflow_dispatch` aceita `catalog_batch_size` para acelerar uma recuperação controlada. A agenda usa o padrão de 800 empresas e orçamento de 25 minutos por lote.
 - `robots.txt` é consultado antes da página; bloqueio, timeout, HTTP não permitido ou falha de parser não removem vagas nem apagam o último valor válido.
 - Mesmo quando a leitura é bloqueada, o link canônico aprovado pode continuar sendo exibido; a nota só aparece depois de uma leitura estruturada bem-sucedida.
 - Uma verificação visual pelo navegador automatizado também pode encontrar a proteção "Humans only"/Cloudflare; esse desafio não deve ser contornado automaticamente.

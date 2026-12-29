@@ -1152,6 +1152,14 @@ class GlassdoorTests(unittest.TestCase):
         self.assertIn("glassdoor-scraper.git", workflow)
         self.assertNotIn("JOBS_SOURCE_WORKERS", workflow)
 
+    def test_daily_batch_defaults_match_collector(self):
+        workflow = (ROOT / ".github/workflows/glassdoor-daily.yml").read_text(encoding="utf-8")
+        size = glassdoor.DEFAULT_CATALOG_BATCH_SIZE
+        batch_input = workflow.split("      catalog_batch_size:", 1)[1].split("      catalog_offset:", 1)[0]
+        self.assertIn(f"default: {size}\n", batch_input)
+        self.assertIn("inputs.catalog_batch_size || '" + str(size) + "'", workflow)
+        self.assertIn('catalog_batch_size="${INPUT_CATALOG_BATCH_SIZE:-' + str(size) + '}"', workflow)
+
     def test_daily_workflow_prepares_fit_vendor_assets_and_retries_pages_deploy(self):
         workflow = (ROOT / ".github/workflows/glassdoor-daily.yml").read_text(encoding="utf-8")
         self.assertIn("actions/setup-node@", workflow)

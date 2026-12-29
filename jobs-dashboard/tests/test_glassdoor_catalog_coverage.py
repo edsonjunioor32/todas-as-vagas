@@ -12,6 +12,7 @@ sys.path.insert(0, str(DASHBOARD))
 
 import glassdoor  # noqa: E402
 import glassdoor_catalog  # noqa: E402
+import glassdoor_common  # noqa: E402
 import glassdoor_profiles  # noqa: E402
 
 SNAPSHOT = {
@@ -867,6 +868,72 @@ class RecruiterAndSloganNameTests(unittest.TestCase):
                      "Grupo Cobra Brasil"):
             with self.subTest(name=name):
                 self.assertFalse(glassdoor_catalog.invalid_company_name(name))
+
+
+class CatalogThroughputDefaultsTests(unittest.TestCase):
+    """Vazão do lote diário: padrões e quota de reconsulta (sem rede)."""
+
+    def test_default_batch_is_800_within_time_budget(self):
+        self.assertEqual(glassdoor_common.DEFAULT_CATALOG_BATCH_SIZE, 800)
+        self.assertLessEqual(
+            glassdoor_common.DEFAULT_CATALOG_BATCH_SIZE,
+            glassdoor_common.MAX_CATALOG_BATCH_SIZE,
+        )
+        # 20m25s medidos para 800 + ciclo de sondagem (30+60+120s) cabem no
+        # orçamento de 25 min, com folga para o timeout de 45 min do workflow.
+        measured_800_seconds = 20 * 60 + 25
+        probe_cycle_seconds = 30 + 60 + 120
+        self.assertLess(
+            measured_800_seconds + probe_cycle_seconds,
+            glassdoor_common.DEFAULT_CATALOG_TIME_BUDGET_SECONDS,
+        )
+        self.assertLess(
+            glassdoor_common.DEFAULT_CATALOG_TIME_BUDGET_SECONDS, 45 * 60)
+
+    def test_refresh_quota_is_quarter_of_batch(self):
+        self.assertEqual(glassdoor_common.CATALOG_REFRESH_QUOTA_DIVISOR, 4)
+        # Com as duas filas cheias, 200 reconsultas e 600 descobertas.
+        self.assertEqual(800 // glassdoor_common.CATALOG_REFRESH_QUOTA_DIVISOR, 200)
+
+    def test_refresh_reservation_and_unused_capacity(self):
+        for new, old, expected in ((800, 400, 200), (1, 800, 799), (800, 1, 1)):
+            with self.subTest(new=new, old=old):
+                self._check_default_batch(new, old, expected)
+
+    def _check_default_batch(self, new, old, expected):
+        new_names = [f"Nova {i}" for i in range(new)]
+        old_names = [f"Antiga {i}" for i in range(old)]
+        names = new_names + old_names
+        snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(len(names)))}}
+        previous = {
+            glassdoor.company_key(name): {
+                "company_names": [name], "rating": 3.5, "review_count": 40,
+                "checked_at": "2026-10-01", "last_attempted_date": "2026-10-01",
+                "status": "matched",
+            }
+            for name in old_names
+        }
+        calls = []
+
+        def fetch(profile, **kwargs):
+            calls.append(profile["scraper_company"])
+            return {"rating": 4.0, "review_count": 9, "source": "omkar"}
+
+        with patch.dict(os.environ, NO_BROWSERLESS), \
+             patch.object(glassdoor_catalog, "fetch_profile", fetch):
+            _updated, summary = glassdoor.update_catalog_cache(
+                snapshot,
+                {"schema_version": 1, "profiles": {}, "catalog_profiles": previous},
+                now=datetime(2026, 12, 29), fetcher=fetch,
+                sleeper=lambda _s: None, profile_delay=0,
+            )
+        self.assertEqual(summary["attempted"], 800)
+        self.assertEqual(summary["refresh_due"], old)
+        self.assertEqual(summary["refresh_attempted"], expected)
+        self.assertEqual(len(set(calls)), 800)
+        self.assertEqual(len(set(calls).intersection(old_names)), expected)
+        self.assertEqual(len(set(calls).intersection(new_names)), 800 - expected)
+
 
 if __name__ == "__main__":
     unittest.main()
