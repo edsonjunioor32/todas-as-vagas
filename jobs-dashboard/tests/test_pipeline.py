@@ -94,6 +94,9 @@ class CollectionTests(unittest.TestCase):
             # Fiserv Phenom: zero BR confirmado pela agregação da faceta
             # em 2026-12-28 (Brazil: 0), coletor com orçamento de páginas.
             "fiserv",
+            # Benway agregado pelo sitemap: zero após frescor/filtros
+            # com sitemap íntegro é vazio legítimo (2026-12-29).
+            "benway",
         }
 
         self.assertEqual(
