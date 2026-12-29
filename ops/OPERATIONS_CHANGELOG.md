@@ -1,3 +1,9 @@
+## 2026-12-29 — Lote diário do Glassdoor (PR #301)
+
+- Código, agenda e execução manual passam de 400 para 800 empresas por lote. Com demanda suficiente, a divisão é de 600 descobertas e 200 reconsultas. Cada fila pode aproveitar o saldo da outra.
+- Mantidos os limites de 25 minutos por lote e 45 minutos por execução, as paradas por 429 e o fallback Browserless do catálogo desativado por padrão. O catálogo principal, a redundância e os publicadores de Telegram e WhatsApp mantêm suas rotinas.
+- Na primeira execução diária, conferir tentativas, reconsultas, duração, motivo de parada e publicação do cache. Para reduzir uma execução manual, informar 400. Para restaurar o padrão da agenda, reverter o PR.
+
 ## 2026-12-29 — Nomes de empresas e notas de recrutadoras (PR #299)
 
 - Corrigidos 12 nomes na TOTVS e dois cadastros da Efficace na Quickin. Quickin e Recrut.AI removem slogans conhecidos quando o prefixo corresponde à empresa configurada. O cadastro ambíguo de trabalhenaribeiro foi preservado.

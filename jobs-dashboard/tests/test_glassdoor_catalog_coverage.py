@@ -892,14 +892,17 @@ class CatalogThroughputDefaultsTests(unittest.TestCase):
 
     def test_refresh_quota_is_quarter_of_batch(self):
         self.assertEqual(glassdoor_common.CATALOG_REFRESH_QUOTA_DIVISOR, 4)
-        # Lote de 800: até 200 reconsultas e 600 descobertas por execução.
+        # Com as duas filas cheias, 200 reconsultas e 600 descobertas.
         self.assertEqual(800 // glassdoor_common.CATALOG_REFRESH_QUOTA_DIVISOR, 200)
 
-    def test_refresh_attempts_capped_at_quarter_of_batch(self):
-        # 8 empresas novas elegíveis + 4 reconsultas vencidas, lote de 8:
-        # só 2 reconsultas entram; as outras 6 vagas são descoberta.
-        new_names = [f"Nova {i}" for i in range(8)]
-        old_names = [f"Antiga {i}" for i in range(4)]
+    def test_refresh_reservation_and_unused_capacity(self):
+        for new, old, expected in ((800, 400, 200), (1, 800, 799), (800, 1, 1)):
+            with self.subTest(new=new, old=old):
+                self._check_default_batch(new, old, expected)
+
+    def _check_default_batch(self, new, old, expected):
+        new_names = [f"Nova {i}" for i in range(new)]
+        old_names = [f"Antiga {i}" for i in range(old)]
         names = new_names + old_names
         snapshot = {"dict": {"company": names}, "jobs": {"cmp": list(range(len(names)))}}
         previous = {
@@ -921,14 +924,15 @@ class CatalogThroughputDefaultsTests(unittest.TestCase):
             _updated, summary = glassdoor.update_catalog_cache(
                 snapshot,
                 {"schema_version": 1, "profiles": {}, "catalog_profiles": previous},
-                now=datetime(2026, 12, 29), batch_size=8, fetcher=fetch,
+                now=datetime(2026, 12, 29), fetcher=fetch,
                 sleeper=lambda _s: None, profile_delay=0,
             )
-        self.assertEqual(summary["attempted"], 8)
-        self.assertEqual(summary["refresh_due"], 4)
-        self.assertEqual(summary["refresh_attempted"], 2)
-        self.assertEqual(sum(1 for name in calls if name in old_names), 2)
-        self.assertEqual(sum(1 for name in calls if name in new_names), 6)
+        self.assertEqual(summary["attempted"], 800)
+        self.assertEqual(summary["refresh_due"], old)
+        self.assertEqual(summary["refresh_attempted"], expected)
+        self.assertEqual(len(set(calls)), 800)
+        self.assertEqual(len(set(calls).intersection(old_names)), expected)
+        self.assertEqual(len(set(calls).intersection(new_names)), 800 - expected)
 
 
 if __name__ == "__main__":

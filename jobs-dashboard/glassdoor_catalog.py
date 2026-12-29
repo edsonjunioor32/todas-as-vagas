@@ -785,8 +785,8 @@ def update_catalog_cache(
         )
     )
     summary["queue_eligible"] = len(unrated) + len(refresh)
-    # Até 1/4 do lote para reconsulta; o restante é descoberta. Com o lote
-    # padrão de 800: até 200 reconsultas e 600 descobertas por execução.
+    # Com ambas as filas cheias, 600 descobertas e 200 reconsultas.
+    # Se uma fila acabar, a outra aproveita o saldo do lote.
     refresh_quota = (
         (max(1, limit // CATALOG_REFRESH_QUOTA_DIVISOR)
          if limit >= CATALOG_REFRESH_QUOTA_DIVISOR else 0)
