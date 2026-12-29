@@ -464,6 +464,73 @@ class PlatformTargetTests(unittest.TestCase):
                 patch.object(workday, "post_json", return_value={"jobPostings": [], "total": 0}):
             self.assertEqual(workday.fetch_tenant("emptyboard"), [])
 
+    def test_workday_detail_url_keeps_site_segment(self):
+        # Seed url sem barra final e sem locale (caso Accenture): o
+        # urljoin cru trocava o segmento do site e gerava host/job/...
+        # (404). A URL da vaga tem que manter /AccentureCareers/.
+        external = "/job/Pernambuco---Recife/Consultores-SAP_R00335657"
+        cases = [
+            (
+                {"url": "https://accenture.wd103.myworkdayjobs.com/AccentureCareers"},
+                "https://accenture.wd103.myworkdayjobs.com"
+                "/AccentureCareers/job/Pernambuco---Recife/Consultores-SAP_R00335657",
+            ),
+            # Tenant comum com locale e sem barra final: locale e site
+            # sobrevivem os dois.
+            (
+                {"url": "https://santander.wd3.myworkdayjobs.com/pt-BR/SantanderCareers"},
+                "https://santander.wd3.myworkdayjobs.com"
+                "/pt-BR/SantanderCareers/job/Pernambuco---Recife/Consultores-SAP_R00335657",
+            ),
+            # Url já com barra final (Avanade) não muda.
+            (
+                {"url": "https://accenture.wd103.myworkdayjobs.com/pt-BR/AvanadeCareers/"},
+                "https://accenture.wd103.myworkdayjobs.com"
+                "/pt-BR/AvanadeCareers/job/Pernambuco---Recife/Consultores-SAP_R00335657",
+            ),
+            # detail_base continua mandando quando presente (Edenred).
+            (
+                {
+                    "url": "https://wd3.myworkdaysite.com/recruiting/edenpeople/Edenred_Careers/1/refreshFacet/x",
+                    "detail_base": "https://wd3.myworkdaysite.com/recruiting/edenpeople/Edenred_Careers/1/",
+                },
+                "https://wd3.myworkdaysite.com/recruiting/edenpeople/Edenred_Careers/1"
+                "/job/Pernambuco---Recife/Consultores-SAP_R00335657",
+            ),
+        ]
+        for site_config, expected in cases:
+            with self.subTest(url=site_config["url"]):
+                self.assertEqual(workday._detail_url(site_config, external), expected)
+
+    def test_workday_fetch_tenant_publishes_url_with_site_segment(self):
+        config = {
+            "company": "Accenture",
+            "sites": [{
+                "host": "accenture.wd103.myworkdayjobs.com", "tenant": "accenture",
+                "site": "AccentureCareers",
+                "url": "https://accenture.wd103.myworkdayjobs.com/AccentureCareers",
+                "brazil_facet": {"locationCountry": ["br-id"]},
+            }],
+        }
+        payload = {
+            "total": 1,
+            "jobPostings": [{
+                "title": "Gerente e Consultor (a) - FSCM",
+                "locationsText": "Recife, Brasil",
+                "externalPath": "/job/Pernambuco---Recife/Consultores-SAP_R00335657",
+                "bulletFields": ["R00335657"],
+            }],
+        }
+        with patch.dict(workday.TENANTS, {"workday-accenture-test": config}), \
+                patch.object(workday, "post_json", return_value=payload):
+            rows = workday.fetch_tenant("workday-accenture-test")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(
+            rows[0]["url"],
+            "https://accenture.wd103.myworkdayjobs.com/AccentureCareers"
+            "/job/Pernambuco---Recife/Consultores-SAP_R00335657",
+        )
+
     def test_oracle_catalogs_are_parallel_and_failures_are_isolated(self):
         def fake_fetch(name):
             if name == "badboard":
