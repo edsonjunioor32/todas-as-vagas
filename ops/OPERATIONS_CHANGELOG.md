@@ -1,3 +1,9 @@
+## 2026-12-29 — Perfis de avaliação do Glassdoor (PR #298)
+
+- O manifesto passa de 20 para 25 perfis. Magalu, AccorHotel, Stone - Indeed, Grupo Daycoval e Brisanet passam a usar as grafias aprovadas por correspondência exata. A soma de 1.873 vagas é uma estimativa do levantamento do PR, sujeita ao catálogo e à atualização do cache.
+- Marista Brasil e Novo Mateus ficam fora da associação automática às notas de Grupo Marista e Grupo Mateus. Vínculo institucional ou societário não comprova identidade do empregador. O teste de regressão cobre os dois casos.
+- Conferir as cinco grafias após a atualização diária e a publicação do catálogo. Os consumidores do snapshot continuam com as mesmas rotinas, sem mudança em agenda, cotas, serviços ou notificações. Para reverter, reverter o PR sem apagar o histórico.
+
 ## 2026-12-28 — Recrutei e Digisystem pela API JSON por tenant (fatia 1)
 
 - Diagnóstico revalidado ao vivo em 2026-12-28: `empregos.recrutei.com.br` fora do ar (502 nas rotas dinâmicas) e a listagem SSR de `jobs.recrutei.com.br` vazia; as vagas vêm da API pública que o próprio frontend usa, `POST https://api.recrutei.com.br/api/v2/vacancies/per-departments/{tenant}` (todas as vagas do tenant numa resposta, sem paginação, agrupadas por departamento em `data.vacancies[].items[]`, com `data.total`), mais `GET /api/v2/vacancies/facets/{tenant}`. O `id` numérico é o mesmo das URLs históricas (Digisystem 171713 confirmado). Campos: título, regime, modelo (`remote` 0 presencial/1 remoto/2 presencial ou remoto/3 híbrido, conferido contra os totais de facets), localização `[cidade, UF, país]`/`["Brasil"]`/texto, empresa, salário divulgado, PCD, departamento, slug e `public_link`. A API de listagem não tem descrição nem data de publicação/expiração: esses campos ficam vazios, sem raspar o host caído.
