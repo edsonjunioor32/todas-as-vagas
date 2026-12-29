@@ -2,6 +2,7 @@
 """Registry of public, key-free job sources."""
 from . import (
     abler,
+    benway,
     accenture,
     bradesco,
     ats_boards,
@@ -73,6 +74,7 @@ REGISTRY = [
     ("infovagas", quickin.fetch),
     ("abler", abler.fetch),
     ("recrutei", recrutei.fetch),
+    ("benway", benway.fetch),
     ("digisystem", digisystem.fetch),
     ("totvs", totvs.fetch),
     ("accenture", accenture.fetch),

@@ -170,6 +170,7 @@
     nestle: 'Nestlé',
     providerit: 'Provider IT',
     recrutei: 'Recrutei',
+    benway: 'Benway',
     revolut: 'Revolut',
     sankhya: 'Sankhya',
     senior: 'Senior',

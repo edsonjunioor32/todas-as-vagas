@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
 from sources import (
+    benway,
     bradesco,
     digisystem,
     experian,
@@ -85,6 +86,9 @@ VALIDATION_ONLY_TARGETS: tuple[TargetEntry, ...] = (
     ("wellfound", wellfound.fetch),
     ("recargapay", workable.fetch),
     ("workable_brazil", workable_brazil.fetch),
+    # Benway: fonte agregada pelo sitemap, coleta no pipeline e
+    # validação isolada; zero após frescor/filtros é vazio legítimo.
+    ("benway", benway.fetch),
     ("ey", ey.fetch),
 )
 
@@ -110,7 +114,7 @@ VALIDATION_ALLOW_EMPTY_SOURCES: frozenset[str] = frozenset(
     name for name, config in rippling.TENANTS.items() if config["allow_empty"]
 ) | frozenset(
     name for name, config in trakstar.TENANTS.items() if config["allow_empty"]
-)
+) | frozenset({"benway"})
 
 
 def parse_source_names(raw: str | None) -> list[str] | None:

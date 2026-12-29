@@ -46,7 +46,7 @@
     dbccompany: 'DBC Company', digisystem: 'Digisystem', docusign: 'DocuSign',
     experian: 'Experian', spassu: 'Spassu', infovagas: 'InfoVagas', fiserv: 'Fiserv',
     github: 'GitHub', infojobs: 'InfoJobs', inlog: 'Inlog', metalfrio: 'Metalfrio',
-    nerdin: 'Nerdin', nestle: 'Nestlé', providerit: 'Provider IT', recrutei: 'Recrutei',
+    nerdin: 'Nerdin', nestle: 'Nestlé', providerit: 'Provider IT', recrutei: 'Recrutei', benway: 'Benway',
     revolut: 'Revolut', sankhya: 'Sankhya', senior: 'Senior', totvs: 'TOTVS',
     esig: 'ESIG Group', azify: 'Azify', pontotel: 'Pontotel', grupolev: 'Grupo Lev',
     fiotec: 'Fiotec', pessoaepessoa: 'Pessoa e Pessoa', grupokothe: 'Grupo Kothe',

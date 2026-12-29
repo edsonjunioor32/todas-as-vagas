@@ -42,6 +42,8 @@ on:
       - "jobs-dashboard/sources/wellfound.py"
       - "jobs-dashboard/sources/workable.py"
       - "jobs-dashboard/sources/workable_brazil.py"
+      - "jobs-dashboard/sources/benway.py"
+      - "jobs-dashboard/tests/test_benway.py"
       - "jobs-dashboard/tests/test_validate_dynamic_portals.py"
   schedule:
     # Varredura completa semanal em 4 shards paralelos, isolada da publicação do catálogo.
@@ -87,6 +89,7 @@ jobs:
       - name: Executar testes offline dos adaptadores
         run: |
           python -m unittest discover -s jobs-dashboard/tests -p 'test_*dynamic_portals.py' -v
+          python -m unittest discover -s jobs-dashboard/tests -p 'test_benway.py' -v
           python -m unittest discover -s jobs-dashboard/tests -p 'test_new_sources.py' -v
           python -m unittest discover -s jobs-dashboard/tests -p 'test_sonda.py' -v
           python -m unittest discover -s jobs-dashboard/tests -p 'test_quickin_pagination.py' -v
@@ -132,6 +135,7 @@ jobs:
       - name: Executar testes offline antes do smoke test
         run: |
           python -m unittest discover -s jobs-dashboard/tests -p 'test_*dynamic_portals.py' -v
+          python -m unittest discover -s jobs-dashboard/tests -p 'test_benway.py' -v
           python -m unittest discover -s jobs-dashboard/tests -p 'test_new_sources.py' -v
           python -m unittest discover -s jobs-dashboard/tests -p 'test_quickin_pagination.py' -v
           python -m unittest discover -s jobs-dashboard/tests -p 'test_ngcash.py' -v
@@ -192,6 +196,7 @@ jobs:
       - name: Executar testes offline antes da varredura
         run: |
           python -m unittest discover -s jobs-dashboard/tests -p 'test_*dynamic_portals.py' -v
+          python -m unittest discover -s jobs-dashboard/tests -p 'test_benway.py' -v
           python -m unittest discover -s jobs-dashboard/tests -p 'test_validate_dynamic_portals.py' -v
 
       - name: Validar shard dos portais dinâmicos
