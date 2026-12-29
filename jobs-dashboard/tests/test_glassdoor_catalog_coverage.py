@@ -223,6 +223,13 @@ class LargestCompaniesManifestTests(unittest.TestCase):
             "Concremat": "concremat",
             "RD Saúde - Farmácias": "rd-saude",
             "Priner": "priner",
+            "Magalu": "magazine-luiza",
+            "Marista Brasil": "grupo-marista",
+            "AccorHotel": "accor",
+            "Novo Mateus": "grupo-mateus",
+            "Stone - Indeed": "stone",
+            "Grupo Daycoval": "banco-daycoval",
+            "Brisanet": "brisanet",
         }
         for name, profile_id in expected.items():
             with self.subTest(name=name):
