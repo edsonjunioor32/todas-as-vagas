@@ -3,13 +3,6 @@
   "last_weekly_posted_date": "2026-12-25",
   "history": [
     {
-      "date": "2026-11-25",
-      "type": "daily",
-      "jobs_count": 12,
-      "timestamp": "2026-11-25T20:07:01.869749-03:00",
-      "urn": "urn:li:share:7531493677840502785"
-    },
-    {
       "date": "2026-11-26",
       "type": "morning_desperta",
       "jobs_count": 12,
@@ -407,9 +400,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-28T18:53:07.246537-03:00",
       "urn": "urn:li:share:7543433877839831042"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-29T10:16:37.893226-03:00",
+      "urn": "urn:li:share:7543666287823020032"
     }
   ],
-  "last_morning_posted_date": "2026-12-27",
+  "last_morning_posted_date": "2026-12-29",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1462,7 +1462,19 @@
     "https://matera.inhire.app/vagas/5d1408c6-92d9-4650-a782-c1b6a2fd6f95/devops-senior-operacoes",
     "https://fcamara.gupy.io/job/eyjqb2jjzci6mtmwnzc3njasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://autoglasstech.gupy.io/job/eyjqb2jjzci6mtmwnjmyodysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://cobli.inhire.app/vagas/bc54a26f-905b-47ba-b39d-c71e91a68591/desenvolvedor-backend-senior"
+    "https://cobli.inhire.app/vagas/bc54a26f-905b-47ba-b39d-c71e91a68591/desenvolvedor-backend-senior",
+    "https://timecomercial-mag.gupy.io/job/eyjqb2jjzci6mtmwode2njisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://localiza.gupy.io/job/eyjqb2jjzci6mtmwnzy4mdasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://cocamarmaquinas.gupy.io/job/eyjqb2jjzci6mtmwode3mdysinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://pagold.gupy.io/job/eyjqb2jjzci6mtmwnzgymdasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://trabalhenacontaja.gupy.io/job/eyjqb2jjzci6mtmwode1ntisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://brq.inhire.app/vagas/653d3ed7-ded3-41a8-9d0a-1e5fa7b1a9dc/pessoa-arquiteta-de-software-senior",
+    "https://townsq.inhire.app/vagas/2532ff65-e783-4bd0-a34e-a0115280c2f8/gestor-de-relacionamento-senior-csm",
+    "https://unimedmaceio.gupy.io/job/eyjqb2jjzci6mti5njuzmtksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/anerd/jobs/6b3377315e660b00139b96c3",
+    "https://poliedroeducacao.inhire.app/vagas/649f9711-acca-4216-8202-8136a8b41909/social-media-pleno",
+    "https://vagas-mrveco.gupy.io/job/eyjqb2jjzci6mtmwnzizmtesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://spread.gupy.io/job/eyjqb2jjzci6mtmwnzk4mdmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2502,6 +2514,18 @@
     "matera:devops sênior operações",
     "venha ser sanguelaranja:pessoa desenvolvedora fullstac",
     "grupo autoglass tech:engenheiro de dados i  estraté",
-    "cobli:desenvolvedor backend sênior"
+    "cobli:desenvolvedor backend sênior",
+    "time comercial mag:gerente comercial  salvador",
+    "localizaco:consultor de vendas  santo and",
+    "cocamar máquinas  john de:assistente administrativo serv",
+    "pa gold mineração e metal:analista de recursos humanos p",
+    "contajá contabilidade onl:desenvolvedor fullstack time d",
+    "brq:pessoa arquiteta de software s",
+    "townsq:gestor de relacionamento sênio",
+    "unimed maceió:assistente atendimento ao clie",
+    "associated nerd global:social media manager  igaming",
+    "poliedro educação:social media pleno",
+    "venha construir o futuro :analista de planejamento junio",
+    "spread tecnologia:tecnico em logistica pl"
   ]
 }
