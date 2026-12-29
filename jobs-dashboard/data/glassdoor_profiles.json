@@ -260,18 +260,6 @@
       "browserless_fallback": true
     },
     {
-      "id": "grupo-marista",
-      "approved": true,
-      "enabled": true,
-      "company_names": [
-        "Marista Brasil",
-        "Grupo Marista"
-      ],
-      "scraper_company": "Grupo Marista",
-      "url": "https://www.glassdoor.com.br/Avalia%C3%A7%C3%B5es/Grupo-Marista-Avalia%C3%A7%C3%B5es-E2482812.htm",
-      "browserless_fallback": true
-    },
-    {
       "id": "accor",
       "approved": true,
       "enabled": true,
@@ -281,18 +269,6 @@
       ],
       "scraper_company": "Accor",
       "url": "https://www.glassdoor.com.br/Avalia%C3%A7%C3%B5es/Accor-Avalia%C3%A7%C3%B5es-E3054.htm",
-      "browserless_fallback": true
-    },
-    {
-      "id": "grupo-mateus",
-      "approved": true,
-      "enabled": true,
-      "company_names": [
-        "Novo Mateus",
-        "Grupo Mateus"
-      ],
-      "scraper_company": "Grupo Mateus",
-      "url": "https://www.glassdoor.com.br/Avalia%C3%A7%C3%B5es/Grupo-Mateus-Avalia%C3%A7%C3%B5es-E2482976.htm",
       "browserless_fallback": true
     },
     {

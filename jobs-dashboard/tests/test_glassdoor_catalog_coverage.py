@@ -224,9 +224,7 @@ class LargestCompaniesManifestTests(unittest.TestCase):
             "RD Saúde - Farmácias": "rd-saude",
             "Priner": "priner",
             "Magalu": "magazine-luiza",
-            "Marista Brasil": "grupo-marista",
             "AccorHotel": "accor",
-            "Novo Mateus": "grupo-mateus",
             "Stone - Indeed": "stone",
             "Grupo Daycoval": "banco-daycoval",
             "Brisanet": "brisanet",
@@ -234,6 +232,14 @@ class LargestCompaniesManifestTests(unittest.TestCase):
         for name, profile_id in expected.items():
             with self.subTest(name=name):
                 self.assertEqual(aliases.get(glassdoor.company_key(name)), profile_id)
+
+    def test_related_employers_do_not_inherit_group_ratings(self):
+        profiles = glassdoor.load_manifest()["profiles"]
+        for company, group in (("Marista Brasil", "grupo-marista"),
+                               ("Novo Mateus", "grupo-mateus")):
+            with self.subTest(company=company):
+                self.assertNotIn(glassdoor.company_key(company),
+                                 profiles.get(group, {}).get("company_keys", ()))
 
 
 class TtlQueueRefreshMetricsTests(unittest.TestCase):
