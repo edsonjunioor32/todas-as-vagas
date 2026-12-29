@@ -36,11 +36,23 @@ DEFAULT_TIMEOUT_SECONDS = 15
 DEFAULT_RETRIES = 2
 DEFAULT_BACKOFF_SECONDS = 2.0
 DEFAULT_PROFILE_DELAY_SECONDS = 1.0
-DEFAULT_CATALOG_BATCH_SIZE = 400
+# Lote diário do catálogo: 800 tentativas. A medição isolada de 2026-12-14
+# completou 800/800 em 20m25s (443 sucessos, 0 network_error), enquanto o
+# lote de 400 fechava em ~7-9 min no workflow de 45 min. O workflow ainda
+# fixa 400 explicitamente; este padrão só vale em produção depois que as
+# linhas do glassdoor-daily.yml forem atualizadas (ver PR da vazão).
+DEFAULT_CATALOG_BATCH_SIZE = 800
 # Orçamento de tempo do lote do catálogo: mesmo com lote maior, a execução
 # para de selecionar empresas novas antes de estourar o timeout do workflow
-# (45 min) e perder a publicação do dia; o restante fica na fila.
+# (45 min) e perder a publicação do dia; o restante fica na fila. Os 25 min
+# comportam os 20m25s medidos para 800 mais um ciclo completo de pausas de
+# sondagem (30s+60s+120s = 3m30s), com folga para a publicação.
 DEFAULT_CATALOG_TIME_BUDGET_SECONDS = 25 * 60
+# Fração máxima do lote reservada à reconsulta de nota vencida. Com lote de
+# 800 são até 200 reconsultas/dia e 600 descobertas/dia: as 2.080 vencidas
+# medidas em 2026-12-28 drenam em ~11 dias sem roubar a fila de empresas
+# novas, que continua com 3/4 do lote.
+CATALOG_REFRESH_QUOTA_DIVISOR = 4
 # Trava de falhas sistêmicas do lote: ao atingir a sequência, o lote pausa
 # com backoff crescente e sonda a via com a próxima empresa da fila, em vez
 # de encerrar de vez (em 2026-12-12 isso cortou um lote de 800 em 446
