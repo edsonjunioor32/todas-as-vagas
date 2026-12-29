@@ -246,6 +246,90 @@
       "scraper_company": "Priner Serviços Industriais",
       "url": "https://www.glassdoor.com.br/Avalia%C3%A7%C3%B5es/Priner-Servi%C3%A7os-Industriais-Avalia%C3%A7%C3%B5es-E2487123.htm",
       "browserless_fallback": true
+    },
+    {
+      "id": "magazine-luiza",
+      "approved": true,
+      "enabled": true,
+      "company_names": [
+        "Magalu",
+        "Magazine Luiza"
+      ],
+      "scraper_company": "Magazine Luiza",
+      "url": "https://www.glassdoor.com.br/Avalia%C3%A7%C3%B5es/Magazine-Luiza-Avalia%C3%A7%C3%B5es-E382606.htm",
+      "browserless_fallback": true
+    },
+    {
+      "id": "grupo-marista",
+      "approved": true,
+      "enabled": true,
+      "company_names": [
+        "Marista Brasil",
+        "Grupo Marista"
+      ],
+      "scraper_company": "Grupo Marista",
+      "url": "https://www.glassdoor.com.br/Avalia%C3%A7%C3%B5es/Grupo-Marista-Avalia%C3%A7%C3%B5es-E2482812.htm",
+      "browserless_fallback": true
+    },
+    {
+      "id": "accor",
+      "approved": true,
+      "enabled": true,
+      "company_names": [
+        "AccorHotel",
+        "Accor"
+      ],
+      "scraper_company": "Accor",
+      "url": "https://www.glassdoor.com.br/Avalia%C3%A7%C3%B5es/Accor-Avalia%C3%A7%C3%B5es-E3054.htm",
+      "browserless_fallback": true
+    },
+    {
+      "id": "grupo-mateus",
+      "approved": true,
+      "enabled": true,
+      "company_names": [
+        "Novo Mateus",
+        "Grupo Mateus"
+      ],
+      "scraper_company": "Grupo Mateus",
+      "url": "https://www.glassdoor.com.br/Avalia%C3%A7%C3%B5es/Grupo-Mateus-Avalia%C3%A7%C3%B5es-E2482976.htm",
+      "browserless_fallback": true
+    },
+    {
+      "id": "stone",
+      "approved": true,
+      "enabled": true,
+      "company_names": [
+        "Stone - Indeed",
+        "Stone"
+      ],
+      "scraper_company": "Stone",
+      "url": "https://www.glassdoor.com.br/Avalia%C3%A7%C3%B5es/Stone-Avalia%C3%A7%C3%B5es-E1093539.htm",
+      "browserless_fallback": true
+    },
+    {
+      "id": "banco-daycoval",
+      "approved": true,
+      "enabled": true,
+      "company_names": [
+        "Grupo Daycoval",
+        "Banco Daycoval"
+      ],
+      "scraper_company": "Banco Daycoval",
+      "url": "https://www.glassdoor.com.br/Avalia%C3%A7%C3%B5es/Banco-Daycoval-Avalia%C3%A7%C3%B5es-E1480352.htm",
+      "browserless_fallback": true
+    },
+    {
+      "id": "brisanet",
+      "approved": true,
+      "enabled": true,
+      "company_names": [
+        "Brisanet",
+        "Brisanet Telecomunicações"
+      ],
+      "scraper_company": "Brisanet Telecomunicações",
+      "url": "https://www.glassdoor.com.br/Avalia%C3%A7%C3%B5es/Brisanet-Telecomunica%C3%A7%C3%B5es-Avalia%C3%A7%C3%B5es-E2484181.htm",
+      "browserless_fallback": true
     }
   ]
 }
