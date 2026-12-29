@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from . import _detail_cache as detail_cache
-from ._common import iso_date, job, strip_html
+from ._common import clean_board_company, iso_date, job, strip_html
 from ._errors import SourceFormatError
 from ._html import PublicPageParser, job_posting
 from ._http import get_text
@@ -260,7 +260,7 @@ def _parse_detail(source, fallback_company, url, fallback_text=""):
             source,
             native_id,
             title=cached["title"],
-            company=cached.get("company") or fallback_company,
+            company=clean_board_company(cached.get("company"), fallback_company),
             url=url,
             work_model=cached.get("work_model", ""),
             city=cached.get("city", ""),
@@ -293,10 +293,11 @@ def _parse_detail(source, fallback_company, url, fallback_text=""):
     organization = posting.get("hiringOrganization") or {}
     if isinstance(organization, list):
         organization = next((item for item in organization if isinstance(item, dict)), {})
-    company = (
+    company = clean_board_company(
         str(organization.get("name") or "").strip()
-        if isinstance(organization, dict) else ""
-    ) or fallback_company
+        if isinstance(organization, dict) else "",
+        fallback_company,
+    )
     city, state, country = _location(posting)
     visible = parser.visible_text
     description = strip_html(posting.get("description") or visible)

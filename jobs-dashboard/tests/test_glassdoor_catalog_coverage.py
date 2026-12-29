@@ -827,5 +827,46 @@ class AntiHomonymAndFallbackTests(unittest.TestCase):
         self.assertEqual(len(attempts), 2)
 
 
+
+class RecruiterAndSloganNameTests(unittest.TestCase):
+    def test_cached_recruiter_ratings_are_not_published(self):
+        names = ["BM Vagas", "Vagas Consultoria", "Efficace Pessoas & Negócios", "Grupo PMZ"]
+        snapshot = {"count": 4, "dict": {"company": names}, "jobs": {"cmp": [0, 1, 2, 3]}}
+        for section in ("profiles", "catalog_profiles"):
+            for rating, column in (("rating", "gdr"), ("hasdata_rating", "gfr")):
+                with self.subTest(section=section, rating=rating):
+                    cache = {section: {name: {"company_names": [name], rating: 4.5}
+                                       for name in names}}
+                    enriched, matched = glassdoor.enrich_snapshot(snapshot, cache)
+                    self.assertEqual(enriched["jobs"][column], [None, None, None, 4.5])
+                    self.assertEqual(matched, 1)
+
+    def test_verified_recruiters_never_consume_queries(self):
+        for name in ("BM Vagas", "Vagas Consultoria",
+                     "Efficace Pessoas & Negócios"):
+            with self.subTest(name=name):
+                self.assertTrue(glassdoor_catalog.invalid_company_name(name))
+
+    def test_recruiter_cache_does_not_inflate_coverage(self):
+        metrics = glassdoor_catalog._coverage_metrics([
+            {"key": "bm vagas", "entry": {"rating": 4.5}, "job_count": 10},
+            {"key": "grupo pmz", "entry": {"rating": 3.0}, "job_count": 2},
+        ])
+        self.assertEqual(metrics["jobs_with_rating"], 2)
+        self.assertEqual(metrics["companies_with_rating"], 1)
+
+    def test_board_slogans_are_invalid(self):
+        for name in ("Junte-se a Nós!", "Colégio GGE: Junte-se a Nós!",
+                     "Atacadão Dia a Dia - Faça parte do nosso time",
+                     "Empregos no Grupo PMZ: Junte-se a Nossa Equipe!"):
+            with self.subTest(name=name):
+                self.assertTrue(glassdoor_catalog.invalid_company_name(name))
+
+    def test_clean_names_stay_valid(self):
+        for name in ("Colégio GGE", "Grupo PMZ", "Atacadão Dia a Dia",
+                     "Grupo Cobra Brasil"):
+            with self.subTest(name=name):
+                self.assertFalse(glassdoor_catalog.invalid_company_name(name))
+
 if __name__ == "__main__":
     unittest.main()

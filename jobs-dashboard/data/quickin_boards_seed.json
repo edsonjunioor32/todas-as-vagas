@@ -575,7 +575,8 @@
     },
     {
       "board": "vagasconsultoria",
-      "company": "Vagas Consultoria"
+      "company": "Efficace Pessoas & Negócios",
+      "company_confirmed": true
     },
     {
       "board": "telesilengenharia",
@@ -1147,8 +1148,8 @@
     },
     {
       "board": "efficacepessoasenegocios",
-      "company": "Vagas Consultoria",
-      "company_confirmed": false,
+      "company": "Efficace Pessoas & Negócios",
+      "company_confirmed": true,
       "board_title": "Vagas abertas | Carreiras em Vagas Consultoria",
       "jobs_at_discovery": 105,
       "validated_on": "2026-12-11"

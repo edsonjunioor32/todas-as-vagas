@@ -1,3 +1,9 @@
+## 2026-12-29 — Nomes de empresas e notas de recrutadoras (PR #299)
+
+- Corrigidos 12 nomes na TOTVS e dois cadastros da Efficace na Quickin. Quickin e Recrut.AI removem slogans conhecidos quando o prefixo corresponde à empresa configurada. O cadastro ambíguo de trabalhenaribeiro foi preservado.
+- BM Vagas, Vagas Consultoria e Efficace Pessoas & Negócios ficam fora da consulta automática e da publicação de avaliações, inclusive de notas em cache. O cálculo de cobertura segue a mesma restrição. O histórico é mantido.
+- Conferir na próxima coleta o filtro de empresas, PMZ e Atacadão Dia a Dia e a ausência de notas das recrutadoras. Site, Telegram, botwhats e agente continuam consumindo o catálogo comum. Sem mudanças de agenda, notificações ou redundância. Para desfazer, reverter o PR e republicar na coleta seguinte.
+
 ## 2026-12-29 — Perfis de avaliação do Glassdoor (PR #298)
 
 - O manifesto passa de 20 para 25 perfis. Magalu, AccorHotel, Stone - Indeed, Grupo Daycoval e Brisanet passam a usar as grafias aprovadas por correspondência exata. A soma de 1.873 vagas é uma estimativa do levantamento do PR, sujeita ao catálogo e à atualização do cache.

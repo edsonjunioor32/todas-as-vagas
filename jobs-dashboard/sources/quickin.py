@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urljoin, urlparse
 
 from . import _detail_cache as detail_cache
-from ._common import iso_date, job, strip_html, work_model_label
+from ._common import clean_board_company, iso_date, job, strip_html, work_model_label
 from ._errors import SourceFormatError
 from ._http import get_text
 from ._html import PublicPageParser, job_posting
@@ -189,6 +189,13 @@ def _normalize(url, markup, fallback_title="", source="infovagas", detail_re=DET
     ))
     organization = posting.get("hiringOrganization") or {}
     company = _text(organization.get("name")) if isinstance(organization, dict) else ""
+    # "Vagas Consultoria" é o nome de exibição genérico do board; o
+    # controlador declarado no aviso de privacidade do próprio board é a
+    # Efficace Pessoas & Negócios (validado em 2026-12-29). Mapeamento
+    # exato e fechado, só quando a fonte já está configurada como Efficace.
+    if company == "Vagas Consultoria" and company_override == "Efficace Pessoas & Negócios":
+        company = company_override
+    company = clean_board_company(company, company_override)
     meta_date = (
         parser.meta.get("dateposted")
         or parser.meta.get("article:published_time")
@@ -278,7 +285,13 @@ def _fetch_detail(url, label, source="infovagas", detail_re=DETAIL_RE,
                 source,
                 native_id,
                 title=cached["title"],
-                company=cached.get("company") or company_override or ("InfoVagas" if source == "infovagas" else source),
+                company=clean_board_company(
+                    "Efficace Pessoas & Negócios"
+                    if cached.get("company") == "Vagas Consultoria"
+                    and company_override == "Efficace Pessoas & Negócios"
+                    else cached.get("company"),
+                    company_override,
+                ) or ("InfoVagas" if source == "infovagas" else source),
                 url=url.split("?", 1)[0],
                 work_model=cached.get("work_model", ""),
                 city=cached.get("city", ""),
@@ -655,7 +668,7 @@ COMPANY_LABELS = {
     "trivenhraasconsultoriagestaoestrategica": "Triven HR AAS Consultoria e Gestão Estratégica",
     "uniflexgroup": "Uniflex Group",
     "vagasautomotivas": "Vagas Automotivas",
-    "vagasconsultoria": "Vagas Consultoria",
+    "vagasconsultoria": "Efficace Pessoas & Negócios",
     "verity": "Verity",
     "verus": "Verus",
     "viabilizenegocios": "Viabilize Negócios",
