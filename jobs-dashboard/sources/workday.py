@@ -178,6 +178,22 @@ LAST_CATALOG_STATS = {}
 API = "https://{host}/wday/cxs/{tenant}/{site}/jobs"
 
 
+def _detail_url(site_config, external):
+    """Build the public job URL keeping the site (and locale) segment.
+
+    ``externalPath`` from the CXS API is relative to the site root
+    (``/job/<location>/<slug>``), while the seed ``url`` usually ends at
+    the site segment without a trailing slash
+    (``https://host/AccentureCareers`` or
+    ``https://host/pt-BR/SantanderCareers``). Passing that straight to
+    ``urljoin`` treats the site as a file and replaces it, producing
+    ``https://host/job/...`` — a 404. Forcing the base to end in ``/``
+    (the same treatment ``detail_base`` already had) keeps every
+    segment, with or without locale.
+    """
+    base = str(site_config.get("detail_base") or site_config.get("url") or "").strip()
+    return urljoin(base.rstrip("/") + "/", external.lstrip("/"))
+
 def _fetch_site(name, config, site_config, rows, seen):
     """Collect one Workday site into ``rows``, deduping by native_id."""
     offset, limit = 0, 20
@@ -215,12 +231,7 @@ def _fetch_site(name, config, site_config, rows, seen):
                 ):
                     continue
                 seen.add(native_id)
-                detail_base = str(site_config.get("detail_base") or "").strip()
-                detail_url = (
-                    urljoin(detail_base.rstrip("/") + "/", external.lstrip("/"))
-                    if detail_base
-                    else urljoin(site_config["url"], external.lstrip("/"))
-                )
+                detail_url = _detail_url(site_config, external)
                 rows.append(job(
                     name, native_id, title=title, company=config["company"],
                     url=detail_url,
