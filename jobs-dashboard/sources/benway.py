@@ -21,7 +21,8 @@ incluindo a vaga da Grupo Fazolli Ltda): título, descrição, empresa
 nível em ``qualifications``. Não há ``validThrough`` nem categoria: a
 vaga não expira na plataforma (a da Fazolli, publicada em 2026-07-24,
 seguia listada em dezembro), por isso o corte de frescor é nosso, na
-janela de publicação do portal (2 meses): ``lastmod`` anterior ao corte
+janela de publicação do portal (incluindo os dias de janela estendida):
+``lastmod`` anterior ao corte
 descarta sem buscar o detalhe e ``datePosted`` anterior ao corte
 descarta depois de buscar (edição recente de vaga antiga não a torna
 nova); descartadas por idade são contadas em ``LAST_STATS``.
@@ -42,7 +43,7 @@ Tenants de teste conhecidos são excluídos e contados; a própria Benway
 é empregadora real e entra como tenant comum.
 """
 
-import calendar
+import os
 import json
 import re
 import threading
@@ -94,19 +95,12 @@ def _record_truncation(kind, detail):
     print(f"::warning::[benway] truncamento {kind}: {detail}")
 
 
-def _months_ago(today, months):
-    month = today.month - months
-    year = today.year
-    while month <= 0:
-        month += 12
-        year -= 1
-    day = min(today.day, calendar.monthrange(year, month)[1])
-    return date(year, month, day)
-
-
 def freshness_cutoff(today=None):
-    """Corte de frescor: janela de publicação do portal (2 meses)."""
-    return _months_ago(today or date.today(), FRESH_MONTHS)
+    """Use a data local e a mesma regra da publicação do catálogo."""
+    import storage
+
+    months = max(0, int(os.environ.get("JOBS_MAX_AGE_MONTHS") or FRESH_MONTHS))
+    return date.fromisoformat(storage.publication_cutoff(today, max_age_months=months))
 
 
 def _local_name(tag):
@@ -230,46 +224,80 @@ def _salary(posting):
     return low, high, currency
 
 
-def _location(posting):
-    """Devolve (cidade, estado, país, classificação, modelo).
+def _items(value):
+    return value if isinstance(value, list) else [value]
 
-    Classificação: ``brazil``, ``foreign`` (país estrangeiro explícito)
-    ou ``unrecognized`` (mantida e contada). ``TELECOMMUTE`` com
-    ``jobLocation`` é lido como híbrido (padrão schema.org; nenhum caso
-    híbrido apareceu na amostra ao vivo de 2026-12-29).
-    """
-    place = posting.get("jobLocation")
-    address = {}
-    if isinstance(place, dict) and isinstance(place.get("address"), dict):
-        address = place["address"]
-    city = _text(address.get("addressLocality"))
-    state = _text(address.get("addressRegion"))
-    country = _text(address.get("addressCountry"))
-    requirements = posting.get("applicantLocationRequirements")
-    required_country = ""
-    if isinstance(requirements, dict):
-        required_country = _text(requirements.get("name"))
-    telecommute = _text(posting.get("jobLocationType")).upper() == "TELECOMMUTE"
-    explicit = country or required_country
-    if explicit.casefold() in BRAZIL_COUNTRIES:
-        classification = "brazil"
-    elif explicit:
-        classification = "foreign"
-    elif is_brazil_location(" ".join((city, state))):
-        classification = "brazil"
-    else:
-        classification = "unrecognized"
-    if telecommute and (city or state or country):
-        model = "hybrid"
-    elif telecommute:
-        model = "remote"
-    elif city or state or country:
-        model = "on-site"
-    else:
-        model = ""
-    if not city and model == "remote" and classification == "brazil":
+
+def _location_name(value):
+    if isinstance(value, dict):
+        value = value.get("name")
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _address_options(places):
+    for place in _items(places):
+        if not isinstance(place, dict):
+            continue
+        for address in _items(place.get("address")):
+            if not isinstance(address, dict):
+                continue
+            city = _location_name(address.get("addressLocality"))
+            state = _location_name(address.get("addressRegion"))
+            country = _location_name(address.get("addressCountry"))
+            if not (city or state or country):
+                continue
+            if country:
+                kind = "brazil" if country.casefold() in BRAZIL_COUNTRIES else "foreign"
+            elif is_brazil_location(f"{city} {state}"):
+                kind = "brazil"
+            else:
+                kind = "unrecognized"
+            yield city, state, country, kind
+
+
+def _eligibility(requirements):
+    """Só Country explícito permite excluir por país de candidatura."""
+    foreign = ""
+    ambiguous = False
+    for area in _items(requirements):
+        name = _location_name(area)
+        if not name:
+            continue
+        if name.casefold() in BRAZIL_COUNTRIES:
+            return name, "brazil"
+        if isinstance(area, dict) and _text(area.get("@type")).casefold() == "country":
+            foreign = name
+        elif is_brazil_location(name):
+            return "BR", "brazil"
+        else:
+            ambiguous = True
+    if ambiguous:
+        return "", "unrecognized"
+    if foreign:
+        return foreign, "foreign"
+    return "", None
+
+
+def _location(posting):
+    """Escolhe um endereço coerente e respeita a elegibilidade remota."""
+    priority = {"brazil": 2, "unrecognized": 1, "foreign": 0}
+    city, state, country, kind = max(
+        _address_options(posting.get("jobLocation")),
+        key=lambda option: priority[option[3]],
+        default=("", "", "", "unrecognized"),
+    )
+    remote = _text(posting.get("jobLocationType")).upper() == "TELECOMMUTE"
+    model = "remote" if remote else ("on-site" if city or state or country else "")
+    required, eligibility = _eligibility(posting.get("applicantLocationRequirements"))
+    if remote and kind == "foreign" and eligibility in ("brazil", "unrecognized"):
+        # A sede estrangeira não determina onde o candidato pode residir.
+        city = state = ""
+        country, kind = required, eligibility
+    elif eligibility in ("brazil", "foreign") and (remote or kind == "unrecognized"):
+        country, kind = required, eligibility
+    if remote and kind == "brazil" and not city:
         city = "Brasil"
-    return city, state, explicit, classification, model
+    return city, state, country, kind, model
 
 
 def normalize_detail(entry, html, cutoff, stats):
@@ -385,6 +413,10 @@ class BenwayPartialError(RuntimeError):
 
 def fetch(today=None):
     global LAST_STATS, LAST_FAILURES
+    LAST_STATS = _empty_stats()
+    LAST_FAILURES = []
+    with _TRUNCATIONS_LOCK:
+        LAST_TRUNCATIONS.clear()
     cutoff = freshness_cutoff(today)
     payload = get_text(
         SITEMAP_URL,
@@ -407,9 +439,13 @@ def fetch(today=None):
         if entry["tenant"] in TEST_TENANTS:
             stats["excluded_test_tenant"] += 1
             continue
-        lastmod_date = iso_date(entry["lastmod"])
+        try:
+            lastmod_date = date.fromisoformat(iso_date(entry["lastmod"])[:10])
+        except ValueError:
+            # lastmod é uma dica de pré-filtro. Ainda há datePosted no detalhe.
+            lastmod_date = None
         if lastmod_date:
-            if date.fromisoformat(lastmod_date[:10]) < cutoff:
+            if lastmod_date < cutoff:
                 stats["discarded_by_age_prefilter"] += 1
                 continue
         else:
@@ -423,7 +459,7 @@ def fetch(today=None):
             for entry in candidates
         }
         for future in as_completed(futures):
-            entry = futures[future]
+            entry = futures.pop(future)  # release completed HTML during the scan
             try:
                 _entry, html = future.result()
                 row = normalize_detail(entry, html, cutoff, detail_stats)

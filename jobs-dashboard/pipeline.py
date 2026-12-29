@@ -973,16 +973,20 @@ def main(before_persist=None):
     else:
         storage.upsert(conn, rows, today=collection_today)
     successful_metrics = [metric for metric in source_metrics
-                          if metric.get("name") not in failed
+                          if metric.get("name") in selected_sources
+                          and metric.get("name") not in failed
                           and metric.get("status") in ("ok", "vazio")
                           and metric.get("dropped") == 0]
-    storage.reconcile_snapshot_suppression(
-        conn,
-        {metric["name"] for metric in successful_metrics
-         if metric.get("name") in ALLOW_EMPTY_SOURCES and metric.get("jobs") == 0},
-        rows,
-        {metric["name"] for metric in successful_metrics},
-    )
+    successful_sources = {metric["name"] for metric in successful_metrics}
+    suppress_sources = {
+        metric["name"] for metric in successful_metrics
+        if metric["name"] in ALLOW_EMPTY_SOURCES and metric.get("jobs") == 0
+    }
+    # A complete Benway sitemap replaces the entire catalog, even when
+    # nonempty. Suppress history first, then restore only observed jobs.
+    if "benway" in successful_sources:
+        suppress_sources.add("benway")
+    storage.reconcile_snapshot_suppression(conn, suppress_sources, rows, successful_sources)
     if "smartrecruiters_brazil" in selected_sources:
         # Seed state is written only now, after the vacancies are stored;
         # dry-run returned above and never reaches this point.

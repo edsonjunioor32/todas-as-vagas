@@ -582,6 +582,49 @@ class PublicationWindowTests(unittest.TestCase):
 
 
 class StorageTests(unittest.TestCase):
+    def test_benway_reconciles_only_complete_selected_snapshots(self):
+        from sources.benway import BenwayPartialError
+
+        a, b = (sample_job("benway", key) for key in ("tenant-a:A", "tenant-b:B"))
+        other = sample_job("other", "other")
+        with tempfile.TemporaryDirectory() as temporary, contextlib.ExitStack() as stack:
+            root = Path(temporary)
+            db, output = root / "jobs.db", root / "vagas.json"
+            stack.enter_context(patch.multiple(
+                pipeline, ROOT=root, DB_PATH=db, JSON_PATH=output, PAUSED_SOURCES=set(),
+            ))
+            stack.enter_context(patch.dict(os.environ, {pipeline.CHECKPOINT_ENV: ""}))
+            stack.enter_context(patch.object(pipeline, "write_actions_summary"))
+            stack.enter_context(patch.object(pipeline, "load_glassdoor_cache", return_value=None))
+            stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+
+            def run(day, rows, *, partial=False, sources=""):
+                def fetch():
+                    if partial:
+                        raise BenwayPartialError([{"id": "A"}], rows)
+                    return rows
+
+                registry = [("benway", fetch), ("other", lambda: [other])]
+                with patch.object(pipeline, "REGISTRY", registry), \
+                        patch.object(sys, "argv", ["pipeline.py", "--sources", sources]), \
+                        patch.object(storage, "local_today", return_value=date(2026, 12, day)):
+                    pipeline.main()
+                snapshot = json.loads(output.read_text(encoding="utf-8"))
+                self.assertEqual(snapshot["failed_sources"], ["benway"] if partial else [])
+                return set(snapshot["jobs"]["url"]) - {other["url"]}
+
+            both = {a["url"], b["url"]}
+            self.assertEqual(run(1, [a, b]), both)
+            self.assertEqual(run(2, [], sources="other"), both)
+            self.assertEqual(run(2, [b], partial=True), both)
+            self.assertEqual(run(2, [b]), {b["url"]})
+            with contextlib.closing(sqlite3.connect(db)) as conn:
+                self.assertEqual(conn.execute(
+                    "SELECT last_seen_date FROM jobs WHERE job_uid = ?", ("benway:tenant-a:A",)
+                ).fetchone(), ("2026-12-01",))
+            self.assertEqual(run(3, [a, b]), both)
+            self.assertEqual(run(3, []), set())
+
     def test_storage_import_does_not_initialize_collectors(self):
         env = dict(os.environ, RIPPLING_CATALOG_WORKERS='invalid', PYTHONDONTWRITEBYTECODE='1')
         result = subprocess.run(

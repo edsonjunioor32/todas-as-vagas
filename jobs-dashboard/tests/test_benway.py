@@ -88,6 +88,22 @@ def run_fetch(entries, details):
 
 
 class BenwaySitemapTests(unittest.TestCase):
+    def test_pipeline_cutoff_and_local_date(self):
+        monday = date(2026, 12, 28)
+        with patch.object(pipeline.storage, "local_today", return_value=monday):
+            self.assertEqual(benway.freshness_cutoff(), date(2026, 10, 26))
+        with patch.object(benway, "get_text", side_effect=[
+            sitemap([(FAZOLLI, "2026-10-26")]), detail(datePosted="2026-10-26")
+        ]):
+            self.assertEqual(len(benway.fetch(today=monday)), 1)
+        with patch.dict("os.environ", {"JOBS_MAX_AGE_MONTHS": "1"}):
+            self.assertEqual(benway.freshness_cutoff(TODAY), date(2026, 11, 29))
+
+    def test_invalid_lastmod_does_not_discard_a_valid_posting(self):
+        rows = run_fetch([(FAZOLLI, "2026-11-31")], {FAZOLLI: detail()})
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(benway.LAST_STATS["unknown_lastmod"], 1)
+
     def test_parse_ignores_careers_and_dedupes_by_tenant_id(self):
         vagas, invalid, carreiras = benway.parse_sitemap(sitemap([
             (FAZOLLI, "2026-12-09T18:38:33.273Z"),
@@ -306,6 +322,62 @@ class BenwayRegistryTests(unittest.TestCase):
         self.assertIn("benway: 'Benway'", app)
         self.assertIn("benway: 'Benway'", worker)
         self.assertIn('"benway": "Benway"', telegram)
+
+
+class BenwayLocationTests(unittest.TestCase):
+    portugal = {"@type": "Country", "name": "Portugal"}
+    brasil = {"@type": "Country", "name": "Brasil"}
+    lisboa = {"address": {"addressCountry": "PT", "addressLocality": "Lisboa"}}
+    recife = {"address": {"addressCountry": brasil, "addressLocality": "Recife",
+                          "addressRegion": "PE"}}
+
+    def collect(self, places, requirements=None, remote=False):
+        html = detail(
+            title="Analista", jobLocation=places,
+            applicantLocationRequirements=requirements,
+            jobLocationType="TELECOMMUTE" if remote else None,
+        )
+        return run_fetch([(FAZOLLI, "2026-12-20")], {FAZOLLI: html})
+
+    def test_country_object_and_brazilian_address_win_in_either_order(self):
+        for places in (self.recife, [self.lisboa, self.recife],
+                       [self.recife, self.lisboa]):
+            with self.subTest(places=places):
+                row, = self.collect(places)
+                self.assertEqual((row["city"], row["state"], row["country"]),
+                                 ("Recife", "PE", "BR"))
+                self.assertEqual(row["work_model"], "on-site")
+
+    def test_foreign_only_lists_are_filtered(self):
+        self.assertEqual(self.collect([self.lisboa]), [])
+        self.assertEqual(benway.LAST_STATS["discarded_foreign_location"], 1)
+        self.assertEqual(self.collect(None, [self.portugal], remote=True), [])
+        self.assertEqual(benway.LAST_STATS["discarded_foreign_location"], 1)
+
+    def test_remote_eligibility_does_not_copy_foreign_office(self):
+        for countries in ([self.portugal, self.brasil], [self.brasil, self.portugal]):
+            row, = self.collect(self.lisboa, countries, remote=True)
+            self.assertEqual((row["city"], row["country"], row["work_model"]),
+                             ("Brasil", "BR", "remote"))
+
+    def test_telecommute_with_address_stays_remote(self):
+        row, = self.collect(self.recife, self.brasil, remote=True)
+        self.assertEqual((row["city"], row["work_model"]), ("Recife", "remote"))
+        self.assertEqual(self.collect(self.recife, [self.portugal], remote=True), [])
+
+    def test_remote_region_is_not_excluded_by_foreign_office(self):
+        region = {"@type": "AdministrativeArea", "name": "Sudeste"}
+        row, = self.collect(self.lisboa, [self.portugal, region], remote=True)
+        self.assertEqual((row["city"], row["country"]), ("", ""))
+        self.assertEqual(benway.LAST_STATS["unrecognized_location"], 1)
+
+    def test_region_names_are_not_foreign_countries(self):
+        for region in ({"@type": "State", "name": "São Paulo"},
+                       {"name": "SP"}, {"@type": "AdministrativeArea", "name": "Sul"}):
+            with self.subTest(region=region):
+                row, = self.collect(None, region, remote=True)
+                self.assertEqual(row["work_model"], "remote")
+                self.assertEqual(benway.LAST_STATS["discarded_foreign_location"], 0)
 
 
 if __name__ == "__main__":
