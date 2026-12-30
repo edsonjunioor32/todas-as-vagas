@@ -1,13 +1,7 @@
 {
-  "last_daily_posted_date": "2026-12-28",
+  "last_daily_posted_date": "2026-12-29",
   "last_weekly_posted_date": "2026-12-25",
   "history": [
-    {
-      "date": "2026-11-26",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-26T08:07:10.673952-03:00"
-    },
     {
       "date": "2026-11-26",
       "type": "daily",
@@ -407,6 +401,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-29T10:16:37.893226-03:00",
       "urn": "urn:li:share:7543666287823020032"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-29T22:18:11.070330-03:00",
+      "urn": "urn:li:share:7543847871956164608"
     }
   ],
   "last_morning_posted_date": "2026-12-29",
@@ -1474,7 +1475,19 @@
     "https://jobs.quickin.io/anerd/jobs/6b3377315e660b00139b96c3",
     "https://poliedroeducacao.inhire.app/vagas/649f9711-acca-4216-8202-8136a8b41909/social-media-pleno",
     "https://vagas-mrveco.gupy.io/job/eyjqb2jjzci6mtmwnzizmtesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://spread.gupy.io/job/eyjqb2jjzci6mtmwnzk4mdmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://spread.gupy.io/job/eyjqb2jjzci6mtmwnzk4mdmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://objective.inhire.app/vagas/7064bb75-80f4-4c9e-ab79-73fb410bf094/consultor-a-tecnico-a-pl-sr-dados-sap-hana-bw-e-s-4hana-remoto",
+    "https://zallpy.inhire.app/vagas/a5da032d-2707-40a1-8523-3f1f93f1dc9a/pessoa-desenvolvedora-rpa-python-senior-ponta-grossa-pr",
+    "https://vemprabip.gupy.io/job/eyjqb2jjzci6mtmwnzu2ndisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/reply/jobs/6b34010849df7e0013c21425",
+    "https://spread.gupy.io/job/eyjqb2jjzci6mtmwodi3otmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://bemoldigital.gupy.io/job/eyjqb2jjzci6mtmwmzewmdusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://premiersoft.inhire.app/vagas/51391007-0ab2-4852-8ea0-1c6bb0d1a16a/desenvolvedor-full-stack-senior-react-react-native-e-node-remoto",
+    "https://heartmanhouse.gupy.io/job/eyjqb2jjzci6mtmwodqzmtqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://nstech.inhire.app/vagas/86da1b4e-f9b8-4fdf-bf8c-96554618dc42/analista-de-implantacao-pl",
+    "https://clavis.inhire.app/vagas/b103a2cc-89ba-424a-b615-1fef66fee105/analista-de-operacoes-de-seguranca-defesa-mss",
+    "https://jobs.quickin.io/roxpartner/jobs/6b33f090360da300133c137c",
+    "https://yampi.inhire.app/vagas/a56073a0-82a1-452d-8e94-4e4ed708f1dc/analista-de-suporte-junior"
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2526,6 +2539,18 @@
     "associated nerd global:social media manager  igaming",
     "poliedro educação:social media pleno",
     "venha construir o futuro :analista de planejamento junio",
-    "spread tecnologia:tecnico em logistica pl"
+    "spread tecnologia:tecnico em logistica pl",
+    "objective:consultora técnicoa plsr  dado",
+    "zallpy digital:pessoa desenvolvedora rpa pyth",
+    "bip brasil:product manager",
+    "reply:desenvolvedora de software jrp",
+    "spread tecnologia:engenheiro de ia espec",
+    "bemol digital:bemol serviços financeiros  an",
+    "premiersoft:desenvolvedor full stack sênio",
+    "heartman house:cientista de dados sênior",
+    "nstech:analista de implantação pl",
+    "clavis:analista de operações de segur",
+    "rox partner:senior software engineer",
+    "yampi:analista de suporte júnior"
   ]
 }
