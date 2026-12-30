@@ -148,15 +148,24 @@ class PlatformTargetTests(unittest.TestCase):
             self.assertIn(external, compleo.BOARD_FETCHERS)
 
         # Workday: seed externa com os 7 originais + 66 novos validados
-        # da enumeração de 2026-12-12 (1.317 vagas BR); os dois sites
-        # Brookfield agrupam numa fonte só (72 fontes, 73 boards) e
-        # accenture/fiserv são namespacados por colisão com fontes
-        # existentes de outros coletores. PwC não é duplicada.
-        self.assertEqual(len(workday.TENANTS), 72)
+        # da enumeração de 2026-12-12 (1.317 vagas BR) + Toyota/TLAC
+        # validado ao vivo em 2026-12-29 (109 vagas, 101 BR coletáveis);
+        # os dois sites Brookfield agrupam numa fonte só (73 fontes,
+        # 74 boards) e accenture/fiserv são namespacados por colisão com
+        # fontes existentes de outros coletores. PwC não é duplicada.
+        self.assertEqual(len(workday.TENANTS), 73)
         self.assertEqual(len(workday.FALLBACK_TENANTS), 7)
-        self.assertEqual(len(workday.TARGETS), 72)
+        self.assertEqual(len(workday.TARGETS), 73)
         self.assertEqual(
-            sum(len(c["sites"]) for c in workday.TENANTS.values()), 73
+            sum(len(c["sites"]) for c in workday.TENANTS.values()), 74
+        )
+        # Toyota/TLAC não expõe faceta de país: filtro no cliente com
+        # location_tokens das plantas; board grande, sem allow_empty.
+        self.assertIn("toyota", workday.TENANTS)
+        self.assertFalse(workday.TENANTS["toyota"].get("brazil_facet"))
+        self.assertFalse(workday.TENANTS["toyota"]["allow_empty"])
+        self.assertIn(
+            "Porto Feliz", workday.TENANTS["toyota"]["location_tokens"]
         )
         self.assertEqual(len(workday.TENANTS["brookfield"]["sites"]), 2)
         self.assertIn("workday-accenture", workday.TENANTS)
@@ -464,6 +473,28 @@ class PlatformTargetTests(unittest.TestCase):
                 patch.object(workday, "post_json", return_value={"jobPostings": [], "total": 0}):
             self.assertEqual(workday.fetch_tenant("emptyboard"), [])
 
+    def test_toyota_matches_whole_location_labels_only(self):
+        locations = [
+            "Centro de Distribuição", "Sorocaba", "Porto Feliz", "Vitória",
+            "Recife, Brasil", "Centro de Distribuição - Zárate, Argentina",
+            "Bahía Blanca, Argentina", "Vitoria-Gasteiz", "9 Locations", "",
+        ]
+        postings = [
+            {"title": "Analista", "locationsText": location,
+             "externalPath": f"/job/Cidade/Analista_{i}", "bulletFields": [str(i)]}
+            for i, location in enumerate(locations)
+        ]
+        with patch.object(workday, "post_json", return_value={
+            "jobPostings": postings, "total": len(postings),
+        }):
+            rows = workday.fetch_tenant("toyota")
+        self.assertEqual([row["city"] for row in rows], locations[:5])
+        for row in rows:
+            self.assertEqual(row["company"], "Toyota do Brasil")
+            self.assertEqual(row["market"], "BR")
+            self.assertTrue(row["url"].startswith(
+                "https://toyota.wd503.myworkdayjobs.com/pt-BR/TLAC/job/"))
+
     def test_workday_detail_url_keeps_site_segment(self):
         # Seed url sem barra final e sem locale (caso Accenture): o
         # urljoin cru trocava o segmento do site e gerava host/job/...
@@ -575,7 +606,7 @@ class PlatformTargetTests(unittest.TestCase):
     def test_registry_keeps_every_source_name_once_and_uses_platform_fetchers(self):
         names = [name for name, _ in REGISTRY]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(REGISTRY), 897)
+        self.assertEqual(len(REGISTRY), 898)
         registry = dict(REGISTRY)
         expectations = (
             (WORKDAY_SOURCES, workday.FETCHERS),

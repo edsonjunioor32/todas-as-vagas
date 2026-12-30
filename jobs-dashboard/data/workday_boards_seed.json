@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "generated_at": "2026-12-12",
-  "source": "Enumeracao busca web/Common Crawl/listas publicas validada ao vivo via API CXS em 2026-12-12; 7 tenants originais + 66 novos validados com vagas BR (1.317 vagas BR). PwC ja coletada fora de workday.py (pwc.py) e nao duplicada. Brookfield tem dois sites (brookfield + bgre) agrupados numa fonte so com dedup por native_id. accenture/fiserv tem nome de fonte namespacado (workday-*) porque accenture/fiserv ja existem por outros coletores, com risco de duplicidade de vagas entre fontes a conferir na primeira coleta. company dos novos e hint de tenant/site/titulo, nao nome normalizado confirmado. Tenants com 1-2 vagas BR sao allow_empty. Seed, nao censo: identificador opaco so aparece se indexado.",
-  "board_count": 73,
+  "source": "Enumeracao busca web/Common Crawl/listas publicas validada ao vivo via API CXS em 2026-12-12; 7 tenants originais + 66 novos validados com vagas BR (1.317 vagas BR). PwC ja coletada fora de workday.py (pwc.py) e nao duplicada. Brookfield tem dois sites (brookfield + bgre) agrupados numa fonte so com dedup por native_id. accenture/fiserv tem nome de fonte namespacado (workday-*) porque accenture/fiserv ja existem por outros coletores, com risco de duplicidade de vagas entre fontes a conferir na primeira coleta. company dos novos e hint de tenant/site/titulo, nao nome normalizado confirmado. Tenants com 1-2 vagas BR sao allow_empty. Seed, nao censo: identificador opaco so aparece se indexado. Board toyota/TLAC incluido em 2026-12-29 apos validacao ao vivo (109 vagas, 101 BR coletaveis com location_tokens; sem faceta de pais no board).",
+  "board_count": 74,
   "boards": [
     {
       "board": "avanade",
@@ -117,6 +117,34 @@
           "1a29bb1357b240ab99a2fa755cc87c0e"
         ]
       }
+    },
+    {
+      "board": "toyota",
+      "source": "toyota",
+      "host": "toyota.wd503.myworkdayjobs.com",
+      "tenant": "toyota",
+      "site": "TLAC",
+      "company": "Toyota do Brasil",
+      "company_confirmed": true,
+      "url": "https://toyota.wd503.myworkdayjobs.com/pt-BR/TLAC",
+      "jobs_at_discovery": 101,
+      "jobs_total_at_discovery": 109,
+      "validated_on": "2026-12-29",
+      "exact_location_tokens": true,
+      "location_tokens": [
+        "Sorocaba",
+        "Indaiatuba",
+        "Porto Feliz",
+        "Toyota do Brasil",
+        "Centro de Distribuição",
+        "Centro Logístico de Peças",
+        "Brasilia",
+        "Guaiba",
+        "São Bernardo do Campo",
+        "São José do Pinhais",
+        "Vitoria"
+      ],
+      "source_note": "TLAC (America Latina e Caribe) sem faceta de pais; filtro no cliente com location_tokens das localidades BR observadas. Fora em 2026-12-29: 5 Argentina (Zarate), 1 sem localizacao e 2 bancos de talentos BR multilocalidade sem localizacao casavel."
     },
     {
       "board": "otis",
