@@ -152,8 +152,10 @@ assert.match(
 {
   const vm = await import('node:vm');
   const code = fs.readFileSync(path.join(root, 'docs', 'analytics.js'), 'utf8');
-  const runAnalytics = ({ stored = '', dnt } = {}) => {
+  const { test } = await import('node:test');
+  const runAnalytics = ({ stored = '', dnt, gpc, failRead, failWrite } = {}) => {
     const scripts = [];
+    const events = new EventTarget();
     let click;
     const button = {
       setAttribute() {},
@@ -164,10 +166,17 @@ assert.match(
     const status = { textContent: '' };
     const store = { value: stored };
     const sandbox = {
-      navigator: { doNotTrack: dnt },
+      navigator: { doNotTrack: dnt, globalPrivacyControl: gpc },
+      addEventListener: events.addEventListener.bind(events),
       localStorage: {
-        getItem: () => store.value || null,
-        setItem: (key, value) => { store.value = value; },
+        getItem() {
+          if (failRead) throw new Error('Leitura bloqueada');
+          return store.value || null;
+        },
+        setItem(key, value) {
+          if (failWrite) throw new Error('Gravação bloqueada');
+          store.value = value;
+        },
       },
       document: {
         readyState: 'complete',
@@ -181,7 +190,16 @@ assert.match(
     sandbox.window = sandbox;
     vm.createContext(sandbox);
     vm.runInContext(code, sandbox);
-    return { scripts, button, status, store, sandbox, click: () => click() };
+    const changeInOtherTab = (newValue) => {
+      const oldValue = store.value || null;
+      store.value = newValue;
+      events.dispatchEvent(Object.assign(new Event('storage'), {
+        key: 'todas-as-vagas-analytics-consent',
+        storageArea: sandbox.localStorage,
+        oldValue, newValue,
+      }));
+    };
+    return { scripts, button, status, store, sandbox, click: () => click(), changeInOtherTab };
   };
 
   const padrao = runAnalytics();
@@ -204,4 +222,55 @@ assert.match(
   desativado.click();
   assert.equal(desativado.store.value, 'denied', 'Desativar salva a recusa.');
   assert.equal(desativado.sandbox['ga-disable-G-BZS6WQQHDB'], true);
+
+  const assertGtagBlocked = ({ sandbox }) => {
+    const before = sandbox.dataLayer.length;
+    sandbox.gtag('event', 'teste');
+    assert.equal(sandbox.dataLayer.length, before, 'gtag deve ignorar o evento.');
+  };
+
+  test('GPC prevalece sobre permissão salva', () => {
+    const page = runAnalytics({ stored: 'granted', gpc: true });
+    assert.equal(page.scripts.length, 0);
+    assert.equal(page.button.disabled, true);
+    assertGtagBlocked(page);
+  });
+
+  test('Falha de leitura bloqueia a coleta por padrão', () => {
+    const page = runAnalytics({ failRead: true });
+    assert.equal(page.scripts.length, 0);
+    assertGtagBlocked(page);
+  });
+
+  test('Falha de gravação preserva a recusa na página e atualiza o botão', () => {
+    const page = runAnalytics({ stored: 'granted', failWrite: true });
+    assert.equal(page.scripts.length, 1);
+    page.click();
+    assert.equal(page.store.value, 'granted');
+    assert.equal(page.sandbox['ga-disable-G-BZS6WQQHDB'], true);
+    assertGtagBlocked(page);
+    assert.equal(page.button.textContent, 'Permitir métricas');
+  });
+
+  test('Reativar libera eventos sem duplicar o script', () => {
+    const page = runAnalytics();
+    assert.equal(page.scripts.length, 1);
+    page.click();
+    assertGtagBlocked(page);
+    page.click();
+    assert.equal(page.scripts.length, 1);
+    assert.equal(page.sandbox['ga-disable-G-BZS6WQQHDB'], false);
+    const before = page.sandbox.dataLayer.length;
+    page.sandbox.gtag('event', 'teste');
+    assert.equal(page.sandbox.dataLayer.length, before + 1);
+  });
+
+  test('Evento storage de recusa em outra aba desativa a coleta nesta aba', () => {
+    const page = runAnalytics({ stored: 'granted' });
+    assert.equal(page.scripts.length, 1);
+    page.changeInOtherTab('denied');
+    assert.equal(page.sandbox['ga-disable-G-BZS6WQQHDB'], true);
+    assert.equal(page.button.textContent, 'Permitir métricas');
+    assertGtagBlocked(page);
+  });
 }
