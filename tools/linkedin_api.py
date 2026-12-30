@@ -10,7 +10,6 @@ import ipaddress
 import json
 import mimetypes
 import os
-import re
 import socket
 import sys
 import urllib.error
@@ -218,18 +217,6 @@ def upload_image(image_path_or_url: str, token: str, org_urn: str = DEFAULT_ORG_
     return image_urn
 
 
-def escape_little_text(text: str) -> str:
-    """
-    Escapa caracteres reservados pelo Little Text Format da LinkedIn Posts API.
-    Caracteres como |, {, }, @, [, ], (, ), <, > e \\ são usados pelo LinkedIn
-    para marcações estruturais (mentions, templates, links). Se não forem escapados,
-    o parser do LinkedIn interrompe o processamento e trunca silenciosamente o post.
-    Nota: O '#' não é escapado para manter hashtags clicáveis.
-    """
-    if not text:
-        return ""
-    text = text.replace("\\", "\\\\")
-    return re.sub(r"([|{}@\[\]()<>])", r"\\\1", text)
 
 
 def create_post(
@@ -244,11 +231,15 @@ def create_post(
     Retorna o URN do post criado (extraído do cabeçalho x-restli-id).
     """
     url = f"{LINKEDIN_REST_BASE}/posts"
-    safe_commentary = escape_little_text(commentary)
-
+    # Texto puro, sem escape: em produção (post de 2026-12-30, URN
+    # urn:li:share:7544024725660827648) as barras de escape do Little Text
+    # Format apareceram visíveis no post publicado ("\(30/12/2026\)"),
+    # ou seja, esta organização/versão da API não as consome como escape.
+    # Caracteres que nunca foram escapados aqui (* _ ~ #) já publicavam
+    # íntegros, e o fallback Make.com sempre enviou o mesmo texto puro.
     payload: dict[str, Any] = {
         "author": org_urn,
-        "commentary": safe_commentary,
+        "commentary": commentary,
         "visibility": "PUBLIC",
         "distribution": {
             "feedDistribution": "MAIN_FEED",
