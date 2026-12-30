@@ -473,6 +473,28 @@ class PlatformTargetTests(unittest.TestCase):
                 patch.object(workday, "post_json", return_value={"jobPostings": [], "total": 0}):
             self.assertEqual(workday.fetch_tenant("emptyboard"), [])
 
+    def test_toyota_matches_whole_location_labels_only(self):
+        locations = [
+            "Centro de Distribuição", "Sorocaba", "Porto Feliz", "Vitória",
+            "Recife, Brasil", "Centro de Distribuição - Zárate, Argentina",
+            "Bahía Blanca, Argentina", "Vitoria-Gasteiz", "9 Locations", "",
+        ]
+        postings = [
+            {"title": "Analista", "locationsText": location,
+             "externalPath": f"/job/Cidade/Analista_{i}", "bulletFields": [str(i)]}
+            for i, location in enumerate(locations)
+        ]
+        with patch.object(workday, "post_json", return_value={
+            "jobPostings": postings, "total": len(postings),
+        }):
+            rows = workday.fetch_tenant("toyota")
+        self.assertEqual([row["city"] for row in rows], locations[:5])
+        for row in rows:
+            self.assertEqual(row["company"], "Toyota do Brasil")
+            self.assertEqual(row["market"], "BR")
+            self.assertTrue(row["url"].startswith(
+                "https://toyota.wd503.myworkdayjobs.com/pt-BR/TLAC/job/"))
+
     def test_workday_detail_url_keeps_site_segment(self):
         # Seed url sem barra final e sem locale (caso Accenture): o
         # urljoin cru trocava o segmento do site e gerava host/job/...

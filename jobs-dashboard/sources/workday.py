@@ -19,6 +19,7 @@ import os
 import re
 import threading
 import time
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.parse import urljoin
@@ -138,7 +139,8 @@ def _load_tenants():
                 continue
             seen_boards.add(board)
             site_config = {"host": host, "tenant": tenant, "site": site, "url": url}
-            for field in ("detail_base", "brazil_facet", "search_text", "location_tokens"):
+            for field in ("detail_base", "brazil_facet", "search_text", "location_tokens",
+                          "exact_location_tokens"):
                 if entry.get(field):
                     site_config[field] = entry[field]
             config = tenants.setdefault(
@@ -194,6 +196,26 @@ def _detail_url(site_config, external):
     base = str(site_config.get("detail_base") or site_config.get("url") or "").strip()
     return urljoin(base.rstrip("/") + "/", external.lstrip("/"))
 
+
+def _location_key(value):
+    text = unicodedata.normalize("NFD", value.casefold())
+    return "".join(ch for ch in text if not unicodedata.combining(ch)).strip()
+
+
+def _matches_brazil(site_config, location):
+    if site_config.get("brazil_facet"):
+        return True
+    tokens = site_config.get("location_tokens") or []
+    if site_config.get("exact_location_tokens"):
+        # Regional boards may repeat plant names in different countries.
+        key = _location_key(location)
+        return bool(re.search(r"(?:^|[,/|–—-]\s*)(?:brasil|brazil)$", key)) or any(
+            key == _location_key(token) for token in tokens
+        )
+    return (bool(BRAZIL_WORDS.search(location)) or is_brazil_location(location)
+            or any(token.casefold() in location.casefold() for token in tokens))
+
+
 def _fetch_site(name, config, site_config, rows, seen):
     """Collect one Workday site into ``rows``, deduping by native_id."""
     offset, limit = 0, 20
@@ -222,13 +244,7 @@ def _fetch_site(name, config, site_config, rows, seen):
                 native_id = str(item.get("bulletFields", [None])[0] or item.get("jobReqId") or external).strip()
                 if not title or not external or not native_id or native_id in seen:
                     continue
-                tokens = site_config.get("location_tokens") or []
-                if (
-                    not site_config.get("brazil_facet")
-                    and not BRAZIL_WORDS.search(location)
-                    and not is_brazil_location(location)
-                    and not any(token.casefold() in location.casefold() for token in tokens)
-                ):
+                if not _matches_brazil(site_config, location):
                     continue
                 seen.add(native_id)
                 detail_url = _detail_url(site_config, external)

@@ -130,6 +130,7 @@
       "jobs_at_discovery": 101,
       "jobs_total_at_discovery": 109,
       "validated_on": "2026-12-29",
+      "exact_location_tokens": true,
       "location_tokens": [
         "Sorocaba",
         "Indaiatuba",
