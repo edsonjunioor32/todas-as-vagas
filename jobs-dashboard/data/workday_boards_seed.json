@@ -1359,6 +1359,7 @@
       "jobs_at_discovery": 44,
       "jobs_total_at_discovery": 2135,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Campinas",
         "Sao Paulo",
@@ -1395,6 +1396,7 @@
       "jobs_at_discovery": 39,
       "jobs_total_at_discovery": 970,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "BRA-",
         "Guararema",
@@ -1431,6 +1433,7 @@
       "jobs_at_discovery": 29,
       "jobs_total_at_discovery": 3061,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Brazil",
         "São Paulo",
@@ -1449,6 +1452,7 @@
       "jobs_at_discovery": 26,
       "jobs_total_at_discovery": 1269,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Sao Paulo",
         "Brazil"
@@ -1468,7 +1472,7 @@
       "validated_on": "2026-12-29",
       "brazil_facet": {
         "locations": [
-          "1a29bb1357b240ab99a2fa755cc87c0e"
+          "0f778dccbb08100146fe19d99bf80000"
         ]
       },
       "source_note": "Faceta locations com descriptor Brazil (reenumeracao 2026-12-29)."
@@ -1503,6 +1507,7 @@
       "jobs_at_discovery": 18,
       "jobs_total_at_discovery": 80,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Remote Brazil",
         "Brazil"
@@ -1592,6 +1597,7 @@
       "jobs_at_discovery": 14,
       "jobs_total_at_discovery": 450,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Sao Paulo",
         "Brazil"
@@ -1609,6 +1615,7 @@
       "jobs_at_discovery": 11,
       "jobs_total_at_discovery": 90,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Sao Paulo",
         "Paranagua",
@@ -1627,6 +1634,7 @@
       "jobs_at_discovery": 8,
       "jobs_total_at_discovery": 189,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Campinas",
         "Sao Paulo"
@@ -1680,6 +1688,7 @@
       "jobs_at_discovery": 8,
       "jobs_total_at_discovery": 122,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "São Paulo",
         "Sao Paulo",
@@ -1716,6 +1725,7 @@
       "jobs_at_discovery": 7,
       "jobs_total_at_discovery": 340,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Campinas"
       ]
@@ -1732,6 +1742,7 @@
       "jobs_at_discovery": 7,
       "jobs_total_at_discovery": 29,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Brazil",
         "Blumenau"
@@ -1949,7 +1960,7 @@
       "validated_on": "2026-12-29",
       "brazil_facet": {
         "locationHierarchy1": [
-          "1a29bb1357b240ab99a2fa755cc87c0e"
+          "2c2680b1bb861000a9f9141d05e70000"
         ]
       },
       "source_note": "Faceta locationHierarchy1 com no Brazil (reenumeracao 2026-12-29)."
@@ -2061,6 +2072,7 @@
       "jobs_at_discovery": 2,
       "jobs_total_at_discovery": 37,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Palmital"
       ],
@@ -2078,6 +2090,7 @@
       "jobs_at_discovery": 1,
       "jobs_total_at_discovery": 40,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "BR - Salto",
         "Salto"
@@ -2096,6 +2109,7 @@
       "jobs_at_discovery": 1,
       "jobs_total_at_discovery": 29,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Brazil Remote",
         "Brazil"
@@ -2114,6 +2128,7 @@
       "jobs_at_discovery": 1,
       "jobs_total_at_discovery": 41,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Brazil - Remote",
         "Brazil"
@@ -2132,6 +2147,7 @@
       "jobs_at_discovery": 1,
       "jobs_total_at_discovery": 18,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "São Paulo",
         "Brazil"
@@ -2169,6 +2185,7 @@
       "jobs_at_discovery": 1,
       "jobs_total_at_discovery": 89,
       "validated_on": "2026-12-29",
+      "strict_brazil_location": true,
       "location_tokens": [
         "Brazil - Sao Paulo",
         "Brazil",

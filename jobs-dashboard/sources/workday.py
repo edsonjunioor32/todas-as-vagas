@@ -146,7 +146,7 @@ def _load_tenants():
             site_config = {"host": host, "tenant": tenant, "site": site, "url": url}
             for field in ("detail_base", "brazil_facet", "search_text", "location_tokens",
                           "exact_location_tokens", "location_facet_prefixes",
-                          "exclude_location_tokens"):
+                          "exclude_location_tokens", "strict_brazil_location"):
                 if entry.get(field):
                     site_config[field] = entry[field]
             config = tenants.setdefault(
@@ -208,13 +208,54 @@ def _location_key(value):
     return "".join(ch for ch in text if not unicodedata.combining(ch)).strip()
 
 
+def _strict_brazil_location(key, tokens):
+    # BRA- e ", BRA" são códigos, nunca prefixos de cidades como Bratislava.
+    # A trailing country takes precedence over ambiguous city names.
+    if re.search(r"\b(?:brasil|brazil|bra|br)$", key):
+        return True
+    if "," not in key and re.match(r"^(?:bra?|brasil|brazil)\s*-\s*\w", key):
+        return True
+    if key in {"brazil remote", "brasil remoto"}:
+        return True
+    # Sem país, exija o rótulo observado inteiro, com UF opcional.
+    city = re.sub(r"(?:\s*[,/–—-]\s*|\s+)(?:sp|pr|ms|mg|go|sc)$", "", key)
+    if not city or (city == "salto" and not key.endswith("sp")):
+        return False
+    return any(city == _location_key(token) for token in tokens)
+
+
+def _matches_location_facet(site_config, key):
+    # A faceta confirma vagas multilocalidade mesmo sem cidades na listagem.
+    if re.fullmatch(r"\d+\s+(?:locations?|localizacoes|locais|ubicaciones)", key):
+        return True
+    if re.search(r"\b(?:brasil|brazil|bra)\b", key) or key.endswith(", br"):
+        return True
+    for prefix in site_config.get("location_facet_prefixes", []):
+        start = _location_key(prefix)
+        if key.startswith(start):
+            city = key[len(start):].strip()
+            if re.search(r"\b(?:belgium|belgica|belgique|el salvador|uruguay|uruguai)\b", city):
+                return False
+            # Verisure also emits city and state, e.g. BR - Joinville - SC.
+            city = re.sub(
+                r"\s+[-\u2013\u2014]\s+(?:ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)$",
+                "", city,
+            )
+            return bool(city) and not re.search(r"[,/|]|\s[-–—]\s", city)
+    return False
+
+
 def _matches_brazil(site_config, location):
-    if site_config.get("brazil_facet") or site_config.get("_location_facet_applied"):
+    if site_config.get("brazil_facet"):
         return True
     excluded = site_config.get("exclude_location_tokens") or []
     if any(_location_key(token) in _location_key(location) for token in excluded):
         return False
+    if site_config.get("_location_facet_applied"):
+        return _matches_location_facet(site_config, _location_key(location))
     tokens = site_config.get("location_tokens") or []
+    if site_config.get("strict_brazil_location"):
+        return _strict_brazil_location(_location_key(location), tokens)
     if site_config.get("exact_location_tokens"):
         # Regional boards may repeat plant names in different countries.
         key = _location_key(location)
@@ -247,7 +288,7 @@ def _resolve_location_facet(site_config, payload):
     if not prefixes:
         return {}
     excluded = [_location_key(t) for t in site_config.get("exclude_location_tokens") or []]
-    for facet in payload.get("facets") or []:
+    for facet in _facet_values(payload.get("facets")):
         if not isinstance(facet, dict) or facet.get("facetParameter") != "locations":
             continue
         ids = []
@@ -269,10 +310,12 @@ def _resolve_location_facet(site_config, payload):
 
 def _fetch_site(name, config, site_config, rows, seen):
     """Collect one Workday site into ``rows``, deduping by native_id."""
-    offset, limit = 0, 20
+    offset, limit, cap = 0, 20, 5000
+    expected = None
+    site_ids = set()
     applied_facets = site_config.get("brazil_facet", {})
     with _cluster_lock(site_config["host"]):
-        while offset < 5000:
+        while expected is None or offset < expected:
             payload = post_json(
                 API.format(**site_config),
                 {
@@ -286,6 +329,9 @@ def _fetch_site(name, config, site_config, rows, seen):
                 retries=4,
                 backoff=3.0,
             )
+            context = f"Workday/{name} offset={offset}"
+            if not isinstance(payload, dict):
+                raise RuntimeError(f"{context}: invalid CXS response")
             if offset == 0 and site_config.get("location_facet_prefixes") \
                     and not applied_facets:
                 # First unfiltered page only resolves the BR location ids;
@@ -300,15 +346,52 @@ def _fetch_site(name, config, site_config, rows, seen):
                     )
                 site_config = {**site_config, "_location_facet_applied": True}
                 continue
-            postings = payload.get("jobPostings") or []
-            if not postings:
-                break
+            # CXS can report zero on every page after the first. Only the
+            # first page of the actual query establishes the raw site total.
+            total = payload.get("total")
+            if isinstance(total, str) and total.isdecimal():
+                total = int(total)
+            if type(total) is not int or total < 0:
+                raise RuntimeError(f"{context}: invalid CXS total")
+            if expected is None:
+                expected = total
+                if expected > cap:
+                    raise RuntimeError(f"{context}: total {expected} exceeds cap {cap}")
+            elif total not in (0, expected):
+                raise RuntimeError(f"{context}: total changed from {expected} to {total}")
+            postings = payload.get("jobPostings")
+            if not isinstance(postings, list):
+                raise RuntimeError(f"{context}: invalid jobPostings")
+            page_size = min(limit, expected - offset)
+            if len(postings) != page_size:
+                raise RuntimeError(
+                    f"{context}: expected {page_size} of {expected} postings, got {len(postings)}"
+                )
             for item in postings:
-                title = str(item.get("title") or "").strip()
-                location = str(item.get("locationsText") or item.get("location") or "").strip()
-                external = str(item.get("externalPath") or "").strip()
-                native_id = str(item.get("bulletFields", [None])[0] or item.get("jobReqId") or external).strip()
-                if not title or not external or not native_id or native_id in seen:
+                if not isinstance(item, dict):
+                    raise RuntimeError(f"{context}: invalid posting")
+                title = item.get("title")
+                external = item.get("externalPath")
+                if not isinstance(title, str) or not title.strip() or \
+                        not isinstance(external, str) or not external.strip():
+                    raise RuntimeError(f"{context}: invalid title or externalPath")
+                title, external = title.strip(), external.strip()
+                location = item.get("locationsText") or item.get("location") or ""
+                if not isinstance(location, str):
+                    raise RuntimeError(f"{context}: invalid location")
+                location = location.strip()
+                bullets = item.get("bulletFields")
+                if bullets is not None and not isinstance(bullets, list):
+                    raise RuntimeError(f"{context}: invalid bulletFields")
+                identifier = (bullets and bullets[0]) or item.get("jobReqId") or external
+                if type(identifier) not in (str, int):
+                    raise RuntimeError(f"{context}: invalid posting ID")
+                native_id = str(identifier).strip()
+                # Count distinct postings before geography and cross-site dedup.
+                if not native_id or native_id in site_ids:
+                    raise RuntimeError(f"{context}: missing or duplicate posting ID")
+                site_ids.add(native_id)
+                if native_id in seen:
                     continue
                 if not _matches_brazil(site_config, location):
                     continue
@@ -322,13 +405,8 @@ def _fetch_site(name, config, site_config, rows, seen):
                     published_date=iso_date(item.get("postedOn") or item.get("postedDate")),
                     description=strip_html(item.get("description") or ""),
                 ))
-            total = int(payload.get("total") or 0)
-            offset += limit
-            if total and offset >= total:
-                break
-            if len(postings) < limit:
-                break
-            if WORKDAY_PAGE_DELAY > 0:
+            offset += len(postings)
+            if offset < expected and WORKDAY_PAGE_DELAY > 0:
                 time.sleep(WORKDAY_PAGE_DELAY)
 
 
