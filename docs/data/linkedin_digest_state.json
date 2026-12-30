@@ -3,13 +3,6 @@
   "last_weekly_posted_date": "2026-12-25",
   "history": [
     {
-      "date": "2026-11-26",
-      "type": "daily",
-      "jobs_count": 12,
-      "timestamp": "2026-11-26T20:03:01.296448-03:00",
-      "urn": "urn:li:share:7531855056615280640"
-    },
-    {
       "date": "2026-11-27",
       "type": "morning_desperta",
       "jobs_count": 12,
@@ -408,9 +401,16 @@
       "jobs_count": 12,
       "timestamp": "2026-12-29T22:18:11.070330-03:00",
       "urn": "urn:li:share:7543847871956164608"
+    },
+    {
+      "date": "2026-12-30",
+      "type": "morning_desperta",
+      "jobs_count": 12,
+      "timestamp": "2026-12-30T10:00:56.273637-03:00",
+      "urn": "urn:li:share:7544024725660827648"
     }
   ],
-  "last_morning_posted_date": "2026-12-29",
+  "last_morning_posted_date": "2026-12-30",
   "posted_job_urls": [
     "https://centaurotalentos.gupy.io/job/eyjqb2jjzci6mti4nzk3ndasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://localiza.gupy.io/job/eyjqb2jjzci6mti4njqxmtcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
@@ -1487,7 +1487,19 @@
     "https://nstech.inhire.app/vagas/86da1b4e-f9b8-4fdf-bf8c-96554618dc42/analista-de-implantacao-pl",
     "https://clavis.inhire.app/vagas/b103a2cc-89ba-424a-b615-1fef66fee105/analista-de-operacoes-de-seguranca-defesa-mss",
     "https://jobs.quickin.io/roxpartner/jobs/6b33f090360da300133c137c",
-    "https://yampi.inhire.app/vagas/a56073a0-82a1-452d-8e94-4e4ed708f1dc/analista-de-suporte-junior"
+    "https://yampi.inhire.app/vagas/a56073a0-82a1-452d-8e94-4e4ed708f1dc/analista-de-suporte-junior",
+    "https://unidas.gupy.io/job/eyjqb2jjzci6mtmwodywntisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://tfcarreiralojas.gupy.io/job/eyjqb2jjzci6mtmwodu5odmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-assistente-departamento-pessoal-em-sao-paulo__12337302.aspx",
+    "https://www.infojobs.com.br/vaga-de-analista-fiscal-em-goias__12159136.aspx",
+    "https://mjv.inhire.app/vagas/bcf089e1-c4f7-4ccb-bd14-d23b70571461/desenvolvedor-fullstack-pleno-java-react",
+    "https://jobs.quickin.io/domvsit/jobs/6aa933eb4fd986001355b9b6",
+    "https://jobs.quickin.io/blacklion/jobs/6b34218e360da3001354a447",
+    "https://unimedgrandeflorianopolis.gupy.io/job/eyjqb2jjzci6mtmwoda0mdgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.infojobs.com.br/vaga-de-social-media-storymaker-marketing-alphaville-em-sao-paulo__12337299.aspx",
+    "https://jobs.quickin.io/recrutify/jobs/6a7345eefa2d6900139fd862",
+    "https://j-f.gupy.io/job/eyjqb2jjzci6mtmwodu5ntqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://renner.gupy.io/job/eyjqb2jjzci6mtmwoduwnjusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2551,6 +2563,18 @@
     "nstech:analista de implantação pl",
     "clavis:analista de operações de segur",
     "rox partner:senior software engineer",
-    "yampi:analista de suporte júnior"
+    "yampi:analista de suporte júnior",
+    "unidas:gerente vendas varejoveiculos ",
+    "a seleção já está rolando:vendedor a  trackfield  shoppi",
+    "sevenconsult servicos con:assistente de departamento pes",
+    "mind connect consultoria :analista fiscal",
+    "mjv innovation:desenvolvedor fullstack pleno ",
+    "domvs it:desenvolvedor rpa pleno",
+    "black lion:analista de operações de relac",
+    "unimed grande florianópol:consultor de customer success",
+    "alvia  gestão de pessoas :social media  storymaker  mark",
+    "recrutify:analista de martech pl crm mar",
+    "jf investimentos:analista de compras",
+    "lojas renner sa:gerente de planejamento estrat"
   ]
 }
