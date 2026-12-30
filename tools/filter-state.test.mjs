@@ -148,3 +148,60 @@ assert.match(
   /fetch\(`\.\/data\/vagas\.json\$\{suffix\}`, \{ cache: force \? 'no-store' : 'no-cache' \}\)/,
   'O catálogo deve revalidar a URL estável e só ignorar o cache no retry manual.'
 );
+// Analytics: coleta por padrão, recusa salva e DNT/GPC bloqueiam.
+{
+  const vm = await import('node:vm');
+  const code = fs.readFileSync(path.join(root, 'docs', 'analytics.js'), 'utf8');
+  const runAnalytics = ({ stored = '', dnt } = {}) => {
+    const scripts = [];
+    let click;
+    const button = {
+      setAttribute() {},
+      addEventListener: (event, fn) => { click = fn; },
+      textContent: '',
+      disabled: false,
+    };
+    const status = { textContent: '' };
+    const store = { value: stored };
+    const sandbox = {
+      navigator: { doNotTrack: dnt },
+      localStorage: {
+        getItem: () => store.value || null,
+        setItem: (key, value) => { store.value = value; },
+      },
+      document: {
+        readyState: 'complete',
+        querySelector: (selector) => (selector.includes('Toggle') ? button : status),
+        createElement: () => ({}),
+        head: { append: (script) => scripts.push(script.src) },
+        addEventListener() {},
+      },
+      Date,
+    };
+    sandbox.window = sandbox;
+    vm.createContext(sandbox);
+    vm.runInContext(code, sandbox);
+    return { scripts, button, status, store, sandbox, click: () => click() };
+  };
+
+  const padrao = runAnalytics();
+  assert.equal(padrao.scripts.length, 1, 'Sem escolha salva, a coleta é o padrão.');
+  assert.match(padrao.scripts[0], /G-BZS6WQQHDB/);
+  assert.equal(padrao.button.textContent, 'Desativar métricas');
+
+  const recusado = runAnalytics({ stored: 'denied' });
+  assert.equal(recusado.scripts.length, 0, 'Recusa salva bloqueia a coleta.');
+  assert.equal(recusado.button.textContent, 'Permitir métricas');
+  recusado.click();
+  assert.equal(recusado.scripts.length, 1, 'Permitir volta a coletar.');
+  assert.equal(recusado.store.value, 'granted');
+
+  const dnt = runAnalytics({ dnt: '1' });
+  assert.equal(dnt.scripts.length, 0, 'DNT do navegador bloqueia a coleta.');
+  assert.equal(dnt.button.disabled, true);
+
+  const desativado = runAnalytics();
+  desativado.click();
+  assert.equal(desativado.store.value, 'denied', 'Desativar salva a recusa.');
+  assert.equal(desativado.sandbox['ga-disable-G-BZS6WQQHDB'], true);
+}
