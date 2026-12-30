@@ -81,6 +81,10 @@ class CollectionTests(unittest.TestCase):
             "genesys", "fico", "transocean-brazil", "workday-fiserv",
             "houlihan-lokey", "spectris-pms", "trafigura", "fis", "goto",
             "expanscience",
+            # Workday 1-2 vagas BR da reenumeração de 2026-12-29.
+            "qiagen", "resmed", "tate-and-lyle", "dow", "elementis",
+            "arxada", "csg", "volaris-group", "wri-brasil", "elekta",
+            "expedia-group",
             "americantowerbrazil", "ihg", "hoya", "convergint",
             "elerarenovaveis",
             "ericsson", "morganstanley", "paypal", "amdocs",

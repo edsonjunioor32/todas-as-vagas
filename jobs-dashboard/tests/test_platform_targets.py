@@ -149,15 +149,17 @@ class PlatformTargetTests(unittest.TestCase):
 
         # Workday: seed externa com os 7 originais + 66 novos validados
         # da enumeração de 2026-12-12 (1.317 vagas BR) + Toyota/TLAC
-        # validado ao vivo em 2026-12-29 (109 vagas, 101 BR coletáveis);
-        # os dois sites Brookfield agrupam numa fonte só (73 fontes,
-        # 74 boards) e accenture/fiserv são namespacados por colisão com
-        # fontes existentes de outros coletores. PwC não é duplicada.
-        self.assertEqual(len(workday.TENANTS), 73)
+        # validado ao vivo em 2026-12-29 (109 vagas, 101 BR coletáveis)
+        # + 51 boards da reenumeração de 2026-12-29 (1.325 vagas BR na
+        # foto; Compassion e NTT DATA segurados fora); os dois sites
+        # Brookfield agrupam numa fonte só (124 fontes, 125 boards) e
+        # accenture/fiserv são namespacados por colisão com fontes
+        # existentes de outros coletores. PwC não é duplicada.
+        self.assertEqual(len(workday.TENANTS), 124)
         self.assertEqual(len(workday.FALLBACK_TENANTS), 7)
-        self.assertEqual(len(workday.TARGETS), 73)
+        self.assertEqual(len(workday.TARGETS), 124)
         self.assertEqual(
-            sum(len(c["sites"]) for c in workday.TENANTS.values()), 74
+            sum(len(c["sites"]) for c in workday.TENANTS.values()), 125
         )
         # Toyota/TLAC não expõe faceta de país: filtro no cliente com
         # location_tokens das plantas; board grande, sem allow_empty.
@@ -174,6 +176,31 @@ class PlatformTargetTests(unittest.TestCase):
         self.assertTrue(workday.TENANTS["workday-accenture"]["brazil_facet"])
         self.assertTrue(workday.TENANTS["genesys"]["allow_empty"])
         self.assertTrue(workday.TENANTS["expanscience"]["allow_empty"])
+        # Reenumeração 2026-12-29: facetas com parâmetro exato da tabela,
+        # inclusive os casos mal nomeados/especiais; segurados fora.
+        self.assertEqual(
+            list(workday.TENANTS["qiagen"]["brazil_facet"]), ["startDate"])
+        self.assertEqual(
+            list(workday.TENANTS["exadel"]["brazil_facet"]), ["locations"])
+        self.assertEqual(
+            list(workday.TENANTS["sibelco"]["brazil_facet"]),
+            ["locationHierarchy1"])
+        self.assertEqual(
+            list(workday.TENANTS["hitachi"]["brazil_facet"]),
+            ["locationCountry"])
+        self.assertNotIn("compassion", workday.TENANTS)
+        self.assertEqual(sum(bool(site.get("strict_brazil_location"))
+                             for cfg in workday.TENANTS.values() for site in cfg["sites"]), 17)
+        self.assertNotIn("nttlimited", workday.TENANTS)
+        self.assertNotIn("ntt-data", workday.TENANTS)
+        for name in ("qiagen", "resmed", "tate-and-lyle", "dow",
+                     "elementis", "arxada", "csg", "volaris-group",
+                     "wri-brasil", "elekta", "expedia-group"):
+            self.assertTrue(workday.TENANTS[name]["allow_empty"], name)
+        self.assertFalse(workday.TENANTS["verisure"]["allow_empty"])
+        self.assertEqual(
+            workday.TENANTS["verisure"]["location_facet_prefixes"],
+            ["BR -", "SP -", "DF -"])
         # Oracle: seed externa com os 10 originais + 12 novos nomeados
         # validados da enumeração de 2026-12-12; globais só com
         # brazil_only, hosts não identificados fora da coleta.
@@ -495,6 +522,140 @@ class PlatformTargetTests(unittest.TestCase):
             self.assertTrue(row["url"].startswith(
                 "https://toyota.wd503.myworkdayjobs.com/pt-BR/TLAC/job/"))
 
+    def test_workday_non_country_facets_have_site_specific_ids(self):
+        self.assertEqual(workday.TENANTS["exadel"]["brazil_facet"],
+                         {"locations": ["0f778dccbb08100146fe19d99bf80000"]})
+        self.assertEqual(workday.TENANTS["sibelco"]["brazil_facet"],
+                         {"locationHierarchy1": ["2c2680b1bb861000a9f9141d05e70000"]})
+
+    @staticmethod
+    def _workday_page(total, start, count, location="São Paulo, Brasil"):
+        return {"total": total, "jobPostings": [
+            {"title": "Analista", "locationsText": location,
+             "externalPath": f"/job/Analista_{i}", "bulletFields": [f"R{i}"]}
+            for i in range(start, start + count)
+        ]}
+
+    def test_workday_rejects_incomplete_or_repeated_pages(self):
+        page = self._workday_page
+        cases = {
+            "empty first": [page(37, 0, 0)],
+            "short first": [page(37, 0, 19)],
+            "empty next": [page(491, 0, 20), page(0, 20, 0)],
+            "short last": [page(23, 0, 20), page(0, 20, 2)],
+            "overlap": [page(21, 0, 20), page(0, 19, 1)],
+            "repeat": [page(40, 0, 20), page(0, 0, 20)],
+            "over cap": [page(5001, 0, 20)],
+            "changed total": [page(21, 0, 20), page(22, 20, 1)],
+            "invalid zero": [page(0, 0, 1)],
+        }
+        for case, pages in cases.items():
+            with self.subTest(case=case), patch.object(workday, "WORKDAY_PAGE_DELAY", 0), \
+                    patch.object(workday, "post_json", side_effect=pages):
+                with self.assertRaises(RuntimeError):
+                    workday.fetch_tenant("elementis")
+
+    def test_workday_invalid_payload_cannot_clear_allow_empty(self):
+        posting = self._workday_page(1, 0, 1)["jobPostings"][0]
+        for payload in (None, [], {}, {"total": 0}, {"jobPostings": []},
+                        {"total": 0, "jobPostings": {}}, {"total": 1, "jobPostings": [None]},
+                        {"total": 1, "jobPostings": [{}]},
+                        {"total": 1, "jobPostings": [dict(posting, bulletFields=[{"id": 1}])]},
+                        {"total": 1, "jobPostings": [dict(posting, locationsText=["London"])]},
+                        *(self._workday_page(t, 0, 0) for t in (False, -1, 0.5, "bad"))):
+            with self.subTest(payload=payload), patch.object(workday, "post_json", return_value=payload):
+                with self.assertRaises(RuntimeError):
+                    workday.fetch_tenant("elementis")
+
+    def test_workday_counts_before_filter_and_keeps_initial_total(self):
+        pages = [self._workday_page(41, 0, 20, "London"),
+                 self._workday_page(0, 20, 20, "London"),
+                 self._workday_page(0, 40, 1)]
+        pages[-1]["jobPostings"][0].update(bulletFields=[], jobReqId="last")
+        with patch.object(workday, "WORKDAY_PAGE_DELAY", 0), \
+                patch.object(workday, "post_json", side_effect=pages) as post:
+            rows = workday.fetch_tenant("elementis")
+        self.assertEqual([call.args[1]["offset"] for call in post.call_args_list], [0, 20, 40])
+        self.assertEqual([row["native_id"] for row in rows], ["last"])
+
+    def test_workday_deduplicates_across_sites_without_reporting_truncation(self):
+        with patch.object(workday, "post_json", return_value=self._workday_page(1, 0, 1)):
+            self.assertEqual(len(workday.fetch_tenant("brookfield")), 1)
+
+    def test_workday_accepts_complete_scan_at_cap_before_location_filter(self):
+        pages = (self._workday_page(5000 if not start else 0, start, 20, "London")
+                 for start in range(0, 5000, 20))
+        with patch.object(workday, "WORKDAY_PAGE_DELAY", 0), \
+                patch.object(workday, "post_json", side_effect=pages) as post:
+            self.assertEqual(workday.fetch_tenant("elementis"), [])
+        self.assertEqual(post.call_count, 250)
+
+    def test_verisure_nested_locations(self):
+        payload = {"facets": [{"facetParameter": "locationMainGroup", "values": [
+            {"facetParameter": "locations", "values": [
+                {"descriptor": "BR - São Paulo", "id": "br"},
+                {"descriptor": "BR - Liège (Luik)", "id": "be"},
+            ]}
+        ]}]}
+        self.assertEqual(workday._resolve_location_facet(workday.TENANTS["verisure"], payload),
+                         {"locations": ["br"]})
+
+    def test_verisure_resolves_br_location_facet_excluding_belgium(self):
+        # Sem faceta de país: a primeira resposta CXS resolve os ids da
+        # faceta locations com prefixos BR/SP/DF, excluindo Liège/Huy
+        # (Bélgica, também "BR -"); a paginação recomeça filtrada e vaga
+        # multilocalidade atribuída a localidade BR é coletada.
+        calls = []
+
+        def fake_post_json(url, payload, **kwargs):
+            calls.append(payload)
+            if not payload["appliedFacets"]:
+                return {
+                    "total": 3247,
+                    "jobPostings": [{
+                        "title": "Global", "locationsText": "BR - Liège",
+                        "externalPath": "/job/BR---Liege/Global_1",
+                        "bulletFields": ["global-1"],
+                    }],
+                    "facets": [{
+                        "facetParameter": "locations",
+                        "values": [
+                            {"descriptor": "SP - Sao Paulo", "id": "sp-id"},
+                            {"descriptor": "BR - Caxias do Sul", "id": "br-id"},
+                            {"descriptor": "DF - Brasilia", "id": "df-id"},
+                            {"descriptor": "BR - Liège", "id": "liege-id"},
+                            {"descriptor": "BR - Huy", "id": "huy-id"},
+                            {"descriptor": "ES - Madrid", "id": "es-id"},
+                        ],
+                    }],
+                }
+            return {
+                "total": 2,
+                "jobPostings": [
+                    {"title": "Vendedor", "locationsText": "SP - Sao Paulo",
+                     "externalPath": "/job/SP---Sao-Paulo/Vendedor_1",
+                     "bulletFields": ["br-1"]},
+                    {"title": "Consultor", "locationsText": "2 Locations",
+                     "externalPath": "/job/2-Locations/Consultor_2",
+                     "bulletFields": ["br-2"]},
+                ],
+            }
+
+        with patch.object(workday, "post_json", side_effect=fake_post_json):
+            rows = workday.fetch_tenant("verisure")
+        self.assertEqual([row["native_id"] for row in rows], ["br-1", "br-2"])
+        self.assertEqual(
+            calls[1]["appliedFacets"],
+            {"locations": ["sp-id", "br-id", "df-id"]})
+        self.assertTrue(rows[0]["url"].startswith(
+            "https://wd502.myworkdaysite.com/recruiting/verisure/eQuest/job/"))
+
+    def test_verisure_without_br_location_facet_fails_loudly(self):
+        with patch.object(workday, "post_json", return_value={
+                "total": 10, "jobPostings": [], "facets": []}):
+            with self.assertRaises(RuntimeError):
+                workday.fetch_tenant("verisure")
+
     def test_workday_detail_url_keeps_site_segment(self):
         # Seed url sem barra final e sem locale (caso Accenture): o
         # urljoin cru trocava o segmento do site e gerava host/job/...
@@ -606,7 +767,7 @@ class PlatformTargetTests(unittest.TestCase):
     def test_registry_keeps_every_source_name_once_and_uses_platform_fetchers(self):
         names = [name for name, _ in REGISTRY]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(REGISTRY), 898)
+        self.assertEqual(len(REGISTRY), 949)
         registry = dict(REGISTRY)
         expectations = (
             (WORKDAY_SOURCES, workday.FETCHERS),
@@ -697,6 +858,44 @@ class PlatformTargetTests(unittest.TestCase):
         with patch.object(ats_boards, "get_json", return_value=[]):
             with self.assertRaisesRegex(RuntimeError, "Lever/neon returned no vacancies"):
                 ats_boards.LEVER_BOARD_FETCHERS["neon"]()
+
+
+    def test_workday_strict_location_tokens_and_country_codes(self):
+        cases = {
+            "factset": (["São Paulo", "Recife, BRA", "Miami / Brazil"],
+                        ["Slovakia, Bratislava", "Braga", "São Paulo, Portugal"]),
+            "mars": (["BRA-Guararema", "Guararema - SP", "BR - Recife"],
+                     ["BRATISLAVA", "Algebra", "Bahía Blanca, Argentina"]),
+            "arxada": (["BR - Salto", "Salto, Brasil", "Salto, SP"],
+                       ["Salto, Uruguay", "UY - Salto", "Salto Grande",
+                        "Bra, Italy", "Brazil, IN, United States", "BR - Salto, Uruguay"]),
+            "mosaic": (["Paranaguá, PR", "Paranagua"], ["Puerto Paranagua"]),
+        }
+        for name, (accepted, rejected) in cases.items():
+            config = dict(workday.TENANTS[name], strict_brazil_location=True)
+            for location in accepted + rejected + ["San Salvador, El Salvador", "2 Locations"]:
+                with self.subTest(name=name, location=location):
+                    self.assertEqual(workday._matches_brazil(config, location),
+                                     location in accepted)
+
+    def test_workday_strict_location_is_opt_in(self):
+        legacy = {"location_tokens": ["Palmital"]}
+        self.assertTrue(workday._matches_brazil(legacy, "Unidade Palmital"))
+        self.assertTrue(workday._matches_brazil(legacy, "Recife"))
+        self.assertTrue(workday._matches_brazil({"brazil_facet": {"country": ["br"]}},
+                                                "2 Locations"))
+
+    def test_verisure_checks_filtered_rows(self):
+        config = dict(workday.TENANTS["verisure"], _location_facet_applied=True)
+        for location in ("BR - Liège", "BR - Huy", "ES - Madrid", "London, UK",
+                         "San Salvador, El Salvador", "BR - Brussels, Belgium",
+                         "BR - Brussels (Belgium)", "BR - Salto - Uruguay"):
+            with self.subTest(location=location):
+                self.assertFalse(workday._matches_brazil(config, location))
+        for location in ("2 Locations", "12 Localizações", "SP - São Paulo",
+                         "DF - Brasilia", "BR - Caxias do Sul", "BR - Joinville - SC"):
+            with self.subTest(location=location):
+                self.assertTrue(workday._matches_brazil(config, location))
 
 
 class AllowEmptyBoardsTests(unittest.TestCase):
