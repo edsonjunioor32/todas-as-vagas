@@ -114,6 +114,10 @@ ALLOW_EMPTY_SOURCES = frozenset({
     "genesys", "fico", "transocean-brazil", "workday-fiserv",
     "houlihan-lokey", "spectris-pms", "trafigura", "fis", "goto",
     "expanscience",
+    # Workday tenants validated with only 1-2 Brazilian vacancies in the
+    # 2026-12-29 re-enumeration (allow_empty na seed): same rationale.
+    "qiagen", "resmed", "tate-and-lyle", "dow", "elementis", "arxada",
+    "csg", "volaris-group", "wri-brasil", "elekta", "expedia-group",
     # Oracle global boards validated with <=5 Brazilian vacancies on
     # 2026-12-12 (allow_empty na seed oracle_boards_seed.json, filtro
     # brazil_only): zero Brazilian vacancies is a legitimate state.

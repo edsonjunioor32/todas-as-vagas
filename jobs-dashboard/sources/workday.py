@@ -3,12 +3,17 @@
 
 Cada empresa é um board na seed externa
 ``jobs-dashboard/data/workday_boards_seed.json`` (7 originais + 66 novos
-validados na enumeração de 2026-12-12 + Toyota/TLAC em 2026-12-29); ``TENANTS`` agrupa os boards por
+validados na enumeração de 2026-12-12 + Toyota/TLAC e 51 boards da
+reenumeração de 2026-12-29); ``TENANTS`` agrupa os boards por
 nome de fonte — os dois sites Brookfield viram uma fonte só, deduplicada
 por ``native_id`` — e ``TARGETS`` gera as fontes do registro. Para incluir
 uma empresa nova, acrescente um board na seed (``board``, ``source``,
 ``host``, ``tenant``, ``site``, ``company``, ``url`` e, quando necessário,
 ``detail_base``, ``brazil_facet``, ``allow_empty`` e ``search_text``).
+Board sem faceta de país mas com faceta ``locations`` prefixada por país
+(Verisure) usa ``location_facet_prefixes``/``exclude_location_tokens``:
+os ids das localidades BR são resolvidos da própria resposta CXS a cada
+coleta, sem lista de ids congelada na seed.
 ``FALLBACK_TENANTS`` guarda os 7 originais para o caso de a seed sumir.
 
 Migrado de ``requested_portals_27082026`` em 15/11/2026 sem mudança de
@@ -140,7 +145,8 @@ def _load_tenants():
             seen_boards.add(board)
             site_config = {"host": host, "tenant": tenant, "site": site, "url": url}
             for field in ("detail_base", "brazil_facet", "search_text", "location_tokens",
-                          "exact_location_tokens"):
+                          "exact_location_tokens", "location_facet_prefixes",
+                          "exclude_location_tokens"):
                 if entry.get(field):
                     site_config[field] = entry[field]
             config = tenants.setdefault(
@@ -203,8 +209,11 @@ def _location_key(value):
 
 
 def _matches_brazil(site_config, location):
-    if site_config.get("brazil_facet"):
+    if site_config.get("brazil_facet") or site_config.get("_location_facet_applied"):
         return True
+    excluded = site_config.get("exclude_location_tokens") or []
+    if any(_location_key(token) in _location_key(location) for token in excluded):
+        return False
     tokens = site_config.get("location_tokens") or []
     if site_config.get("exact_location_tokens"):
         # Regional boards may repeat plant names in different countries.
@@ -216,15 +225,58 @@ def _matches_brazil(site_config, location):
             or any(token.casefold() in location.casefold() for token in tokens))
 
 
+def _facet_values(values):
+    """Yield facet value dicts, descending into nested hierarchy values."""
+    for value in values or []:
+        if not isinstance(value, dict):
+            continue
+        yield value
+        yield from _facet_values(value.get("values"))
+
+
+def _resolve_location_facet(site_config, payload):
+    """Resolve ``locations`` facet ids for the configured BR prefixes.
+
+    Verisure has no country facet; its location descriptors are prefixed
+    by country/state (``BR -``, ``SP -``, ``DF -``), except Liège/Huy in
+    Belgium, which also carry ``BR -`` and are excluded by name. The ids
+    come from the CXS response itself, so no frozen id list lives in the
+    seed. Returns {} when the board exposes no matching location facet.
+    """
+    prefixes = [str(p) for p in site_config.get("location_facet_prefixes") or []]
+    if not prefixes:
+        return {}
+    excluded = [_location_key(t) for t in site_config.get("exclude_location_tokens") or []]
+    for facet in payload.get("facets") or []:
+        if not isinstance(facet, dict) or facet.get("facetParameter") != "locations":
+            continue
+        ids = []
+        for value in _facet_values(facet.get("values")):
+            descriptor = str(value.get("descriptor") or "").strip()
+            facet_id = str(value.get("id") or "").strip()
+            if not descriptor or not facet_id:
+                continue
+            if not any(descriptor.startswith(prefix) for prefix in prefixes):
+                continue
+            if any(token in _location_key(descriptor) for token in excluded):
+                continue
+            if facet_id not in ids:
+                ids.append(facet_id)
+        if ids:
+            return {"locations": ids}
+    return {}
+
+
 def _fetch_site(name, config, site_config, rows, seen):
     """Collect one Workday site into ``rows``, deduping by native_id."""
     offset, limit = 0, 20
+    applied_facets = site_config.get("brazil_facet", {})
     with _cluster_lock(site_config["host"]):
         while offset < 5000:
             payload = post_json(
                 API.format(**site_config),
                 {
-                    "appliedFacets": site_config.get("brazil_facet", {}),
+                    "appliedFacets": applied_facets,
                     "limit": limit,
                     "offset": offset,
                     "searchText": site_config.get("search_text", ""),
@@ -234,6 +286,20 @@ def _fetch_site(name, config, site_config, rows, seen):
                 retries=4,
                 backoff=3.0,
             )
+            if offset == 0 and site_config.get("location_facet_prefixes") \
+                    and not applied_facets:
+                # First unfiltered page only resolves the BR location ids;
+                # pagination restarts filtered, so multilocation postings
+                # assigned to a BR location are collected too. No matching
+                # facet is a board change: fail instead of scanning the
+                # whole global board into the Brazilian index.
+                applied_facets = _resolve_location_facet(site_config, payload)
+                if not applied_facets:
+                    raise RuntimeError(
+                        f"Workday/{name} locations facet has no BR-prefixed values"
+                    )
+                site_config = {**site_config, "_location_facet_applied": True}
+                continue
             postings = payload.get("jobPostings") or []
             if not postings:
                 break
