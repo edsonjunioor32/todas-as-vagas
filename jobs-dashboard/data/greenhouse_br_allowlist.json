@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "validated_at": "2026-12-30",
+  "source": "Validação ao vivo em 2026-12-30 contra a API pública do Greenhouse (boards-api.greenhouse.io), fora da seed publicada de 166 empresas. O catálogo externo de descoberta está congelado desde 2026-06-16 e não cobre estes boards ou não os promoveu à seed. company_hint é dica do board, não nome normalizado confirmado.",
+  "boards": [
+    {"board": "systemiq", "company_hint": "Systemiq", "brazil_jobs_measured": 1, "measured_at": "2026-12-30", "in_external_catalog": true},
+    {"board": "kunumi", "company_hint": "Kunumi", "brazil_jobs_measured": 6, "measured_at": "2026-12-30", "in_external_catalog": false},
+    {"board": "mobiauto", "company_hint": "Mobiauto", "brazil_jobs_measured": 5, "measured_at": "2026-12-30", "in_external_catalog": false},
+    {"board": "monsterenergylatam", "company_hint": "Monster Energy Latam", "brazil_jobs_measured": 5, "measured_at": "2026-12-30", "in_external_catalog": false},
+    {"board": "xpb2b", "company_hint": "XP B2B", "brazil_jobs_measured": 1, "measured_at": "2026-12-30", "in_external_catalog": false},
+    {"board": "marketdata", "company_hint": "MarketData", "brazil_jobs_measured": 1, "measured_at": "2026-12-30", "in_external_catalog": false},
+    {"board": "hasbro", "company_hint": "Hasbro", "brazil_jobs_measured": 1, "measured_at": "2026-12-30", "in_external_catalog": false, "note": "A entrada hasbro na seed Eightfold está fora da coleta diária (domínio não descoberto); sem duplicidade ativa."}
+  ],
+  "excluded": [
+    {"board": "c6bank", "brazil_jobs_measured": 172, "measured_at": "2026-12-30", "in_external_catalog": true, "reason": "Já coletado via REQUIRED_GREENHOUSE_BOARDS em jobs-dashboard/sources/ats_boards.py."},
+    {"board": "xpinc", "brazil_jobs_measured": 102, "measured_at": "2026-12-30", "in_external_catalog": true, "reason": "Já coletado via REQUIRED_GREENHOUSE_BOARDS em jobs-dashboard/sources/ats_boards.py."},
+    {"board": "inter", "brazil_jobs_measured": 76, "measured_at": "2026-12-30", "in_external_catalog": true, "reason": "Já coletado via REQUIRED_GREENHOUSE_BOARDS em jobs-dashboard/sources/ats_boards.py."},
+    {"board": "gympass", "brazil_jobs_measured": 34, "measured_at": "2026-12-30", "in_external_catalog": true, "reason": "Wellhub já coletado via REQUIRED_GREENHOUSE_BOARDS em jobs-dashboard/sources/ats_boards.py."},
+    {"board": "getnet", "brazil_jobs_measured": 31, "measured_at": "2026-12-30", "in_external_catalog": false, "reason": "Já coletado via REQUIRED_GREENHOUSE_BOARDS em jobs-dashboard/sources/ats_boards.py."},
+    {"board": "enforce", "brazil_jobs_measured": 14, "measured_at": "2026-12-30", "in_external_catalog": true, "reason": "Segurado: provável duplicidade com a fonte nomeada BTG Pactual (carreiras.btgpactual.com) em jobs-dashboard/sources/requested_portals_28082026.py; confirmar identidade/sobreposição antes de semear."},
+    {"board": "infojobstone", "brazil_jobs_measured": 9, "measured_at": "2026-12-30", "in_external_catalog": false, "reason": "Segurado: sobreposição não medida com a fonte nomeada Stone (board stone em company_careers.py) e com o agregador InfoJobs; confirmar antes de semear."}
+  ]
+}
