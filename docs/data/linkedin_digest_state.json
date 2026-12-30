@@ -1,13 +1,7 @@
 {
-  "last_daily_posted_date": "2026-12-29",
+  "last_daily_posted_date": "2026-12-30",
   "last_weekly_posted_date": "2026-12-25",
   "history": [
-    {
-      "date": "2026-11-27",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-27T08:06:54.127118-03:00"
-    },
     {
       "date": "2026-11-27",
       "type": "daily",
@@ -408,6 +402,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-30T10:00:56.273637-03:00",
       "urn": "urn:li:share:7544024725660827648"
+    },
+    {
+      "date": "2026-12-30",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-30T19:41:32.527813-03:00",
+      "urn": "urn:li:share:7544170839848452096"
     }
   ],
   "last_morning_posted_date": "2026-12-30",
@@ -1499,7 +1500,19 @@
     "https://www.infojobs.com.br/vaga-de-social-media-storymaker-marketing-alphaville-em-sao-paulo__12337299.aspx",
     "https://jobs.quickin.io/recrutify/jobs/6a7345eefa2d6900139fd862",
     "https://j-f.gupy.io/job/eyjqb2jjzci6mtmwodu5ntqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://renner.gupy.io/job/eyjqb2jjzci6mtmwoduwnjusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://renner.gupy.io/job/eyjqb2jjzci6mtmwoduwnjusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://viceri-vagas.gupy.io/job/eyjqb2jjzci6mtmwody4ntqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://atlas-governance.gupy.io/job/eyjqb2jjzci6mtmwnzqxnjcsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://allset.inhire.app/vagas/340fed53-8cea-454d-bddf-103eddea9eab/pessoa-analista-de-dados-junior",
+    "https://stefanini.gupy.io/job/eyjqb2jjzci6mtmwodc2otesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://asaas.gupy.io/job/eyjqb2jjzci6mtmwnjc2odasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://pantheon.inhire.app/vagas/85b1c535-4536-490e-a635-c5f626baa6fc/data-analyst-itsm-servicenow",
+    "https://mjv.inhire.app/vagas/64cba891-c391-4596-b76f-26c9930fa03a/product-designer",
+    "https://fcamara.gupy.io/job/eyjqb2jjzci6mtmwnzkymjasinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://stefaninicyber.gupy.io/job/eyjqb2jjzci6mtmwody0mzmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://brq.inhire.app/vagas/a071a965-47e7-45fa-8548-2ae9af302a6b/desenvolvedor-de-software-desenvolvimento-agentico-com-ia",
+    "https://mazzatech.inhire.app/vagas/0cd0fd0d-fa21-4bfa-85c4-0acfeba290f3/3833-analista-dba-pleno-senior-presencial",
+    "https://icarotech.gupy.io/job/eyjqb2jjzci6mtmwodq4mjusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2575,6 +2588,18 @@
     "alvia  gestão de pessoas :social media  storymaker  mark",
     "recrutify:analista de martech pl crm mar",
     "jf investimentos:analista de compras",
-    "lojas renner sa:gerente de planejamento estrat"
+    "lojas renner sa:gerente de planejamento estrat",
+    "viceri seidor:pessoa engenheira backend java",
+    "atlas governance:especialista em segurança da i",
+    "all set:pessoa analista de dados júnio",
+    "stefanini group:product owner sr",
+    "asaas:analista de contas a pagar jún",
+    "pantheon:data analyst  itsm  servicenow",
+    "mjv innovation:product designer",
+    "venha ser sanguelaranja:arquiteto software  sênior",
+    "stefanini cyber:analista de segurança ofensiva",
+    "brq:desenvolvedor de software  des",
+    "mazzatech:analista dba plenosênior  pres",
+    "icaro tech:arquiteto de software net prin"
   ]
 }
