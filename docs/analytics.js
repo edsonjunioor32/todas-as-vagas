@@ -40,7 +40,9 @@
 
   function hasConsent() {
     if (browserOptedOut()) return false;
-    return readConsent() === 'granted';
+    // Coleta por padrão (decisão do Edson, 2026-12-30); só a recusa
+    // salva do visitante ('denied') ou DNT/GPC do navegador bloqueiam.
+    return readConsent() !== 'denied';
   }
 
   function loadGoogleAnalytics() {
@@ -60,8 +62,8 @@
     const granted = hasConsent();
     if (status) {
       status.textContent = granted
-        ? 'Métricas anônimas de visita ativadas.'
-        : 'Métricas de visita desativadas por padrão (LGPD).';
+        ? 'Métricas anônimas de visita ativadas por padrão; você pode desativar.'
+        : 'Métricas de visita desativadas por sua escolha.';
     }
     if (button) {
       button.setAttribute('aria-pressed', String(granted));
@@ -80,6 +82,7 @@
         const next = hasConsent() ? 'denied' : 'granted';
         writeConsent(next);
         if (next === 'granted') {
+          window[`ga-disable-${MEASUREMENT_ID}`] = false;
           loadGoogleAnalytics();
         } else {
           window[`ga-disable-${MEASUREMENT_ID}`] = true;
