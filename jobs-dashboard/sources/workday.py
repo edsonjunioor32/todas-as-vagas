@@ -3,7 +3,7 @@
 
 Cada empresa é um board na seed externa
 ``jobs-dashboard/data/workday_boards_seed.json`` (7 originais + 66 novos
-validados na enumeração de 2026-12-12); ``TENANTS`` agrupa os boards por
+validados na enumeração de 2026-12-12 + Toyota/TLAC em 2026-12-29); ``TENANTS`` agrupa os boards por
 nome de fonte — os dois sites Brookfield viram uma fonte só, deduplicada
 por ``native_id`` — e ``TARGETS`` gera as fontes do registro. Para incluir
 uma empresa nova, acrescente um board na seed (``board``, ``source``,
