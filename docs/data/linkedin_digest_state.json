@@ -1,14 +1,7 @@
 {
-  "last_daily_posted_date": "2026-12-30",
+  "last_daily_posted_date": "2026-12-31",
   "last_weekly_posted_date": "2026-12-25",
   "history": [
-    {
-      "date": "2026-11-27",
-      "type": "daily",
-      "jobs_count": 12,
-      "timestamp": "2026-11-27T20:15:38.244367-03:00",
-      "urn": "urn:li:share:7532220619887673344"
-    },
     {
       "date": "2026-11-27",
       "type": "weekly_executive",
@@ -409,6 +402,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-30T19:41:32.527813-03:00",
       "urn": "urn:li:share:7544170839848452096"
+    },
+    {
+      "date": "2026-12-31",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2026-12-31T22:55:22.799004-03:00",
+      "urn": "urn:li:share:7544582008677621760"
     }
   ],
   "last_morning_posted_date": "2026-12-30",
@@ -1512,7 +1512,19 @@
     "https://stefaninicyber.gupy.io/job/eyjqb2jjzci6mtmwody0mzmsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://brq.inhire.app/vagas/a071a965-47e7-45fa-8548-2ae9af302a6b/desenvolvedor-de-software-desenvolvimento-agentico-com-ia",
     "https://mazzatech.inhire.app/vagas/0cd0fd0d-fa21-4bfa-85c4-0acfeba290f3/3833-analista-dba-pleno-senior-presencial",
-    "https://icarotech.gupy.io/job/eyjqb2jjzci6mtmwodq4mjusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://icarotech.gupy.io/job/eyjqb2jjzci6mtmwodq4mjusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://localiza.gupy.io/job/eyjqb2jjzci6mtmwnzyzmdusinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://jobs.quickin.io/peoplemeet/jobs/6b3696c596224a00137f8687",
+    "https://www.geekhunter.com/pt/ibrowse-consultoria-e-informatica-1/jobs/administrador-de-seguranca-senior-1",
+    "https://dotgroup.inhire.app/vagas/a3a5b480-507f-46db-973d-cef509bb915d/analista-de-seguranca-da-informacao-pleno-blue-team",
+    "https://www.infojobs.com.br/vaga-de-analista-fiscal-junior-em-sao-paulo__12339714.aspx",
+    "https://mjv.inhire.app/vagas/7a8ed81b-89bb-4beb-a0be-a1d88b78f513/mjv-bootcamp-ai-builders",
+    "https://solutis.inhire.app/vagas/4f3f8a85-954e-45ec-8ff2-925624de6a0a/analista-de-iam-wso2-identity-server-senior-remoto",
+    "https://unicredbr.gupy.io/job/eyjqb2jjzci6mtmwnjc2odisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://minhabiblioteca.gupy.io/job/eyjqb2jjzci6mtmwodkzmtksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://lighthouseit.inhire.app/vagas/03cdc801-b8d3-43d7-8cc9-1e81bd3b4fa7/analista-de-sistemas-sr-wso2-identity-server",
+    "https://contabilizei.inhire.app/vagas/c5d4b4d3-5a64-4c71-9bfb-454bca971ad5/contabilidade-analista-contabil-pleno-crc-ativo",
+    "https://viceri-vagas.gupy.io/job/eyjqb2jjzci6mtmwody3nzisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2600,6 +2612,18 @@
     "stefanini cyber:analista de segurança ofensiva",
     "brq:desenvolvedor de software  des",
     "mazzatech:analista dba plenosênior  pres",
-    "icaro tech:arquiteto de software net prin"
+    "icaro tech:arquiteto de software net prin",
+    "localizaco:analista de ciberseguranca sr ",
+    "people meet company:analista departamento pessoal ",
+    "ibrowse consultoria e inf:administrador de segurança sên",
+    "dot group:analista de segurança da infor",
+    "rhf talentos katia rocha :analista fiscal junior",
+    "mjv innovation:mjv bootcamp  ai builders",
+    "solutis:analista de iam  wso2 identity",
+    "unicred:analista de controles internos",
+    "minha biblioteca:analista de dados e ia pl",
+    "lighthouse:analista de sistemas sr wso2 i",
+    "contabilizei:contabilidade analista contábi",
+    "viceri seidor:pessoa engenheira devops com n"
   ]
 }
