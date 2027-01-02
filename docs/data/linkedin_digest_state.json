@@ -1,13 +1,7 @@
 {
-  "last_daily_posted_date": "2026-12-31",
+  "last_daily_posted_date": "2027-01-01",
   "last_weekly_posted_date": "2026-12-25",
   "history": [
-    {
-      "date": "2026-11-27",
-      "type": "weekly_executive",
-      "jobs_count": 12,
-      "timestamp": "2026-11-27T21:09:24.420763-03:00"
-    },
     {
       "date": "2026-11-28",
       "type": "morning_desperta",
@@ -409,6 +403,13 @@
       "jobs_count": 12,
       "timestamp": "2026-12-31T22:55:22.799004-03:00",
       "urn": "urn:li:share:7544582008677621760"
+    },
+    {
+      "date": "2027-01-01",
+      "type": "daily",
+      "jobs_count": 12,
+      "timestamp": "2027-01-01T22:59:35.863778-03:00",
+      "urn": "urn:li:share:7544945458096435200"
     }
   ],
   "last_morning_posted_date": "2026-12-30",
@@ -1524,7 +1525,19 @@
     "https://minhabiblioteca.gupy.io/job/eyjqb2jjzci6mtmwodkzmtksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
     "https://lighthouseit.inhire.app/vagas/03cdc801-b8d3-43d7-8cc9-1e81bd3b4fa7/analista-de-sistemas-sr-wso2-identity-server",
     "https://contabilizei.inhire.app/vagas/c5d4b4d3-5a64-4c71-9bfb-454bca971ad5/contabilidade-analista-contabil-pleno-crc-ativo",
-    "https://viceri-vagas.gupy.io/job/eyjqb2jjzci6mtmwody3nzisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://viceri-vagas.gupy.io/job/eyjqb2jjzci6mtmwody3nzisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://dotgroup.inhire.app/vagas/351c130e-24ab-42dd-85e8-08297fb111ff/arquiteto-a-de-software-senior",
+    "https://automind.inhire.app/vagas/267656e5-9039-4814-9f05-37cd115539f2/analista-especialista-aveva-pi-system",
+    "https://infotecbrasil.inhire.app/vagas/2b6e5fd6-7143-4b4a-b036-9c4a8184c09b/analista-de-dados-home-office",
+    "https://softvaro.inhire.app/vagas/4268b6f9-3317-4e8f-a1d0-739d66969636/software-engineer-senior-fullstack-java-react-softvaro-pj-remoto",
+    "https://nomadglobal.inhire.app/vagas/7944109a-458a-4aae-a895-7fdf5512e013/banco-de-talentos-pessoa-desenvolvedora-backend-node-js",
+    "https://www.infojobs.com.br/vaga-de-auxiliar-administrativo-em-sao-paulo__12339794.aspx",
+    "https://jobs.quickin.io/peoplemeet/jobs/6b3694d33fb2d8001327d256",
+    "https://www.geekhunter.com/pt/ibrowse-consultoria-e-informatica-1/jobs/administrador-em-seguranca-da-informacao-senior-1",
+    "https://pantheon.inhire.app/vagas/e388320c-f1af-4285-a077-4bb69dfcbae7/dashboard-e-data-visualization-designer",
+    "https://abzservicos.inhire.app/vagas/f1f04305-70e3-4487-919a-9013158fce1b/1-oficial-de-maquinas-supply-boat",
+    "https://asaas.gupy.io/job/eyjqb2jjzci6mti5otqwotksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://stefaninicyber.gupy.io/job/eyjqb2jjzci6mtmwody0ndqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2624,6 +2637,18 @@
     "minha biblioteca:analista de dados e ia pl",
     "lighthouse:analista de sistemas sr wso2 i",
     "contabilizei:contabilidade analista contábi",
-    "viceri seidor:pessoa engenheira devops com n"
+    "viceri seidor:pessoa engenheira devops com n",
+    "dot group:arquitetoa de software sênior",
+    "automind:analista  especialista aveva p",
+    "infotec brasil:analista de dados",
+    "softvaro:software engineer sênior fulls",
+    "nomad:banco de talentos  pessoa dese",
+    "empresa confidencial:auxiliar administrativo",
+    "people meet company:analista contábil pleno",
+    "ibrowse consultoria e inf:administrador em segurança da ",
+    "pantheon:dashboard  data visualization ",
+    "abz serviços:oficial de máquinas supply boa",
+    "asaas:engenheiroa de software full s",
+    "stefanini cyber:analista de governança e arqui"
   ]
 }
