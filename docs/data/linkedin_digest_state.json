@@ -1,13 +1,7 @@
 {
   "last_daily_posted_date": "2027-01-01",
-  "last_weekly_posted_date": "2026-12-25",
+  "last_weekly_posted_date": "2027-01-01",
   "history": [
-    {
-      "date": "2026-11-28",
-      "type": "morning_desperta",
-      "jobs_count": 12,
-      "timestamp": "2026-11-28T08:03:07.591691-03:00"
-    },
     {
       "date": "2026-11-29",
       "type": "morning_desperta",
@@ -410,6 +404,13 @@
       "jobs_count": 12,
       "timestamp": "2027-01-01T22:59:35.863778-03:00",
       "urn": "urn:li:share:7544945458096435200"
+    },
+    {
+      "date": "2027-01-01",
+      "type": "weekly_executive",
+      "jobs_count": 12,
+      "timestamp": "2027-01-01T23:42:51.200034-03:00",
+      "urn": "urn:li:share:7544956344311836672"
     }
   ],
   "last_morning_posted_date": "2026-12-30",
@@ -1537,7 +1538,19 @@
     "https://pantheon.inhire.app/vagas/e388320c-f1af-4285-a077-4bb69dfcbae7/dashboard-e-data-visualization-designer",
     "https://abzservicos.inhire.app/vagas/f1f04305-70e3-4487-919a-9013158fce1b/1-oficial-de-maquinas-supply-boat",
     "https://asaas.gupy.io/job/eyjqb2jjzci6mti5otqwotksinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
-    "https://stefaninicyber.gupy.io/job/eyjqb2jjzci6mtmwody0ndqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
+    "https://stefaninicyber.gupy.io/job/eyjqb2jjzci6mtmwody0ndqsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://www.geekhunter.com/pt/ibrowse-consultoria-e-informatica-1/jobs/administrador-de-sistemas-operacionais-senior-1",
+    "https://dotgroup.inhire.app/vagas/fc32137b-8a07-4a61-bbcf-92968d1291af/lider-de-projetos-educacionais-pl-desenvolvimento-ead",
+    "https://escalada.gupy.io/job/eyjqb2jjzci6mtmwodk2odisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://viceri-vagas.gupy.io/job/eyjqb2jjzci6mtmwodcwndgsinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://fretadao.inhire.app/vagas/0408c710-a83b-4a67-bc5d-ebdcda2ff999/head-de-marketing",
+    "https://infotecbrasil.inhire.app/vagas/6ac15874-c46f-4fe0-a2f5-089a5eefb3c4/gerente-de-contrato-manutencao-industrial-nordeste",
+    "https://mjv.inhire.app/vagas/a1ee6239-1400-4149-b68c-a4c297a11323/arquiteto-a-de-solucoes-de-software",
+    "https://hiring.compleo.com.br/visualizar/223972",
+    "https://vagas.solides.com.br/vaga/972213/analista-de-suporte-staff-ii",
+    "https://jobs.quickin.io/am53/jobs/6b3410ba42a07f00133ff939",
+    "https://cibra.gupy.io/job/eyjqb2jjzci6mtmwodq3odesinnvdxjjzsi6im1jcf9jyw5kawrhdguifq==",
+    "https://vexpenses.gupy.io/job/eyjqb2jjzci6mtmwodm3nzisinnvdxjjzsi6im1jcf9jyw5kawrhdguifq=="
   ],
   "posted_job_signatures": [
     "centauro talentos:vendedor a  bh shopping",
@@ -2649,6 +2662,18 @@
     "pantheon:dashboard  data visualization ",
     "abz serviços:oficial de máquinas supply boa",
     "asaas:engenheiroa de software full s",
-    "stefanini cyber:analista de governança e arqui"
+    "stefanini cyber:analista de governança e arqui",
+    "ibrowse consultoria e inf:administrador de sistemas oper",
+    "dot group:líder de projetos educacionais",
+    "escalada:atento escalada  team leader i",
+    "viceri seidor:tech lead sap",
+    "fretadão:head de marketing",
+    "infotec brasil:gerente de contrato manutenção",
+    "mjv innovation:arquitetoa de soluções de soft",
+    "hiring:coordenador a de recursos huma",
+    "quipux sas do brasil:analista de suporte staff ii",
+    "am53 tech recruitment:sap mdg technofunctional archi",
+    "cibra:coordenador de planejamento co",
+    "vexpenses:coordenadora de expansão de re"
   ]
 }
